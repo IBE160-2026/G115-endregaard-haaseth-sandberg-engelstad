@@ -12,3 +12,4 @@
 - [ ] 2026-11-24 [story-1-4-synlig-prognose](997-2026-11-24-10-55-58-story-1-4-synlig-prognose.md) — PR for story 1.4 trenger gruppens bekreftelse; nevn permit-anslag ulikt 12, antakelsen om upfront-kostnader, (h) re-basert mot gamle tall i epics 1.4/4.2/4.5, at (h) bare har fire rader, AD-6 replay-inndata (story 4.2) og konflikter med 1.1–1.3
 - [ ] 2026-11-24 [refleksjonsinnspill](996-2026-11-24-11-27-39-refleksjonsinnspill.md) — lese de endelige svarene i `refleksjon-prd.md` og krysse av «Read and approved»
 - [ ] 2026-11-24 [refleksjonsinnspill](996-2026-11-24-11-27-39-refleksjonsinnspill.md) — gruppen avgjør om utkast 2 presiseres: R31–R34 dekker bare FR-32 til FR-35, og «point by point» stemmer ikke med `G115_Dilemmas.md`
+- [ ] 2026-11-29 [story-1-7-linter-og-formatter](994-2026-11-29-15-44-04-story-1-7-linter-og-formatter.md) — gruppen avgjør om editoroppsett for Biome (utvidelse, formater ved lagring) skal deles; `.vscode/` er git-ignorert
