@@ -1,0 +1,46 @@
+// Student-facing text for the app frame (AD-16). Norwegian, "du", no exclamation marks.
+// Wording from EXPERIENCE.md (Persistent frame, Accessibility, Platform).
+
+export const PROJECT_NAME = 'Kontorbygg, Oslo sentrum';
+
+export const STAGE_LABEL = 'Stadium 1 av 3: Planlegging';
+
+/** Key-figure cards in the top bar, stage 1. */
+export const KEY_FIGURES = {
+  budget: 'Budsjett (plan / mål)',
+  finish: 'Ferdigstillelse (plan / mål)',
+  risk: 'Risikoeksponering',
+} as const;
+
+export type KeyFigureId = keyof typeof KEY_FIGURES;
+
+/** The stage 1 steps in the step rail, in order. */
+export const STEPS = {
+  oppdrag: 'Oppdrag',
+  konsept: 'Konsept',
+  tidsplan: 'Tidsplan',
+  risiko: 'Risiko og reserve',
+  leggFrem: 'Legg frem',
+} as const;
+
+export type StepId = keyof typeof STEPS;
+
+/** The decision-log button in the top bar. */
+export const DECISION_LOG = 'Beslutningslogg';
+
+export const SKIP_TO_ADVISER = 'Gå til Rådgiver';
+
+/** Accessible names for the frame's regions. */
+export const ZONES = {
+  topBar: 'Nøkkeltall',
+  stepRail: 'Steg i planleggingen',
+  form: 'Skjema',
+  view3d: '3D-visning',
+  consequence: 'Konsekvenser',
+  adviser: 'Rådgiver',
+} as const;
+
+export const DESKTOP_NOTICE = 'Fra tomt til tak er laget for PC. Gjør vinduet bredere eller bruk en datamaskin.';
+
+/** Shown in place of a figure that does not exist yet. */
+export const EMPTY_VALUE = '–';

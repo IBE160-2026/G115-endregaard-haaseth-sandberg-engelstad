@@ -1,4 +1,4 @@
-// Minimal types for the few Node APIs src/lint.test.ts uses, so the app needs no @types/node.
+// Minimal types for the few Node APIs src/lint.test.ts and src/styles.test.ts use, so the app needs no @types/node.
 declare module 'node:child_process' {
   export function spawnSync(
     command: string,
