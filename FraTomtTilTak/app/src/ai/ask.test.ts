@@ -7,8 +7,19 @@ import type { PreparedAnswer } from './prepared';
 const facts: Fact[] = [{ id: 'frameWeeks', label: 'Råbygg, sammenlignbare prosjekter', value: '18 uker' }];
 const prepared: PreparedAnswer[] = [
   { id: 'reserve', step: 'risk', question: 'Hvor stor reserve trenger jeg?', render: () => 'Om reserve.' },
-  { id: 'frame', step: 'estimate', question: 'Hvor lang tid tar råbygget?', render: f => `Råbygget tok ${f[0].value}.` },
-  { id: 'crew', step: 'estimate', question: 'Hjelper det med flere arbeidere?', keywords: ['mannskap'], render: () => 'Om mannskap.' },
+  {
+    id: 'frame',
+    step: 'estimate',
+    question: 'Hvor lang tid tar råbygget?',
+    render: f => `Råbygget tok ${f[0].value}.`,
+  },
+  {
+    id: 'crew',
+    step: 'estimate',
+    question: 'Hjelper det med flere arbeidere?',
+    keywords: ['mannskap'],
+    render: () => 'Om mannskap.',
+  },
 ];
 const q: Question = { step: 'estimate', question: 'Hvorfor tar råbygget så lang tid?', facts };
 
@@ -24,7 +35,11 @@ function fakeFetch(live: boolean, reply: () => Promise<Response> | Response) {
   }) as unknown as typeof fetch & ReturnType<typeof vi.fn>;
 }
 
-const goodReply = { answer: 'Sammenlignbare prosjekter brukte 18 uker.', basis: 'Råbygg, sammenlignbare prosjekter', onTopic: true };
+const goodReply = {
+  answer: 'Sammenlignbare prosjekter brukte 18 uker.',
+  basis: 'Råbygg, sammenlignbare prosjekter',
+  onTopic: true,
+};
 
 describe('createAdviser', () => {
   it('shows a model reply that passes the figure check', async () => {
@@ -44,7 +59,13 @@ describe('createAdviser', () => {
     const f = fakeFetch(true, () => json({ ...goodReply, answer: 'Sammenlignbare prosjekter brukte 11 uker.' }));
     const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p' });
     const a = await adviser.ask(q);
-    expect(a).toMatchObject({ source: 'prepared', reason: 'guard', caption: 'Forberedt svar', preparedId: 'frame', text: 'Råbygget tok 18 uker.' });
+    expect(a).toMatchObject({
+      source: 'prepared',
+      reason: 'guard',
+      caption: 'Forberedt svar',
+      preparedId: 'frame',
+      text: 'Råbygget tok 18 uker.',
+    });
     expect(adviser.stats()).toEqual({ calls: 1, discards: 1 });
   });
 
@@ -64,7 +85,10 @@ describe('createAdviser', () => {
   });
 
   it("treats Vite's HTML fallback on the status route as not live", async () => {
-    const f = vi.fn(async () => new Response('<!doctype html><html></html>', { status: 200, headers: { 'content-type': 'text/html' } }));
+    const f = vi.fn(
+      async () =>
+        new Response('<!doctype html><html></html>', { status: 200, headers: { 'content-type': 'text/html' } }),
+    );
     const a = await createAdviser({ fetch: f as unknown as typeof fetch, prepared, playthroughId: 'p' }).ask(q);
     expect(a).toMatchObject({ source: 'prepared', reason: 'offline' });
   });
@@ -88,12 +112,16 @@ describe('createAdviser', () => {
     const f = fakeFetch(true, () => {
       throw new TypeError('network');
     });
-    expect(await createAdviser({ fetch: f, prepared, playthroughId: 'p' }).ask(q)).toMatchObject({ reason: 'unavailable' });
+    expect(await createAdviser({ fetch: f, prepared, playthroughId: 'p' }).ask(q)).toMatchObject({
+      reason: 'unavailable',
+    });
   });
 
   it('falls back on a reply of the wrong shape', async () => {
     const f = fakeFetch(true, () => json({ text: 'hei' }));
-    expect(await createAdviser({ fetch: f, prepared, playthroughId: 'p' }).ask(q)).toMatchObject({ reason: 'unavailable' });
+    expect(await createAdviser({ fetch: f, prepared, playthroughId: 'p' }).ask(q)).toMatchObject({
+      reason: 'unavailable',
+    });
   });
 
   it('falls back when the server does not answer in time', async () => {
@@ -103,7 +131,12 @@ describe('createAdviser', () => {
         init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
       });
     });
-    const a = await createAdviser({ fetch: f as unknown as typeof fetch, prepared, playthroughId: 'p', timeoutMs: 20 }).ask(q);
+    const a = await createAdviser({
+      fetch: f as unknown as typeof fetch,
+      prepared,
+      playthroughId: 'p',
+      timeoutMs: 20,
+    }).ask(q);
     expect(a).toMatchObject({ source: 'prepared', reason: 'timeout' });
   });
 

@@ -15,7 +15,13 @@ export interface PreparedAnswer {
 }
 
 const words = (s: string) =>
-  new Set(s.toLowerCase().normalize('NFC').split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2));
+  new Set(
+    s
+      .toLowerCase()
+      .normalize('NFC')
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(w => w.length > 2),
+  );
 
 /**
  * The prepared answer whose words overlap most with the question. Answers for the

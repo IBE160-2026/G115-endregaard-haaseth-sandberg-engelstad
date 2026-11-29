@@ -12,8 +12,13 @@ describe('setHtml', () => {
     let writes = 0;
     let html = '';
     const el = {
-      get innerHTML() { return html; },
-      set innerHTML(v: string) { writes++; html = v; },
+      get innerHTML() {
+        return html;
+      },
+      set innerHTML(v: string) {
+        writes++;
+        html = v;
+      },
     };
     setHtml(el, '<p>a</p>');
     expect(setHtml(el, '<p>a</p>')).toBe(false);
@@ -30,7 +35,11 @@ function fakeTarget(holder: { dataset: { action?: string } } | null) {
 
 function fakeRoot() {
   let listener: ((e: Event) => void) | undefined;
-  const root: ClickRoot = { addEventListener: (_type, l) => { listener = l; } };
+  const root: ClickRoot = {
+    addEventListener: (_type, l) => {
+      listener = l;
+    },
+  };
   const click = (target: unknown) => listener!({ target } as unknown as Event);
   return { root, click };
 }

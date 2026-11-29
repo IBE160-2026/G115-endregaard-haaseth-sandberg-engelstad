@@ -3,5 +3,4 @@
 
 export const iconUrl = (path: string) => `${import.meta.env.BASE_URL}icons/${path}`;
 
-export const icon = (path: string, size = 32) =>
-  `<img src="${iconUrl(path)}" width="${size}" height="${size}" alt="">`;
+export const icon = (path: string, size = 32) => `<img src="${iconUrl(path)}" width="${size}" height="${size}" alt="">`;

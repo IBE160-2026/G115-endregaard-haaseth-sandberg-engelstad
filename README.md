@@ -30,6 +30,8 @@ npm install
 npm run dev     # serves the app at http://localhost:5173
 npm test        # runs the tests
 npm run build   # type-checks and builds to dist/
+npm run lint    # checks lint rules and formatting (Biome); fails on any error or warning
+npm run format  # rewrites files to the shared format
 ```
 
 The simulation engine will live in `FraTomtTilTak/app/src/engine/` (built from story 1.9) and has no UI code.

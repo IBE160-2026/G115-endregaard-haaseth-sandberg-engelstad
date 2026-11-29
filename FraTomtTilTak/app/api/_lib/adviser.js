@@ -30,7 +30,7 @@ const fail = (/** @type {number} */ status) => json({ error: status }, status);
 
 /** Only the status code goes to the log: no key, no question, no facts, no message text. */
 function logUpstream(/** @type {unknown} */ err) {
-  const status = err instanceof Anthropic.APIError ? err.status ?? 'network' : 'unknown';
+  const status = err instanceof Anthropic.APIError ? (err.status ?? 'network') : 'unknown';
   console.warn(`[adviser] model call failed (${status})`);
 }
 

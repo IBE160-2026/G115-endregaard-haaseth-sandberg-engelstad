@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { nearestPrepared, type PreparedAnswer } from './prepared';
 
 const a = (id: string, step: string, question: string, keywords?: string[]): PreparedAnswer => ({
-  id, step, question, keywords, render: () => id,
+  id,
+  step,
+  question,
+  keywords,
+  render: () => id,
 });
 const answers = [
   a('reserve', 'risk', 'Hvor stor reserve trenger jeg?'),
