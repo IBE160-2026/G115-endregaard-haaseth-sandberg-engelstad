@@ -15,9 +15,9 @@
 - `README.md`: én linje om CI. Sprintstatus: 1.8 → `review`.
 - Lokalt på Node 26: lint ok, 90 tester grønne, bygget ok. En lokal kjøring på Node 22 ble ikke tillatt, så første kjøring på GitHub er Node 22-sjekken.
 - Blind Hunter-gjennomgangen ga 11 funn. Rettet: avbrudd bare på PR, `checkout`/`setup-node` v5, README-teksten om Vercel, notat om PR-base. Resten er avvist med begrunnelse i specens triagelogg.
-- Commit `aea814b` (lokal, ikke pushet).
+- Commit `aea814b`. Grenen `ci/1-8-continuous-integration` er pushet til `origin` (2026-11-29). Lenke, tittel og beskrivelse til PR-en mot `chore/1-7-linter-and-formatter` er laget; Hedda oppretter PR-en selv (`gh` finnes ikke på maskinen).
 
 ### Åpne punkter
 - Verifisere akseptkriteriet på GitHub: sjekken blir grønn på PR-en, og en commit som bryter lint gjør den rød (tilbakestilles etterpå).
-- Åpne PR-en for 1.8 mot `chore/1-7-linter-and-formatter` mens PR #15 er åpen. Etter merge settes 1.8 til `done`.
+- Opprette PR-en for 1.8 mot `chore/1-7-linter-and-formatter` (lenke: https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/compare/chore/1-7-linter-and-formatter...ci/1-8-continuous-integration?expand=1). Etter merge settes 1.8 til `done`.
 - En gruppe-admin skrur på branch protection som krever CI-sjekken før merge. Til da stopper en rød sjekk ikke en merge.
