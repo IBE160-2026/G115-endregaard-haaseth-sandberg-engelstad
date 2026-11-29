@@ -1,0 +1,23 @@
+# Story 1.8: kontinuerlig integrasjon
+
+## 2026-11-29 kl. 16:02 — Hedda Endregaard
+
+### Oppgave
+«lag story 1.8»: en GitHub Action som kjører lint, tester og bygg for `FraTomtTilTak/app` på hver pull request, siden Vercel ikke kjører tester.
+
+### Plan
+- `bmad-build`, kortruten (oneshot): én ny workflow-fil, ingen åpne spørsmål.
+- Ny gren `ci/1-8-continuous-integration` fra `chore/1-7-linter-and-formatter` (Hedda valgte dette, siden 1.7 ikke er flettet ennå).
+- Spec: [spec-1-8-continuous-integration.md](../../FraTomtTilTak/implementering/spec-1-8-continuous-integration.md).
+
+### Resultat
+- `.github/workflows/ci.yml` (ny): kjører på `pull_request`, push til `main` og manuelt. Node 22, `npm ci`, `npm run lint`, `npm test`, `npm run build` i `FraTomtTilTak/app`. Testene for `api/` kjører i `npm test`. Bare PR-kjøringer avbrytes av nyere push; kjøringer på `main` fullføres alltid.
+- `README.md`: én linje om CI. Sprintstatus: 1.8 → `review`.
+- Lokalt på Node 26: lint ok, 90 tester grønne, bygget ok. En lokal kjøring på Node 22 ble ikke tillatt, så første kjøring på GitHub er Node 22-sjekken.
+- Blind Hunter-gjennomgangen ga 11 funn. Rettet: avbrudd bare på PR, `checkout`/`setup-node` v5, README-teksten om Vercel, notat om PR-base. Resten er avvist med begrunnelse i specens triagelogg.
+- Commit `aea814b` (lokal, ikke pushet).
+
+### Åpne punkter
+- Verifisere akseptkriteriet på GitHub: sjekken blir grønn på PR-en, og en commit som bryter lint gjør den rød (tilbakestilles etterpå).
+- Åpne PR-en for 1.8 mot `chore/1-7-linter-and-formatter` mens PR #15 er åpen. Etter merge settes 1.8 til `done`.
+- En gruppe-admin skrur på branch protection som krever CI-sjekken før merge. Til da stopper en rød sjekk ikke en merge.
