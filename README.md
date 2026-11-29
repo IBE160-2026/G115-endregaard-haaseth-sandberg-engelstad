@@ -34,6 +34,8 @@ npm run lint    # checks lint rules and formatting (Biome); fails on any error o
 npm run format  # rewrites files to the shared format
 ```
 
+On every pull request and every push to `main`, GitHub Actions runs `npm run lint`, `npm test` and `npm run build` on Node 22 (`.github/workflows/ci.yml`). A red check means one of them failed. Vercel only builds (which includes the type check) and runs neither lint nor tests.
+
 The simulation engine will live in `FraTomtTilTak/app/src/engine/` (built from story 1.9) and has no UI code.
 
 ## Architecture at a glance
