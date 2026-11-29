@@ -57,7 +57,12 @@ export function parseRequest(body) {
   }
   if (!Array.isArray(b.facts) || b.facts.length > LIMITS.facts) return null;
   for (const f of b.facts) {
-    if (!f || !isString(f.id, LIMITS.idChars, 1) || !isString(f.label, LIMITS.factChars) || !isString(f.value, LIMITS.factChars)) {
+    if (
+      !f ||
+      !isString(f.id, LIMITS.idChars, 1) ||
+      !isString(f.label, LIMITS.factChars) ||
+      !isString(f.value, LIMITS.factChars)
+    ) {
       return null;
     }
   }

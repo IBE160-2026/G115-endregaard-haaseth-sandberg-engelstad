@@ -204,7 +204,9 @@ for (const [category, file, g, label, letter, appColour] of ICONS) {
   const colours = PALETTE[appColour ?? category];
   if (!colours) throw new Error(`No palette for ${category}/${file}`);
   // On the two-building glyph, the plate sits on the taller building.
-  const inner = letter ? glyph(g) + letterBadge(letter, g === 'phase' ? 28.7 : 24, g === 'tower' ? 9 : 13, g === 'aBlock' ? 12.5 : 15) : glyph(g);
+  const inner = letter
+    ? glyph(g) + letterBadge(letter, g === 'phase' ? 28.7 : 24, g === 'tower' ? 9 : 13, g === 'aBlock' ? 12.5 : 15)
+    : glyph(g);
   write(category, file, tile(file, colours, inner), label);
 }
 
@@ -229,9 +231,14 @@ const SECTIONS = [
   ['schedule', 'Fremdriftsplan'],
   ['ai', 'KI'],
 ];
-const cards = cat => manifest.filter(m => m.category === cat)
-  .map(m => `<figure><img src="${m.file}" width="48" height="48" alt=""><figcaption>${m.label}</figcaption></figure>`).join('\n');
-writeFileSync(join(OUT, 'preview.html'), `<!doctype html>
+const cards = cat =>
+  manifest
+    .filter(m => m.category === cat)
+    .map(m => `<figure><img src="${m.file}" width="48" height="48" alt=""><figcaption>${m.label}</figcaption></figure>`)
+    .join('\n');
+writeFileSync(
+  join(OUT, 'preview.html'),
+  `<!doctype html>
 <html lang="no">
 <head>
 <meta charset="utf-8">
@@ -265,5 +272,6 @@ writeFileSync(join(OUT, 'preview.html'), `<!doctype html>
 </div>
 </body>
 </html>
-`);
+`,
+);
 console.log(`Wrote ${manifest.length} icons to ${OUT}`);

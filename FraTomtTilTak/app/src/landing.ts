@@ -87,11 +87,17 @@ footer { padding: 32px 0 48px; font-size: 13px; color: #7d776c; }
 `;
 
 const PLOT = '<polygon points="300,170 508,290 326,395 118,275" fill="#22201a" stroke="#6f7d4f"></polygon>';
-const FOOT = '<polygon points="300,230 404,290 326,335 222,275" fill="rgba(200,169,106,.08)" stroke="#c8a96a" stroke-dasharray="6 5" stroke-width="1.5"></polygon>';
-const STAKES = '<g fill="#c8a96a"><circle cx="300" cy="230" r="3"></circle><circle cx="404" cy="290" r="3"></circle><circle cx="326" cy="335" r="3"></circle><circle cx="222" cy="275" r="3"></circle></g>';
+const FOOT =
+  '<polygon points="300,230 404,290 326,335 222,275" fill="rgba(200,169,106,.08)" stroke="#c8a96a" stroke-dasharray="6 5" stroke-width="1.5"></polygon>';
+const STAKES =
+  '<g fill="#c8a96a"><circle cx="300" cy="230" r="3"></circle><circle cx="404" cy="290" r="3"></circle><circle cx="326" cy="335" r="3"></circle><circle cx="222" cy="275" r="3"></circle></g>';
 
 const STEPS: { title: string; weeks: string; caption: string }[] = [
-  { title: 'Prosjektering og tillatelse', weeks: '12 uker', caption: 'Uke 0–12 · tomta stikkes ut og tillatelsen kommer' },
+  {
+    title: 'Prosjektering og tillatelse',
+    weeks: '12 uker',
+    caption: 'Uke 0–12 · tomta stikkes ut og tillatelsen kommer',
+  },
   { title: 'Grunnarbeid', weeks: '13 uker', caption: 'Uke 12–25 · byggegropa graves og fundamentet støpes' },
   { title: 'Råbygg', weeks: '8 uker · stål', caption: 'Uke 25–33 · stålet reises, sju etasjer' },
   { title: 'Tett bygg', weeks: '10 uker', caption: 'Uke 33–43 · fasaden lukker bygget' },
@@ -102,7 +108,10 @@ const STEPS: { title: string; weeks: string; caption: string }[] = [
 const REPO = 'https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad';
 
 function html(): string {
-  const steps = STEPS.map((s, i) => `<li data-i="${i + 1}"><span class="n serif">0${i + 1}</span><span>${s.title}<small>${s.weeks}</small></span></li>`).join('');
+  const steps = STEPS.map(
+    (s, i) =>
+      `<li data-i="${i + 1}"><span class="n serif">0${i + 1}</span><span>${s.title}<small>${s.weeks}</small></span></li>`,
+  ).join('');
   return `
 <header class="hero">
   <nav class="nav wrap" aria-label="Hovedmeny">
@@ -198,13 +207,17 @@ function el(tag: string, attrs: Record<string, string | number>, parent: Element
 }
 
 const clamp = (x: number): number => Math.max(0, Math.min(1, x));
-const ss = (a: number, b: number, t: number): number => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const ss = (a: number, b: number, t: number): number => {
+  const x = clamp((t - a) / (b - a));
+  return x * x * (3 - 2 * x);
+};
 const mix = (a: number, b: number, p: number): number => a + (b - a) * p;
 
 export function mountLanding(root: HTMLElement): void {
   const fonts = document.createElement('link');
   fonts.rel = 'stylesheet';
-  fonts.href = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap';
+  fonts.href =
+    'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap';
   document.head.append(fonts);
   const style = document.createElement('style');
   style.textContent = CSS;
@@ -212,16 +225,35 @@ export function mountLanding(root: HTMLElement): void {
   root.innerHTML = html();
 
   const q = <T extends Element>(sel: string): T => root.querySelector(sel) as T;
-  const cols = [[300, 230], [404, 290], [326, 335], [222, 275], [365, 312], [274, 305]].map(([x, y]) => el('line', { x1: x, y1: y, x2: x, y2: y }, q('#b-cols')));
+  const cols = [
+    [300, 230],
+    [404, 290],
+    [326, 335],
+    [222, 275],
+    [365, 312],
+    [274, 305],
+  ].map(([x, y]) => el('line', { x1: x, y1: y, x2: x, y2: y }, q('#b-cols')));
   const floors: SVGElement[] = [];
-  for (let k = 1; k <= 7; k++) floors.push(el('polygon', { points: `300,${230 - 15 * k} 404,${290 - 15 * k} 326,${335 - 15 * k} 222,${275 - 15 * k}` }, q('#b-floors')));
+  for (let k = 1; k <= 7; k++)
+    floors.push(
+      el(
+        'polygon',
+        { points: `300,${230 - 15 * k} 404,${290 - 15 * k} 326,${335 - 15 * k} 222,${275 - 15 * k}` },
+        q('#b-floors'),
+      ),
+    );
   const wins: SVGElement[] = [];
   for (let k = 1; k <= 7; k++) {
     const o = 7.5 + 15 * (k - 1);
     wins.push(el('line', { x1: 398, y1: 293.5 - o, x2: 332, y2: 331.5 - o }, q('#b-win')));
     wins.push(el('line', { x1: 230, y1: 279.6 - o, x2: 318, y2: 330.4 - o }, q('#b-win')));
   }
-  const trees = [[456, 290, 16], [170, 275, 13], [274, 362, 14], [470, 320, 11]].map(([x, y, r]) => {
+  const trees = [
+    [456, 290, 16],
+    [170, 275, 13],
+    [274, 362, 14],
+    [470, 320, 11],
+  ].map(([x, y, r]) => {
     const g = el('g', {}, q('#b-trees'));
     el('line', { x1: 0, y1: 0, x2: 0, y2: -14, stroke: '#5a4a35', 'stroke-width': 3 }, g);
     el('circle', { cx: 0, cy: -14 - r * 0.8, r, fill: '#6f7d4f' }, g);
@@ -232,31 +264,50 @@ export function mountLanding(root: HTMLElement): void {
   const numeral = q<HTMLElement>('.numeral');
   const caption = q<HTMLElement>('.caption');
   const items = Array.from(root.querySelectorAll<HTMLLIElement>('.steps li'));
-  const opacity = (sel: string, v: number): void => { q<SVGElement>(sel).style.opacity = String(v); };
+  const opacity = (sel: string, v: number): void => {
+    q<SVGElement>(sel).style.opacity = String(v);
+  };
   let lastStage = 0;
   let view3d: { setU(u: number): void } | null = null;
 
   const draw = (u: number): void => {
     view3d?.setU(u);
-    const p2 = ss(1.5, 3.0, u), p4 = ss(5.5, 7.0, u), p5 = ss(7.0, 8.5, u);
+    const p2 = ss(1.5, 3.0, u),
+      p4 = ss(5.5, 7.0, u),
+      p5 = ss(7.0, 8.5, u);
     opacity('#b-foot', ss(0, 1.2, u) * (1 - p2 * 0.7));
     opacity('#b-pit', p2);
     opacity('#b-slab', ss(2.0, 3.0, u));
     const rise = ss(3.0, 4.2, u);
-    cols.forEach((c) => { c.setAttribute('y2', String(Number(c.getAttribute('y1')) - 105 * rise)); });
-    floors.forEach((f, i) => { const v = ss(3.4 + i * 0.28, 3.8 + i * 0.28, u); f.style.opacity = String(v); f.setAttribute('transform', `translate(0 ${(1 - v) * -14})`); });
+    cols.forEach(c => {
+      c.setAttribute('y2', String(Number(c.getAttribute('y1')) - 105 * rise));
+    });
+    floors.forEach((f, i) => {
+      const v = ss(3.4 + i * 0.28, 3.8 + i * 0.28, u);
+      f.style.opacity = String(v);
+      f.setAttribute('transform', `translate(0 ${(1 - v) * -14})`);
+    });
     opacity('#b-cols', 1 - p4 * 0.9);
     opacity('#b-floors', 1 - p4);
     opacity('#b-env', p4);
     const lit = `rgb(${Math.round(mix(58, 242, p5))},${Math.round(mix(58, 199, p5))},${Math.round(mix(51, 121, p5))})`;
-    wins.forEach((w) => { w.setAttribute('stroke', lit); });
-    trees.forEach((t, i) => { const v = ss(8.5 + i * 0.3, 9.3 + i * 0.3, u); t.g.setAttribute('transform', `translate(${t.x} ${t.y}) scale(${v})`); });
+    wins.forEach(w => {
+      w.setAttribute('stroke', lit);
+    });
+    trees.forEach((t, i) => {
+      const v = ss(8.5 + i * 0.3, 9.3 + i * 0.3, u);
+      t.g.setAttribute('transform', `translate(${t.x} ${t.y}) scale(${v})`);
+    });
     const stage = u < 1.5 ? 1 : u < 3.0 ? 2 : u < 5.5 ? 3 : u < 7.0 ? 4 : u < 8.5 ? 5 : 6;
     if (stage !== lastStage) {
       lastStage = stage;
       numeral.textContent = `0${stage}.`;
       caption.textContent = STEPS[stage - 1].caption;
-      items.forEach((li) => { const i = Number(li.dataset.i); li.classList.toggle('on', i === stage); li.classList.toggle('done', i < stage); });
+      items.forEach(li => {
+        const i = Number(li.dataset.i);
+        li.classList.toggle('on', i === stage);
+        li.classList.toggle('done', i < stage);
+      });
     }
   };
 
@@ -278,35 +329,47 @@ export function mountLanding(root: HTMLElement): void {
 
   // The real-time 3D building replaces the flat drawing when WebGL is available.
   const canGL = ((): boolean => {
-    try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') ?? c.getContext('webgl')); } catch { return false; }
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
+    } catch {
+      return false;
+    }
   })();
   if (canGL && !reduced) {
-    import('./landing3d').then(({ mountBuilding3D }) => {
-      const stage = q<HTMLElement>('.stage');
-      view3d = mountBuilding3D(stage);
-      q<SVGElement>('.stage svg').style.display = 'none';
-      lastStage = 0;
-      onScroll();
-    }).catch(() => { /* keep the flat drawing */ });
+    import('./landing3d')
+      .then(({ mountBuilding3D }) => {
+        const stage = q<HTMLElement>('.stage');
+        view3d = mountBuilding3D(stage);
+        q<SVGElement>('.stage svg').style.display = 'none';
+        lastStage = 0;
+        onScroll();
+      })
+      .catch(() => {
+        /* keep the flat drawing */
+      });
   }
 
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.add('in');
-      e.target.querySelectorAll<HTMLElement>('[data-to]').forEach((n) => {
-        const to = Number(n.dataset.to);
-        const start = performance.now();
-        const step = (now: number): void => {
-          const p = reduced ? 1 : ss(0, 1600, now - start);
-          n.textContent = `${Math.round(to * p)} %`;
-          if (p < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      });
-      io.unobserve(e.target);
-    }
-  }, { threshold: 0.35 });
+  const io = new IntersectionObserver(
+    entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('in');
+        e.target.querySelectorAll<HTMLElement>('[data-to]').forEach(n => {
+          const to = Number(n.dataset.to);
+          const start = performance.now();
+          const step = (now: number): void => {
+            const p = reduced ? 1 : ss(0, 1600, now - start);
+            n.textContent = `${Math.round(to * p)} %`;
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+        io.unobserve(e.target);
+      }
+    },
+    { threshold: 0.35 },
+  );
   io.observe(q('.cols'));
   io.observe(q('.stats-row'));
 }

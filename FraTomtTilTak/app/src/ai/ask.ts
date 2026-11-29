@@ -3,7 +3,15 @@
 // It never throws and never shows an error. It talks only to /api/adviser on the same
 // site, never to Claude directly, and it holds no key.
 import { NO_PREPARED_ANSWER, PREPARED_CAPTION, fallbackLine } from '../content/adviser';
-import { ADVISER_PATH, CLIENT_LIMITS, STATUS_PATH, type AdviserReply, type AdviserRequest, type Fact, type Turn } from './contract';
+import {
+  ADVISER_PATH,
+  CLIENT_LIMITS,
+  STATUS_PATH,
+  type AdviserReply,
+  type AdviserRequest,
+  type Fact,
+  type Turn,
+} from './contract';
 import { guard } from './guard';
 import { nearestPrepared, type PreparedAnswer } from './prepared';
 
@@ -12,7 +20,14 @@ export type FallbackReason = 'offline' | 'unavailable' | 'timeout' | 'limit' | '
 
 export type Answer =
   | { source: 'model'; text: string; basis: string; onTopic: boolean }
-  | { source: 'prepared'; text: string; caption: string; reason: FallbackReason; why: string; preparedId: string | null };
+  | {
+      source: 'prepared';
+      text: string;
+      caption: string;
+      reason: FallbackReason;
+      why: string;
+      preparedId: string | null;
+    };
 
 export interface Question {
   step: string;
@@ -61,7 +76,9 @@ async function readLive(f: typeof fetch, ms: number): Promise<boolean> {
 function isReply(x: unknown): x is AdviserReply {
   if (typeof x !== 'object' || x === null) return false;
   const r = x as Record<string, unknown>;
-  return typeof r.answer === 'string' && r.answer.length > 0 && typeof r.basis === 'string' && typeof r.onTopic === 'boolean';
+  return (
+    typeof r.answer === 'string' && r.answer.length > 0 && typeof r.basis === 'string' && typeof r.onTopic === 'boolean'
+  );
 }
 
 /** One adviser per playthrough. It asks the status route once, on the first question. */

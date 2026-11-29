@@ -3,7 +3,7 @@ const nb = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 2, maximumFra
 /** Rounds to whole øre (2 decimals), half away from zero (282.515 → 282.52). */
 export function roundMnok(x: number): number {
   // The nudge stops binary noise (282.51499999…) from rounding the wrong way.
-  const rounded = Math.sign(x) * Math.round(Math.abs(x) * 100 + 1e-6) / 100;
+  const rounded = (Math.sign(x) * Math.round(Math.abs(x) * 100 + 1e-6)) / 100;
   return rounded === 0 ? 0 : rounded;
 }
 

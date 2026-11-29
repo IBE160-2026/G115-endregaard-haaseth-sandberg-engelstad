@@ -10,7 +10,12 @@ const facts = [
   { id: 'cost', label: 'Kostnad', value: '171,0 MNOK' },
 ];
 const prepared = [
-  { id: 'frame', step: 'estimate', question: 'Hvor lang tid tar råbygget?', render: f => `Sammenlignbare prosjekter: ${f[0].value}.` },
+  {
+    id: 'frame',
+    step: 'estimate',
+    question: 'Hvor lang tid tar råbygget?',
+    render: f => `Sammenlignbare prosjekter: ${f[0].value}.`,
+  },
 ];
 
 function wire(env, modelText) {
@@ -30,17 +35,27 @@ const q = { step: 'estimate', question: 'Hvor lang tid tar råbygget?', facts };
 
 describe('end to end', () => {
   it('a reply with correct figures is shown', async () => {
-    const adviser = wire({ FTTT_API_KEY: 'k' }, JSON.stringify({ answer: 'Typisk 18 uker, til 171,0 MNOK.', basis: 'Råbygg', onTopic: true }));
+    const adviser = wire(
+      { FTTT_API_KEY: 'k' },
+      JSON.stringify({ answer: 'Typisk 18 uker, til 171,0 MNOK.', basis: 'Råbygg', onTopic: true }),
+    );
     const a = await adviser.ask(q);
     expect(a.source).toBe('model');
     expect(adviser.stats()).toEqual({ calls: 1, discards: 0 });
   });
 
   it('a reply with a deliberately wrong figure is discarded, counted, and the prepared answer shown', async () => {
-    const adviser = wire({ FTTT_API_KEY: 'k' }, JSON.stringify({ answer: 'Typisk 14 uker.', basis: 'Råbygg', onTopic: true }));
+    const adviser = wire(
+      { FTTT_API_KEY: 'k' },
+      JSON.stringify({ answer: 'Typisk 14 uker.', basis: 'Råbygg', onTopic: true }),
+    );
     const a = await adviser.ask(q);
     expect(a.source).toBe('prepared');
-    expect(a).toMatchObject({ reason: 'guard', caption: 'Forberedt svar', text: 'Sammenlignbare prosjekter: 18 uker.' });
+    expect(a).toMatchObject({
+      reason: 'guard',
+      caption: 'Forberedt svar',
+      text: 'Sammenlignbare prosjekter: 18 uker.',
+    });
     expect(adviser.stats()).toEqual({ calls: 1, discards: 1 });
   });
 

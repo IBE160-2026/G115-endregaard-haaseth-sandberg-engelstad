@@ -38,7 +38,11 @@ function fakeClient(result) {
   return { create, makeClient: () => ({ messages: { create } }) };
 }
 
-const okReply = { answer: 'Sammenlignbare prosjekter brukte 18 uker på råbygget.', basis: 'Råbygg, sammenlignbare prosjekter', onTopic: true };
+const okReply = {
+  answer: 'Sammenlignbare prosjekter brukte 18 uker på råbygget.',
+  basis: 'Råbygg, sammenlignbare prosjekter',
+  onTopic: true,
+};
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -94,7 +98,8 @@ describe('with a key and a fake client', () => {
 });
 
 describe('bad requests', () => {
-  const run = (req) => handleAdviser(req, { env, makeClient: fakeClient(modelResponse(okReply)).makeClient, limiter: createLimiter() });
+  const run = req =>
+    handleAdviser(req, { env, makeClient: fakeClient(modelResponse(okReply)).makeClient, limiter: createLimiter() });
 
   it('rejects a body over 32 KB with 413', async () => {
     const big = validBody({ history: [{ role: 'user', text: 'x'.repeat(LIMITS.bodyBytes) }] });
@@ -106,7 +111,10 @@ describe('bad requests', () => {
     ['wrong version', validBody({ v: 2 })],
     ['empty question', validBody({ question: '  ' })],
     ['question over 500 characters', validBody({ question: 'x'.repeat(501) })],
-    ['more than 6 history items', validBody({ history: Array.from({ length: 7 }, () => ({ role: 'user', text: 'hei' })) })],
+    [
+      'more than 6 history items',
+      validBody({ history: Array.from({ length: 7 }, () => ({ role: 'user', text: 'hei' })) }),
+    ],
     ['a fact without a value', validBody({ facts: [{ id: 'a', label: 'b' }] })],
   ])('rejects %s with 400', async (_name, body) => {
     expect((await run(post(body))).status).toBe(400);
@@ -145,7 +153,11 @@ describe('model failures become a status, never a crash', () => {
     ['anything else', new Error('boom'), 502],
   ])('%s', async (_name, err, status) => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const res = await handleAdviser(post(validBody()), { env, makeClient: fakeClient(err).makeClient, limiter: createLimiter() });
+    const res = await handleAdviser(post(validBody()), {
+      env,
+      makeClient: fakeClient(err).makeClient,
+      limiter: createLimiter(),
+    });
     expect(res.status).toBe(status);
     // Only the status code is logged: never the key, the question or the facts.
     for (const call of warn.mock.calls) {
@@ -162,7 +174,11 @@ describe('model failures become a status, never a crash', () => {
     ['text that is not JSON', { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Hei!' }] }],
     ['JSON of the wrong shape', modelResponse({ answer: 'Hei' })],
   ])('%s gives 502', async (_name, response) => {
-    const res = await handleAdviser(post(validBody()), { env, makeClient: fakeClient(response).makeClient, limiter: createLimiter() });
+    const res = await handleAdviser(post(validBody()), {
+      env,
+      makeClient: fakeClient(response).makeClient,
+      limiter: createLimiter(),
+    });
     expect(res.status).toBe(502);
   });
 });
