@@ -11,7 +11,7 @@ const css = readFileSync(fileURLToPath(new URL('./styles.css', import.meta.url))
 function tokenKeys(section: string): string[] {
   // The front matter ends at the second `---`; a checkout may have CRLF line ends.
   const lines = design.split('\n---')[0].split(/\r?\n/);
-  const start = lines.findIndex(line => line === `${section}:`);
+  const start = lines.indexOf(`${section}:`);
   const keys: string[] = [];
   for (const line of lines.slice(start + 1)) {
     if (/^\S/.test(line)) break;

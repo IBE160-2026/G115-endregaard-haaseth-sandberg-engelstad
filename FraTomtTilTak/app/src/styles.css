@@ -50,13 +50,13 @@
   /* Typography: one family, tabular numerals for figures */
   --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --type-display: 600 28px/1.2 var(--font-display);
-  --type-title: 600 22px/1.25 var(--font-display);
-  --type-card-title: 600 14px/1.4 var(--font-text);
-  --type-body: 400 14px/1.45 var(--font-text);
-  --type-caption: 400 12px/1.4 var(--font-text);
-  --type-key-figure: 600 20px/1.2 var(--font-display);
-  --type-number: 600 14px/1.45 var(--font-text);
+  --type-display: 600 28px / 1.2 var(--font-display);
+  --type-title: 600 22px / 1.25 var(--font-display);
+  --type-card-title: 600 14px / 1.4 var(--font-text);
+  --type-body: 400 14px / 1.45 var(--font-text);
+  --type-caption: 400 12px / 1.4 var(--font-text);
+  --type-key-figure: 600 20px / 1.2 var(--font-display);
+  --type-number: 600 14px / 1.45 var(--font-text);
 
   /* Radius */
   --radius-sm: 4px;
