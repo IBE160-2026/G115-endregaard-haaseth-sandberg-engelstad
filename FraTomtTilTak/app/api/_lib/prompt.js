@@ -26,7 +26,7 @@ export const REPLY_SCHEMA = {
   additionalProperties: false,
 };
 
-const escape = (/** @type {string} */ s) => s.replace(/</g, '‹').replace(/>/g, '›');
+const escapeAngles = (/** @type {string} */ s) => s.replace(/</g, '‹').replace(/>/g, '›');
 
 /**
  * The user message: the step, the approved facts, recent history and the question.
@@ -34,17 +34,17 @@ const escape = (/** @type {string} */ s) => s.replace(/</g, '‹').replace(/>/g,
  */
 export function userMessage(req) {
   const facts = req.facts.length
-    ? req.facts.map(f => `- ${escape(f.label)}: ${escape(f.value)}`).join('\n')
+    ? req.facts.map(f => `- ${escapeAngles(f.label)}: ${escapeAngles(f.value)}`).join('\n')
     : '(no facts for this step)';
   const history = req.history.length
-    ? req.history.map(t => `${t.role === 'user' ? 'Student' : 'Rådgiver'}: ${escape(t.text)}`).join('\n')
+    ? req.history.map(t => `${t.role === 'user' ? 'Student' : 'Rådgiver'}: ${escapeAngles(t.text)}`).join('\n')
     : '(none)';
-  return `<step>${escape(req.step)}</step>
+  return `<step>${escapeAngles(req.step)}</step>
 <facts>
 ${facts}
 </facts>
 <history>
 ${history}
 </history>
-<question>${escape(req.question)}</question>`;
+<question>${escapeAngles(req.question)}</question>`;
 }

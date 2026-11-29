@@ -243,13 +243,13 @@ export function mountLanding(root: HTMLElement): void {
     opacity('#b-pit', p2);
     opacity('#b-slab', ss(2.0, 3.0, u));
     const rise = ss(3.0, 4.2, u);
-    cols.forEach((c) => c.setAttribute('y2', String(Number(c.getAttribute('y1')) - 105 * rise)));
+    cols.forEach((c) => { c.setAttribute('y2', String(Number(c.getAttribute('y1')) - 105 * rise)); });
     floors.forEach((f, i) => { const v = ss(3.4 + i * 0.28, 3.8 + i * 0.28, u); f.style.opacity = String(v); f.setAttribute('transform', `translate(0 ${(1 - v) * -14})`); });
     opacity('#b-cols', 1 - p4 * 0.9);
     opacity('#b-floors', 1 - p4);
     opacity('#b-env', p4);
     const lit = `rgb(${Math.round(mix(58, 242, p5))},${Math.round(mix(58, 199, p5))},${Math.round(mix(51, 121, p5))})`;
-    wins.forEach((w) => w.setAttribute('stroke', lit));
+    wins.forEach((w) => { w.setAttribute('stroke', lit); });
     trees.forEach((t, i) => { const v = ss(8.5 + i * 0.3, 9.3 + i * 0.3, u); t.g.setAttribute('transform', `translate(${t.x} ${t.y}) scale(${v})`); });
     const stage = u < 1.5 ? 1 : u < 3.0 ? 2 : u < 5.5 ? 3 : u < 7.0 ? 4 : u < 8.5 ? 5 : 6;
     if (stage !== lastStage) {

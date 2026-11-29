@@ -209,12 +209,12 @@ for (const [category, file, g, label, letter, appColour] of ICONS) {
 }
 
 // One foreman per discipline: the foreman glyph with the discipline as a badge.
-for (const [category, file, disc, label] of ICONS.filter(i => i[0] === 'disciplines')) {
+for (const [, file, disc, label] of ICONS.filter(i => i[0] === 'disciplines')) {
   const inner = glyph('foreman', { x: 7, y: 6 }) + disciplineBadge(disc);
   write('people', `foreman-${file}`, tile(`foreman-${file}`, PALETTE.people, inner), `Formann – ${label.slice(2)}`);
 }
 
-writeFileSync(join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+writeFileSync(join(OUT, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
 // Preview sheet styled as a Windows 11 window (follows the system light/dark theme).
 const SECTIONS = [
