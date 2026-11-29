@@ -29,3 +29,6 @@
 - [ ] 2026-11-29 [ci-til-main-og-opprydding](991-2026-11-29-19-44-04-ci-til-main-og-opprydding.md) — sende lista over 14 ferdig mergede grener til gruppa og avtale sletting
 - [ ] 2026-11-29 [ci-til-main-og-opprydding](991-2026-11-29-19-44-04-ci-til-main-og-opprydding.md) — repo-admin bør slå på «Automatically delete head branches», så PR-er bygd oppå andre grener automatisk får `main` som base
 - [ ] 2026-11-29 [ci-til-main-og-opprydding](991-2026-11-29-19-44-04-ci-til-main-og-opprydding.md) — gruppa må avgjøre om story 3-7 skal settes til `done` i sprintstatus (serverfunksjonen ble merget i PR #14)
+- [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — story 2.3: fjerne `?ramme`-bryteren og slå på advarselen ved forlat side når et spill starter
+- [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — handlere fra 2.3 og utover må sjekke `aria-disabled` på steg og «Beslutningslogg» (`onAction` kaller dem uansett)
+- [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — avklare linjehøyden 1.45 på `--type-number`, som ikke står i `DESIGN.md`
