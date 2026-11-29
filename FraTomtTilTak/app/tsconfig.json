@@ -15,7 +15,7 @@
   "include": ["src", "vite.config.ts"],
   // Parked until adapted (story 1.6). These v0.5 files are kept for reuse but still import
   // removed modules; the stories that adapt them take them off this list. Keep it in step
-  // with the `parked` list in vite.config.ts.
+  // with the `parked` list in vite.config.ts and the parked block in biome.jsonc.
   "exclude": [
     "src/ui/view3d.ts",
     "src/ui/gantt.ts",
