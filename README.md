@@ -34,6 +34,8 @@ npm run lint    # checks lint rules and formatting (Biome); fails on any error o
 npm run format  # rewrites files to the shared format
 ```
 
+> **Windows 11 with Smart App Control:** Windows may block `biome.exe` ("En programkontrollpolicy har blokkert denne filen" / "An Application Control policy has blocked this file"). Then `npm run lint` and `npm run format` do not run, and the 7 lint tests in `src/lint.test.ts` fail locally; all other tests and the app itself are unaffected. CI runs lint and tests on Linux for every pull request and push to `main`, so see the CI result on GitHub.
+
 The simulation engine will live in `FraTomtTilTak/app/src/engine/` (built from story 1.9) and has no UI code.
 
 ## Architecture at a glance
