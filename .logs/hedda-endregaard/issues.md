@@ -13,3 +13,4 @@
 - [ ] 2026-11-24 [refleksjonsinnspill](996-2026-11-24-11-27-39-refleksjonsinnspill.md) — lese de endelige svarene i `refleksjon-prd.md` og krysse av «Read and approved»
 - [ ] 2026-11-24 [refleksjonsinnspill](996-2026-11-24-11-27-39-refleksjonsinnspill.md) — gruppen avgjør om utkast 2 presiseres: R31–R34 dekker bare FR-32 til FR-35, og «point by point» stemmer ikke med `G115_Dilemmas.md`
 - [ ] 2026-11-29 [story-1-7-linter-og-formatter](994-2026-11-29-15-44-04-story-1-7-linter-og-formatter.md) — gruppen avgjør om editoroppsett for Biome (utvidelse, formater ved lagring) skal deles; `.vscode/` er git-ignorert
+- [ ] 2026-11-29 [story-1-7-linter-og-formatter](994-2026-11-29-15-44-04-story-1-7-linter-og-formatter.md) — opprette PR-en for `chore/1-7-linter-and-formatter` mot `main` og vente med merge til gruppen har sett gjennom
