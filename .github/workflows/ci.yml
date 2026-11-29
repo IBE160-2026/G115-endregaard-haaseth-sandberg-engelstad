@@ -1,0 +1,39 @@
+# Runs lint, tests and build for the app on every pull request and on pushes to main.
+# Vercel deploys main but runs no tests, so this check is where a red branch shows up (story 1.8).
+# GitHub reads workflows only from the root .github/, so the app's commands run in FraTomtTilTak/app.
+# The server function in FraTomtTilTak/app/api is in the same package: npm test covers it.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A newer push to the same pull request cancels the older run; runs on main always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  app:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: FraTomtTilTak/app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: FraTomtTilTak/app/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
