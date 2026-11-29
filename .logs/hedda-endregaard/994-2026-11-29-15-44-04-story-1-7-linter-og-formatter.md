@@ -22,8 +22,8 @@ Lage story 1.7 (linter og formatter) med bmad-build: ett felles lint- og formato
 - Sprintstatus: `1-7-linter-and-formatter: review`; spec `done`.
 - Omformateringen ligger alene i `773681b`: lint-fiksene ble lagt på de uformaterte filene, og `npm run format` ble kjørt på nytt.
 - Den lokale `epic-1-context.local-2026-11-23.md` er ikke med.
-- Branchen er pushet til `origin`. Pull request ble **ikke** opprettet av Claude: `gh` er ikke installert, og et forsøk via GitHub-API-et med git-innloggingen ble stoppet av sikkerhetsreglene. Claude skrev tittel og beskrivelse (på engelsk, for gruppen), og Hedda oppretter PR-en selv fra compare-siden. Ikke merget til `main`.
+- Branchen er pushet til `origin`. Pull request ble **ikke** opprettet av Claude: `gh` er ikke installert, og et forsøk via GitHub-API-et med git-innloggingen ble stoppet av sikkerhetsreglene. Claude skrev tittel og beskrivelse (på engelsk, for gruppen), og Hedda opprettet PR-en selv på GitHub: [PR #15](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/15) «Story 1.7: linter and formatter (Biome)». Ikke merget til `main`.
 
 ### Åpne punkter
-- Opprette PR-en for `chore/1-7-linter-and-formatter` mot `main` (tittel «Story 1.7: linter and formatter (Biome)»), og vente med merge til gruppen har sett gjennom.
+- Gruppen ser gjennom [PR #15](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/15) før merge til `main`. Merges den, settes story 1.7 til `done` i sprintstatus.
 - Gruppen avgjør om editoroppsett (Biome-utvidelse, formater ved lagring) skal deles; `.vscode/` er git-ignorert i dag.
