@@ -32,9 +32,11 @@ type BySystem<T> = Readonly<Record<System, T>>;
 
 const param = <T>(value: T, unit: string, source: string, flag: Flag): Param<T> => ({ value, unit, source, flag });
 
-/** Fixed inputs (rules §1.2) that the parameters build on. */
+/** Fixed inputs that the parameters and rules build on: workplaces (rules §1.2) and the reference plan (R14). */
 export const fixed = {
   workplaces: param(100, 'count', 'PRD Glossary', 'design'),
+  /** R14: the reference plan the targets are derived from. */
+  referenceConcept: param({ floors: 7, system: 'steel' as System }, 'concept', 'R14', 'design'),
 } as const;
 
 /** S1–S43, simulation rules §2.1. */
@@ -211,3 +213,25 @@ export const risks: readonly Risk[] = [
     flag: 'estimate',
   },
 ];
+
+/** The four responses to a known risk (R11), in the order R12 breaks ties. */
+export type Response = 'accept' | 'reduce' | 'transfer' | 'avoid';
+export const RESPONSES: readonly Response[] = ['accept', 'reduce', 'transfer', 'avoid'];
+
+/**
+ * R11's response table. These factors are rule constants, not S-values, so they live here beside the
+ * R10 table (AD-5). I is the full impact c + S14 × d. Percentages are whole percent.
+ */
+export const responses = {
+  /** Reduce: upfront 20 % of I; if it occurs, ⌊d ÷ 2⌋ weeks and 50 % of c. */
+  reduce: param(
+    { upfrontOfImpact: 20, costIfOccurs: 50, delayDivisor: 2 },
+    '% of I, % of c, ⌊d ÷ divisor⌋',
+    'R11 table',
+    'design',
+  ),
+  /** Transfer: upfront 125 % × p × c (a premium with a 25 % margin); d weeks, no cost. Not offered when c = 0. */
+  transfer: param({ premium: 125 }, '% of p × c', 'R11 table', 'design'),
+  /** Avoid: upfront 50 % of I; the risk cannot occur. */
+  avoid: param({ upfrontOfImpact: 50 }, '% of I', 'R11 table', 'design'),
+} as const;

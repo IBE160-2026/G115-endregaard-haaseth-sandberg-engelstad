@@ -29,12 +29,30 @@ import {
 } from './concept';
 import type { Part } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
+import { exposure, knownRisks, responseOutcomes, suggestedReserve, suggestedResponses } from './risks';
+import { type Band, bandLimits, costBand, suggestedPlan, targets, weekBand } from './targets';
 
 const steel = (floors: number): Concept => ({ floors, system: 'steel' });
 const durations = (floors: number) => {
   const d = referenceDurations(steel(floors));
   return [d.frame, constructionWeeks(d), totalWeeks(d)];
 };
+
+/** The shown expected totals of the four responses to one risk of 7 floors steel (R11). */
+const totals = (id: string) => {
+  const cr = knownRisks(steel(7)).find(r => r.risk.id === id);
+  return cr ? responseOutcomes(cr).map(o => (o.offered ? o.expected : 'not offered')) : [];
+};
+
+/** The document's band names, so R29 answers read as the document writes them. */
+/** The targets examples (d), (g) and (j) state: 171 MNOK and week 67 (R14 checks that targets() gives them). */
+const exampleTargets = { week: 67, cost: 171_000_000 };
+const bandName: Record<Band, string> = { on: 'På mål', slightly: 'Litt over', clearly: 'Klart over' };
+/** R29: [week band, cost band] of a result against the derived targets. */
+const bands = (week: number, cost: string) => [
+  bandName[weekBand(week, exampleTargets)],
+  bandName[costBand(mnok(cost), exampleTargets)],
+];
 
 /** A document amount in MNOK (up to 4 decimals, as written) in whole NOK, parsed exactly. */
 function mnok(text: string): number {
@@ -135,32 +153,71 @@ const examples: Example[] = [
         rule: 'R11',
         what: 'expected totals E4 accept 1.020, reduce 1.190, transfer 1.095, avoid 1.700',
         value: [mnok('1.020'), mnok('1.190'), mnok('1.095'), mnok('1.700')],
+        actual: () => totals('E4'),
       },
       {
         rule: 'R11',
         what: 'expected totals E5 accept 1.280, reduce 1.280, transfer 1.480, avoid 1.600',
         value: [mnok('1.280'), mnok('1.280'), mnok('1.480'), mnok('1.600')],
+        actual: () => totals('E5'),
       },
       {
         rule: 'R11',
         what: 'expected totals E2 accept 0.175, reduce 0.135, transfer 0.193, avoid 0.250',
         value: [mnok('0.175'), mnok('0.135'), mnok('0.193'), mnok('0.250')],
+        actual: () => totals('E2'),
       },
       {
         rule: 'R11',
         what: 'expected totals E3 accept 0.300, reduce 0.390, transfer not offered, avoid 0.600',
         value: [mnok('0.300'), mnok('0.390'), 'not offered', mnok('0.600')],
+        actual: () => totals('E3'),
       },
       {
         rule: 'R12',
         what: 'suggested responses E4 accept, E5 reduce (tie broken on delay), E2 reduce, E3 accept',
         value: ['accept', 'reduce', 'reduce', 'accept'],
+        actual: () => {
+          const s = suggestedResponses(steel(7));
+          return [s.E4, s.E5, s.E2, s.E3];
+        },
       },
-      { rule: 'R12', what: 'upfront cost 0.740', value: mnok('0.740') },
-      { rule: 'R12', what: 'expected delay 4.2 weeks, expected cost 0.735', value: [tenths(4.2), mnok('0.735')] },
-      { rule: 'R12', what: 'reserve 9 weeks and 3.435', value: [wk(9), mnok('3.435')] },
-      { rule: 'R14', what: 'plan week 67, plan cost 170.229', value: [wk(67), mnok('170.229')] },
-      { rule: 'R14', what: 'target week 67, target cost 171 (rounded up)', value: [wk(67), mnok('171')] },
+      {
+        rule: 'R12',
+        what: 'upfront cost 0.740',
+        value: mnok('0.740'),
+        actual: () => exposure(steel(7), suggestedResponses(steel(7))).upfront,
+      },
+      {
+        rule: 'R12',
+        what: 'expected delay 4.2 weeks, expected cost 0.735',
+        value: [tenths(4.2), mnok('0.735')],
+        actual: () => {
+          const e = exposure(steel(7), suggestedResponses(steel(7)));
+          return [e.expectedDelayTenths, e.expectedCost];
+        },
+      },
+      {
+        rule: 'R12',
+        what: 'reserve 9 weeks and 3.435',
+        value: [wk(9), mnok('3.435')],
+        actual: () => {
+          const r = suggestedReserve(steel(7), suggestedResponses(steel(7)));
+          return [r.weeks, r.cost];
+        },
+      },
+      {
+        rule: 'R14',
+        what: 'plan week 67, plan cost 170.229',
+        value: [wk(67), mnok('170.229')],
+        actual: () => [suggestedPlan(steel(7)).week, suggestedPlan(steel(7)).cost],
+      },
+      {
+        rule: 'R14',
+        what: 'target week 67, target cost 171 (rounded up)',
+        value: [wk(67), mnok('171')],
+        actual: () => [targets().week, targets().cost],
+      },
     ],
   },
   {
@@ -290,8 +347,18 @@ const examples: Example[] = [
         value: [mnok('-7.646'), mnok('4.800'), mnok('5.646'), mnok('0.554'), mnok('3.354')],
       },
       { rule: 'R13', what: 'reserve: all 3.000 used, the reserve ran out', value: [mnok('3.000'), true] },
-      { rule: 'R29', what: 'student: slightly over on week and cost', value: ['Litt over', 'Litt over'] },
-      { rule: 'R29', what: 'AI path: on target for the week, slightly over on cost', value: ['På mål', 'Litt over'] },
+      {
+        rule: 'R29',
+        what: 'student: slightly over on week and cost',
+        value: ['Litt over', 'Litt over'],
+        actual: () => bands(69, '174.354'),
+      },
+      {
+        rule: 'R29',
+        what: 'AI path: on target for the week, slightly over on cost',
+        value: ['På mål', 'Litt over'],
+        actual: () => bands(67, '173.800'),
+      },
       {
         rule: 'R27',
         what: 'stage 2: 3 recommendations, 0 followed, 3 right',
@@ -370,7 +437,12 @@ const examples: Example[] = [
         what: 'bridge −7.646, +4.800, +4.746, +0.554, sum +2.454',
         value: [mnok('-7.646'), mnok('4.800'), mnok('4.746'), mnok('0.554'), mnok('2.454')],
       },
-      { rule: 'R29', what: 'both slightly over (limits 179.550 and week 71)', value: ['Litt over', 'Litt over'] },
+      {
+        rule: 'R29',
+        what: 'both slightly over (limits 179.550 and week 71)',
+        value: ['Litt over', 'Litt over'],
+        actual: () => bands(70, '173.454'),
+      },
     ],
   },
   {
@@ -440,11 +512,36 @@ const examples: Example[] = [
     rules: ['R29'],
     inputs: { target: { cost: mnok('171'), week: wk(67) } },
     answers: [
-      { rule: 'R29', what: 'limits 179.550 and week 71', value: [mnok('179.550'), wk(71)] },
-      { rule: 'R29', what: '171.000 and week 67: På mål', value: ['På mål', 'På mål'] },
-      { rule: 'R29', what: '174.354 and week 69: Litt over', value: ['Litt over', 'Litt over'] },
-      { rule: 'R29', what: '179.550 and week 71: Litt over', value: ['Litt over', 'Litt over'] },
-      { rule: 'R29', what: '179.551 and week 72: Klart over', value: ['Klart over', 'Klart over'] },
+      {
+        rule: 'R29',
+        what: 'limits 179.550 and week 71',
+        value: [mnok('179.550'), wk(71)],
+        actual: () => [bandLimits(targets()).cost, bandLimits(targets()).week],
+      },
+      {
+        rule: 'R29',
+        what: '171.000 and week 67: På mål',
+        value: ['På mål', 'På mål'],
+        actual: () => bands(67, '171.000'),
+      },
+      {
+        rule: 'R29',
+        what: '174.354 and week 69: Litt over',
+        value: ['Litt over', 'Litt over'],
+        actual: () => bands(69, '174.354'),
+      },
+      {
+        rule: 'R29',
+        what: '179.550 and week 71: Litt over',
+        value: ['Litt over', 'Litt over'],
+        actual: () => bands(71, '179.550'),
+      },
+      {
+        rule: 'R29',
+        what: '179.551 and week 72: Klart over',
+        value: ['Klart over', 'Klart over'],
+        actual: () => bands(72, '179.551'),
+      },
     ],
   },
   {
@@ -579,9 +676,9 @@ function checkRule(rule: string): void {
 }
 
 /** Rules with worked-example answers built so far (story 1.12: R2–R9; R1 has none, it is tested in concept.test.ts). */
-const built = ['R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9'];
+const built = ['R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R11', 'R12', 'R14', 'R29'];
 
-describe('R2–R9 worked examples (a), (b), (c): the building-block model', () => {
+describe('R2–R14 and R29 worked examples: the building-block model, risks, targets and bands', () => {
   it('every answer of a built rule is computed, not left as a todo', () => {
     for (const e of examples) {
       for (const a of e.answers) {
@@ -598,6 +695,11 @@ describe('R2–R9 worked examples (a), (b), (c): the building-block model', () =
   it('R7 examples (a), (b): site overhead 13.800 and 12.900', () => checkRule('R7'));
   it('R8 examples (a), (b), (c): base 166.054 and 216.254, plan 163.354 and 166.354, week 53', () => checkRule('R8'));
   it('R9 example (c): only the groundworks estimate warns', () => checkRule('R9'));
+  it('R11 example (a): the expected totals of every response to E4, E5, E2 and E3', () => checkRule('R11'));
+  it('R12 example (a): suggested responses, upfront 0.740, expected delay 4.2 and cost 0.735, reserve 9 weeks and 3.435', () =>
+    checkRule('R12'));
+  it('R14 example (a): plan week 67 and cost 170.229, targets week 67 and 171 MNOK', () => checkRule('R14'));
+  it('R29 examples (d), (g), (j): limits 179.550 and week 71, and every band', () => checkRule('R29'));
 });
 
 const exampleI = examples.find(e => e.id === 'i');

@@ -26,7 +26,8 @@ export interface Breach {
   readonly max: number;
 }
 
-function checkConcept({ floors, system }: Concept): void {
+/** Throws on a concept no rule can price: floors not a whole number ≥ 1, or an unknown system. */
+export function checkConcept({ floors, system }: Concept): void {
   if (!Number.isSafeInteger(floors) || floors < 1) throw new Error(`Floors must be a whole number ≥ 1, got ${floors}`);
   // Own keys only: `in` would also accept inherited names such as 'toString'.
   if (!Object.hasOwn(params.S13.value, system)) throw new Error(`Unknown structural system: ${system}`);
