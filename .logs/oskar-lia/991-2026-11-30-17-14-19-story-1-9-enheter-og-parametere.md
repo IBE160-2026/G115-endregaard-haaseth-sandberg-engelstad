@@ -105,3 +105,27 @@ Oskar ba om å ta 1.12, og deretter 1.13 også, i stedet for at Hedda tok den. H
 - Flett i rekkefølgen #25 → #26 → #27 (bytt base til `main` underveis). Da er Epic 1 ferdig.
 - Story 2.4: Oskar svarer på de fem spørsmålene og om specen skal deles. Specen ligger i `scratchpad/wt-2-4/FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`.
 - Si fra til Hedda at 1.13 er tatt.
+
+## 2026-11-30 kl. 19:58 — Oskar Lia
+
+### Oppgave
+Story 2.4 (3D-kortet). Oskar valgte maks realisme uten for mye arbeid, altså alternativ B: fotoskannede CC0-materialer og en HDRI-himmel. Han ville se en skisse først, og ba så om commit og push.
+
+### Plan
+- Avklare valgene: realisme B, ytelse 2a, bare motordelen av testbranchen (3a, min vurdering etter Oskars ønske), felles moduler (4b), tom tomt (5a) og deling av specen.
+- Rask prototype med ekte materialer, rendret i Edge uten vindu. Skissen ligger på skrivebordet: `3d-kort-skisse.png`.
+- Bygge i worktreen `scratchpad/wt-2-4` på `feat/2-4-3d-card` fra `main`. Review med tre subagenter.
+
+### Resultat
+- **PR #30**, med `785a9ea` (story 2.4) og `1fd2bdd` (rettelser fra review).
+- **Innhold:**
+  - `ui/scene/{sceneState,materials,sky,building,card,view3d}.ts` og `content/scene.ts`.
+  - 9 materialer fra ambientCG og en HDRI fra Poly Haven, 5,1 MB, alle CC0 og listet i `SOURCES.md`.
+  - DESIGN.md (3D-paletten) og `docs/manual-test-plan.md`.
+- **Sjekket i den bygde appen med `?ramme`:** tom tomt med himmel, materialer og grenselinje. `three` ligger i en egen fil som lastes ved behov.
+- **Review:** 22 funn. 15 rettet, 2 utsatt og 5 avvist. 241 tester, lint og build er grønne.
+
+### Åpne punkter
+- PR #30 må godkjennes og flettes. Den er uavhengig av #25–#27.
+- Story 2.5 kobler konseptvalget til 3D-kortet. Da vises bygget, og `building.test.ts` skal skrives.
+- Egen story for å rydde opp i og hente fram igjen `world`, `props` og `cast`, også erstatning for `visuals` (står i `deferred-work.md`).

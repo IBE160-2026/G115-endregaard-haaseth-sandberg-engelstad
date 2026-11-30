@@ -49,5 +49,7 @@
 - [ ] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — sjekk ut på nytt med LF etter PR #23: `git rm -r --cached -q .` og `git reset --hard` (alt committet først); til da feiler 2 lint-tester lokalt
 - [x] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — neste i Epic 1: story 1.12 (byggeklossmodellen) og 1.13 (risiko, reserve, mål og bånd) (løst 2026-11-30: PR #26 og #27)
 - [ ] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — flett #25 (1.11) → #26 (1.12) → #27 (1.13), bytt base til main underveis; da er Epic 1 ferdig
-- [ ] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — story 2.4 (3D-kortet): svar på de fem spørsmålene i specen og om den skal deles
+- [x] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — story 2.4 (3D-kortet): svar på de fem spørsmålene i specen og om den skal deles (løst 2026-11-30: valgene tatt, PR #30)
 - [ ] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — si fra til Hedda at 1.13 er tatt (PR #27), så hun kan ta noe i Epic 2–3
+- [ ] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — PR #30 (story 2.4, 3D-kortet) godkjennes og flettes
+- [ ] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — egen story: rydde opp i og hente fram igjen `world`, `props` og `cast` (og erstatte `visuals`), før 2.3 og 4.10
