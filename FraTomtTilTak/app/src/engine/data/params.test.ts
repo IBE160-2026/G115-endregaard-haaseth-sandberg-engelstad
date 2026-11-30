@@ -52,15 +52,15 @@ describe('AD-5 params.ts holds every S-value from the rules', () => {
 });
 
 describe('AD-5 values the rules compute from others match their formulas', () => {
-  it('R1 S2 = S1 × workplaces = 2,300 m²', () => {
+  it('S2 = S1 × workplaces = 2,300 m² (the area in R1)', () => {
     expect(params.S2.value).toBe(params.S1.value * fixed.workplaces.value);
   });
 
-  it('R3 S7 = S5 × S6 = 140,000 NOK per m² plot', () => {
+  it('S7 = S5 × S6 = 140,000 NOK per m² plot (the price in R3)', () => {
     expect(params.S7.value).toBe(roundDiv(params.S5.value * params.S6.value, 100));
   });
 
-  it('R5 S12 = (S11 × S2 − S14 × 44 weeks) ÷ S2 ≈ 29,260, rounded to whole thousands = 29,000', () => {
+  it('S12 = (S11 × S2 − S14 × 44 weeks) ÷ S2 ≈ 29,260, rounded to whole thousands = 29,000 (as R5 derives it)', () => {
     // R5's derivation takes the site overhead out over 44 construction weeks; that figure is only
     // part of the explanation, not a parameter, so it lives here and not in params.ts.
     const r5ConstructionWeeks = 44;
@@ -79,12 +79,12 @@ describe('R10 the risk table', () => {
   /** "1.000" MNOK → 1,000,000 NOK, exact (the rules give money to 3 decimals). */
   const nok = (mnok: string) => Number(mnok.replace('.', '')) * 1_000;
 
-  it('holds the six known risks E4, E5, E2, E9, E3, E10, in the rules order', () => {
+  it('R10 holds the six known risks E4, E5, E2, E9, E3, E10, in the rules order', () => {
     expect(table.map(cells => cells[1])).toEqual(['E4', 'E5', 'E2', 'E9', 'E3', 'E10']);
     expect(risks.map(r => r.id)).toEqual(table.map(cells => cells[1]));
   });
 
-  it('every figure equals the R10 row in the rules', () => {
+  it('R10 every figure equals the row in the rules', () => {
     for (const [, id, , appliesTo, p, part, delay, cost, alternative] of table) {
       const risk = risks.find(r => r.id === id);
       expect(risk, id).toBeDefined();
@@ -116,7 +116,7 @@ describe('R10 the risk table', () => {
     }
   });
 
-  it('every concept gets exactly one system risk', () => {
+  it('R10 every concept gets exactly one system risk', () => {
     for (const system of ['cast', 'precast', 'steel', 'clt'] as const) {
       const own = risks.filter(r => r.appliesTo !== 'all' && r.appliesTo.includes(system));
       expect(own, system).toHaveLength(1);

@@ -2,6 +2,11 @@
 
 Major iterations of the *Regjeringskvartalet Light* project management simulator. Each entry has a summary of at most four lines.
 
+## Worked examples as tests, story 1.11 – 2026-11-30
+
+`engine/worked-examples.test.ts` holds all eleven examples of rules §4 as fixtures, money as the document's MNOK strings. The R15 draws of example (i) run against `drawAll(115)`; all 102 answers are `it.todo`, titled by rule id, and every MNOK amount is checked against its example's text.
+`engine/rule-coverage.test.ts` reads the 34 rules and fails for any without an executed test (`it`/`test`, not todo, skip or describe) that is not on `pending` (32 today), or for a pending rule that now has one. Stories 1.9 and 1.10 are done.
+
 ## Seeded table and purity checks, story 1.10 – 2026-11-30
 
 `engine/draws.ts` holds the v0.5 mulberry32 and `drawAll(seed)`: all 17 R15 slots drawn once into a frozen table, read by named groups. Seed 115 gives example (i) to 4 decimals.

@@ -16,7 +16,8 @@ describe('§0 roundDiv: half away from zero', () => {
 });
 
 describe('§0 floorDiv: rounds down', () => {
-  it('R11 a halved delay of 5 weeks is 2 weeks (25 tenths ÷ 10)', () => expect(floorDiv(25, 10)).toBe(2));
+  it('floorDiv for a halved delay: 5 weeks gives 2 weeks (25 tenths ÷ 10, as R11 rounds)', () =>
+    expect(floorDiv(25, 10)).toBe(2));
   it('§0 floor of an exact quotient', () => expect(floorDiv(40, 10)).toBe(4));
   it('§0 floor goes toward −∞', () => expect(floorDiv(-25, 10)).toBe(-3));
 });
