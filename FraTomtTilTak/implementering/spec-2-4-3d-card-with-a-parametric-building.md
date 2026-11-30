@@ -2,7 +2,7 @@
 title: 'Story 2.4: 3D card with a parametric building'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-review'
+status: 'done'
 baseline_commit: '2fda0a9031164c5e26c14ed4beb41b7ec0d76e39'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -89,6 +89,30 @@ context:
 
 ## Review Triage Log
 
+| # | Layer | Finding | Verdict | Route | Evidence |
+|---|---|---|---|---|---|
+| 1 | blind | Textures and HDRI untracked, so a clean checkout would 404 | false | reject | They were added before the commit: `785a9ea` holds the 30 JPGs and `sky_1k.hdr` |
+| 2 | blind, edge | A missing texture or sky never reached the card's fallback | medium | patch | `createView3d` is async and resolves only after `mats.preloadAll()` and the sky load; any failure removes the canvas and rejects, so the card shows the drawing |
+| 3 | edge | Setup failing after the canvas is appended left an orphan context | medium | patch | `fail()` disposes and removes it, then rethrows |
+| 4 | edge | `v.update` throwing left a live view behind the fallback | low | patch | Caught in the card: the view is disposed and the drawing shows; tested |
+| 5 | blind, edge | The card had no teardown, so the view leaked | medium | patch | `mountViewCard` returns `dispose`; a view resolving after dispose is freed at once; tested |
+| 6 | blind, edge | Paused time counted in the quality sample | medium | patch | The sample counts only running time and restarts after a pause; a separate `sampled` flag |
+| 7 | edge, blind | Sky, AO targets and shadow map not freed; a late sky landed in a dead scene | low | patch | All disposed in `dispose`; the view no longer exists before the sky resolves |
+| 8 | blind | The visibility observer overrode a caller's `setActive(false)` | low | patch | `wanted && visible` decides; the caller's choice wins |
+| 9 | blind, edge | `canUseWebGL` left a live probe context | low | patch | `WEBGL_lose_context` releases it |
+| 10 | verification-gap | Nothing checked that the frame mounts the card and passes the factory | medium | patch | Two `app.test.ts` cases (drawing without factory; factory gets the host with stubbed WebGL) |
+| 11 | verification-gap | Nothing kept `three` out of the entry chunk | medium | patch | Import-graph test from `main.ts`; a static import of `scene/view3d` in `app.ts` turned it red |
+| 12 | verification-gap | Updates after load never checked on the live view | medium | patch | Asserted `view.update` gets the later state |
+| 13 | verification-gap | Text visibility after a load failure unchecked | low | patch | Asserted |
+| 14 | blind, verification-gap | "2 000" not pinned (`.` regex) | low | patch | Exact string with the no-break space |
+| 15 | blind, verification-gap | UV maths and 3D status rules untested | low | patch / defer | `materials.test.ts` checks the UVs; `building.test.ts` deferred to 2.5 (needs a DOM loader) |
+| 16 | verification-gap, edge | Deleting `visuals.ts` enlarges the parked clean-up | low | defer | Logged in `deferred-work.md` with how to restore from tag `v0.5` |
+| 17 | verification-gap | `optimizeDeps` listed v0.5 modules | low | patch | Now RoomEnvironment, HDRLoader, EffectComposer, RenderPass, GTAOPass, OutputPass |
+| 18 | blind | Stale `WINDOWS` comment; Norwegian word in SOURCES.md | low | patch | Fixed |
+| 19 | edge | Non-integer height would print float noise | low | reject | S4 and S9 are whole metres, checked by `params.test.ts` |
+| 20 | edge | Material cache keyed by folder only | low | reject | Every tile has its own folder and metal flag |
+| 21 | blind | Status colours duplicated from CSS tokens | low | reject | WebGL cannot read CSS variables; the values match DESIGN.md and the comment names the tokens |
+| 22 | blind | Spec Code Map and sizes worded differently from the code | low | reject | Fix is a spec edit; Implementation Notes hold the facts |
 ## Verification
 
 **Commands:** (in `FraTomtTilTak/app`) `npm test`, `npm run build` (three and textures in lazy chunks/files), `npm run lint`.

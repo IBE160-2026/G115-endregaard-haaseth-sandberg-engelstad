@@ -16,55 +16,79 @@ import { createSun, loadSky } from './sky';
 
 /**
  * The automatic quality drop from v0.5 (story 2.4, decision 2): start high, sample the frame rate
- * from 3 s for 4 s, and below 32 fps go low: pixel ratio 1, no ambient occlusion, smaller shadows.
- * `?kvalitet=lav` starts low.
+ * from 3 s of visible time for 4 s, and below 32 fps go low: pixel ratio 1, no ambient occlusion,
+ * smaller shadows. `?kvalitet=lav` starts low.
  */
 const QUALITY = { sampleAfterMs: 3_000, sampleForMs: 4_000, minFps: 32, highShadow: 4_096, lowShadow: 1_024 };
 /** The slow drift of the camera around the site, radians per second (none under reduced motion). */
 const DRIFT = 0.02;
 
-export function createView3d(host: HTMLElement): View3d {
+/**
+ * Makes the view in `host`. It resolves only when every texture and the sky have loaded, and rejects
+ * (after removing its canvas) if any of them, or WebGL itself, fails, so the card can show its drawing.
+ */
+export async function createView3d(host: HTMLElement): Promise<View3d> {
   const startLow = new URLSearchParams(globalThis.location?.search ?? '').get('kvalitet') === 'lav';
   const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(startLow ? 1 : Math.min(globalThis.devicePixelRatio ?? 1, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.9;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   host.append(renderer.domElement);
-
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xdfe8f0);
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 2_000);
   const mats = new Materials(renderer.capabilities.getMaxAnisotropy());
-  const [siteW] = siteSize();
-  const sun = createSun(siteW * 1.6, startLow ? QUALITY.lowShadow : QUALITY.highShadow);
-  const surroundings = createSurroundings(mats);
-  scene.add(surroundings, sun);
-  // Without the HDRI (it failed to load), a soft sky light keeps the scene readable.
-  loadSky(scene).catch(() => scene.add(new THREE.HemisphereLight(0xdfe8f0, 0x6f7a5a, 1.2)));
+  let sky: THREE.Texture | null = null;
 
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  const ao = new GTAOPass(scene, camera, 1, 1);
-  ao.blendIntensity = 0.8;
-  ao.enabled = !startLow;
-  composer.addPass(ao);
-  composer.addPass(new OutputPass());
+  const fail = (error: unknown): never => {
+    mats.dispose();
+    sky?.dispose();
+    (scene.environment as THREE.Texture | null)?.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+    throw error;
+  };
+
+  let composer: EffectComposer;
+  let ao: GTAOPass;
+  let sun: THREE.DirectionalLight;
+  let surroundings: THREE.Group;
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 2_000);
+  try {
+    renderer.setPixelRatio(startLow ? 1 : Math.min(globalThis.devicePixelRatio ?? 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.9;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const [siteW] = siteSize();
+    sun = createSun(siteW * 1.6, startLow ? QUALITY.lowShadow : QUALITY.highShadow);
+    surroundings = createSurroundings(mats);
+    scene.add(surroundings, sun);
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    ao = new GTAOPass(scene, camera, 1, 1);
+    ao.blendIntensity = 0.8;
+    ao.enabled = !startLow;
+    composer.addPass(ao);
+    composer.addPass(new OutputPass());
+    [sky] = await Promise.all([loadSky(scene), mats.preloadAll()]);
+  } catch (error) {
+    return fail(error);
+  }
 
   let current: THREE.Group | null = null;
   let target = new THREE.Vector3();
   let distance = 80;
   let angle = 0.65;
-  let active = true;
+  /** What the caller asked for (setActive), and whether the card is on screen. */
+  let wanted = true;
+  let visible = true;
+  let running = false;
   let last = 0;
   let low = startLow;
+  /** The quality sample: done once; counts only time while running. */
+  let sampled = startLow;
+  let runningSince = 0;
   let sampleStart = 0;
   let sampleFrames = 0;
-  const startedAt = performance.now();
 
   function resize(): void {
     const w = Math.max(1, host.clientWidth);
@@ -97,39 +121,46 @@ export function createView3d(host: HTMLElement): View3d {
   function tick(now: number): void {
     const dt = last ? Math.min((now - last) / 1_000, 0.1) : 0;
     last = now;
+    if (!runningSince) runningSince = now;
     if (!reducedMotion) {
       angle += DRIFT * dt;
       placeCamera();
     }
     composer.render();
-    // Quality sample: count frames in the window after the scene has settled.
-    const since = now - startedAt;
-    if (!low && since > QUALITY.sampleAfterMs) {
+    // Quality sample over visible time only: a pause restarts it (see run).
+    if (!sampled && now - runningSince > QUALITY.sampleAfterMs) {
       if (!sampleStart) sampleStart = now;
       sampleFrames++;
       if (now - sampleStart > QUALITY.sampleForMs) {
-        if ((sampleFrames * 1_000) / (now - sampleStart) < QUALITY.minFps) goLow();
-        else low = true; // fast enough: stop sampling
+        sampled = true;
+        if (!low && (sampleFrames * 1_000) / (now - sampleStart) < QUALITY.minFps) goLow();
       }
     }
   }
 
-  function setActive(on: boolean): void {
-    active = on;
+  /** Runs the loop when the caller wants it and the card is visible; a pause restarts the sample. */
+  function run(): void {
+    const on = wanted && visible;
+    if (on === running) return;
+    running = on;
     last = 0;
+    runningSince = 0;
+    sampleStart = 0;
+    sampleFrames = 0;
     renderer.setAnimationLoop(on ? tick : null);
   }
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(host);
-  // Pause when the card is off screen (idea from test/ekte-3d-i-spillet's landing3d.ts).
+  // Pause when the card is off screen (idea from test/ekte-3d-i-spillet's landing3d.ts); a caller's
+  // setActive(false) still wins when the card comes back into view.
   const visibility = new IntersectionObserver(entries => {
-    const visible = entries.some(e => e.isIntersecting);
-    if (visible !== active) setActive(visible);
+    visible = entries.some(e => e.isIntersecting);
+    run();
   });
   visibility.observe(host);
   resize();
-  setActive(true);
+  run();
 
   return {
     update(state: SceneState): void {
@@ -144,16 +175,24 @@ export function createView3d(host: HTMLElement): View3d {
       target = new THREE.Vector3(0, height * 0.42, 0);
       distance = span * 1.45 + 24;
       placeCamera();
-      if (!active) composer.render();
+      if (!running) composer.render();
     },
-    setActive,
+    setActive(on: boolean): void {
+      wanted = on;
+      run();
+    },
     dispose(): void {
-      setActive(false);
+      wanted = false;
+      run();
       resizeObserver.disconnect();
       visibility.disconnect();
       if (current) disposeScene(current, mats);
       disposeScene(surroundings, mats);
       mats.dispose();
+      sky?.dispose();
+      sun.shadow.map?.dispose();
+      sun.dispose();
+      ao.dispose();
       composer.dispose();
       renderer.dispose();
       renderer.domElement.remove();

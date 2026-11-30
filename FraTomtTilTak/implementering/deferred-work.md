@@ -48,3 +48,9 @@
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: Clean up and un-park the v0.5 scene files `src/ui/scene/world.ts`, `props.ts` and `cast.ts` (remove imports from removed v0.5 modules) as their own story, before 2.3 (meeting people) and 4.10 (site props) need them.
   evidence: Split from story 2.4 on 2026-11-30 (Oskar chose to split; the spec was about 2,800 tokens against the 1,600 limit). 2.4 builds its own plot and ground and imports none of them.
+- source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
+  summary: The un-park story for `world.ts` and `props.ts` must also replace `./visuals`, which story 2.4 deleted: they import `PIT`, `SPOTS`, `FLOOR_H`, `FLOORS`, `TOWER` and the v0.5 `SceneState` from it.
+  evidence: Review of story 2.4. The constants can be restored from git tag `v0.5` (`ByggAPP/src/ui/scene/visuals.ts`), but the v0.5 `SceneState` has a different shape from `ui/scene/sceneState.ts`; map to the new one rather than bring the old one back.
+- source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
+  summary: Add `src/ui/scene/building.test.ts` for the 3D rules once story 2.5 feeds a concept: the red tint of height floorsOverLimit × floor height, the limit line's colour (bad vs warning), and the window counts.
+  evidence: Review of story 2.4; today they are checked only by the manual test plan, because `buildScene` needs the texture loader (a DOM) for its materials.

@@ -42,14 +42,17 @@ describe('3D card (story 2.4)', () => {
 
   it('the host that holds the canvas survives an update', async () => {
     const el = region();
-    const factory: View3dFactory = host => {
+    const view = fakeView();
+    const factoryWithView: View3dFactory = host => {
       host.append(document.createElement('canvas'));
-      return Promise.resolve(fakeView());
+      return Promise.resolve(view);
     };
-    const card = mountViewCard(el, steel7, factory, true);
+    const card = mountViewCard(el, steel7, factoryWithView, true);
     await flush();
     const host = el.querySelector('[data-region="view3d-host"]');
     card.update(cast8);
+    // A later state reaches the live 3D view, not only the text.
+    expect(view.update).toHaveBeenLastCalledWith(cast8);
     expect(el.querySelector('[data-region="view3d-host"]')).toBe(host);
     expect(host?.querySelector('canvas')).not.toBeNull();
   });
@@ -70,6 +73,8 @@ describe('3D card (story 2.4)', () => {
     await flush();
     expect(el.querySelector('.view-stage')?.getAttribute('data-mode')).toBe('fallback');
     expect(el.querySelector('.view-fallback')).not.toBeNull();
+    // The text becomes visible with the drawing, so the status is not left to the picture.
+    expect(el.querySelector('.view-text')?.classList.contains('visually-hidden')).toBe(false);
   });
 
   it('over the limit: the badge and the text say so, not only the colour', () => {
@@ -84,6 +89,39 @@ describe('3D card (story 2.4)', () => {
     const el = region();
     mountViewCard(el, sceneState(null), undefined, false);
     expect(el.querySelector('.view-title')?.textContent).toBe('Tom tomt');
-    expect(el.querySelector('.view-text')?.textContent).toMatch(/^Tom tomt på 2.000 m²\. Høydegrense 28 m\.$/);
+    // Decision 5's text, with nb-NO's no-break space as the thousands separator.
+    expect(el.querySelector('.view-text')?.textContent).toBe('Tom tomt på 2 000 m². Høydegrense 28 m.');
+  });
+});
+
+describe('3D card teardown and failures (story 2.4)', () => {
+  it('dispose frees the view; a view that arrives after dispose is freed at once', async () => {
+    const el = region();
+    const first = fakeView();
+    const card = mountViewCard(el, steel7, () => Promise.resolve(first), true);
+    await flush();
+    card.dispose();
+    expect(first.dispose).toHaveBeenCalled();
+
+    const late = fakeView();
+    let resolve!: (v: View3d) => void;
+    const card2 = mountViewCard(region(), steel7, () => new Promise(r => (resolve = r)), true);
+    card2.dispose();
+    resolve(late);
+    await flush();
+    expect(late.dispose).toHaveBeenCalled();
+    expect(late.update).not.toHaveBeenCalled();
+  });
+
+  it('a view whose first update throws is freed, and the drawing shows', async () => {
+    const el = region();
+    const broken = fakeView();
+    broken.update.mockImplementation(() => {
+      throw new Error('broken scene');
+    });
+    mountViewCard(el, steel7, () => Promise.resolve(broken), true);
+    await flush();
+    expect(broken.dispose).toHaveBeenCalled();
+    expect(el.querySelector('.view-stage')?.getAttribute('data-mode')).toBe('fallback');
   });
 });

@@ -2,7 +2,7 @@
 
 Every file here and in `../hdri/` is **CC0 1.0** (public domain): free to use, change and publish,
 no permission and no attribution required. The sources are listed anyway, so anyone can check them.
-The images were re-encoded from the 1K JPG downloads (fasader 1024 px, ground 512 px) to keep the
+The images were re-encoded from the 1K JPG downloads (facades 1024 px, ground 512 px) to keep the
 whole set small; nothing else was changed.
 
 | Folder               | Used for                         | Source                                                                                                              | Licence |

@@ -49,7 +49,7 @@ export function createSurroundings(mats: Materials): THREE.Group {
   return group;
 }
 
-/** Punched windows per system: width, height, bay (metres) and frame colour. */
+/** Punched windows per system: width, height and bay, in metres. Steel has none (curtain wall). */
 const WINDOWS: Partial<Record<System, { w: number; h: number; bay: number }>> = {
   cast: { w: 1.7, h: 2.3, bay: 3.0 },
   precast: { w: 1.7, h: 2.0, bay: 3.0 },

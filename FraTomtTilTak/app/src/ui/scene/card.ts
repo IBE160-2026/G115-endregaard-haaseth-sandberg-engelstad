@@ -91,9 +91,10 @@ export function mountViewCard(
   state: SceneState,
   factory: View3dFactory | undefined,
   hasWebGL: boolean,
-): { update(state: SceneState): void } {
+): { update(state: SceneState): void; dispose(): void } {
   let latest = state;
   let view: View3d | null = null;
+  let disposed = false;
   let mode: Mode = factory && hasWebGL ? 'loading' : 'fallback';
   region.innerHTML = viewCardHtml(latest, mode);
   const part = (name: string) => region.querySelector<HTMLElement>(`[data-part="${name}"]`);
@@ -119,12 +120,21 @@ export function mountViewCard(
   if (mode === 'loading' && factory && host) {
     factory(host)
       .then(v => {
+        // The card went away while loading: free the view at once.
+        if (disposed) return v.dispose();
+        try {
+          v.update(latest);
+        } catch {
+          v.dispose();
+          mode = 'fallback';
+          return render();
+        }
         view = v;
         mode = '3d';
-        v.update(latest);
         render();
       })
       .catch(() => {
+        if (disposed) return;
         mode = 'fallback';
         render();
       });
@@ -136,14 +146,25 @@ export function mountViewCard(
       render();
       view?.update(next);
     },
+    /** Frees the 3D view (render loop, observers, WebGL context); call it before the region goes. */
+    dispose(): void {
+      disposed = true;
+      view?.dispose();
+      view = null;
+    },
   };
 }
 
-/** True when the browser can make a WebGL context (checked once, before loading `three`). */
+/**
+ * True when the browser can make a WebGL context (checked once, before loading `three`). The probe
+ * context is released at once, so it does not count towards the browser's limit on live contexts.
+ */
 export function canUseWebGL(doc: Document = document): boolean {
   try {
     const c = doc.createElement('canvas');
-    return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
+    const gl = c.getContext('webgl2') ?? c.getContext('webgl');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }

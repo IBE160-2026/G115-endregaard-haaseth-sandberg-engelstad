@@ -38,16 +38,36 @@ export const SURFACE = {
 export class Materials {
   private readonly loader = new THREE.TextureLoader();
   private readonly cache = new Map<string, THREE.MeshStandardMaterial>();
+  private readonly loaded = new Map<string, THREE.Texture>();
   private readonly base = `${import.meta.env.BASE_URL}textures/`;
 
   constructor(private readonly anisotropy: number) {}
+
+  /** The maps a tile uses. */
+  private static maps(tile: Tile): string[] {
+    return ['color', 'normal', 'roughness', ...(tile.metal ? ['metalness'] : [])];
+  }
+
+  /**
+   * Loads every map of every material the card can show; rejects if one file is missing or broken,
+   * so the view can fail as a whole and the card shows its drawing instead (story 2.4).
+   */
+  async preloadAll(): Promise<void> {
+    const tiles = [...Object.values(FACADE), ...Object.values(SURFACE)];
+    const urls = [...new Set(tiles.flatMap(t => Materials.maps(t).map(m => `${this.base}${t.folder}/${m}.jpg`)))];
+    const textures = await Promise.all(urls.map(url => this.loader.loadAsync(url)));
+    urls.forEach((url, i) => {
+      this.loaded.set(url, textures[i]);
+    });
+  }
 
   /** The material of a tile; textures repeat across geometry whose UVs are in tiles (metricBox). */
   get(tile: Tile): THREE.MeshStandardMaterial {
     const cached = this.cache.get(tile.folder);
     if (cached) return cached;
     const map = (name: string, srgb = false) => {
-      const t = this.loader.load(`${this.base}${tile.folder}/${name}.jpg`);
+      const url = `${this.base}${tile.folder}/${name}.jpg`;
+      const t = this.loaded.get(url) ?? this.loader.load(url);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = this.anisotropy;
       if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -73,7 +93,9 @@ export class Materials {
       for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap]) t?.dispose();
       m.dispose();
     }
+    for (const t of this.loaded.values()) t.dispose();
     this.cache.clear();
+    this.loaded.clear();
   }
 }
 
