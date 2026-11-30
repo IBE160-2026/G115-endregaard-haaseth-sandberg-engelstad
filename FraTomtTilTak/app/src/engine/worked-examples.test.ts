@@ -1,6 +1,6 @@
 // AD-18 / FR-31: the worked examples in simulation-rules.md §4 as tests. Inputs, draws and answers
 // are copied from the document; money is written as the document's MNOK string so it can be
-// checked by hand. What the engine can already do runs now (example (i), R15); every other answer
+// checked by hand. What the engine can already do runs now (R1–R9 in story 1.12, R15); every other answer
 // is an `it.todo` titled by its rule id, enabled by the story that builds the rule. A failing
 // example is fixed in the code, or, if the rule changes, in the document first.
 // Numbers are the document's; a test checks every MNOK amount against its example's text. Choices
@@ -10,7 +10,31 @@
 import { describe, expect, it } from 'vitest';
 import rules from '../../../planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/simulation-rules.md?raw';
 import fixtureSource from './worked-examples.test.ts?raw';
+import {
+  baseCost,
+  buildingCost,
+  type Concept,
+  constructionWeeks,
+  estimateWarning,
+  footprint,
+  PARTS,
+  planCost,
+  planWeek,
+  plotArea,
+  plotCost,
+  referenceDurations,
+  siteOverhead,
+  totalWeeks,
+  zoningBreaches,
+} from './concept';
+import type { Part } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
+
+const steel = (floors: number): Concept => ({ floors, system: 'steel' });
+const durations = (floors: number) => {
+  const d = referenceDurations(steel(floors));
+  return [d.frame, constructionWeeks(d), totalWeeks(d)];
+};
 
 /** A document amount in MNOK (up to 4 decimals, as written) in whole NOK, parsed exactly. */
 function mnok(text: string): number {
@@ -20,22 +44,29 @@ function mnok(text: string): number {
   return m[1] === '-' && nok !== 0 ? -nok : nok;
 }
 
-/** Weeks as tenths of a week (rules §0): wk(8.4) = 84. At most one decimal. */
+/** Whole weeks, as rules output them (AD-3): wk(46) = 46. Throws on a fraction; use tenths() for those. */
 function wk(weeks: number): number {
-  if (!Number.isFinite(weeks)) throw new Error(`Not a number of weeks: ${weeks}`);
-  const tenths = Math.round(weeks * 10);
-  if (Math.abs(tenths - weeks * 10) > 1e-9) throw new Error(`More than one decimal in ${weeks} weeks`);
-  return tenths;
+  if (!Number.isSafeInteger(weeks)) throw new Error(`Not a whole number of weeks: ${weeks}`);
+  return weeks;
 }
 
-type Part = 'permit' | 'ground' | 'frame' | 'envelope' | 'interior' | 'handover';
+/** A fractional week inside a rule, as tenths (rules §0): tenths(4.2) = 42. At most one decimal. */
+function tenths(weeks: number): number {
+  if (!Number.isFinite(weeks)) throw new Error(`Not a number of weeks: ${weeks}`);
+  const t = Math.round(weeks * 10);
+  if (Math.abs(t - weeks * 10) > 1e-9) throw new Error(`More than one decimal in ${weeks} weeks`);
+  return t;
+}
+
 type Weeks = Record<Part, number>;
 
 /** One checkable answer: the rule that produces it, what it is, and the value in engine units. */
 interface Answer {
   rule: string;
   what: string;
-  value: number | string | boolean | readonly (number | string | boolean)[];
+  value: unknown;
+  /** What the engine computes for it, once the rule is built; without it the answer is a todo. */
+  actual?: () => unknown;
 }
 
 interface Example {
@@ -48,9 +79,9 @@ interface Example {
   answers: Answer[];
 }
 
-const reference: Weeks = { permit: 120, ground: 130, frame: 80, envelope: 100, interior: 100, handover: 50 };
-const actualC: Weeks = { permit: 120, ground: 160, frame: 90, envelope: 100, interior: 130, handover: 50 };
-const estimatesC: Weeks = { permit: 120, ground: 100, frame: 70, envelope: 80, interior: 80, handover: 40 };
+const reference: Weeks = { permit: 12, ground: 13, frame: 8, envelope: 10, interior: 10, handover: 5 };
+const actualC: Weeks = { permit: 12, ground: 16, frame: 9, envelope: 10, interior: 13, handover: 5 };
+const estimatesC: Weeks = { permit: 12, ground: 10, frame: 7, envelope: 8, interior: 8, handover: 4 };
 const planC = {
   concept: { floors: 7, system: 'steel' },
   estimates: estimatesC,
@@ -64,17 +95,42 @@ const examples: Example[] = [
     rules: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R10', 'R11', 'R12', 'R14'],
     inputs: { concept: { floors: 7, system: 'steel' } },
     answers: [
-      { rule: 'R4', what: 'height 28 m, allowed', value: 28 },
-      { rule: 'R2', what: 'footprint 329 m²', value: 329 },
-      { rule: 'R2', what: 'plot area 548 m²', value: 548 },
-      { rule: 'R3', what: 'plot cost 76.720', value: mnok('76.720') },
-      { rule: 'R5', what: 'work cost 68.034', value: mnok('68.034') },
-      { rule: 'R5', what: 'lift cost 4.200 (2 lifts)', value: mnok('4.200') },
-      { rule: 'R5', what: 'fire cost 3.300 (BKL 3, steel)', value: mnok('3.300') },
-      { rule: 'R5', what: 'building cost 75.534', value: mnok('75.534') },
-      { rule: 'R6', what: 'frame 8 weeks; construction 46, total 58', value: [wk(8), wk(46), wk(58)] },
-      { rule: 'R7', what: 'site overhead 13.800', value: mnok('13.800') },
-      { rule: 'R8', what: 'base cost 166.054', value: mnok('166.054') },
+      { rule: 'R4', what: 'height 28 m ≤ 28 m: no breach', value: [], actual: () => zoningBreaches(steel(7)) },
+      { rule: 'R2', what: 'footprint 329 m²', value: 329, actual: () => footprint(steel(7)) },
+      { rule: 'R2', what: 'plot area 548 m²', value: 548, actual: () => plotArea(steel(7)) },
+      { rule: 'R3', what: 'plot cost 76.720', value: mnok('76.720'), actual: () => plotCost(steel(7)) },
+      { rule: 'R5', what: 'work cost 68.034', value: mnok('68.034'), actual: () => buildingCost(steel(7)).work },
+      {
+        rule: 'R5',
+        what: 'lift cost 4.200 (2 lifts)',
+        value: mnok('4.200'),
+        actual: () => buildingCost(steel(7)).liftCost,
+      },
+      {
+        rule: 'R5',
+        what: 'fire cost 3.300 (BKL 3, steel)',
+        value: mnok('3.300'),
+        actual: () => buildingCost(steel(7)).fire,
+      },
+      {
+        rule: 'R5',
+        what: 'building cost 75.534',
+        value: mnok('75.534'),
+        actual: () => buildingCost(steel(7)).total,
+      },
+      {
+        rule: 'R6',
+        what: 'frame 8 weeks; construction 46, total 58',
+        value: [wk(8), wk(46), wk(58)],
+        actual: () => durations(7),
+      },
+      {
+        rule: 'R7',
+        what: 'site overhead 13.800',
+        value: mnok('13.800'),
+        actual: () => siteOverhead(constructionWeeks(referenceDurations(steel(7)))),
+      },
+      { rule: 'R8', what: 'base cost 166.054', value: mnok('166.054'), actual: () => baseCost(steel(7)) },
       {
         rule: 'R11',
         what: 'expected totals E4 accept 1.020, reduce 1.190, transfer 1.095, avoid 1.700',
@@ -101,7 +157,7 @@ const examples: Example[] = [
         value: ['accept', 'reduce', 'reduce', 'accept'],
       },
       { rule: 'R12', what: 'upfront cost 0.740', value: mnok('0.740') },
-      { rule: 'R12', what: 'expected delay 4.2 weeks, expected cost 0.735', value: [wk(4.2), mnok('0.735')] },
+      { rule: 'R12', what: 'expected delay 4.2 weeks, expected cost 0.735', value: [tenths(4.2), mnok('0.735')] },
       { rule: 'R12', what: 'reserve 9 weeks and 3.435', value: [wk(9), mnok('3.435')] },
       { rule: 'R14', what: 'plan week 67, plan cost 170.229', value: [wk(67), mnok('170.229')] },
       { rule: 'R14', what: 'target week 67, target cost 171 (rounded up)', value: [wk(67), mnok('171')] },
@@ -118,15 +174,48 @@ const examples: Example[] = [
       ],
     },
     answers: [
-      { rule: 'R2', what: '4 floors: plot area 958 m²', value: 958 },
-      { rule: 'R3', what: '4 floors: plot cost 134.120', value: mnok('134.120') },
-      { rule: 'R5', what: '4 floors: lifts 1.200, fire class 0', value: [mnok('1.200'), 0] },
-      { rule: 'R6', what: '4 floors: frame 5, construction 43, total 55', value: [wk(5), wk(43), wk(55)] },
-      { rule: 'R7', what: '4 floors: site overhead 12.900', value: mnok('12.900') },
-      { rule: 'R8', what: '4 floors: base cost 216.254', value: mnok('216.254') },
-      { rule: 'R8', what: '7 floors: base cost 166.054, total 58', value: [mnok('166.054'), wk(58)] },
-      { rule: 'R8', what: '4 floors cost 50.200 more and save 3 weeks', value: [mnok('50.200'), wk(3)] },
-      { rule: 'R4', what: '8 floors: 32 m > 28 m, not allowed (a warning, not an error)', value: false },
+      { rule: 'R2', what: '4 floors: plot area 958 m²', value: 958, actual: () => plotArea(steel(4)) },
+      { rule: 'R3', what: '4 floors: plot cost 134.120', value: mnok('134.120'), actual: () => plotCost(steel(4)) },
+      {
+        rule: 'R5',
+        what: '4 floors: lifts 1.200, fire class 0',
+        value: [mnok('1.200'), 0],
+        actual: () => [buildingCost(steel(4)).liftCost, buildingCost(steel(4)).fire],
+      },
+      {
+        rule: 'R6',
+        what: '4 floors: frame 5, construction 43, total 55',
+        value: [wk(5), wk(43), wk(55)],
+        actual: () => durations(4),
+      },
+      {
+        rule: 'R7',
+        what: '4 floors: site overhead 12.900',
+        value: mnok('12.900'),
+        actual: () => siteOverhead(constructionWeeks(referenceDurations(steel(4)))),
+      },
+      { rule: 'R8', what: '4 floors: base cost 216.254', value: mnok('216.254'), actual: () => baseCost(steel(4)) },
+      {
+        rule: 'R8',
+        what: '7 floors: base cost 166.054, total 58',
+        value: [mnok('166.054'), wk(58)],
+        actual: () => [baseCost(steel(7)), totalWeeks(referenceDurations(steel(7)))],
+      },
+      {
+        rule: 'R8',
+        what: '4 floors cost 50.200 more and save 3 weeks',
+        value: [mnok('50.200'), wk(3)],
+        actual: () => [
+          baseCost(steel(4)) - baseCost(steel(7)),
+          totalWeeks(referenceDurations(steel(7))) - totalWeeks(referenceDurations(steel(4))),
+        ],
+      },
+      {
+        rule: 'R4',
+        what: '8 floors: 32 m > 28 m, not allowed (a breach as data, not an error)',
+        value: [{ limit: 'height', value: 32, max: 28 }],
+        actual: () => zoningBreaches(steel(8)),
+      },
     ],
   },
   {
@@ -138,9 +227,23 @@ const examples: Example[] = [
         rule: 'R9',
         what: 'stage 1 warning on groundworks only (|10 − 13| = 3 > 2.6)',
         value: ['ground'],
+        actual: () => PARTS.filter(part => estimateWarning(estimatesC[part], referenceDurations(steel(7))[part])),
       },
-      { rule: 'R8', what: 'plan cost excl. reserve 163.354', value: mnok('163.354') },
-      { rule: 'R8', what: 'plan cost 166.354, plan week 53', value: [mnok('166.354'), wk(53)] },
+      {
+        rule: 'R8',
+        what: 'plan cost excl. reserve 163.354',
+        value: mnok('163.354'),
+        actual: () => baseCost(steel(7), constructionWeeks(estimatesC)),
+      },
+      {
+        rule: 'R8',
+        what: 'plan cost 166.354, plan week 53',
+        value: [mnok('166.354'), wk(53)],
+        actual: () => [
+          planCost(baseCost(steel(7), constructionWeeks(estimatesC)), 0, planC.reserve.cost),
+          planWeek(estimatesC, planC.reserve.weeks),
+        ],
+      },
       {
         rule: 'R16',
         what: 'actual durations 12, 16, 9, 10, 13, 5',
@@ -455,11 +558,46 @@ describe('FR-31 the money and week helpers', () => {
     expect(() => mnok('1,5')).toThrow();
     expect(() => mnok('')).toThrow();
   });
-  it('wk turns weeks into tenths, and throws on more than one decimal', () => {
-    expect(wk(8.4)).toBe(84);
-    expect(wk(-2)).toBe(-20);
-    expect(() => wk(70.35)).toThrow();
+  it('wk keeps whole weeks (AD-3) and throws on a fraction', () => {
+    expect(wk(46)).toBe(46);
+    expect(wk(-2)).toBe(-2);
+    expect(() => wk(8.4)).toThrow();
+    expect(() => wk(Number.NaN)).toThrow();
   });
+  it('tenths turns a fractional week into tenths, and throws on more than one decimal', () => {
+    expect(tenths(4.2)).toBe(42);
+    expect(() => tenths(70.35)).toThrow();
+    expect(() => tenths(Number.POSITIVE_INFINITY)).toThrow();
+  });
+});
+
+/** Every answer of `rule` that has an `actual`, checked against the document's value. */
+function checkRule(rule: string): void {
+  const answers = examples.flatMap(e => e.answers.filter(a => a.rule === rule && a.actual).map(a => ({ e, a })));
+  expect(answers.length, `${rule} has built answers`).toBeGreaterThan(0);
+  for (const { e, a } of answers) expect(a.actual?.(), `example (${e.id}): ${a.what}`).toEqual(a.value);
+}
+
+/** Rules with worked-example answers built so far (story 1.12: R2–R9; R1 has none, it is tested in concept.test.ts). */
+const built = ['R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9'];
+
+describe('R2–R9 worked examples (a), (b), (c): the building-block model', () => {
+  it('every answer of a built rule is computed, not left as a todo', () => {
+    for (const e of examples) {
+      for (const a of e.answers) {
+        if (built.includes(a.rule)) expect(a.actual, `example (${e.id}): ${a.what}`).toBeDefined();
+      }
+    }
+  });
+  it('R2 examples (a), (b): footprint 329 m², plot area 548 and 958 m²', () => checkRule('R2'));
+  it('R3 examples (a), (b): plot cost 76.720 and 134.120', () => checkRule('R3'));
+  it('R4 examples (a), (b): 7 floors allowed, 8 floors break the 28 m height limit', () => checkRule('R4'));
+  it('R5 examples (a), (b): work 68.034, lifts 4.200 and 1.200, fire 3.300 and 0, building 75.534', () =>
+    checkRule('R5'));
+  it('R6 examples (a), (b): frame 8 and 5, construction 46 and 43, total 58 and 55', () => checkRule('R6'));
+  it('R7 examples (a), (b): site overhead 13.800 and 12.900', () => checkRule('R7'));
+  it('R8 examples (a), (b), (c): base 166.054 and 216.254, plan 163.354 and 166.354, week 53', () => checkRule('R8'));
+  it('R9 example (c): only the groundworks estimate warns', () => checkRule('R9'));
 });
 
 const exampleI = examples.find(e => e.id === 'i');
@@ -490,9 +628,12 @@ describe('R15 example (i): seed 115 on the reference plan', () => {
 });
 
 // Every answer the engine cannot compute yet, titled by rule id. The story that builds a rule turns
-// its todos into tests that use these fixtures (e.g. `expect(plotArea(concept)).toBe(answer.value)`).
+// its todos into tests: give the answer an `actual: () => …` and add one `it` per rule with a literal
+// title that calls `checkRule` (see R2–R9 above), then add the rule to `built`.
 for (const e of examples) {
+  const todo = e.answers.filter(a => !a.actual);
+  if (todo.length === 0) continue;
   describe(`example (${e.id})`, () => {
-    for (const a of e.answers) it.todo(`${a.rule} example (${e.id}): ${a.what}`);
+    for (const a of todo) it.todo(`${a.rule} example (${e.id}): ${a.what}`);
   });
 }

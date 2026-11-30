@@ -10,16 +10,6 @@ import rules from '../../../planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/sim
 
 /** Rules without a real test yet, by the story or epic that builds them. */
 const pending = [
-  // Story 1.12, building-block model (R1, R3 and R5 have parameter tests, not rule tests)
-  'R1',
-  'R2',
-  'R3',
-  'R4',
-  'R5',
-  'R6',
-  'R7',
-  'R8',
-  'R9',
   // Story 1.13, risks, responses, reserve, targets and bands (R11 has only a floorDiv test)
   'R11',
   'R12',
@@ -48,7 +38,7 @@ const pending = [
 ];
 
 /** The size of `pending` when it was last changed. Lower it when a rule leaves; it never grows. */
-const PENDING_CEILING = 32;
+const PENDING_CEILING = 23;
 
 // This file is left out: its planted snippets are not tests.
 const srcTests = import.meta.glob(['../**/*.test.ts', '!./rule-coverage.test.ts'], {

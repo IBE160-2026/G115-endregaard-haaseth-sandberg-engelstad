@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { floorDiv, roundDiv } from './units';
+import { floorDiv, roundDiv, toThousandNok, toWholeWeeks } from './units';
 
 describe('§0 roundDiv: half away from zero', () => {
   it('§0 8.5 → 9 (half up)', () => expect(roundDiv(85, 10)).toBe(9));
@@ -46,5 +46,19 @@ describe('§0 exact near the top of the safe range', () => {
   it('§0 and roundDiv rounds that half away from zero', () => {
     expect(roundDiv(max, 2)).toBe(2 ** 52);
     expect(roundDiv(-max, 2)).toBe(-(2 ** 52));
+  });
+});
+
+describe('§0 rule outputs: whole weeks and thousands of NOK', () => {
+  it('§0 tenths to whole weeks, half up', () => {
+    expect(toWholeWeeks(84)).toBe(8);
+    expect(toWholeWeeks(105)).toBe(11);
+    expect(toWholeWeeks(130)).toBe(13);
+  });
+  it('§0 NOK to the nearest 1,000, half away from zero', () => {
+    expect(toThousandNok(1_901_250)).toBe(1_901_000);
+    expect(toThousandNok(87_500)).toBe(88_000);
+    expect(toThousandNok(-87_500)).toBe(-88_000);
+    expect(toThousandNok(68_034_000)).toBe(68_034_000);
   });
 });
