@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+import rules from '../../../../planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/simulation-rules.md?raw';
+import { roundDiv } from '../units';
+import { fixed, type Part, params, risks, type System } from './params';
+
+/** The text of the rules from `from` up to `to`, failing clearly if either heading is gone. */
+function section(from: string, to: string): string {
+  const start = rules.indexOf(from);
+  expect(start, `rules: "${from}" not found`).toBeGreaterThan(-1);
+  const end = rules.indexOf(to, start + from.length);
+  expect(end, `rules: "${to}" not found after "${from}"`).toBeGreaterThan(start);
+  return rules.slice(start, end);
+}
+
+/** The cells of each table row in `text` whose first cell matches `id`. */
+const rows = (text: string, id: RegExp) =>
+  text
+    .split('\n')
+    .map(line => line.split('|').map(cell => cell.trim()))
+    .filter(cells => cells.length > 2 && id.test(cells[1]));
+
+/** The S-ids in the parameter table of rules §2.1, in document order. */
+const documentedSIds = () => rows(section('### 2.1 Parameter table', '### 2.2'), /^S\d+$/).map(cells => cells[1]);
+
+const flags = ['sourced', 'estimate', 'design', 'derived'];
+
+const numbers = (v: unknown): number[] =>
+  typeof v === 'number' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(numbers) : [];
+
+describe('AD-5 params.ts holds every S-value from the rules', () => {
+  it('every S-id in rules §2.1 is in params, and params has no others', () => {
+    const documented = documentedSIds();
+    expect(documented.length).toBeGreaterThanOrEqual(43);
+    const missing = documented.filter(id => !(id in params));
+    expect(missing, `missing in params.ts: ${missing.join(', ')}`).toEqual([]);
+    expect(Object.keys(params).sort()).toEqual([...documented].sort());
+  });
+
+  it('each value has a unit, a source and a valid flag', () => {
+    for (const [id, p] of Object.entries({ ...params, ...fixed })) {
+      expect(p.unit, id).not.toBe('');
+      expect(p.source, id).not.toBe('');
+      expect(flags, id).toContain(p.flag);
+    }
+  });
+
+  it('every number is an integer (rules §0, AD-3)', () => {
+    for (const [id, p] of Object.entries({ ...params, ...fixed })) {
+      for (const n of numbers(p.value)) expect(Number.isInteger(n), `${id}: ${n}`).toBe(true);
+    }
+  });
+});
+
+describe('AD-5 values the rules compute from others match their formulas', () => {
+  it('R1 S2 = S1 × workplaces = 2,300 m²', () => {
+    expect(params.S2.value).toBe(params.S1.value * fixed.workplaces.value);
+  });
+
+  it('R3 S7 = S5 × S6 = 140,000 NOK per m² plot', () => {
+    expect(params.S7.value).toBe(roundDiv(params.S5.value * params.S6.value, 100));
+  });
+
+  it('R5 S12 = (S11 × S2 − S14 × 44 weeks) ÷ S2 ≈ 29,260, rounded to whole thousands = 29,000', () => {
+    // R5's derivation takes the site overhead out over 44 construction weeks; that figure is only
+    // part of the explanation, not a parameter, so it lives here and not in params.ts.
+    const r5ConstructionWeeks = 44;
+    const exact = params.S11.value * params.S2.value - params.S14.value * r5ConstructionWeeks;
+    expect(roundDiv(exact, params.S2.value * 1_000) * 1_000).toBe(params.S12.value);
+  });
+
+  it('S31 = S30 per four weeks ÷ 4 = 6.25 h', () => {
+    expect(params.S31.value).toBe(roundDiv(params.S30.value.per4Weeks, 4));
+  });
+});
+
+describe('R10 the risk table', () => {
+  const table = rows(section('**R10. Known risks**', '**R11.'), /^E\d+$/);
+  const partsInOrder: Part[] = ['permit', 'ground', 'frame', 'envelope', 'interior', 'handover'];
+  /** "1.000" MNOK → 1,000,000 NOK, exact (the rules give money to 3 decimals). */
+  const nok = (mnok: string) => Number(mnok.replace('.', '')) * 1_000;
+
+  it('holds the six known risks E4, E5, E2, E9, E3, E10, in the rules order', () => {
+    expect(table.map(cells => cells[1])).toEqual(['E4', 'E5', 'E2', 'E9', 'E3', 'E10']);
+    expect(risks.map(r => r.id)).toEqual(table.map(cells => cells[1]));
+  });
+
+  it('every figure equals the R10 row in the rules', () => {
+    for (const [, id, , appliesTo, p, part, delay, cost, alternative] of table) {
+      const risk = risks.find(r => r.id === id);
+      expect(risk, id).toBeDefined();
+      if (!risk) continue;
+
+      const perFloor = /p = (\d+) % × floors/.exec(appliesTo);
+      expect([risk.p, risk.pPerFloor], `${id} p`).toEqual(
+        perFloor ? [0, Number(perFloor[1])] : [Number(/^(\d+) %$/.exec(p)?.[1]), 0],
+      );
+
+      const systems: System[] = [];
+      if (/cast-in-place/i.test(appliesTo)) systems.push('cast');
+      if (/precast/i.test(appliesTo)) systems.push('precast');
+      if (/steel/i.test(appliesTo)) systems.push('steel');
+      if (/CLT/.test(appliesTo)) systems.push('clt');
+      expect(risk.appliesTo, `${id} applies to`).toEqual(/^(Always|All)\b/.test(appliesTo) ? 'all' : systems);
+
+      expect(risk.part, `${id} part`).toBe(partsInOrder[Number(part.split(' ')[0]) - 1]);
+      expect(risk.delay, `${id} delay`).toBe(Number(/^(\d+) wk$/.exec(delay)?.[1]) * 10);
+      expect(risk.cost, `${id} cost`).toBe(nok(cost));
+
+      const alt = /delay (halved|0), \+(\d+\.\d{3})/.exec(alternative);
+      expect(alt, `${id} alternative`).not.toBeNull();
+      if (!alt) continue;
+      expect(risk.alternative, `${id} alternative`).toEqual({
+        delay: alt[1] === 'halved' ? 'halved' : 'zero',
+        cost: nok(alt[2]),
+      });
+    }
+  });
+
+  it('every concept gets exactly one system risk', () => {
+    for (const system of ['cast', 'precast', 'steel', 'clt'] as const) {
+      const own = risks.filter(r => r.appliesTo !== 'all' && r.appliesTo.includes(system));
+      expect(own, system).toHaveLength(1);
+    }
+  });
+
+  it('values are integers with a source and a flag', () => {
+    for (const r of risks) {
+      for (const n of [r.p, r.pPerFloor, r.delay, r.cost, r.alternative.cost]) {
+        expect(Number.isInteger(n), `${r.id}: ${n}`).toBe(true);
+      }
+      expect(r.source, r.id).not.toBe('');
+      expect(flags, r.id).toContain(r.flag);
+    }
+  });
+});

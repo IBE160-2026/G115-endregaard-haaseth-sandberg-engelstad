@@ -2,6 +2,11 @@
 
 Major iterations of the *Regjeringskvartalet Light* project management simulator. Each entry has a summary of at most four lines.
 
+## Units, parameter file and references, story 1.9 – 2026-11-30
+
+The engine gets its base in `app/src/engine`. `units.ts` has `roundDiv` (half away from zero) and `floorDiv`, the only rounding helpers (rules §0, AD-3). `data/params.ts` holds S1–S43 and the R10 risk table in integer units, each with source and flag.
+`data/references.ts` holds the six addendum §2 projects with figure, source and year. Tests read `simulation-rules.md` and the addendum, so a new S-id or project fails until the code follows. No rule or figure changes.
+
 ## Rule gaps closed, story 1.5 – 2026-11-25
 
 No rule or figure changes. Story 1.5 is checked against `main`: examples (i), (j) and (k), the amended R30 and S41–S43 have been in the rules since revision 4. Seed 115 was run again from tag `v0.5` and gives all 17 values, and the sums in (j) and (k) and the closeness figures hold.
