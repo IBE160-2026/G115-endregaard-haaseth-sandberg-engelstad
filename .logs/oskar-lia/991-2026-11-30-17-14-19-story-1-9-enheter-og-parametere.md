@@ -52,3 +52,28 @@ Oskar ba om å pushe 1.9, gå videre til story 1.10 og fikse Windows-oppsettet (
 ### Åpne punkter
 - Flett i rekkefølgen #22 → #24 (bytt base til `main`) og #23 uavhengig. Etter #23: ny utsjekk på hver Windows-maskin.
 - Story 1.11, regneeksemplene som tester, er neste.
+
+## 2026-11-30 kl. 17:54 — Oskar Lia
+
+### Oppgave
+Oskar ba om å flette og pushe, og så starte story 1.11.
+
+### Plan
+- Flette #22 → #23 → #24, med basen på #24 byttet til `main` og grønn CI på alle tre.
+- Story 1.11 med `bmad-build` på `feat/1-11-worked-examples-as-tests`. Spec: [spec-1-11](../../FraTomtTilTak/implementering/spec-1-11-worked-examples-as-tests.md).
+
+### Resultat
+- **Fletting:** #22, #23 og #24 er flettet (`main` = `2fda0a9`).
+- **Ny utsjekk med LF på Oskars maskin ble stoppet av sikkerhetssperren** (`git reset --hard`). Oskar kjører den selv.
+- **PR #25 (story 1.11), `6f8f604`:**
+  - Testdata for regneeksemplene (a)–(k). Hvert MNOK-beløp sjekkes mot teksten i §4.
+  - R15 kjører, og de 102 svarene er `it.todo`.
+  - Dekningstest der bare tester som faktisk kjører, teller. `pending` har 32 regler og en øvre grense.
+  - R1, R3, R5 og R11 er satt tilbake på `pending`.
+  - Review: 18 funn. 15 rettet, 1 utsatt og 2 avvist.
+  - 229 tester grønne og 102 todo, i en LF-utsjekk. Lint og build er OK.
+
+### Åpne punkter
+- Flett PR #25 (1.11) når en i gruppa har godkjent.
+- Oskar sjekker ut på nytt med LF: `git rm -r --cached -q .` og `git reset --hard`, med alt committet først.
+- Neste i Epic 1: 1.12 (byggeklossmodellen) og 1.13 (risiko, reserve, mål og bånd).
