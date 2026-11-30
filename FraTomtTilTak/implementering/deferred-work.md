@@ -45,3 +45,6 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: Story 1.10's purity and import scan over `src/engine` must skip `*.test.ts`, because the data tests import `simulation-rules.md` and the addendum with `?raw`.
   evidence: `src/engine/data/params.test.ts` and `references.test.ts` import `../../../../planlegging/...md?raw` by design.
+- source_spec: `FraTomtTilTak/implementering/spec-1-11-worked-examples-as-tests.md`
+  summary: When a story turns the `it.todo` answers in `worked-examples.test.ts` into tests, it must give each rule a literal title (`it('R3 example (a): …')`); a template title like `${a.rule} …` is not seen by `rule-coverage.test.ts`.
+  evidence: The coverage scan reads test source text, and a title starting with `${` cannot be matched to a rule id.
