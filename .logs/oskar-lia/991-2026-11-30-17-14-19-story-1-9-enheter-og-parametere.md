@@ -25,3 +25,30 @@ Oskar ba om `git pull` og ville deretter bygge story 1.9–1.11 selv, med 1.9 f�
 - Push branchen og opprett PR for story 1.9. Et annet medlem må godkjenne, og CI må være grønn.
 - Windows-oppsett: `.gitattributes` med `* text=auto eol=lf`, og skråstrek-normalisering i `src/lint.test.ts`, slik at lint og tester går på Windows.
 - Story 1.10 og 1.11 er neste. Renhetsskanningen i 1.10 må hoppe over `*.test.ts`.
+
+## 2026-11-30 kl. 17:39 — Oskar Lia
+
+### Oppgave
+Oskar ba om å pushe 1.9, gå videre til story 1.10 og fikse Windows-oppsettet («fiks nr 2»).
+
+### Plan
+- PR for 1.9. Bygge 1.10 med `bmad-build` på `feat/1-10-seeded-table-and-purity`, oppå 1.9. Spec: [spec-1-10](../../FraTomtTilTak/implementering/spec-1-10-seeded-table-and-purity-checks.md).
+- Lage Windows-fiksen i en egen worktree fra `main`, så den ikke blander seg med 1.10.
+
+### Resultat
+- **PR #22 (1.9)** er åpnet.
+- **PR #23 (Windows):**
+  - Endringer: `.gitattributes` med `* text=auto eol=lf`, og `src/lint.test.ts` gjør om `\` til `/` i Biome-outputen (`29fb6de`).
+  - Testet i en fersk utsjekk på Windows: lint ren, 122/122 tester, build OK.
+  - Etter fletting må hvert medlem kjøre `git rm -r --cached -q .` og `git reset --hard` én gang, med alt committet først.
+- **PR #24 (1.10):** `a3c413f`, med base `feat/1-9-units-params-references`.
+  - `draws.ts`: seed 115 gir eksempel (i).
+  - Renhetsskanning og importskanning med felles hjelpefunksjoner i `app/test/scan.ts`.
+  - `FallbackReason` er flyttet til `content`.
+  - Review: 17 funn, 14 rettet og 3 avvist. Begge skanningene ble røde på ekte filer under mutasjonstest.
+  - 208 tester grønne. De 4 røde er de kjente Windows-testene som #23 retter.
+- **Uhell:** en mislykket `git stash push` gjorde at `git stash pop` hentet fram Oskars gamle stash fra 29.10. Det ble ryddet opp med Oskars ja. Stashen er intakt, og ingen filer gikk tapt.
+
+### Åpne punkter
+- Flett i rekkefølgen #22 → #24 (bytt base til `main`) og #23 uavhengig. Etter #23: ny utsjekk på hver Windows-maskin.
+- Story 1.11, regneeksemplene som tester, er neste.

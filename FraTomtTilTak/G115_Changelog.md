@@ -2,6 +2,11 @@
 
 Major iterations of the *Regjeringskvartalet Light* project management simulator. Each entry has a summary of at most four lines.
 
+## Seeded table and purity checks, story 1.10 – 2026-11-30
+
+`engine/draws.ts` holds the v0.5 mulberry32 and `drawAll(seed)`: all 17 R15 slots drawn once into a frozen table, read by named groups. Seed 115 gives example (i) to 4 decimals.
+Two scans run as tests: purity over `src/engine` (AD-1, incl. performance, crypto, timers) and the spine arrows over `src` and `api`. Imports from the archive or a parked file fail; parked files are skipped as sources. A seed outside 0 to 2^32 − 1 throws. `FallbackReason` moved to `content/adviser.ts`, because content may not import ai.
+
 ## Units, parameter file and references, story 1.9 – 2026-11-30
 
 The engine gets its base in `app/src/engine`. `units.ts` has `roundDiv` (half away from zero) and `floorDiv`, the only rounding helpers (rules §0, AD-3). `data/params.ts` holds S1–S43 and the R10 risk table in integer units, each with source and flag.
