@@ -30,3 +30,18 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-5-rule-gap-worked-examples-for-r15-r29-and-r30.md`
   summary: R30 does not say which two options the stage 1 closeness check compares, and the closeness table in example (k) may pick the wrong pair (unverified, medium).
   evidence: At 5 floors precast 196.545 (week 67) and steel 199.079 (week 65) differ by 2.534 < S42 3.420 in the same week band, yet the table compares precast with CLT (3.515) and says "recommends precast firmly". At 4 and 6 floors cast-in-place pairs within 3.420 are left out. A group decision on the compared pair (cheapest two, closest pair in a band, or the student's choice against the best) settles it before story 3.2 implements the rule.
+- source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
+  summary: On Windows, `npm run lint` reports about 47 format errors and `src/lint.test.ts` fails 4 tests, because git checks files out with CRLF (core.autocrlf=true) while Biome expects LF.
+  evidence: Found on 2026-11-30 on `main` (fdc5021) without story 1.9's changes; an LF checkout of the same commit lints clean. A root `.gitattributes` with `* text=auto eol=lf` would fix it for every Windows member. CI on Linux is not affected.
+- source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
+  summary: `src/lint.test.ts` expects `src/quotes.ts` and `src/indent.ts` in Biome's output, but on Windows Biome prints `src\quotes.ts`, so two tests fail there even with LF files.
+  evidence: Seen in an LF checkout on Windows on 2026-11-30; normalising `\` to `/` in the test's output check would make it pass on both systems.
+- source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
+  summary: Free-text S-values in rules §2.1 (e.g. S20, S23, S28) are not compared with `params.ts` by value; only R10 is.
+  evidence: Review of story 1.9 showed a wrong unit conversion would pass; the §2.1 Value column is prose, so story 1.11's worked-example tests should pin each value they use.
+- source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
+  summary: `references.ts` lacks citation metadata the adviser needs: the floor size behind Elvebredden's 3 weeks per floor (~1,400 m²), and whether `areaM2` is BRA or gross.
+  evidence: Research [R2] §D rule 3 says per-floor figures must be scaled when sizes differ; settle it in the adviser citation story.
+- source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
+  summary: Story 1.10's purity and import scan over `src/engine` must skip `*.test.ts`, because the data tests import `simulation-rules.md` and the addendum with `?raw`.
+  evidence: `src/engine/data/params.test.ts` and `references.test.ts` import `../../../../planlegging/...md?raw` by design.
