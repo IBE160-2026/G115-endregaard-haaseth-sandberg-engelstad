@@ -36,7 +36,7 @@ npm run format  # rewrites files to the shared format
 
 On every pull request and every push to `main`, GitHub Actions runs `npm run lint`, `npm test` and `npm run build` on Node 22 (`.github/workflows/ci.yml`). A red check means one of them failed. Vercel only builds (which includes the type check) and runs neither lint nor tests.
 
-> **Windows 11 with Smart App Control:** Windows may block `biome.exe` ("En programkontrollpolicy har blokkert denne filen" / "An Application Control policy has blocked this file"). Then `npm run lint` and `npm run format` do not run, and the 7 lint tests in `src/lint.test.ts` fail locally; all other tests and the app itself are unaffected. CI runs lint and tests on Linux for every pull request and push to `main`, so see the CI result on GitHub.
+> **Windows 11 with Smart App Control:** Windows may block `biome.exe` ("En programkontrollpolicy har blokkert denne filen" / "An Application Control policy has blocked this file"). Then `npm run lint` and `npm run format` do not run. `npm test` notices that Biome cannot start and skips the 7 lint tests in `src/lint.test.ts` with a message, so the local suite stays green; all other tests and the app itself are unaffected. CI (where `CI=true`) never skips them: it runs lint and tests on Linux for every pull request and push to `main`, so see the CI result on GitHub.
 
 The simulation engine will live in `FraTomtTilTak/app/src/engine/` (built from story 1.9) and has no UI code.
 

@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 11-30-2026 20:45
+last_updated: 11-30-2026 21:14
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -158,7 +158,7 @@ action_items:
     action: "A7: Smart App Control: allow biome.exe or make src/lint.test.ts skip
       with a clear message when Biome cannot start"
     owner: "Elisabeth"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-1-retro-item-8-a8-group-decision-on-r30-closeness-pair"
     epic: 1
