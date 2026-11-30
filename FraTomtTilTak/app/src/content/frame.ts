@@ -46,3 +46,9 @@ export const DESKTOP_NOTICE = 'Fra tomt til tak er laget for PC. Gjør vinduet b
 
 /** Shown in place of a figure that does not exist yet. */
 export const EMPTY_VALUE = '–';
+
+/** A key figure with its target, e.g. "– / uke 67" (plan / mål). */
+export const withTarget = (value: string, target: string) => `${value} / ${target}`;
+
+/** Read out after a done step's label in the step rail; the check mark alone is not enough. */
+export const DONE_STEP = 'ferdig';
