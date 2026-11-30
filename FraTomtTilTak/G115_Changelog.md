@@ -2,6 +2,11 @@
 
 Major iterations of the *Regjeringskvartalet Light* project management simulator. Each entry has a summary of at most four lines.
 
+## Risks, reserve, targets and bands, story 1.13 – 2026-11-30
+
+`engine/risks.ts` gives each concept its four known risks (R10), prices accept, reduce, transfer and avoid (R11), and suggests responses and a reserve (R12), comparing exactly before rounding. The R11 factors are a table in `params.ts`. `engine/targets.ts` derives the targets from the reference plan, week 67 and 171 MNOK (R14), and judges results in bands (R29).
+Example (a) step 5–7 passes cell by cell, the whole R14 table (20 concepts with week, cost and band marks) matches the document, and example (j) passes. With this story every Epic 1 story is implemented (1.11–1.13 await review); pending is down to 19.
+
 ## Building-block model, story 1.12 – 2026-11-30
 
 `engine/concept.ts` turns a concept (floors, system) into plot area and cost, building cost, reference durations, site overhead, base cost and the plan sums (R1–R8), and the schedule-estimate warning (R9). Money is rounded to 1,000 NOK per rule, durations leave a rule as whole weeks.

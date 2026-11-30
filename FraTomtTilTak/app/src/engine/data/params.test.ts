@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import rules from '../../../../planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/simulation-rules.md?raw';
 import { roundDiv } from '../units';
-import { fixed, type Part, params, risks, type System } from './params';
+import { fixed, type Part, params, responses, risks, type System } from './params';
 
 /** The text of the rules from `from` up to `to`, failing clearly if either heading is gone. */
 function section(from: string, to: string): string {
@@ -131,5 +131,37 @@ describe('R10 the risk table', () => {
       expect(r.source, r.id).not.toBe('');
       expect(flags, r.id).toContain(r.flag);
     }
+  });
+});
+
+describe('R11 the response table', () => {
+  it('R11 reduce 20 % of I and half the cost, transfer 125 % × p × c, avoid 50 % of I', () => {
+    expect(responses.reduce.value).toEqual({ upfrontOfImpact: 20, costIfOccurs: 50, delayDivisor: 2 });
+    expect(responses.transfer.value).toEqual({ premium: 125 });
+    expect(responses.avoid.value).toEqual({ upfrontOfImpact: 50 });
+    for (const [id, p] of Object.entries(responses)) {
+      expect(p.source, id).not.toBe('');
+      expect(flags, id).toContain(p.flag);
+    }
+  });
+
+  it('R11 the factors match the table in the rules', () => {
+    const table = section('**R11. Responses and risk exposure**', '**R12.');
+    expect(table).toContain('| Reduce | 0.20 × I | ⌊d ÷ 2⌋ weeks (rounded **down**), c ÷ 2 |');
+    expect(table).toContain('| Transfer | 1.25 × p × c');
+    expect(table).toContain('| Avoid | 0.50 × I | Removed');
+  });
+});
+
+describe('R14 the reference plan', () => {
+  it('R14 fixed.referenceConcept is the 7 floors, steel that R14 names', () => {
+    expect(section('**R14. Targets**', '**The puzzle')).toContain('**The reference plan:** 7 floors, steel');
+    expect(fixed.referenceConcept.value).toEqual({ floors: 7, system: 'steel' });
+  });
+
+  it('R11 the accept row and transfer\'s "not offered when c = 0" are in the rules as coded', () => {
+    const table = section('**R11. Responses and risk exposure**', '**R12.');
+    expect(table).toContain('| Accept | 0 | d weeks, c |');
+    expect(table).toContain('Not offered when c = 0');
   });
 });

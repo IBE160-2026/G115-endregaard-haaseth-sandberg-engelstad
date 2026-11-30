@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { floorDiv, roundDiv, toThousandNok, toWholeWeeks } from './units';
+import { ceilDiv, floorDiv, NOK_PER_MNOK, roundDiv, toThousandNok, toWholeWeeks } from './units';
 
 describe('§0 roundDiv: half away from zero', () => {
   it('§0 8.5 → 9 (half up)', () => expect(roundDiv(85, 10)).toBe(9));
@@ -60,5 +60,14 @@ describe('§0 rule outputs: whole weeks and thousands of NOK', () => {
     expect(toThousandNok(87_500)).toBe(88_000);
     expect(toThousandNok(-87_500)).toBe(-88_000);
     expect(toThousandNok(68_034_000)).toBe(68_034_000);
+  });
+});
+
+describe('§0 ceilDiv rounds up', () => {
+  it('§0 70.35 → 71 and 170.229 MNOK → 171', () => {
+    expect(ceilDiv(7035, 100)).toBe(71);
+    expect(ceilDiv(170_229_000, NOK_PER_MNOK)).toBe(171);
+    expect(ceilDiv(171_000_000, NOK_PER_MNOK)).toBe(171);
+    expect(ceilDiv(-5, 2)).toBe(-2);
   });
 });

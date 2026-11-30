@@ -77,3 +77,31 @@ Oskar ba om å flette og pushe, og så starte story 1.11.
 - Flett PR #25 (1.11) når en i gruppa har godkjent.
 - Oskar sjekker ut på nytt med LF: `git rm -r --cached -q .` og `git reset --hard`, med alt committet først.
 - Neste i Epic 1: 1.12 (byggeklossmodellen) og 1.13 (risiko, reserve, mål og bånd).
+
+## 2026-11-30 kl. 18:29 — Oskar Lia
+
+### Oppgave
+Oskar ba om å ta 1.12, og deretter 1.13 også, i stedet for at Hedda tok den. Han ville også starte subagenter på det som kunne gå samtidig.
+
+### Plan
+- 1.12 og 1.13 med `bmad-build`, stablet: `feat/1-12-building-block-model` oppå 1.11, og `feat/1-13-risks-reserve-targets-bands` oppå 1.12.
+- En subagent skrev specen for 2.4 (3D-kortet) i en egen worktree (`scratchpad/wt-2-4`, branch `feat/2-4-3d-card`) og stoppet ved godkjenningen. Alt annet er blokkert av rekkefølgen mellom storyene.
+
+### Resultat
+- **PR #26 (1.12), `726f989`:**
+  - `concept.ts` dekker R1–R9. Alle 20 konseptene i Appendix A stemmer, og R2–R9-svarene i (a), (b) og (c) kjører.
+  - Testdataene bruker nå hele uker (`wk`/`tenths`).
+  - Review: 14 funn. 12 rettet og 2 avvist.
+- **PR #27 (1.13), `1e9b662`:**
+  - `risks.ts` dekker R10–R12 og `targets.ts` R14 og R29, og R11-tabellen ligger i `params.ts`.
+  - Hele R14-tabellen stemmer, og (a) trinn 5–7 og (j) stemmer.
+  - Review: 19 funn. 17 rettet og 2 avvist.
+  - `pending` er 19.
+- **Tallene er dokumentets nye**, ikke de gamle i epics (Oskar bekreftet).
+- **Spec for 2.4** er skrevet, men ikke committet. Den har fem åpne spørsmål og er over tokengrensen.
+- **Uhell:** worktree-isoleringen for subagenten feilet på grunn av stien og la igjen en tom, låst worktree. Den er fjernet.
+
+### Åpne punkter
+- Flett i rekkefølgen #25 → #26 → #27 (bytt base til `main` underveis). Da er Epic 1 ferdig.
+- Story 2.4: Oskar svarer på de fem spørsmålene og om specen skal deles. Specen ligger i `scratchpad/wt-2-4/FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`.
+- Si fra til Hedda at 1.13 er tatt.
