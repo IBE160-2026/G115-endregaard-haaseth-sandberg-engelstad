@@ -2,7 +2,7 @@
 // It returns a model reply that passed the figure check, or the nearest prepared answer.
 // It never throws and never shows an error. It talks only to /api/adviser on the same
 // site, never to Claude directly, and it holds no key.
-import { NO_PREPARED_ANSWER, PREPARED_CAPTION, fallbackLine } from '../content/adviser';
+import { type FallbackReason, NO_PREPARED_ANSWER, PREPARED_CAPTION, fallbackLine } from '../content/adviser';
 import {
   ADVISER_PATH,
   CLIENT_LIMITS,
@@ -15,8 +15,7 @@ import {
 import { guard } from './guard';
 import { nearestPrepared, type PreparedAnswer } from './prepared';
 
-/** Why a prepared answer was shown. */
-export type FallbackReason = 'offline' | 'unavailable' | 'timeout' | 'limit' | 'guard';
+export type { FallbackReason };
 
 export type Answer =
   | { source: 'model'; text: string; basis: string; onTopic: boolean }

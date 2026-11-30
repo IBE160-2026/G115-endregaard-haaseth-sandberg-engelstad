@@ -1,5 +1,7 @@
 // Student-facing text for the adviser's free-text answers (AD-16). Norwegian.
-import type { FallbackReason } from '../ai/ask';
+
+/** Why a prepared answer was shown. Lives here, not in ai/, because content may not import ai (spine arrows). */
+export type FallbackReason = 'offline' | 'unavailable' | 'timeout' | 'limit' | 'guard';
 
 export const PREPARED_CAPTION = 'Forberedt svar';
 
