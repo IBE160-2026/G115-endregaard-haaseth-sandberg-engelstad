@@ -32,3 +32,4 @@
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — story 2.3: fjerne `?ramme`-bryteren og slå på advarselen ved forlat side når et spill starter
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — handlere fra 2.3 og utover må sjekke `aria-disabled` på steg og «Beslutningslogg» (`onAction` kaller dem uansett)
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — avklare linjehøyden 1.45 på `--type-number`, som ikke står i `DESIGN.md`
+- [ ] 2026-11-30 [epic-1-retro](989-2026-11-30-19-52-31-epic-1-retro.md) — gruppa bekrefter eierne av tiltak A1–A9 i Epic 1-retroen (`FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md`)
