@@ -29,7 +29,8 @@ function run(script: string, files: Record<string, string>) {
     timeout: 10000,
   });
   expect(result.error).toBeUndefined();
-  return { status: result.status, output: result.stdout + result.stderr };
+  // Biome prints paths with backslashes on Windows; the checks below use /, as on Linux and in CI.
+  return { status: result.status, output: (result.stdout + result.stderr).replaceAll('\\', '/') };
 }
 
 const lint = (files: Record<string, string>) => run(pkg.scripts.lint, files);

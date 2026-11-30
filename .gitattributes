@@ -1,0 +1,4 @@
+# Every text file is stored and checked out with LF line endings, on Windows too. Biome expects LF,
+# so without this `npm run lint` and src/lint.test.ts fail on a Windows checkout (core.autocrlf=true
+# turns LF into CRLF) while CI on Linux passes. Git detects binary files (images, fonts) by itself.
+* text=auto eol=lf
