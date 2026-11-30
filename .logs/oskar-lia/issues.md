@@ -32,7 +32,7 @@
 - [ ] 2026-11-22 [pull-og-status](993-2026-11-22-19-09-09-pull-og-status.md) — svar på spørsmål 3 (FR-32–37) i `refleksjon-prd.md` og kryss av «Input added»
 - [ ] 2026-11-22 [pull-og-status](993-2026-11-22-19-09-09-pull-og-status.md) — epics historie 1.3 eksempel (g) bruker 172,554; må regnes om til 174,354 når historien gjøres — reglene i PR #10 bruker nå 174,354, men `epics.md` har fortsatt det gamle tallet
 - [ ] 2026-11-22 [pull-og-status](993-2026-11-22-19-09-09-pull-og-status.md) — gruppa velger visuell retning: «Prosjektverktøy» (DESIGN.md) eller den filmiske, og for startsiden alene eller hele appen
-- [ ] 2026-11-22 [pull-og-status](993-2026-11-22-19-09-09-pull-og-status.md) — avklar hvem som eier Claude-API-kontoen og nøkkelen; spør Bård om kurset gir API-kreditt; vurder Haiku 5.5 i stedet for Sonnet 5.5
+- [x] 2026-11-22 [pull-og-status](993-2026-11-22-19-09-09-pull-og-status.md) — avklar hvem som eier Claude-API-kontoen og nøkkelen; spør Bård om kurset gir API-kreditt; vurder Haiku 5.5 i stedet for Sonnet 5.5 (løst 2026-11-30: Elisabeth eier nøkkelen, modellen er Haiku 5.5, kostnadstaket er forhåndsbetalt kreditt, `77ffc00`)
 - [ ] 2026-11-22 [pull-og-status](993-2026-11-22-19-09-09-pull-og-status.md) — bestem hva som skjer med den lokale testbranchen `test/ekte-3d-i-spillet` (mer ekte 3D, slått sammen med spillet; ikke publisert)
 - [x] 2026-11-22 [pull-og-status](993-2026-11-22-19-09-09-pull-og-status.md) — start den ekte appen: Epic 1, historie 1.1 (med `bmad-build`) (løst 2026-11-25: Elisabeth gjorde historie 1.1 i PR #7, og gruppa er i gang med Epic 1)
 - [x] 2026-11-25 [godkjenne-pr-7-12](992-2026-11-25-20-28-59-godkjenne-pr-7-12.md) — flett de godkjente PR-ene i rekkefølgen #7 → #8 (bytt base til main) → #10 → #11 → #9 → #12 (løst 2026-11-25: alle flettet og pushet, `4de0005`)
@@ -40,3 +40,6 @@
 - [ ] 2026-11-25 [godkjenne-pr-7-12](992-2026-11-25-20-28-59-godkjenne-pr-7-12.md) — rådgiveren og R28 forklarer hvorfor tid koster (maskiner, rigg, kran, kontrakter), gjerne med oppdeling av 0,300 per uke (S14)
 - [ ] 2026-11-25 [godkjenne-pr-7-12](992-2026-11-25-20-28-59-godkjenne-pr-7-12.md) — svar på refleksjonsspørsmål 3 sammen med Heddas to punkter om utkast 2 (FR-32–37 mot R31–R34; «point by point»)
 - [x] 2026-11-25 [godkjenne-pr-7-12](992-2026-11-25-20-28-59-godkjenne-pr-7-12.md) — sprintstatus: sett 1.1–1.4 og 1.6 fra `review` til `done` nå som de er flettet (løst 2026-11-25: `aba24ff`)
+- [ ] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — push `feat/1-9-units-params-references` og opprett PR for story 1.9 (godkjenning fra et annet medlem, CI grønn)
+- [ ] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — Windows-oppsett: `.gitattributes` med `* text=auto eol=lf` og skråstrek-normalisering i `src/lint.test.ts`, så lint og tester går på Windows
+- [ ] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — story 1.10 og 1.11; renhetsskanningen i 1.10 må hoppe over `*.test.ts`
