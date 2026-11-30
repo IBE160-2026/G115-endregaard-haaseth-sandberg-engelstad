@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 11-30-2026 18:18
+last_updated: 11-30-2026 19:40
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -38,7 +38,7 @@ development_status:
   epic-0: done
   epic-0-retrospective: optional
 
-  epic-1: in-progress
+  epic-1: done
   1-1-rule-gap-milestones: done
   1-2-rule-gap-site-capacity-and-the-crew-stepper: done
   1-3-rule-gap-opportunities: done
@@ -49,9 +49,9 @@ development_status:
   1-8-continuous-integration: done
   1-9-units-parameter-file-and-references: done
   1-10-seeded-table-and-purity-checks: done
-  1-11-worked-examples-as-tests: review
-  1-12-building-block-model-concept-to-cost-and-time: review
-  1-13-risks-responses-suggested-reserve-targets-and-bands: review
+  1-11-worked-examples-as-tests: done
+  1-12-building-block-model-concept-to-cost-and-time: done
+  1-13-risks-responses-suggested-reserve-targets-and-bands: done
   epic-1-retrospective: optional
 
   epic-2: in-progress
