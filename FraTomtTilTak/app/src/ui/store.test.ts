@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { start } from '../engine/playthrough';
-import { createStore } from './store';
+import { createStore, INITIAL_UI } from './store';
 
 const at = 0;
 
@@ -23,7 +23,7 @@ describe('createStore', () => {
     expect(listener).not.toHaveBeenCalled();
     store.dispatch({ type: 'setFloors', at, floors: 6 });
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(listener).toHaveBeenCalledWith(store.get());
+    expect(listener).toHaveBeenCalledWith();
   });
 
   it('stops notifying after unsubscribe', () => {
@@ -58,5 +58,41 @@ describe('createStore', () => {
     stopFirst();
     store.dispatch({ type: 'setFloors', at, floors: 6 });
     expect(listener).toHaveBeenCalledTimes(3);
+  });
+
+  it('starts the UI state on the first meeting line of Oppdrag', () => {
+    const store = createStore(start({ seed: 3, difficulty: 'hard' }));
+    expect(store.getUi()).toEqual({ step: 'oppdrag', meetingLine: 0, seenLines: 1 });
+    expect(store.getUi()).toBe(INITIAL_UI);
+  });
+
+  it('merges a UI patch and notifies once, without touching the playthrough', () => {
+    const initial = start({ seed: 3, difficulty: 'hard' });
+    const store = createStore(initial);
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.setUi({ meetingLine: 1, seenLines: 2 });
+    expect(store.getUi()).toEqual({ step: 'oppdrag', meetingLine: 1, seenLines: 2 });
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith();
+    expect(store.get()).toBe(initial);
+  });
+
+  it('does not notify on a same-value or empty UI patch', () => {
+    const store = createStore(start({ seed: 3, difficulty: 'hard' }));
+    const listener = vi.fn();
+    store.subscribe(listener);
+    const before = store.getUi();
+    store.setUi({ step: 'oppdrag', meetingLine: 0 });
+    store.setUi({});
+    store.setUi({ step: undefined });
+    expect(listener).not.toHaveBeenCalled();
+    expect(store.getUi()).toBe(before);
+  });
+
+  it('keeps the UI state frozen', () => {
+    const store = createStore(start({ seed: 3, difficulty: 'hard' }));
+    store.setUi({ step: 'konsept' });
+    expect(Object.isFrozen(store.getUi())).toBe(true);
   });
 });

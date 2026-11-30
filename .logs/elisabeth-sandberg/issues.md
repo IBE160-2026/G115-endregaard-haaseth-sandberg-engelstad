@@ -33,5 +33,5 @@
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — handlere fra 2.3 og utover må sjekke `aria-disabled` på steg og «Beslutningslogg» (`onAction` kaller dem uansett)
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — avklare linjehøyden 1.45 på `--type-number`, som ikke står i `DESIGN.md`
 - [ ] 2026-11-30 [epic-1-retro](989-2026-11-30-19-52-31-epic-1-retro.md) — gruppa bekrefter eierne av tiltak A1–A9 i Epic 1-retroen (`FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md`)
-- [ ] 2026-11-30 [story-2-1-spilltilstand](988-2026-11-30-20-45-26-story-2-1-spilltilstand.md) — sjekke at CI (lint) er grønn på PR #32, få gruppas bekreftelse og flette. Sett deretter 2-1 til `done` i sprintstatus
+- [x] 2026-11-30 [story-2-1-spilltilstand](988-2026-11-30-20-45-26-story-2-1-spilltilstand.md) — sjekke at CI (lint) er grønn på PR #32, få gruppas bekreftelse og flette. Sett deretter 2-1 til `done` i sprintstatus (løst 2026-11-30: PR #32 flettet)
 - [ ] 2026-11-30 [story-2-1-spilltilstand](988-2026-11-30-20-45-26-story-2-1-spilltilstand.md) — ta opp med gruppa: `footprintLimit` kan ikke utløses med 3–8 etasjer (tomta blir høyst 1 278 m², grensen er 2 000 m²)
