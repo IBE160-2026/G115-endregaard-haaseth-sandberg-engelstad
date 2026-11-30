@@ -6,15 +6,7 @@ import { configDefaults, defineConfig } from 'vitest/config';
 // (src/parked.test.ts checks both). Nothing outside this list may import these files, or tsc
 // pulls them back in and fails on their broken imports. Un-parking a file brings it under lint,
 // so that story runs `npm run format` and fixes the findings.
-export const parked = [
-  'src/ui/view3d.ts',
-  'src/ui/gantt.ts',
-  'src/ui/scene/visuals.ts',
-  'src/ui/scene/visuals.test.ts',
-  'src/ui/scene/world.ts',
-  'src/ui/scene/props.ts',
-  'src/ui/scene/cast.ts',
-];
+export const parked = ['src/ui/gantt.ts', 'src/ui/scene/world.ts', 'src/ui/scene/props.ts', 'src/ui/scene/cast.ts'];
 
 export default defineConfig({
   // Vercel serves the app from the domain root.

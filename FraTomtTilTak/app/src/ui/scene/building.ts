@@ -1,0 +1,219 @@
+// The parametric building and its site for the 3D card (story 2.4). Everything is drawn from the
+// SceneState: footprint, floors, plot and the height limit. Materials come from materials.ts; the
+// facade differs per structural system, and punched windows are geometry, not texture.
+
+import * as THREE from 'three';
+import { params, type System } from '../../engine/data/params';
+import { FACADE, type Materials, metricBox, metricPlane, SURFACE } from './materials';
+import type { SceneState } from './sceneState';
+
+/** Colours from DESIGN.md's status tokens: warning for the limit line, bad for floors over it. */
+const WARNING = 0x9d5d00;
+const BAD = 0xc42b1c;
+
+/** The whole site (S10) as a rectangle of the same aspect as the plots, metres. */
+export function siteSize(): [number, number] {
+  const width = Math.sqrt(params.S10.value * 1.7);
+  return [width, params.S10.value / width];
+}
+
+/** Ground, street and neighbouring blocks: built once, they do not depend on the concept. */
+export function createSurroundings(mats: Materials): THREE.Group {
+  const group = new THREE.Group();
+  const [siteW, siteD] = siteSize();
+  const flat = (geometry: THREE.PlaneGeometry, material: THREE.Material, y: number, z = 0) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(0, y, z);
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  };
+  flat(metricPlane(600, 600, SURFACE.grass), mats.get(SURFACE.grass), 0);
+  flat(metricPlane(600, 14, SURFACE.street), mats.get(SURFACE.street), 0.02, siteD / 2 + 10);
+  // Neighbours beside and behind the site, out of the camera's line to the building.
+  const blocks: [typeof SURFACE.brick | typeof SURFACE.glassBlock, number, number, number, number, number][] = [
+    [SURFACE.brick, 26, 16, 22, -siteW / 2 - 28, -8],
+    [SURFACE.glassBlock, 22, 18, 30, siteW / 2 + 34, -34],
+    [SURFACE.brick, 40, 14, 18, -18, -siteD / 2 - 30],
+    [SURFACE.glassBlock, 30, 16, 26, 32, -siteD / 2 - 34],
+    [SURFACE.brick, 30, 14, 16, -siteW / 2 - 40, siteD / 2 + 30],
+  ];
+  for (const [tile, w, d, h, x, z] of blocks) {
+    const facade = mats.get(tile);
+    const roof = new THREE.MeshStandardMaterial({ color: 0x7b7d80, roughness: 0.9 });
+    const block = new THREE.Mesh(metricBox(w, h, d, tile), [facade, facade, roof, roof, facade, facade]);
+    block.position.set(x, h / 2, z);
+    block.castShadow = block.receiveShadow = true;
+    group.add(block);
+  }
+  return group;
+}
+
+/** Punched windows per system: width, height, bay (metres) and frame colour. */
+const WINDOWS: Partial<Record<System, { w: number; h: number; bay: number }>> = {
+  cast: { w: 1.7, h: 2.3, bay: 3.0 },
+  precast: { w: 1.7, h: 2.0, bay: 3.0 },
+  clt: { w: 1.9, h: 2.4, bay: 2.6 },
+};
+
+/** A dashed rectangle at the height limit, red when the building breaks it. */
+function limitLine(width: number, depth: number, y: number, over: boolean): THREE.Line {
+  const pts = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+    [-1, -1],
+  ].map(([x, z]) => new THREE.Vector3((x * width) / 2, y, (z * depth) / 2));
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineDashedMaterial({ color: over ? BAD : WARNING, dashSize: 1.2, gapSize: 0.8 }),
+  );
+  line.computeLineDistances();
+  return line;
+}
+
+/** The plot: gravel inside a white edge. */
+function plot(mats: Materials, width: number, depth: number): THREE.Group {
+  const group = new THREE.Group();
+  const gravel = new THREE.Mesh(metricPlane(width, depth, SURFACE.plot), mats.get(SURFACE.plot));
+  gravel.rotation.x = -Math.PI / 2;
+  gravel.position.y = 0.03;
+  gravel.receiveShadow = true;
+  const corners = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([x, z]) => new THREE.Vector3((x * width) / 2, 0.06, (z * depth) / 2));
+  group.add(
+    gravel,
+    new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints(corners),
+      new THREE.LineBasicMaterial({ color: 0xffffff }),
+    ),
+  );
+  return group;
+}
+
+/** The building, plot and limit line for one state. The caller disposes the old group's geometry. */
+export function buildScene(state: SceneState, mats: Materials): THREE.Group {
+  const group = new THREE.Group();
+  group.add(plot(mats, state.plotWidthM, state.plotDepthM));
+  if (state.kind === 'empty') {
+    group.add(limitLine(state.plotWidthM, state.plotDepthM, state.heightLimitM, false));
+    return group;
+  }
+  const { widthM: W, depthM: D, floors, floorHeightM: FH, system } = state;
+  const height = floors * FH;
+  const facadeTile = FACADE[system];
+  const facade = mats.get(facadeTile);
+  const slabTile = SURFACE.roof;
+  const slab = mats.get(slabTile);
+
+  // The envelope as one tall box, so a facade texture runs continuously up the building.
+  const walls = new THREE.Mesh(metricBox(W, height, D, facadeTile), [facade, facade, slab, slab, facade, facade]);
+  walls.position.y = height / 2;
+  walls.castShadow = walls.receiveShadow = true;
+  group.add(walls);
+
+  // Slab edges mark each floor; thin on a curtain wall, deeper on the others.
+  const edge = system === 'steel' ? 0.12 : 0.25;
+  for (let f = 1; f <= floors; f++) {
+    const s = new THREE.Mesh(metricBox(W + 2 * edge, edge, D + 2 * edge, slabTile), slab);
+    s.position.y = f * FH - edge / 2;
+    s.castShadow = true;
+    group.add(s);
+  }
+
+  // Punched windows: a dark frame with glass set into it, on all four sides of every floor.
+  const win = WINDOWS[system];
+  if (win) {
+    const sides: [number, number, number, number][] = [
+      [W, 0, 0, D / 2],
+      [W, Math.PI, 0, -D / 2],
+      [D, Math.PI / 2, W / 2, 0],
+      [D, -Math.PI / 2, -W / 2, 0],
+    ];
+    const count = sides.reduce((n, [len]) => n + Math.floor(len / win.bay) * floors, 0);
+    const frames = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(win.w + 0.14, win.h + 0.14, 0.12),
+      new THREE.MeshStandardMaterial({ color: system === 'clt' ? 0x3b3f42 : 0x5c6166, metalness: 0.6, roughness: 0.4 }),
+      count,
+    );
+    const panes = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(win.w, win.h, 0.04),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x223040,
+        metalness: 0.1,
+        roughness: 0.04,
+        clearcoat: 1,
+        envMapIntensity: 1.4,
+      }),
+      count,
+    );
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const one = new THREE.Vector3(1, 1, 1);
+    let i = 0;
+    for (const [len, rot, x, z] of sides) {
+      const n = Math.floor(len / win.bay);
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot);
+      for (let f = 0; f < floors; f++) {
+        for (let k = 0; k < n; k++) {
+          const along = -len / 2 + (k + 0.5) * (len / n);
+          const local = new THREE.Vector3(along, f * FH + FH / 2, 0.06).applyQuaternion(q);
+          m.compose(new THREE.Vector3(x + local.x, local.y, z + local.z), q, one);
+          frames.setMatrixAt(i, m);
+          const pane = new THREE.Vector3(along, f * FH + FH / 2, 0.1).applyQuaternion(q);
+          m.compose(new THREE.Vector3(x + pane.x, pane.y, z + pane.z), q, one);
+          panes.setMatrixAt(i, m);
+          i++;
+        }
+      }
+    }
+    frames.castShadow = true;
+    group.add(frames, panes);
+  }
+
+  // Roof: parapet and a plant room.
+  const parapet = new THREE.MeshStandardMaterial({ color: 0x5c6166, metalness: 0.5, roughness: 0.45 });
+  for (const [w, d, x, z] of [
+    [W, 0.25, 0, D / 2],
+    [W, 0.25, 0, -D / 2],
+    [0.25, D, W / 2, 0],
+    [0.25, D, -W / 2, 0],
+  ]) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(w, 1.1, d), parapet);
+    p.position.set(x, height + 0.55, z);
+    p.castShadow = true;
+    group.add(p);
+  }
+  const plant = new THREE.Mesh(new THREE.BoxGeometry(W * 0.3, 2, D * 0.35), parapet);
+  plant.position.set(-W * 0.18, height + 1, 0);
+  plant.castShadow = true;
+  group.add(plant);
+
+  // Floors over the limit in red, and the dashed limit line.
+  if (state.floorsOverLimit > 0) {
+    const overHeight = state.floorsOverLimit * FH;
+    const tint = new THREE.Mesh(
+      new THREE.BoxGeometry(W + 0.6, overHeight, D + 0.6),
+      new THREE.MeshStandardMaterial({ color: BAD, transparent: true, opacity: 0.45 }),
+    );
+    tint.position.y = height - overHeight / 2;
+    group.add(tint);
+  }
+  group.add(limitLine(W + 2.4, D + 2.4, state.heightLimitM, state.floorsOverLimit > 0));
+  return group;
+}
+
+/** Frees the geometry and the per-state materials of a group from buildScene (shared textures stay). */
+export function disposeScene(group: THREE.Group, mats: Materials): void {
+  group.traverse(o => {
+    if (o instanceof THREE.Mesh || o instanceof THREE.Line) {
+      o.geometry.dispose();
+      for (const m of [o.material].flat()) if (!mats.owns(m)) m.dispose();
+    }
+  });
+}

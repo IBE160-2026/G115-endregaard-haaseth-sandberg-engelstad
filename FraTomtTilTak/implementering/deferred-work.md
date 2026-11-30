@@ -45,3 +45,6 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: Story 1.10's purity and import scan over `src/engine` must skip `*.test.ts`, because the data tests import `simulation-rules.md` and the addendum with `?raw`.
   evidence: `src/engine/data/params.test.ts` and `references.test.ts` import `../../../../planlegging/...md?raw` by design.
+- source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
+  summary: Clean up and un-park the v0.5 scene files `src/ui/scene/world.ts`, `props.ts` and `cast.ts` (remove imports from removed v0.5 modules) as their own story, before 2.3 (meeting people) and 4.10 (site props) need them.
+  evidence: Split from story 2.4 on 2026-11-30 (Oskar chose to split; the spec was about 2,800 tokens against the 1,600 limit). 2.4 builds its own plot and ground and imports none of them.

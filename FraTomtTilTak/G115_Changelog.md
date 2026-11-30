@@ -2,6 +2,11 @@
 
 Major iterations of the *Regjeringskvartalet Light* project management simulator. Each entry has a summary of at most four lines.
 
+## 3D card with a parametric building, story 2.4 – 2026-11-30
+
+The frame's 3D card shows the site, and later the chosen building, in realistic daylight: photo-scanned CC0 materials per structural system (render, precast concrete, glass curtain wall, timber), gravel, grass and asphalt, under a CC0 HDRI sky with soft shadows and ambient occlusion. `three` and the 5 MB of textures load only with the card.
+Look-only (AD-15), with the v0.5 quality drop, a skeleton while loading, and a drawing plus text when 3D is unavailable. `view3d.ts` is un-parked and rewritten; `world`, `props`, `cast` stay parked for their own story.
+
 ## Seeded table and purity checks, story 1.10 – 2026-11-30
 
 `engine/draws.ts` holds the v0.5 mulberry32 and `drawAll(seed)`: all 17 R15 slots drawn once into a frozen table, read by named groups. Seed 115 gives example (i) to 4 decimals.

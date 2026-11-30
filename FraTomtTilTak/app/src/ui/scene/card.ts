@@ -1,0 +1,150 @@
+// The 3D card (story 2.4, UX-DR22): header, badge, the 3D view (or its skeleton while it loads),
+// footer, and a text alternative. When WebGL is missing or the view fails to load, a static drawing
+// from the same SceneState takes its place, with the text alternative visible. All text comes from
+// content/scene.ts; the 3D view arrives through a factory, so this file never loads `three`.
+
+import {
+  describeScene,
+  FALLBACK_NOTE,
+  LOADING,
+  OVER_LIMIT_BADGE,
+  type SceneText,
+  sceneFooter,
+  sceneHeader,
+} from '../../content/scene';
+import type { SceneState, View3d } from './sceneState';
+
+/** Makes the 3D view in a host element; rejects if `three` or the view cannot load. */
+export type View3dFactory = (host: HTMLElement) => Promise<View3d>;
+
+const toText = (s: SceneState): SceneText =>
+  s.kind === 'empty'
+    ? { kind: 'empty', plotM2: s.plotM2, heightLimitM: s.heightLimitM }
+    : {
+        kind: 'building',
+        floors: s.floors,
+        system: s.system,
+        footprintM2: s.footprintM2,
+        plotM2: s.plotM2,
+        heightM: s.heightM,
+        heightLimitM: s.heightLimitM,
+        floorsOverLimit: s.floorsOverLimit,
+      };
+
+/** A side elevation of the state as SVG: floors, ground, and the dashed limit line. Decorative. */
+export function elevationSvg(s: SceneState): string {
+  const W = 200;
+  const H = 150;
+  const ground = H - 14;
+  const maxHeight = Math.max(s.heightLimitM, s.kind === 'building' ? s.heightM : 0) * 1.15;
+  const scale = (ground - 8) / maxHeight;
+  const limitY = ground - s.heightLimitM * scale;
+  const floors =
+    s.kind === 'building'
+      ? Array.from({ length: s.floors }, (_, f) => {
+          const y = ground - (f + 1) * s.floorHeightM * scale;
+          const over = f >= s.floors - s.floorsOverLimit;
+          const width = Math.min(120, Math.max(50, s.widthM * 3));
+          return `<rect class="elev-floor${over ? ' elev-over' : ''}" x="${(W - width) / 2}" y="${y}" width="${width}" height="${s.floorHeightM * scale - 1}"/>`;
+        }).join('')
+      : '';
+  return `<svg class="elev" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
+    <rect class="elev-ground" x="0" y="${ground}" width="${W}" height="${H - ground}"/>${floors}
+    <line class="elev-limit${s.kind === 'building' && s.floorsOverLimit > 0 ? ' elev-over' : ''}" x1="8" y1="${limitY}" x2="${W - 8}" y2="${limitY}"/>
+  </svg>`;
+}
+
+type Mode = 'loading' | '3d' | 'fallback';
+
+const headerHtml = (s: SceneState) => {
+  const over = s.kind === 'building' && s.floorsOverLimit > 0;
+  return `<h2 class="view-title">${sceneHeader(toText(s))}</h2>${over ? `<span class="badge badge-bad">${OVER_LIMIT_BADGE}</span>` : ''}`;
+};
+
+const overlayHtml = (s: SceneState, mode: Mode) =>
+  mode === 'loading'
+    ? `<div class="view-skeleton" role="status">${LOADING}</div>`
+    : mode === 'fallback'
+      ? `<figure class="view-fallback">${elevationSvg(s)}<figcaption>${FALLBACK_NOTE}</figcaption></figure>`
+      : '';
+
+/** The card's HTML for a state; `mode` says whether the 3D view, its skeleton or the drawing shows. */
+export function viewCardHtml(s: SceneState, mode: Mode): string {
+  return `
+  <header class="view-header" data-part="header">${headerHtml(s)}</header>
+  <div class="view-stage" data-mode="${mode}">
+    <div class="view-host" data-region="view3d-host"></div>
+    <div class="view-overlay" data-part="overlay">${overlayHtml(s, mode)}</div>
+  </div>
+  <p class="view-text${mode === 'fallback' ? '' : ' visually-hidden'}" data-part="text">${describeScene(toText(s))}</p>
+  <footer class="view-footer" data-part="footer">${sceneFooter(toText(s))}</footer>`;
+}
+
+/**
+ * Mounts the card into the frame's view3d region and returns `update`. With WebGL it shows the
+ * skeleton and asks the factory for the view; a later state wins if it arrives while loading.
+ * The host element holding the canvas is written once and never replaced, so the view's resize
+ * and visibility observers keep working; only the parts around it change.
+ */
+export function mountViewCard(
+  region: HTMLElement,
+  state: SceneState,
+  factory: View3dFactory | undefined,
+  hasWebGL: boolean,
+): { update(state: SceneState): void } {
+  let latest = state;
+  let view: View3d | null = null;
+  let mode: Mode = factory && hasWebGL ? 'loading' : 'fallback';
+  region.innerHTML = viewCardHtml(latest, mode);
+  const part = (name: string) => region.querySelector<HTMLElement>(`[data-part="${name}"]`);
+  const stage = region.querySelector<HTMLElement>('.view-stage');
+  const host = region.querySelector<HTMLElement>('[data-region="view3d-host"]');
+
+  const render = () => {
+    const text = toText(latest);
+    const header = part('header');
+    const overlay = part('overlay');
+    const alt = part('text');
+    const footer = part('footer');
+    if (header) header.innerHTML = headerHtml(latest);
+    if (overlay) overlay.innerHTML = overlayHtml(latest, mode);
+    if (alt) {
+      alt.textContent = describeScene(text);
+      alt.classList.toggle('visually-hidden', mode !== 'fallback');
+    }
+    if (footer) footer.textContent = sceneFooter(text);
+    stage?.setAttribute('data-mode', mode);
+  };
+
+  if (mode === 'loading' && factory && host) {
+    factory(host)
+      .then(v => {
+        view = v;
+        mode = '3d';
+        v.update(latest);
+        render();
+      })
+      .catch(() => {
+        mode = 'fallback';
+        render();
+      });
+  }
+
+  return {
+    update(next: SceneState): void {
+      latest = next;
+      render();
+      view?.update(next);
+    },
+  };
+}
+
+/** True when the browser can make a WebGL context (checked once, before loading `three`). */
+export function canUseWebGL(doc: Document = document): boolean {
+  try {
+    const c = doc.createElement('canvas');
+    return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}

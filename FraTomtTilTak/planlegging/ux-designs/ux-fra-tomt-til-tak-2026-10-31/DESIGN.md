@@ -268,7 +268,7 @@ Light mode only. [ASSUMPTION: no dark mode in v1; v0.5's dark accent `#60cdff` i
   - `good` / `good-subtle` — on target (*På mål*), completed step, cost reductions in the budget bridge, met milestones.
   - `warning` / `warning-subtle` — slightly over (*Litt over*), non-blocking warnings, the zoning limit line in the 3D view before it is breached.
   - `bad` / `bad-subtle` — clearly over (*Klart over*), blocking warnings, breached limits, late portions in the Gantt chart, cost increases in the budget bridge.
-- **3D palette.** Desaturated blues for the building and a pale green plot so the model sits calmly inside the card; status colours are painted onto the model only to show a problem (for example the floor above the height limit in `{colors.bad}`).
+- **3D palette.** The 3D view is realistic daylight (story 2.4, Oskar 2026-11-30): photo-scanned CC0 materials per structural system (render, precast concrete, glass curtain wall, timber cladding), gravel, grass and asphalt, under a real sky (HDRI) with soft shadows. The `view-*` tokens remain for the card background and the static drawing shown when 3D is unavailable. Status colours are painted onto the model only to show a problem (for example the floor above the height limit in `{colors.bad}`, the limit line in `{colors.warning}`).
 
 Avoid: gradients outside the 3D card, decorative use of status colours, more than one accent, colour as the only carrier of meaning (every status colour is paired with a text label).
 

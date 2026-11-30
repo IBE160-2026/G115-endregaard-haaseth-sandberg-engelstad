@@ -120,8 +120,8 @@ describe('spine arrows: the checker', () => {
   });
 
   it('fails on importing a parked v0.5 file', () => {
-    expect(arrowViolations('src/ui/app.ts', "import { createView3d } from './view3d';")).toEqual([
-      "src/ui/app.ts: imports the parked file './view3d'",
+    expect(arrowViolations('src/ui/app.ts', "import { gantt } from './gantt';")).toEqual([
+      "src/ui/app.ts: imports the parked file './gantt'",
     ]);
   });
 
