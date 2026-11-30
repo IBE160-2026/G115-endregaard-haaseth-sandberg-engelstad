@@ -23,4 +23,4 @@ declare module 'node:url' {
   export function fileURLToPath(url: URL): string;
 }
 
-declare const process: { execPath: string };
+declare const process: { execPath: string; env: Record<string, string | undefined> };
