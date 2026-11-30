@@ -38,3 +38,4 @@
 - [ ] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — sjekke 2.3 i nettleseren (`npm run dev` med `?ramme`): tastaturflyt, toppfeltet, gjenåpning av Oppdrag og bekreftelse ved omlasting
 - [ ] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — løse konfliktene mellom 2.3 og PR #30 (2.4) i `app.ts`, `app.test.ts`, `frame.ts` og `styles.css` (den som flettes sist)
 - [ ] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — gruppa bekrefter at Konsept blir et ferdig steg som kan klikkes etter at Oppdrag er åpnet igjen
+- [ ] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — få PR #34 bekreftet og flettet. Sett deretter 2-3 til `done` i sprintstatus
