@@ -1,6 +1,8 @@
 // Student-facing text for the app frame (AD-16). Norwegian, "du", no exclamation marks.
 // Wording from EXPERIENCE.md (Persistent frame, Accessibility, Platform).
 
+import type { Step } from '../engine/playthrough';
+
 export const PROJECT_NAME = 'Kontorbygg, Oslo sentrum';
 
 export const STAGE_LABEL = 'Stadium 1 av 3: Planlegging';
@@ -21,9 +23,9 @@ export const STEPS = {
   tidsplan: 'Tidsplan',
   risiko: 'Risiko og reserve',
   leggFrem: 'Legg frem',
-} as const;
+} as const satisfies Record<Step, string>;
 
-export type StepId = keyof typeof STEPS;
+export type StepId = Step;
 
 /** The decision-log button in the top bar. */
 export const DECISION_LOG = 'Beslutningslogg';
