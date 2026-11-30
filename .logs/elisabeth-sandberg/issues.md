@@ -32,3 +32,5 @@
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — story 2.3: fjerne `?ramme`-bryteren og slå på advarselen ved forlat side når et spill starter
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — handlere fra 2.3 og utover må sjekke `aria-disabled` på steg og «Beslutningslogg» (`onAction` kaller dem uansett)
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — avklare linjehøyden 1.45 på `--type-number`, som ikke står i `DESIGN.md`
+- [ ] 2026-11-30 [story-2-1-spilltilstand](988-2026-11-30-20-45-26-story-2-1-spilltilstand.md) — kjøre `npm run lint` i CI (PR) før 2.1 merges, siden Biome ikke kan kjøre lokalt
+- [ ] 2026-11-30 [story-2-1-spilltilstand](988-2026-11-30-20-45-26-story-2-1-spilltilstand.md) — ta opp med gruppa: `footprintLimit` kan ikke utløses med 3–8 etasjer (tomta blir høyst 1 278 m², grensen er 2 000 m²)
