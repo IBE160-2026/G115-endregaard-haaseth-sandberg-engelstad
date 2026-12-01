@@ -48,3 +48,12 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-11-worked-examples-as-tests.md`
   summary: When a story turns the `it.todo` answers in `worked-examples.test.ts` into tests, it must give each rule a literal title (`it('R3 example (a): …')`); a template title like `${a.rule} …` is not seen by `rule-coverage.test.ts`.
   evidence: The coverage scan reads test source text, and a title starting with `${` cannot be matched to a rule id.
+- source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
+  summary: Confirm or change the R30 stage 1 closeness pair (retro action A8). Story 3.1 builds option A as a proposal (Hedda, 2026-12-01): at the student's floors, the best system by suggested plan against the second best.
+  evidence: `app/src/engine/adviser/suggest.ts` ranks the four systems by week band, plan cost, plan week and R10 order, and compares the first two. The code comment marks it as a proposal; `simulation-rules.md` and example (k) are unchanged.
+- source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
+  summary: The AC in `epics.md` story 3.1, "7 floors, steel and CLT → recommends one firmly", contradicts example (k) (0.981 → both work).
+  evidence: The rules win (epic 1 context); `suggest.test.ts` and `worked-examples.test.ts` follow example (k). The AC needs an edit in `epics.md` through its own change.
+- source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
+  summary: S42 = 2 % (3.420 MNOK) is larger than the gap between the two best systems at every allowed height, so under option A the Konsept adviser never recommends a system firmly.
+  evidence: Option A gives 3 floors cast vs precast 2.228, 4 cast vs precast 1.928, 5 precast vs steel 2.534, 6 steel vs CLT 0.981, 7 steel vs CLT 0.981, all in the same week band (`suggest.test.ts`). Lower S42, a different pair, or accepting "both work" everywhere are the group's options.

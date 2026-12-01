@@ -27,7 +27,8 @@ import {
   totalWeeks,
   zoningBreaches,
 } from './concept';
-import type { Part } from './data/params';
+import { closeness } from './adviser/closeness';
+import type { Part, System } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
 import { exposure, knownRisks, responseOutcomes, suggestedReserve, suggestedResponses } from './risks';
 import { type Band, bandLimits, costBand, suggestedPlan, targets, weekBand } from './targets';
@@ -42,6 +43,20 @@ const durations = (floors: number) => {
 const totals = (id: string) => {
   const cr = knownRisks(steel(7)).find(r => r.risk.id === id);
   return cr ? responseOutcomes(cr).map(o => (o.offered ? o.expected : 'not offered')) : [];
+};
+
+/**
+ * R30 closeness of two systems' suggested plans at one floor count. Only the difference and `close`
+ * ('both') come from the engine's `closeness`. The other two tokens are this test's own mapping of
+ * example (k)'s wording: the cheaper system ('precast') when the week bands match, and 'firmly'
+ * when they differ.
+ */
+const verdict = (floors: number, a: System, b: System) => {
+  const [pa, pb] = [suggestedPlan({ floors, system: a }), suggestedPlan({ floors, system: b })];
+  const { close, difference } = closeness(pa, pb);
+  if (close) return [difference, 'both'];
+  const sameBand = weekBand(pa.week, targets()) === weekBand(pb.week, targets());
+  return [difference, sameBand ? (pa.cost <= pb.cost ? a : b) : 'firmly'];
 };
 
 /** The document's band names, so R29 answers read as the document writes them. */
@@ -578,16 +593,19 @@ const examples: Example[] = [
         rule: 'R30',
         what: 'closeness at 7 floors: steel 170.229 and CLT 171.210 differ 0.981, both work',
         value: [mnok('0.981'), 'both'],
+        actual: () => verdict(7, 'steel', 'clt'),
       },
       {
         rule: 'R30',
         what: 'closeness at 5 floors: precast and CLT differ 3.515 ≥ 3.420, recommends precast',
         value: [mnok('3.515'), 'precast'],
+        actual: () => verdict(5, 'precast', 'clt'),
       },
       {
         rule: 'R30',
         what: 'closeness at 6 floors: 2.534 but the week bands differ, recommends firmly',
         value: [mnok('2.534'), 'firmly'],
+        actual: () => verdict(6, 'precast', 'steel'),
       },
     ],
   },
@@ -700,6 +718,13 @@ describe('R2–R14 and R29 worked examples: the building-block model, risks, tar
     checkRule('R12'));
   it('R14 example (a): plan week 67 and cost 170.229, targets week 67 and 171 MNOK', () => checkRule('R14'));
   it('R29 examples (d), (g), (j): limits 179.550 and week 71, and every band', () => checkRule('R29'));
+});
+
+// R30 is only partly built: its stage 1 closeness answers are computed, while the debrief ranking stays
+// a todo for story 5.3, so R30 is not in `built` (checkRule checks only computed answers).
+describe('R30 example (k): stage 1 closeness', () => {
+  it('R30 example (k): 7 floors 0.981 both work, 5 floors 3.515 precast, 6 floors 2.534 firmly', () =>
+    checkRule('R30'));
 });
 
 const exampleI = examples.find(e => e.id === 'i');
