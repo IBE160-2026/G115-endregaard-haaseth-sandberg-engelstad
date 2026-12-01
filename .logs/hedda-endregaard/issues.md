@@ -24,4 +24,5 @@
 - [ ] 2026-12-01 [story-3-1-forslagsregler](992-2026-12-01-14-48-06-story-3-1-forslagsregler.md) — gruppen avklarer akseptkriteriet i `epics.md` story 3.1 som motsier eksempel (k) (7 etasjer stål/CLT: 0,981 → begge fungerer)
 - [ ] 2026-12-01 [story-3-1-forslagsregler](992-2026-12-01-14-48-06-story-3-1-forslagsregler.md) — gruppen avklarer 2 %-grensen (S42): Konsept-rådgiveren sier «begge fungerer» ved alle etasjetall 3–7
 - [ ] 2026-12-01 [story-3-1-forslagsregler](992-2026-12-01-14-48-06-story-3-1-forslagsregler.md) — story 2.5 venter på at konfliktene mellom PR #30 (2.4) og `main` blir løst
-- [ ] 2026-12-01 [story-3-1-forslagsregler](992-2026-12-01-14-48-06-story-3-1-forslagsregler.md) — opprette PR for 3.1 mot `main` (grenen er pushet); etter merge settes 3.1 til `done`
+- [x] 2026-12-01 [story-3-1-forslagsregler](992-2026-12-01-14-48-06-story-3-1-forslagsregler.md) — opprette PR for 3.1 mot `main` (grenen er pushet); etter merge settes 3.1 til `done` (løst 2026-12-01: PR #36 opprettet, CI grønn)
+- [ ] 2026-12-01 [story-3-1-forslagsregler](992-2026-12-01-14-48-06-story-3-1-forslagsregler.md) — gruppen ser gjennom [PR #36](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/36) og tar stilling til de tre punktene før merge; etter merge settes 3.1 til `done`
