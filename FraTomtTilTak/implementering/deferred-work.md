@@ -57,3 +57,6 @@
 - source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
   summary: S42 = 2 % (3.420 MNOK) is larger than the gap between the two best systems at every allowed height, so under option A the Konsept adviser never recommends a system firmly.
   evidence: Option A gives 3 floors cast vs precast 2.228, 4 cast vs precast 1.928, 5 precast vs steel 2.534, 6 steel vs CLT 0.981, 7 steel vs CLT 0.981, all in the same week band (`suggest.test.ts`). Lower S42, a different pair, or accepting "both work" everywhere are the group's options.
+- source_spec: `FraTomtTilTak/implementering/spec-3-2-warning-rules.md`
+  summary: Citations for the R9 schedule warning are split out of story 3.2 (Hedda, 2026-12-01). The group must decide which project and figure each main part cites per system, including precast (not named in the rules), add TU 2015 to `references.ts` as the generic cast-in-place source, and give Elvebredden its floor size (~1,400 m²) and whether `areaM2` is BRA or gross.
+  evidence: `app/src/engine/adviser/warn.ts` returns R9 records with `estimate` and `reference` only, no citation field. The two epic AC "steel or CLT cites a project" and "cast-in-place: generic reference with its source" are not met until this follow-up adds a `citation` to the shared record in `adviser/record.ts`.
