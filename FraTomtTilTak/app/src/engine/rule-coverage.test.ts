@@ -25,7 +25,6 @@ const pending = [
   'R26',
   'R27',
   'R28',
-  'R30',
   'R31',
   'R32',
   'R33',
@@ -33,7 +32,7 @@ const pending = [
 ];
 
 /** The size of `pending` when it was last changed. Lower it when a rule leaves; it never grows. */
-const PENDING_CEILING = 19;
+const PENDING_CEILING = 18;
 
 // This file is left out: its planted snippets are not tests.
 const srcTests = import.meta.glob(['../**/*.test.ts', '!./rule-coverage.test.ts'], {
