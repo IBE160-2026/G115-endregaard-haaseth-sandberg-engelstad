@@ -8,17 +8,13 @@ import { STEP_ORDER, type Playthrough, type Step } from '../playthrough';
 import { knownRisks, suggestedReserve, suggestedResponses } from '../risks';
 import { type Band, type Plan, suggestedPlan, type Targets, targets, weekBand } from '../targets';
 import { closeness } from './closeness';
+import { type AdviserRecord, deepFreeze, type RecordValue } from './record';
 
-/** A value in a record: an engine id, a whole number in engine units (NOK, weeks), or a flag. */
-export type SuggestionValue = string | number | boolean;
+/** A value in a suggestion record (the shared record value). */
+export type SuggestionValue = RecordValue;
 
 /** One suggestion record: the rule behind it, what it is about (an engine id) and its values. */
-export interface Suggestion {
-  readonly kind: 'suggestion';
-  readonly ruleId: 'R12' | 'R30';
-  readonly subject: string;
-  readonly values: Readonly<Record<string, SuggestionValue>>;
-}
+export type Suggestion = AdviserRecord<'suggestion', 'R12' | 'R30'>;
 
 /** R10's system order, the last tie-break when ranking systems. */
 const SYSTEM_ORDER: readonly System[] = ['cast', 'precast', 'steel', 'clt'];
@@ -89,14 +85,6 @@ function risiko(concept: Concept): Suggestion[] {
     }),
     { kind: 'suggestion', ruleId: 'R12', subject: 'reserve', values: { weeks: reserve.weeks, cost: reserve.cost } },
   ];
-}
-
-function deepFreeze<T>(value: T): T {
-  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
-    for (const key of Object.keys(value)) deepFreeze((value as Record<string, unknown>)[key]);
-    Object.freeze(value);
-  }
-  return value;
 }
 
 /**
