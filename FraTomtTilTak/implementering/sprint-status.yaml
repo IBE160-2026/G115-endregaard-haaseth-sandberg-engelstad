@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 12-01-2026 16:59
+last_updated: 12-02-2026 18:00
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -68,13 +68,13 @@ development_status:
   epic-2-retrospective: optional
 
   epic-3: in-progress
-  3-1-suggestion-rules: review
-  3-2-warning-rules-with-reference-values: review
+  3-1-suggestion-rules: done
+  3-2-warning-rules-with-reference-values: done
   3-3-adviser-window-with-suggestions-and-warnings: backlog
   3-4-bruk-forslaget: backlog
   3-5-suggested-questions-and-prepared-answers: backlog
   3-6-free-text-without-a-server: backlog
-  3-7-adviser-server-function: backlog
+  3-7-adviser-server-function: done
   3-8-vercel-services-and-local-proxy: backlog
   3-9-live-adviser-client: backlog
   epic-3-retrospective: optional
@@ -137,7 +137,7 @@ action_items:
     action: "A4: Settle story 3-7 in sprint status (PR #14 merged) and add a spec
       or a note pointing to PR #14"
     owner: "Elisabeth"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-1-retro-item-5-a5-decide-the-fate-of-the-spill-prototyp"
     epic: 1
