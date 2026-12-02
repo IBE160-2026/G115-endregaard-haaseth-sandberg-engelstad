@@ -28,7 +28,7 @@
 - [ ] 2026-11-29 [ci-til-main-og-opprydding](991-2026-11-29-19-44-04-ci-til-main-og-opprydding.md) — Trond må lage PR til `main` for `chore/branch-arbeidsflyt` og `docs/refleksjon-trond` (refleksjonsinnspillet hans mangler på `main`)
 - [ ] 2026-11-29 [ci-til-main-og-opprydding](991-2026-11-29-19-44-04-ci-til-main-og-opprydding.md) — sende lista over 14 ferdig mergede grener til gruppa og avtale sletting
 - [ ] 2026-11-29 [ci-til-main-og-opprydding](991-2026-11-29-19-44-04-ci-til-main-og-opprydding.md) — repo-admin bør slå på «Automatically delete head branches», så PR-er bygd oppå andre grener automatisk får `main` som base
-- [ ] 2026-11-29 [ci-til-main-og-opprydding](991-2026-11-29-19-44-04-ci-til-main-og-opprydding.md) — gruppa må avgjøre om story 3-7 skal settes til `done` i sprintstatus (serverfunksjonen ble merget i PR #14)
+- [x] 2026-11-29 [ci-til-main-og-opprydding](991-2026-11-29-19-44-04-ci-til-main-og-opprydding.md) — gruppa må avgjøre om story 3-7 skal settes til `done` i sprintstatus (serverfunksjonen ble merget i PR #14) (løst 2026-12-02: satt til `done` i PR #39)
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — story 2.3: fjerne `?ramme`-bryteren og slå på advarselen ved forlat side når et spill starter
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — handlere fra 2.3 og utover må sjekke `aria-disabled` på steg og «Beslutningslogg» (`onAction` kaller dem uansett)
 - [ ] 2026-11-29 [story-2-2-ramme](990-2026-11-29-21-03-46-story-2-2-ramme.md) — avklare linjehøyden 1.45 på `--type-number`, som ikke står i `DESIGN.md`
@@ -39,3 +39,5 @@
 - [ ] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — løse konfliktene mellom 2.3 og PR #30 (2.4) i `app.ts`, `app.test.ts`, `frame.ts` og `styles.css` (den som flettes sist)
 - [ ] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — gruppa bekrefter at Konsept blir et ferdig steg som kan klikkes etter at Oppdrag er åpnet igjen
 - [x] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — få PR #34 bekreftet og flettet. Sett deretter 2-3 til `done` i sprintstatus (løst 2026-11-30: PR #34 flettet, 2-3 satt til `done`)
+- [ ] 2026-12-02 [story-3-2-inn-i-main-og-sprintstatus](985-2026-12-02-18-07-11-story-3-2-inn-i-main-og-sprintstatus.md) — merge PR #39 (sprintstatus 3.1, 3.2, 3.7 og A4)
+- [ ] 2026-12-02 [story-3-2-inn-i-main-og-sprintstatus](985-2026-12-02-18-07-11-story-3-2-inn-i-main-og-sprintstatus.md) — legge inn refleksjonsinnspillet i `refleksjon-prd.md`
