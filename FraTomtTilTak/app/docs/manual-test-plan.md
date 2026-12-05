@@ -35,3 +35,23 @@ Open `http://localhost:5173/?ramme`, press Start, then "Hopp over".
 | 6   | 8 floors: Tab to "Neste: Tidsplan"    | Button greyed but focusable; Enter does nothing; "Velg 7 etasjer eller færre for å gå videre." under it       |
 | 7   | Screen reader (NVDA or Narrator) at 8 | The InfoBar is read at once (assertive); table changes are read politely; the button reads its reason         |
 | 8   | 7 floors, steel, "Neste: Tidsplan"    | Tidsplan opens with its heading focused; Konsept shows done; clicking Konsept brings back 7 floors and steel  |
+
+## Tidsplan step (story 2.6)
+
+Open `?ramme`, press Start, "Hopp over", then "Neste: Tidsplan".
+
+| #   | Check                                 | Expected                                                                                                 |
+| --- | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1   | The step opens                        | Six empty fields; the right column shows the Gantt card with "Fyll inn varighet for å se planen."        |
+| 2   | Keyboard only: type 12, press Enter   | The first bar appears; focus stays in the field; the count under Neste drops to 5                        |
+| 3   | Type in a field, then Tab             | The value commits on leaving the field; typing alone changes nothing                                     |
+| 4   | Type "abc", "0" or "2,5", then Tab    | The field shows the last accepted value again; nothing else changes                                      |
+| 5   | Fill parts 1, 2 and 4                 | Bars for parts 1 and 2 only; part 4 appears once part 3 is filled                                        |
+| 6   | All six filled                        | Six bars, each row says "kritisk linje"; dashed "mål uke 67" line; "Ferdig (uten reserve)" with its band |
+| 7   | "Vis som tabell", then change a value | The table opens with from/to weeks and stays open after the change                                       |
+| 8   | Back to Konsept by the rail           | The 3D card is back in the right column, still loaded (no new skeleton)                                  |
+| 9   | Screen reader                         | Fields are read with their part name; the Gantt is read as "Gantt-diagram, ferdig uke …"                 |
+| 10  | Type 12, press Enter, then Tab        | One change only; the bar does not flicker twice                                                          |
+| 11  | Type "012" or " 12 ", then Tab        | The field shows 12                                                                                       |
+| 12  | Window at 1280 px wide                | Gantt labels readable; the chart scrolls in its card rather than shrinking                               |
+| 13  | Long estimates (e.g. 40 weeks Råbygg) | The "mål uke 67" label and the last axis label are not cut off                                           |

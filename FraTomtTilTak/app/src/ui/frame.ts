@@ -132,6 +132,7 @@ export function frameHtml(view: FrameView = EMPTY_VIEW): string {
     <section class="card form-card" data-region="form" aria-label="${ZONES.form}"></section>
     <section class="card consequence-card" data-region="consequence" aria-label="${ZONES.consequence}"></section>
     <section class="card view-card" data-region="view3d" aria-label="${ZONES.view3d}"></section>
+    <section class="card gantt-card" data-region="gantt" aria-label="${ZONES.gantt}" hidden></section>
     <aside class="adviser-zone" id="${ADVISER_ID}" data-region="adviser" aria-label="${ZONES.adviser}" tabindex="-1"></aside>
   </main>
 </div>`;

@@ -1,0 +1,71 @@
+// Student-facing text for the Tidsplan step and its Gantt chart (AD-16, story 2.6). Norwegian, "du",
+// numbers first, no exclamation marks. Part names as on the landing page; wording from EXPERIENCE.md.
+
+import type { Part } from '../engine/data/params';
+import { formatNokAsMnok, formatWeek } from './format';
+
+/** The six main parts as the student reads them, in R6 order. */
+export const PART_NAME: Record<Part, string> = {
+  permit: 'Prosjektering og tillatelse',
+  ground: 'Grunnarbeid',
+  frame: 'Råbygg',
+  envelope: 'Tett bygg',
+  interior: 'Teknikk og innredning',
+  handover: 'Overlevering',
+};
+
+export const SCHEDULE = {
+  intro:
+    'Anslå hvor mange hele uker hver hoveddel tar. Diagrammet oppdateres når du trykker Enter eller går ut av feltet.',
+  fieldsLegend: 'Varighet per hoveddel',
+  weeksUnit: 'hele uker',
+  next: 'Neste: Risiko og reserve',
+  tableCaption: 'Tidsplanen mot målet',
+} as const;
+
+/** The reason under a blocked "Neste" while parts lack an estimate; '' when none are missing. */
+export function missingReason(missing: number): string {
+  if (missing === 0) return '';
+  return `Fyll inn varighet for ${missing} ${missing === 1 ? 'hoveddel' : 'hoveddeler'} til.`;
+}
+
+/** The consequence rows on Tidsplan; null values show the empty dash. */
+export function scheduleRows(r: {
+  readonly estimatedWeek: number | null;
+  readonly targetWeek: number;
+  readonly siteOverhead: number | null;
+}): readonly { id: 'week' | 'target' | 'siteOverhead'; label: string; value: string }[] {
+  const dash = '–';
+  return [
+    {
+      id: 'week',
+      label: 'Ferdig (uten reserve)',
+      value: r.estimatedWeek === null ? dash : formatWeek(r.estimatedWeek),
+    },
+    { id: 'target', label: 'Mål', value: formatWeek(r.targetWeek) },
+    {
+      id: 'siteOverhead',
+      label: 'Rigg og drift i byggetiden',
+      value: r.siteOverhead === null ? dash : formatNokAsMnok(r.siteOverhead),
+    },
+  ];
+}
+
+export const GANTT = {
+  title: 'Gantt-diagram',
+  /** The SVG's accessible name. */
+  name: (week: number | null) =>
+    week === null ? 'Gantt-diagram, ikke ferdig utfylt' : `Gantt-diagram, ferdig ${formatWeek(week)}`,
+  empty: 'Fyll inn varighet for å se planen.',
+  critical: 'kritisk linje',
+  /** The label on the dashed target line. */
+  target: (week: number) => `mål ${formatWeek(week)}`,
+  axis: (week: number) => `uke ${week}`,
+  showTable: 'Vis som tabell',
+  tableHead: ['Hoveddel', 'Fra uke', 'Til uke', 'Uker'] as const,
+  /** Part not placed yet (empty, or an earlier part is empty). */
+  notPlaced: '–',
+  /** The table's note that every part is on the critical path. */
+  allCritical: 'Alle hoveddelene ligger på kritisk linje: de går etter hverandre.',
+  targetNote: (week: number) => `Målet er ${formatWeek(week)}.`,
+} as const;

@@ -85,7 +85,8 @@ export function conceptAlertHtml(state: Playthrough): string {
     .join('');
 }
 
-const BAND_CLASS = { on: 'badge-ok', slightly: 'badge-warn', clearly: 'badge-bad' } as const;
+/** The badge class for each R29 band; shared by every consequence table. */
+export const BAND_CLASS = { on: 'badge-ok', slightly: 'badge-warn', clearly: 'badge-bad' } as const;
 
 /**
  * The consequence table for the draft concept (FR-6); an offending row is red and names its limit.

@@ -95,7 +95,7 @@ describe.skipIf(skipLint)('npm run lint (story 1.7)', () => {
   it('ignores a parked file', () => {
     const result = lint({
       'src/clean.ts': "export const a = 'x';\n",
-      'src/ui/gantt.ts': 'export const f = (xs: number[]) => xs.forEach(x => x + "1");\n',
+      'src/ui/scene/world.ts': 'export const f = (xs: number[]) => xs.forEach(x => x + "1");\n',
     });
     // Two files: src/clean.ts and the copied biome.jsonc.
     expect(result.output).toContain('Checked 2 files');
