@@ -41,4 +41,7 @@
 - [x] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — få PR #34 bekreftet og flettet. Sett deretter 2-3 til `done` i sprintstatus (løst 2026-11-30: PR #34 flettet, 2-3 satt til `done`)
 - [x] 2026-12-02 [story-3-2-inn-i-main-og-sprintstatus](985-2026-12-02-18-07-11-story-3-2-inn-i-main-og-sprintstatus.md) — merge PR #39 (sprintstatus 3.1, 3.2, 3.7 og A4) (løst før 2026-12-05: PR #39 flettet)
 - [ ] 2026-12-02 [story-3-2-inn-i-main-og-sprintstatus](985-2026-12-02-18-07-11-story-3-2-inn-i-main-og-sprintstatus.md) — legge inn refleksjonsinnspillet i `refleksjon-prd.md`
-- [ ] 2026-12-05 [pr-30-konflikter-og-sprintstatus-2-4](984-2026-12-05-20-15-21-pr-30-konflikter-og-sprintstatus-2-4.md) — merge PR #40 (sprintstatus 2-4 `done`)
+- [x] 2026-12-05 [pr-30-konflikter-og-sprintstatus-2-4](984-2026-12-05-20-15-21-pr-30-konflikter-og-sprintstatus-2-4.md) — merge PR #40 (sprintstatus 2-4 `done`) (løst 2026-12-05: PR #40 flettet)
+- [ ] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — pushe `feat/2-5-konsept-step` og lage PR; CI må bekrefte Biome-lint (kunne ikke kjøres lokalt)
+- [ ] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — sjekke Konsept i nettleseren etter radene 1–8 i `app/docs/manual-test-plan.md`
+- [ ] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — sette 2-5 til `done` i sprintstatus når PR-en er flettet
