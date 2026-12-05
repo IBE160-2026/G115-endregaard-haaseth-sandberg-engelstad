@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { onAction, setHtml, type ClickRoot } from './dom';
+import { type ClickRoot, type InputRoot, onAction, onInput, setHtml } from './dom';
 
 describe('setHtml', () => {
   it('writes new HTML and returns true', () => {
@@ -73,5 +73,46 @@ describe('onAction', () => {
     click({}); // a target without closest(), such as a text node
     click(fakeTarget({ dataset: { action: '' } }));
     expect(start).not.toHaveBeenCalled();
+  });
+});
+
+describe('onInput', () => {
+  /** A fake root that records its listeners by event type. */
+  function fakeRoot() {
+    const listeners: Record<string, ((e: Event) => void)[]> = {};
+    const root: InputRoot = {
+      addEventListener: (type, l) => {
+        listeners[type] = [...(listeners[type] ?? []), l];
+      },
+    };
+    const fire = (type: string, target: unknown) => {
+      for (const l of listeners[type] ?? []) l({ type, target } as unknown as Event);
+    };
+    return { root, fire };
+  }
+
+  it('runs the handler named by data-input on both input and change, with the event', () => {
+    const { root, fire } = fakeRoot();
+    const floors = vi.fn();
+    onInput(root, { floors });
+    const el = { dataset: { input: 'floors' } };
+    fire('input', el);
+    fire('change', el);
+    expect(floors).toHaveBeenCalledTimes(2);
+    expect(floors.mock.calls.map(([target, e]) => [target, e.type])).toEqual([
+      [el, 'input'],
+      [el, 'change'],
+    ]);
+  });
+
+  it('ignores targets without data-input or with an unknown or inherited name', () => {
+    const { root, fire } = fakeRoot();
+    const floors = vi.fn();
+    onInput(root, { floors });
+    fire('input', { dataset: {} });
+    fire('input', { dataset: { input: 'system' } });
+    fire('input', { dataset: { input: 'toString' } });
+    fire('input', null);
+    expect(floors).not.toHaveBeenCalled();
   });
 });

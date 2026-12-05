@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { PARTS } from './concept';
-import { params } from './data/params';
+import { buildingCost, footprint, PARTS, plotArea, plotCost, referenceDurations, totalWeeks } from './concept';
+import { params, type System } from './data/params';
 import { derive } from './derive';
 import { type Command, type Playthrough, reduce, start } from './playthrough';
 import { exposure } from './risks';
-import { suggestedPlan, targets } from './targets';
+import { suggestedPlan, targets, weekBand } from './targets';
 
 const at = 0;
 const run = (state: Playthrough, commands: Command[]) => commands.reduce(reduce, state);
@@ -102,5 +102,41 @@ describe('derive', () => {
     const d = derive(oneFloor);
     expect(d.breaches.map(b => b.limit)).toEqual(['footprint']);
     expect(d.warnings).toEqual(['footprintLimit']);
+  });
+});
+
+describe('derive: concept figures (story 2.5)', () => {
+  const systems = Object.keys(params.S13.value) as System[];
+  const cases = systems.flatMap(system => [3, 4, 5, 6, 7, 8].map(floors => [floors, system] as const));
+
+  it.each(cases)('%i floors, %s: the building-block rules R2–R8', (floors, system) => {
+    const state = run(start({ seed: 1, difficulty: 'easy' }), [
+      { type: 'setFloors', at, floors },
+      { type: 'setSystem', at, system },
+    ]);
+    const concept = { floors, system };
+    const week = totalWeeks(referenceDurations(concept));
+    expect(derive(state).concept).toEqual({
+      footprint: footprint(concept),
+      plotArea: plotArea(concept),
+      plotCost: plotCost(concept),
+      buildingCost: buildingCost(concept).total,
+      height: floors * params.S4.value,
+      referenceWeek: week,
+      weekBand: weekBand(week, targets()),
+      siteOverheadPerWeek: params.S14.value,
+    });
+  });
+
+  it('7 floors, steel: footprint 329 m², plot 548 m², the reference week is the target week less its reserve', () => {
+    const d = derive(
+      run(start({ seed: 1, difficulty: 'easy' }), [
+        { type: 'setFloors', at, floors: 7 },
+        { type: 'setSystem', at, system: 'steel' },
+      ]),
+    );
+    expect([d.concept.footprint, d.concept.plotArea, d.concept.height]).toEqual([329, 548, 28]);
+    expect(d.concept.referenceWeek).toBe(steel7.week - steel7.reserve.weeks);
+    expect(d.concept.weekBand).toBe('on');
   });
 });

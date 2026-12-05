@@ -730,3 +730,192 @@ body:has(.start-screen) {
     display: none;
   }
 }
+
+/* Konsept step (2.5): DESIGN.md number-field, slider, radio, consequence-table, badges, infobar-error */
+.badge-ok {
+  color: var(--good);
+  background: var(--good-subtle);
+}
+
+.badge-warn {
+  color: var(--warning-text);
+  background: var(--warning-subtle);
+}
+
+.app-frame .concept {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.app-frame .step-intro {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.app-frame .concept-alert:empty {
+  display: none;
+}
+
+.app-frame .infobar {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+.app-frame .infobar p {
+  margin: 0;
+}
+
+.app-frame .infobar-error {
+  background: var(--bad-subtle);
+  border: 1px solid var(--bad-border);
+}
+
+.app-frame .infobar-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: var(--radius-full);
+  background: var(--bad);
+  color: var(--on-accent);
+  font: 700 11px / 1 var(--font-text);
+}
+
+.app-frame .plot-card {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.app-frame .plot-heading {
+  margin: 0 0 var(--space-1);
+  font: var(--type-card-title);
+}
+
+.app-frame .plot-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .field-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font: var(--type-card-title);
+}
+
+.app-frame .floors-control {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.app-frame .slider {
+  flex: 1;
+}
+
+.app-frame .slider input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.app-frame .slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .slider-tick[data-current] {
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.app-frame .number-field {
+  width: 56px;
+  padding: 4px var(--space-2);
+  border: 1px solid var(--border-control);
+  border-bottom: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font: var(--type-number);
+  text-align: right;
+}
+
+.app-frame .system-options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app-frame .system-option {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-row);
+  cursor: pointer;
+}
+
+.app-frame .system-option input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.app-frame .blocked-reason {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .blocked-reason:empty {
+  display: none;
+}
+
+.app-frame .consequence-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.app-frame .consequence-table caption {
+  padding-bottom: var(--space-2);
+  text-align: left;
+  font: var(--type-card-title);
+}
+
+.app-frame .consequence-table th,
+.app-frame .consequence-table td {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-row);
+}
+
+.app-frame .consequence-table th {
+  text-align: left;
+  font: var(--type-body);
+  color: var(--ink-secondary);
+}
+
+.app-frame .consequence-table td {
+  text-align: right;
+  font: var(--type-number);
+}
+
+.app-frame .consequence-table .row-bad th,
+.app-frame .consequence-table .row-bad td {
+  color: var(--bad-text);
+}

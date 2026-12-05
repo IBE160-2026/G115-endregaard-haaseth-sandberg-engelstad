@@ -2,6 +2,7 @@
 // Wording from EXPERIENCE.md (Persistent frame, Accessibility, Platform).
 
 import type { Step } from '../engine/playthrough';
+import type { Band } from '../engine/targets';
 
 export const PROJECT_NAME = 'Kontorbygg, Oslo sentrum';
 
@@ -52,3 +53,9 @@ export const withTarget = (value: string, target: string) => `${value} / ${targe
 
 /** Read out after a done step's label in the step rail; the check mark alone is not enough. */
 export const DONE_STEP = 'ferdig';
+
+/** R29 result bands as the student reads them; never pass or fail wording. */
+export const BAND_NAME: Record<Band, string> = { on: 'På mål', slightly: 'Litt over', clearly: 'Klart over' };
+
+/** The top bar's warning count, e.g. "1 varsel", "2 varsler"; empty when there are none. */
+export const warningCount = (n: number) => (n === 0 ? '' : n === 1 ? '1 varsel' : `${n} varsler`);
