@@ -23,7 +23,8 @@ export const CONCEPT_IDS = { slider: 'floors-slider', number: 'floors-number', r
 const tickHtml = (floors: number) => (n: number) =>
   `<span class="slider-tick"${n === floors ? ' data-current="true"' : ''}>${n}</span>`;
 
-const radioHtml = (current: System) => (system: System) => `
+const radioHtml = (current: System) => (system: System) =>
+  `
       <label class="system-option">
         <input type="radio" name="system" value="${system}" data-input="system"${system === current ? ' checked' : ''}>
         <span>${SYSTEM_LABEL[system]}</span>
