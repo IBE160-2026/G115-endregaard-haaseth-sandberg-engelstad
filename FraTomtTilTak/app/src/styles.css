@@ -1,5 +1,5 @@
 /* Fra tomt til tak: DESIGN.md tokens and the app frame (story 2.2). Light mode only.
-   :root holds tokens only, and every rule is scoped under .app-frame or .desktop-notice,
+   :root holds tokens only, and every rule is scoped under .app-frame, .start-screen or .desktop-notice,
    so this file changes nothing on the landing page, which brings its own CSS. */
 :root {
   /* Colours: surfaces */
@@ -548,11 +548,185 @@ body:has(.app-frame) {
   border: 1px solid var(--bad-border);
 }
 
-.visually-hidden {
+/* Start screen and meeting (2.3). The start screen sits outside the frame, so its rules are scoped
+   under .start-screen; the buttons are shared by both. */
+body:has(.start-screen) {
+  margin: 0;
+  background: var(--surface-app);
+  color: var(--ink-primary);
+  font: var(--type-body);
+}
+
+.start-screen,
+.start-screen * {
+  box-sizing: border-box;
+}
+
+.start-screen {
+  display: grid;
+  place-items: center;
+  min-width: var(--frame-min-width);
+  min-height: max(100vh, var(--frame-min-height));
+  padding: var(--space-8);
+  background: var(--surface-app);
+  color: var(--ink-primary);
+  font: var(--type-body);
+}
+
+.start-screen :focus-visible {
+  outline: var(--focus-ring-width) solid var(--accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.start-screen .start-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 520px;
+  padding: var(--space-8);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.start-screen .start-title {
+  margin: 0;
+  font: var(--type-display);
+}
+
+.start-screen .start-premise {
+  margin: 0;
+  color: var(--ink-body-muted);
+}
+
+.start-screen .difficulty {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.start-screen .difficulty legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font: var(--type-card-title);
+}
+
+.start-screen .difficulty-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-row);
+  cursor: pointer;
+}
+
+.start-screen .difficulty-option input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.start-screen .button-primary {
+  align-self: flex-start;
+}
+
+/* Buttons (DESIGN.md button-primary, button-secondary, button-disabled) */
+.start-screen .button,
+.app-frame .button {
+  padding: 7px var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: var(--type-card-title);
+  cursor: pointer;
+}
+
+.start-screen .button-primary,
+.app-frame .button-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.start-screen .button-secondary,
+.app-frame .button-secondary {
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  border-color: var(--border-control);
+}
+
+.start-screen .button[aria-disabled="true"],
+.app-frame .button[aria-disabled="true"] {
+  background: var(--disabled-fill);
+  color: var(--ink-disabled);
+  border-color: transparent;
+  cursor: default;
+}
+
+.app-frame .action-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Site-office meeting in the form card */
+.app-frame .meeting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.app-frame .meeting-heading {
+  margin: 0;
+  font: var(--type-display);
+}
+
+.app-frame .meeting-speaker {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .meeting-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.app-frame .meeting-line {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.app-frame .step-title {
+  margin: 0;
+  font: var(--type-title);
+}
+
+/* Done steps in the rail: green number with a check (DESIGN.md step-nav-item-done) */
+.app-frame .step[data-status="done"] .step-number {
+  border-color: var(--good);
+  background: var(--good);
+  color: var(--on-accent);
+}
+
+.app-frame .step[data-status="done"] .step-label::after {
+  content: " ✓" / "";
+  color: var(--good);
+}
+
+.app-frame .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (width < 1280px) {
+  .start-screen {
+    display: none;
+  }
 }

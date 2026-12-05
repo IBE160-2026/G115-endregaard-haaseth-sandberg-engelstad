@@ -1,13 +1,23 @@
 // @vitest-environment jsdom
-// The mountApp smoke test with fake deps (story 2.2): the base for later DOM flow tests.
+// The mountApp smoke test with fake deps (story 2.2) and the start and meeting flow (story 2.3).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The landing page has its own scroll and 3D code; here we only check that mountApp hands it the root.
 vi.mock('../landing', () => ({ mountLanding: vi.fn() }));
+// start and reduce are wrapped (not replaced), so the tests can read the seed, the difficulty and the log.
+vi.mock('../engine/playthrough', async importOriginal => {
+  const actual = await importOriginal<typeof import('../engine/playthrough')>();
+  return { ...actual, start: vi.fn(actual.start), reduce: vi.fn(actual.reduce) };
+});
 
-import { DECISION_LOG, DESKTOP_NOTICE, EMPTY_VALUE, SKIP_TO_ADVISER, STEPS } from '../content/frame';
+import { DECISION_LOG, DESKTOP_NOTICE, DONE_STEP, EMPTY_VALUE, SKIP_TO_ADVISER, STEPS } from '../content/frame';
+import { MEETING, meetingLines } from '../content/meeting';
+import { DIFFICULTIES, START } from '../content/start';
+import { fixed } from '../engine/data/params';
+import { derive } from '../engine/derive';
+import { type Playthrough, reduce, start } from '../engine/playthrough';
 import { mountLanding } from '../landing';
-import { mountApp, mountFrame, type AppDeps } from './app';
+import { type AppDeps, mountApp, mountFrame, seedFromUrl } from './app';
 import { setLeaveGuard } from './leaveGuard';
 
 const deps: AppDeps = { now: () => 0, seed: () => 115 };
@@ -21,8 +31,26 @@ function newRoot(): HTMLElement {
   return document.querySelector<HTMLElement>('#app')!;
 }
 
-beforeEach(() => vi.mocked(mountLanding).mockClear());
-afterEach(() => setUrl(''));
+/** Presses "Start ny gjennomspilling" on the start screen. */
+function startPlaythrough(root: HTMLElement) {
+  root.querySelector<HTMLElement>('[data-action="start"]')!.click();
+}
+
+const leavePrevented = () => {
+  const e = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(e);
+  return e.defaultPrevented;
+};
+
+beforeEach(() => {
+  vi.mocked(mountLanding).mockClear();
+  vi.mocked(start).mockClear();
+  vi.mocked(reduce).mockClear();
+});
+afterEach(() => {
+  setUrl('');
+  setLeaveGuard(window, false);
+});
 
 describe('mountApp without ?ramme', () => {
   it('shows the landing page in the given root', () => {
@@ -48,6 +76,7 @@ describe('mountApp with ?ramme', () => {
   it('renders the frame instead of the landing page', () => {
     const root = newRoot();
     mountApp(root, deps);
+    startPlaythrough(root);
     expect(mountLanding).not.toHaveBeenCalled();
     for (const region of ['top-bar', 'warnings', 'step-rail', 'main', 'form', 'view3d', 'consequence', 'adviser']) {
       expect(root.querySelector(`[data-region="${region}"]`), region).not.toBeNull();
@@ -57,6 +86,7 @@ describe('mountApp with ?ramme', () => {
   it('puts form, 3D card and consequence card in the main grid', () => {
     const root = newRoot();
     mountApp(root, deps);
+    startPlaythrough(root);
     const main = root.querySelector('[data-region="main"]')!;
     for (const region of ['form', 'view3d', 'consequence']) {
       expect(main.querySelector(`[data-region="${region}"]`), region).not.toBeNull();
@@ -66,6 +96,7 @@ describe('mountApp with ?ramme', () => {
   it('lists the five stage 1 steps in order, each with a data-action', () => {
     const root = newRoot();
     mountApp(root, deps);
+    startPlaythrough(root);
     const steps = [...root.querySelectorAll<HTMLElement>('[data-region="step-rail"] [data-action="step"]')];
     expect(steps.map(s => s.querySelector('.step-label')!.textContent)).toEqual(Object.values(STEPS));
   });
@@ -73,6 +104,7 @@ describe('mountApp with ?ramme', () => {
   it('marks Oppdrag as the current step and the four later steps as disabled but focusable', () => {
     const root = newRoot();
     mountApp(root, deps);
+    startPlaythrough(root);
     const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-action="step"]')];
     expect(steps[0].getAttribute('aria-current')).toBe('step');
     expect(steps[0].hasAttribute('aria-disabled')).toBe(false);
@@ -86,6 +118,7 @@ describe('mountApp with ?ramme', () => {
   it('has the project name as the heading and a disabled Beslutningslogg button in the top bar', () => {
     const root = newRoot();
     mountApp(root, deps);
+    startPlaythrough(root);
     const topBar = root.querySelector('[data-region="top-bar"]')!;
     expect(topBar.querySelector('h1.project-name')).not.toBeNull();
     expect(topBar.querySelector('[data-region="warnings"]')?.textContent).toBe('');
@@ -98,6 +131,7 @@ describe('mountApp with ?ramme', () => {
   it('hides the key-figure meters from assistive tech', () => {
     const root = newRoot();
     mountApp(root, deps);
+    startPlaythrough(root);
     const meters = [...root.querySelectorAll('.key-figure-meter')];
     expect(meters).toHaveLength(3);
     for (const meter of meters) expect(meter.getAttribute('aria-hidden')).toBe('true');
@@ -106,6 +140,7 @@ describe('mountApp with ?ramme', () => {
   it('shows the empty-value dash for every key figure', () => {
     const root = newRoot();
     mountApp(root, deps);
+    startPlaythrough(root);
     const values = [...root.querySelectorAll('.key-figure-value')].map(v => v.textContent);
     expect(values).toEqual([EMPTY_VALUE, EMPTY_VALUE, EMPTY_VALUE]);
   });
@@ -113,6 +148,7 @@ describe('mountApp with ?ramme', () => {
   it('makes the skip link to the adviser the first focusable element', () => {
     const root = newRoot();
     mountApp(root, deps);
+    startPlaythrough(root);
     const first = root.querySelector<HTMLAnchorElement>('a[href], button, input, select, textarea, [tabindex]')!;
     expect(first.textContent).toBe(SKIP_TO_ADVISER);
     const target = root.querySelector(first.getAttribute('href')!);
@@ -122,15 +158,16 @@ describe('mountApp with ?ramme', () => {
   it('has the desktop notice for windows under 1280 px', () => {
     const root = newRoot();
     mountApp(root, deps);
+    startPlaythrough(root);
     expect(root.querySelector('.desktop-notice')?.textContent?.trim()).toBe(DESKTOP_NOTICE);
   });
 
-  it('leaves the leave guard off: beforeunload is not prevented', () => {
+  it('leaves the leave guard off before Start and turns it on at Start', () => {
     const root = newRoot();
     mountApp(root, deps);
-    const e = new Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(e);
-    expect(e.defaultPrevented).toBe(false);
+    expect(leavePrevented()).toBe(false);
+    startPlaythrough(root);
+    expect(leavePrevented()).toBe(true);
   });
 });
 
@@ -209,6 +246,7 @@ describe('mountApp with ?ramme: the 3D card (story 2.4)', () => {
     setUrl('?ramme');
     const root = newRoot();
     mountApp(root, deps);
+    startPlaythrough(root);
     const card = root.querySelector('[data-region="view3d"]');
     expect(card?.querySelector('.view-title')?.textContent).toBe('Tom tomt');
     expect(card?.querySelector('.view-stage')?.getAttribute('data-mode')).toBe('fallback');
@@ -223,9 +261,253 @@ describe('mountApp with ?ramme: the 3D card (story 2.4)', () => {
     const factory = vi.fn(() => Promise.resolve({ update: vi.fn(), setActive: vi.fn(), dispose: vi.fn() }));
     const root = newRoot();
     mountApp(root, { ...deps, view3d: factory });
+    // The start screen has no 3D card: the frame, and with it the card, comes at Start (story 2.3).
+    expect(factory).not.toHaveBeenCalled();
+    startPlaythrough(root);
     expect(factory).toHaveBeenCalledWith(root.querySelector('[data-region="view3d-host"]'));
     await new Promise(r => setTimeout(r, 0));
     expect(root.querySelector('.view-stage')?.getAttribute('data-mode')).toBe('3d');
     getContext.mockRestore();
+  });
+});
+
+// Story 2.3: start screen and site-office meeting (I/O matrix rows).
+
+const NOW = 1_234;
+const flowDeps: AppDeps = { now: () => NOW, seed: () => 115 };
+
+/** The playthrough the app holds now: the last accepted reduce result, else the started one. */
+function current(): Playthrough {
+  const accepted = vi.mocked(reduce).mock.results.map(r => r.value as Playthrough);
+  return accepted.at(-1) ?? (vi.mocked(start).mock.results.at(-1)!.value as Playthrough);
+}
+
+const stepLefts = (step: string) => current().log.filter(e => e.kind === 'stepLeft' && e.step === step);
+
+function started(search = '?ramme'): HTMLElement {
+  setUrl(search);
+  const root = newRoot();
+  mountApp(root, flowDeps);
+  startPlaythrough(root);
+  return root;
+}
+
+const q = <T extends HTMLElement = HTMLElement>(root: HTMLElement, selector: string) =>
+  root.querySelector<T>(selector)!;
+const nextButton = (root: HTMLElement) => q<HTMLButtonElement>(root, '[data-action="meetingNext"]');
+const skipButton = (root: HTMLElement) => q<HTMLButtonElement>(root, '[data-action="meetingSkip"]');
+const shownLines = (root: HTMLElement) =>
+  [...root.querySelectorAll('[data-region="meeting-lines"] .meeting-line')].map(l => l.textContent);
+const figure = (root: HTMLElement, id: string) => q(root, `[data-figure="${id}"] .key-figure-value`).textContent;
+const stepButton = (root: HTMLElement, id: string) => q<HTMLButtonElement>(root, `[data-step="${id}"]`);
+
+const lines = meetingLines({
+  workplaces: fixed.workplaces.value,
+  ...derive(start({ seed: 1, difficulty: 'medium' })).targets,
+});
+
+describe('start screen (?ramme)', () => {
+  beforeEach(() => setUrl('?ramme'));
+
+  it('shows the start screen, not the frame, with Middels checked', () => {
+    const root = newRoot();
+    mountApp(root, flowDeps);
+    expect(root.querySelector('.app-frame')).toBeNull();
+    expect(q(root, '.start-title').textContent).toBe(START.title);
+    expect(q(root, '.start-premise').textContent).toBe(START.premise);
+    expect(q(root, 'fieldset legend').textContent).toBe(START.difficultyLegend);
+    const radios = [...root.querySelectorAll<HTMLInputElement>('fieldset input[type="radio"]')];
+    expect(radios.map(r => r.parentElement?.textContent?.trim())).toEqual(Object.values(DIFFICULTIES));
+    expect(radios.filter(r => r.checked).map(r => r.value)).toEqual(['medium']);
+    expect(q(root, '[data-action="start"]').textContent).toBe(START.start);
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('starts with deps.seed() and medium, shows the frame with Oppdrag current and focuses the meeting heading', () => {
+    const root = started();
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(start).toHaveBeenCalledWith({ seed: 115, difficulty: 'medium' });
+    expect(root.querySelector('.start-screen')).toBeNull();
+    expect(root.querySelector('.app-frame')).not.toBeNull();
+    expect(stepButton(root, 'oppdrag').getAttribute('aria-current')).toBe('step');
+    expect(leavePrevented()).toBe(true);
+    expect(document.activeElement).toBe(q(root, '.meeting-heading'));
+    expect(q(root, '[data-region="form"] .meeting-heading').textContent).toBe(MEETING.heading);
+  });
+
+  it('reads the difficulty from the checked radio at Start (click on the label)', () => {
+    const root = newRoot();
+    mountApp(root, flowDeps);
+    q(root, 'input[value="hard"]').parentElement?.click();
+    startPlaythrough(root);
+    expect(start).toHaveBeenCalledWith({ seed: 115, difficulty: 'hard' });
+  });
+
+  it('reads the difficulty from the checked radio at Start (checked by keyboard)', () => {
+    const root = newRoot();
+    mountApp(root, flowDeps);
+    q<HTMLInputElement>(root, 'input[value="easy"]').checked = true;
+    startPlaythrough(root);
+    expect(start).toHaveBeenCalledWith({ seed: 115, difficulty: 'easy' });
+  });
+});
+
+describe('seed from the URL', () => {
+  it.each([
+    ['42', 42],
+    ['0', 0],
+    ['4294967295', 4_294_967_295],
+  ])('uses ?seed=%s', (raw, seed) => {
+    started(`?ramme&seed=${raw}`);
+    expect(start).toHaveBeenCalledWith({ seed, difficulty: 'medium' });
+  });
+
+  it.each(['', '-1', '4294967296', '1.5', '1e3', '0x2A', 'abc', '%2042', '+42'])('ignores ?seed=%s', raw => {
+    started(`?ramme&seed=${raw}`);
+    expect(start).toHaveBeenCalledWith({ seed: 115, difficulty: 'medium' });
+  });
+
+  it('seedFromUrl accepts only 1 to 10 decimal digits up to 2^32 − 1', () => {
+    expect(seedFromUrl('?seed=007')).toBe(7);
+    expect(seedFromUrl('?seed=12345678901')).toBeNull();
+    expect(seedFromUrl('?ramme')).toBeNull();
+  });
+});
+
+describe('site-office meeting', () => {
+  it('starts on line 1, adds one line per Neste and labels the last button Gå til Konsept', () => {
+    const root = started();
+    expect(q(root, '.meeting-speaker').textContent).toBe(MEETING.speaker);
+    expect(shownLines(root)).toEqual(lines.slice(0, 1));
+    const button = nextButton(root);
+    expect(button.textContent).toBe(MEETING.next);
+    expect(skipButton(root).textContent).toBe(MEETING.skip);
+    for (let n = 2; n <= 4; n++) {
+      button.focus();
+      button.click();
+      expect(nextButton(root)).toBe(button);
+      expect(document.activeElement).toBe(button);
+      expect(shownLines(root)).toEqual(lines.slice(0, n));
+      expect(skipButton(root)).not.toBeNull();
+    }
+    expect(button.textContent).toBe(MEETING.end);
+    expect(stepLefts('oppdrag')).toHaveLength(0);
+  });
+
+  it('puts the lines in a polite live region', () => {
+    const root = started();
+    const live = q(root, '[data-region="meeting-lines"]');
+    expect(live.getAttribute('aria-live')).toBe('polite');
+    nextButton(root).click();
+    expect(live.textContent).toContain(lines[1]);
+  });
+
+  it('appends only the new line on Neste: the earlier lines stay the same nodes', () => {
+    const root = started();
+    const live = q(root, '[data-region="meeting-lines"]');
+    const before = [...live.children];
+    nextButton(root).click();
+    const middle = [...live.children];
+    expect(middle.slice(0, 1)).toEqual(before);
+    expect(middle[0]).toBe(before[0]);
+    nextButton(root).click();
+    const after = [...live.children];
+    expect(after).toHaveLength(3);
+    for (let i = 0; i < middle.length; i++) expect(after[i]).toBe(middle[i]);
+  });
+
+  it('builds the order from the engine: 100 workplaces, uke 67, 171,0 MNOK', () => {
+    expect(lines[1]).toContain(String(fixed.workplaces.value));
+    expect(lines[2]).toContain('uke 67');
+    expect(lines[3]).toContain('171,0 MNOK');
+  });
+
+  it('settles each target into the top bar on the line that names it; risk stays empty', () => {
+    const root = started();
+    const settled = () => [figure(root, 'finish'), figure(root, 'budget'), figure(root, 'risk')];
+    expect(settled()).toEqual([EMPTY_VALUE, EMPTY_VALUE, EMPTY_VALUE]);
+    nextButton(root).click();
+    expect(settled()).toEqual([EMPTY_VALUE, EMPTY_VALUE, EMPTY_VALUE]);
+    nextButton(root).click();
+    expect(settled()).toEqual(['– / uke 67', EMPTY_VALUE, EMPTY_VALUE]);
+    nextButton(root).click();
+    expect(settled()).toEqual(['– / uke 67', '– / 171,0 MNOK', EMPTY_VALUE]);
+  });
+
+  /** Skip, or End on the last line, both lead here. */
+  function expectKonsept(root: HTMLElement) {
+    expect(figure(root, 'finish')).toBe('– / uke 67');
+    expect(figure(root, 'budget')).toBe('– / 171,0 MNOK');
+    expect(figure(root, 'risk')).toBe(EMPTY_VALUE);
+    const left = stepLefts('oppdrag');
+    expect(left).toHaveLength(1);
+    expect(left[0].at).toBe(NOW);
+    expect(current().log).toHaveLength(1);
+    expect(stepButton(root, 'konsept').getAttribute('aria-current')).toBe('step');
+    expect(stepButton(root, 'oppdrag').hasAttribute('aria-current')).toBe(false);
+    expect(stepButton(root, 'oppdrag').getAttribute('data-status')).toBe('done');
+    expect(stepButton(root, 'oppdrag').hasAttribute('aria-disabled')).toBe(false);
+    expect(stepButton(root, 'oppdrag').textContent).toContain(DONE_STEP);
+    expect(stepButton(root, 'konsept').textContent).not.toContain(DONE_STEP);
+    const heading = q(root, '[data-region="form"] .step-title');
+    expect(heading.textContent).toBe(STEPS.konsept);
+    expect(document.activeElement).toBe(heading);
+    expect(root.querySelector('.meeting')).toBeNull();
+  }
+
+  it.each([0, 1, 2, 3])(
+    'Hopp over on line %i shows both targets, logs leaving Oppdrag once and opens Konsept',
+    line => {
+      const root = started();
+      for (let i = 0; i < line; i++) nextButton(root).click();
+      skipButton(root).click();
+      expectKonsept(root);
+    },
+  );
+
+  it('Gå til Konsept on the last line does the same as Hopp over', () => {
+    const root = started();
+    for (let i = 0; i < 4; i++) nextButton(root).click();
+    expectKonsept(root);
+  });
+
+  it('reopens Oppdrag from Konsept: logs leaving Konsept, restarts the meeting, keeps the targets', () => {
+    const root = started();
+    skipButton(root).click();
+    stepButton(root, 'oppdrag').click();
+    const left = stepLefts('konsept');
+    expect(left).toHaveLength(1);
+    expect(left[0].at).toBe(NOW);
+    expect(current().log).toHaveLength(2);
+    expect(stepButton(root, 'oppdrag').getAttribute('aria-current')).toBe('step');
+    expect(stepButton(root, 'konsept').getAttribute('data-status')).toBe('done');
+    expect(shownLines(root)).toEqual(lines.slice(0, 1));
+    expect(nextButton(root).textContent).toBe(MEETING.next);
+    expect(figure(root, 'finish')).toBe('– / uke 67');
+    expect(figure(root, 'budget')).toBe('– / 171,0 MNOK');
+    expect(document.activeElement).toBe(q(root, '.meeting-heading'));
+  });
+
+  it('ignores clicks on upcoming steps and on the current step: no change, no log entry', () => {
+    const root = started();
+    nextButton(root).click();
+    for (const id of ['oppdrag', 'konsept', 'tidsplan', 'risiko', 'leggFrem']) stepButton(root, id).click();
+    expect(reduce).not.toHaveBeenCalled();
+    expect(stepButton(root, 'oppdrag').getAttribute('aria-current')).toBe('step');
+    expect(shownLines(root)).toEqual(lines.slice(0, 2));
+    for (const id of ['konsept', 'tidsplan', 'risiko', 'leggFrem']) {
+      expect(stepButton(root, id).getAttribute('aria-disabled')).toBe('true');
+    }
+  });
+
+  it('never re-renders the frame root or the 3D region', () => {
+    const root = started();
+    const frame = q(root, '.app-frame');
+    const view3d = q(root, '[data-region="view3d"]');
+    nextButton(root).click();
+    skipButton(root).click();
+    stepButton(root, 'oppdrag').click();
+    expect(q(root, '.app-frame')).toBe(frame);
+    expect(q(root, '[data-region="view3d"]')).toBe(view3d);
   });
 });

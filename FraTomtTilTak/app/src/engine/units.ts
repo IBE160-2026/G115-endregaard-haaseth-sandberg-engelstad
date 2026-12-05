@@ -37,3 +37,28 @@ export function floorDiv(a: number, b: number): number {
   const result = Math.sign(a) * Math.sign(b) >= 0 ? q : q * d === n ? -q : -q - 1;
   return result === 0 ? 0 : result;
 }
+
+/** Tenths of a week in one week (rules §0: durations are tenths inside a rule). */
+export const TENTHS_PER_WEEK = 10;
+
+/** NOK in the smallest money step a rule outputs: 3 decimals of MNOK, i.e. 1,000 NOK (rules §0). */
+export const NOK_STEP = 1_000;
+
+/** A rule's duration output: tenths of a week rounded to whole weeks, half up (8.4 → 8, 10.5 → 11). */
+export function toWholeWeeks(tenths: number): number {
+  return roundDiv(tenths, TENTHS_PER_WEEK);
+}
+
+/** A rule's money output: whole NOK rounded to the nearest 1,000 NOK, half away from zero. */
+export function toThousandNok(nok: number): number {
+  return roundDiv(nok, NOK_STEP) * NOK_STEP;
+}
+
+/** NOK in one MNOK. */
+export const NOK_PER_MNOK = 1_000_000;
+
+/** ⌈a ÷ b⌉ for integers, e.g. a target rounded up to whole MNOK (R14) or a week limit (R29). */
+export function ceilDiv(a: number, b: number): number {
+  const result = -floorDiv(-a, b);
+  return result === 0 ? 0 : result;
+}

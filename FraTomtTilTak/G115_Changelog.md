@@ -7,6 +7,21 @@ Major iterations of the *Regjeringskvartalet Light* project management simulator
 The frame's 3D card shows the site, and later the chosen building, in realistic daylight: photo-scanned CC0 materials per structural system (render, precast concrete, glass curtain wall, timber), gravel, grass and asphalt, under a CC0 HDRI sky with soft shadows and ambient occlusion. `three` and the 5 MB of textures load only with the card.
 Look-only (AD-15), with the v0.5 quality drop, a skeleton while loading, and a drawing plus text when 3D is unavailable. `view3d.ts` is un-parked and rewritten; `world`, `props`, `cast` stay parked for their own story.
 
+## Risks, reserve, targets and bands, story 1.13 – 2026-11-30
+
+`engine/risks.ts` gives each concept its four known risks (R10), prices accept, reduce, transfer and avoid (R11), and suggests responses and a reserve (R12), comparing exactly before rounding. The R11 factors are a table in `params.ts`. `engine/targets.ts` derives the targets from the reference plan, week 67 and 171 MNOK (R14), and judges results in bands (R29).
+Example (a) step 5–7 passes cell by cell, the whole R14 table (20 concepts with week, cost and band marks) matches the document, and example (j) passes. With this story every Epic 1 story is implemented (1.11–1.13 await review); pending is down to 19.
+
+## Building-block model, story 1.12 – 2026-11-30
+
+`engine/concept.ts` turns a concept (floors, system) into plot area and cost, building cost, reference durations, site overhead, base cost and the plan sums (R1–R8), and the schedule-estimate warning (R9). Money is rounded to 1,000 NOK per rule, durations leave a rule as whole weeks.
+All 20 allowed concepts in Appendix A (read from the document) match, 8 floors gives a height breach as data, and the R2–R9 answers of examples (a), (b) and (c) run (R1 is tested in `concept.test.ts`). Pending is down to 23.
+
+## Worked examples as tests, story 1.11 – 2026-11-30
+
+`engine/worked-examples.test.ts` holds all eleven examples of rules §4 as fixtures, money as the document's MNOK strings. The R15 draws of example (i) run against `drawAll(115)`; all 102 answers are `it.todo`, titled by rule id, and every MNOK amount is checked against its example's text.
+`engine/rule-coverage.test.ts` reads the 34 rules and fails for any without an executed test (`it`/`test`, not todo, skip or describe) that is not on `pending` (32 today), or for a pending rule that now has one. Stories 1.9 and 1.10 are done.
+
 ## Seeded table and purity checks, story 1.10 – 2026-11-30
 
 `engine/draws.ts` holds the v0.5 mulberry32 and `drawAll(seed)`: all 17 R15 slots drawn once into a frozen table, read by named groups. Seed 115 gives example (i) to 4 decimals.

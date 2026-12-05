@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import rules from '../../../../planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/simulation-rules.md?raw';
 import { roundDiv } from '../units';
-import { fixed, type Part, params, risks, type System } from './params';
+import { fixed, type Part, params, responses, risks, type System } from './params';
 
 /** The text of the rules from `from` up to `to`, failing clearly if either heading is gone. */
 function section(from: string, to: string): string {
@@ -52,15 +52,15 @@ describe('AD-5 params.ts holds every S-value from the rules', () => {
 });
 
 describe('AD-5 values the rules compute from others match their formulas', () => {
-  it('R1 S2 = S1 × workplaces = 2,300 m²', () => {
+  it('S2 = S1 × workplaces = 2,300 m² (the area in R1)', () => {
     expect(params.S2.value).toBe(params.S1.value * fixed.workplaces.value);
   });
 
-  it('R3 S7 = S5 × S6 = 140,000 NOK per m² plot', () => {
+  it('S7 = S5 × S6 = 140,000 NOK per m² plot (the price in R3)', () => {
     expect(params.S7.value).toBe(roundDiv(params.S5.value * params.S6.value, 100));
   });
 
-  it('R5 S12 = (S11 × S2 − S14 × 44 weeks) ÷ S2 ≈ 29,260, rounded to whole thousands = 29,000', () => {
+  it('S12 = (S11 × S2 − S14 × 44 weeks) ÷ S2 ≈ 29,260, rounded to whole thousands = 29,000 (as R5 derives it)', () => {
     // R5's derivation takes the site overhead out over 44 construction weeks; that figure is only
     // part of the explanation, not a parameter, so it lives here and not in params.ts.
     const r5ConstructionWeeks = 44;
@@ -79,12 +79,12 @@ describe('R10 the risk table', () => {
   /** "1.000" MNOK → 1,000,000 NOK, exact (the rules give money to 3 decimals). */
   const nok = (mnok: string) => Number(mnok.replace('.', '')) * 1_000;
 
-  it('holds the six known risks E4, E5, E2, E9, E3, E10, in the rules order', () => {
+  it('R10 holds the six known risks E4, E5, E2, E9, E3, E10, in the rules order', () => {
     expect(table.map(cells => cells[1])).toEqual(['E4', 'E5', 'E2', 'E9', 'E3', 'E10']);
     expect(risks.map(r => r.id)).toEqual(table.map(cells => cells[1]));
   });
 
-  it('every figure equals the R10 row in the rules', () => {
+  it('R10 every figure equals the row in the rules', () => {
     for (const [, id, , appliesTo, p, part, delay, cost, alternative] of table) {
       const risk = risks.find(r => r.id === id);
       expect(risk, id).toBeDefined();
@@ -116,7 +116,7 @@ describe('R10 the risk table', () => {
     }
   });
 
-  it('every concept gets exactly one system risk', () => {
+  it('R10 every concept gets exactly one system risk', () => {
     for (const system of ['cast', 'precast', 'steel', 'clt'] as const) {
       const own = risks.filter(r => r.appliesTo !== 'all' && r.appliesTo.includes(system));
       expect(own, system).toHaveLength(1);
@@ -131,5 +131,37 @@ describe('R10 the risk table', () => {
       expect(r.source, r.id).not.toBe('');
       expect(flags, r.id).toContain(r.flag);
     }
+  });
+});
+
+describe('R11 the response table', () => {
+  it('R11 reduce 20 % of I and half the cost, transfer 125 % × p × c, avoid 50 % of I', () => {
+    expect(responses.reduce.value).toEqual({ upfrontOfImpact: 20, costIfOccurs: 50, delayDivisor: 2 });
+    expect(responses.transfer.value).toEqual({ premium: 125 });
+    expect(responses.avoid.value).toEqual({ upfrontOfImpact: 50 });
+    for (const [id, p] of Object.entries(responses)) {
+      expect(p.source, id).not.toBe('');
+      expect(flags, id).toContain(p.flag);
+    }
+  });
+
+  it('R11 the factors match the table in the rules', () => {
+    const table = section('**R11. Responses and risk exposure**', '**R12.');
+    expect(table).toContain('| Reduce | 0.20 × I | ⌊d ÷ 2⌋ weeks (rounded **down**), c ÷ 2 |');
+    expect(table).toContain('| Transfer | 1.25 × p × c');
+    expect(table).toContain('| Avoid | 0.50 × I | Removed');
+  });
+});
+
+describe('R14 the reference plan', () => {
+  it('R14 fixed.referenceConcept is the 7 floors, steel that R14 names', () => {
+    expect(section('**R14. Targets**', '**The puzzle')).toContain('**The reference plan:** 7 floors, steel');
+    expect(fixed.referenceConcept.value).toEqual({ floors: 7, system: 'steel' });
+  });
+
+  it('R11 the accept row and transfer\'s "not offered when c = 0" are in the rules as coded', () => {
+    const table = section('**R11. Responses and risk exposure**', '**R12.');
+    expect(table).toContain('| Accept | 0 | d weeks, c |');
+    expect(table).toContain('Not offered when c = 0');
   });
 });

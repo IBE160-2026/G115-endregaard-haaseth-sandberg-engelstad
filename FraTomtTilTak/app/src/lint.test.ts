@@ -11,6 +11,24 @@ import pkg from '../package.json';
 // Biome's JS launcher is run with node, which also works on Windows (where .bin/biome is a .cmd shim).
 const biome = fileURLToPath(new URL('../node_modules/@biomejs/biome/bin/biome', import.meta.url));
 
+// Retro action A7: on Windows with Smart App Control, biome.exe may be blocked, so Biome cannot
+// start and every case below would fail for a reason that has nothing to do with the code. Locally
+// the cases are then skipped with a message. In CI (GitHub Actions sets CI=true) they always run,
+// so lint is still enforced on every pull request.
+const biomeStarts =
+  spawnSync(process.execPath, [biome, '--version'], {
+    cwd: tmpdir(),
+    encoding: 'utf8',
+    timeout: 10000,
+  }).status === 0;
+const skipLint = !biomeStarts && !process.env.CI;
+if (skipLint) {
+  console.warn(
+    'Skipping src/lint.test.ts: Biome cannot start on this machine (on Windows, Smart App Control may block ' +
+      'biome.exe). CI still runs these tests; see README "Windows 11 with Smart App Control".',
+  );
+}
+
 /** The args of a `biome ...` package.json script, with colours off for plain output. */
 const scriptArgs = (script: string) => [...script.split(' ').slice(1), '--colors=off'];
 
@@ -40,7 +58,7 @@ afterEach(() => {
   dir = '';
 });
 
-describe('npm run lint (story 1.7)', () => {
+describe.skipIf(skipLint)('npm run lint (story 1.7)', () => {
   it('passes clean code', () => {
     const result = lint({ 'src/clean.ts': "export const items = ['a', 'b'].map(x => x.toUpperCase());\n" });
     // Two files: the fixture and the copied biome.jsonc.
@@ -85,7 +103,7 @@ describe('npm run lint (story 1.7)', () => {
   });
 });
 
-describe('npm run format (story 1.7)', () => {
+describe.skipIf(skipLint)('npm run format (story 1.7)', () => {
   it('rewrites double quotes to single quotes', () => {
     const result = run(pkg.scripts.format, { 'src/quotes.ts': 'export const a = "x";\n' });
     expect(result.status).toBe(0);

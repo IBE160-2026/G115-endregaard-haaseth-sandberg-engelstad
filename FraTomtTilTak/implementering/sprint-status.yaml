@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 11-30-2026 19:42
+last_updated: 12-02-2026 18:00
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -38,7 +38,7 @@ development_status:
   epic-0: done
   epic-0-retrospective: optional
 
-  epic-1: in-progress
+  epic-1: done
   1-1-rule-gap-milestones: done
   1-2-rule-gap-site-capacity-and-the-crew-stepper: done
   1-3-rule-gap-opportunities: done
@@ -47,17 +47,17 @@ development_status:
   1-6-remove-the-v0-5-code: done
   1-7-linter-and-formatter: done
   1-8-continuous-integration: done
-  1-9-units-parameter-file-and-references: review
-  1-10-seeded-table-and-purity-checks: review
-  1-11-worked-examples-as-tests: backlog
-  1-12-building-block-model-concept-to-cost-and-time: backlog
-  1-13-risks-responses-suggested-reserve-targets-and-bands: backlog
-  epic-1-retrospective: optional
+  1-9-units-parameter-file-and-references: done
+  1-10-seeded-table-and-purity-checks: done
+  1-11-worked-examples-as-tests: done
+  1-12-building-block-model-concept-to-cost-and-time: done
+  1-13-risks-responses-suggested-reserve-targets-and-bands: done
+  epic-1-retrospective: done
 
   epic-2: in-progress
-  2-1-playthrough-state-commands-and-decision-log: backlog
+  2-1-playthrough-state-commands-and-decision-log: done
   2-2-frame-design-tokens-and-app-shell: done
-  2-3-start-screen-and-site-office-meeting: backlog
+  2-3-start-screen-and-site-office-meeting: done
   2-4-3d-card-with-a-parametric-building: review
   2-5-konsept-step: backlog
   2-6-tidsplan-step-with-gantt-chart: backlog
@@ -67,14 +67,14 @@ development_status:
   2-10-term-explanations-in-plain-norwegian: backlog
   epic-2-retrospective: optional
 
-  epic-3: backlog
-  3-1-suggestion-rules: backlog
-  3-2-warning-rules-with-reference-values: backlog
+  epic-3: in-progress
+  3-1-suggestion-rules: done
+  3-2-warning-rules-with-reference-values: done
   3-3-adviser-window-with-suggestions-and-warnings: backlog
   3-4-bruk-forslaget: backlog
   3-5-suggested-questions-and-prepared-answers: backlog
   3-6-free-text-without-a-server: backlog
-  3-7-adviser-server-function: backlog
+  3-7-adviser-server-function: done
   3-8-vercel-services-and-local-proxy: backlog
   3-9-live-adviser-client: backlog
   epic-3-retrospective: optional
@@ -110,3 +110,67 @@ development_status:
   6-5-performance-and-session-timing: backlog
   6-6-readme-and-hand-over: backlog
   epic-6-retrospective: optional
+action_items:
+  - id: "epic-1-retro-item-1-a1-one-prd-pull-request-so-fr-32-to-fr-3"
+    epic: 1
+    action: "A1: One PRD pull request so FR-32 to FR-35 point at R31 to R34 as written
+      (plus the Ikke naadd later-finish case and week 0 without reserve in FR-34)"
+    owner: "Hedda"
+    status: open
+    ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
+  - id: "epic-1-retro-item-2-a2-in-story-2-7-update-experience-md-mil"
+    epic: 1
+    action: "A2: In story 2.7, update EXPERIENCE.md milestone status to the four R31
+      states"
+    owner: "owner of story 2.7"
+    status: open
+    ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
+  - id: "epic-1-retro-item-3-a3-bring-epics-md-story-1-13-and-example"
+    epic: 1
+    action: "A3: Bring epics.md story 1.13 and example (g) to 171 MNOK and 179.550/179.551,
+      or note that the rules document wins on figures"
+    owner: "group"
+    status: open
+    ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
+  - id: "epic-1-retro-item-4-a4-settle-story-3-7-in-sprint-status-pr"
+    epic: 1
+    action: "A4: Settle story 3-7 in sprint status (PR #14 merged) and add a spec
+      or a note pointing to PR #14"
+    owner: "Elisabeth"
+    status: done
+    ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
+  - id: "epic-1-retro-item-5-a5-decide-the-fate-of-the-spill-prototyp"
+    epic: 1
+    action: "A5: Decide the fate of the /spill prototype and do the open story 1.6
+      render check of the landing page and /spill/"
+    owner: "Oskar"
+    status: open
+    ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
+  - id: "epic-1-retro-item-6-a6-turn-on-branch-protection-requiring-c"
+    epic: 1
+    action: "A6: Turn on branch protection requiring CI on main, and automatic deletion
+      of head branches"
+    owner: "repo admin"
+    status: open
+    ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
+  - id: "epic-1-retro-item-7-a7-smart-app-control-allow-biome-exe-or"
+    epic: 1
+    action: "A7: Smart App Control: allow biome.exe or make src/lint.test.ts skip
+      with a clear message when Biome cannot start"
+    owner: "Elisabeth"
+    status: done
+    ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
+  - id: "epic-1-retro-item-8-a8-group-decision-on-r30-closeness-pair"
+    epic: 1
+    action: "A8: Group decision on R30 closeness pair, R27 with h not 12, R13 reserve
+      timing and the R21 revision before stories 3.2, 4.2 and 4.3"
+    owner: "group"
+    status: open
+    ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
+  - id: "epic-1-retro-item-9-a9-give-every-own-pr-deferral-an-owner-a"
+    epic: 1
+    action: "A9: Give every own-PR deferral an owner and target story, and clear finished
+      items from each issues.md"
+    owner: "each member"
+    status: open
+    ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"

@@ -1,6 +1,8 @@
 // Student-facing text for the app frame (AD-16). Norwegian, "du", no exclamation marks.
 // Wording from EXPERIENCE.md (Persistent frame, Accessibility, Platform).
 
+import type { Step } from '../engine/playthrough';
+
 export const PROJECT_NAME = 'Kontorbygg, Oslo sentrum';
 
 export const STAGE_LABEL = 'Stadium 1 av 3: Planlegging';
@@ -21,9 +23,9 @@ export const STEPS = {
   tidsplan: 'Tidsplan',
   risiko: 'Risiko og reserve',
   leggFrem: 'Legg frem',
-} as const;
+} as const satisfies Record<Step, string>;
 
-export type StepId = keyof typeof STEPS;
+export type StepId = Step;
 
 /** The decision-log button in the top bar. */
 export const DECISION_LOG = 'Beslutningslogg';
@@ -44,3 +46,9 @@ export const DESKTOP_NOTICE = 'Fra tomt til tak er laget for PC. Gjør vinduet b
 
 /** Shown in place of a figure that does not exist yet. */
 export const EMPTY_VALUE = '–';
+
+/** A key figure with its target, e.g. "– / uke 67" (plan / mål). */
+export const withTarget = (value: string, target: string) => `${value} / ${target}`;
+
+/** Read out after a done step's label in the step rail; the check mark alone is not enough. */
+export const DONE_STEP = 'ferdig';
