@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_VALUE } from '../content/frame';
+import { exposureText } from '../content/risk';
+import { derive } from '../engine/derive';
 import { PARTS } from '../engine/concept';
 import { type Command, type Playthrough, reduce, start } from '../engine/playthrough';
 import { suggestedPlan } from '../engine/targets';
@@ -26,5 +28,14 @@ describe('frameView', () => {
     expect(figures.budget).toBe('170,2 MNOK / 171,0 MNOK');
     expect(figures.finish).toBe('uke 67 / uke 67');
     expect(figures.risk).toBe(EMPTY_VALUE);
+  });
+
+  it('shows risk exposure while Risiko og reserve is open and after it was left, never before', () => {
+    const { exposure } = derive(complete);
+    const shown = exposureText(exposure.expectedTotal, exposure.expectedDelayTenths);
+    expect(frameView(complete, { ...INITIAL_UI, step: 'tidsplan' }).figures.risk).toBe(EMPTY_VALUE);
+    expect(frameView(complete, { ...INITIAL_UI, step: 'risiko' }).figures.risk).toBe(shown);
+    const left = reduce(complete, { type: 'leaveStep', at, step: 'risiko' });
+    expect(frameView(left, { ...INITIAL_UI, step: 'konsept' }).figures.risk).toBe(shown);
   });
 });

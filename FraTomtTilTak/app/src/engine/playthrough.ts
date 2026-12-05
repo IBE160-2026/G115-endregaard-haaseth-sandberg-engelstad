@@ -97,18 +97,33 @@ const FLOORS = { min: 3, max: 8 } as const;
 const MAX_WEEKS = 999;
 
 /**
- * Typed text as a week count the commands accept: whole weeks 1–999, null for an empty field, or
- * undefined for anything else. Duration and milestone fields share it, so the UI and `reduce` agree.
+ * Typed text as a week count the commands accept: whole weeks `min`–999 (1 for durations and
+ * milestones, 0 for the reserve), null for an empty field, or undefined for anything else. The
+ * fields share it, so the UI and `reduce` agree.
  */
-export function parseWeeks(text: string): number | null | undefined {
+export function parseWeeks(text: string, min: 0 | 1 = 1): number | null | undefined {
   const raw = text.trim();
   if (raw === '') return null;
   if (!/^\d+$/.test(raw)) return undefined;
   const weeks = Number(raw);
-  return weeks >= 1 && weeks <= MAX_WEEKS ? weeks : undefined;
+  return weeks >= min && weeks <= MAX_WEEKS ? weeks : undefined;
 }
 
 const MAX_RESERVE_COST = 1_000_000_000;
+
+/**
+ * Typed MNOK as the NOK `setReserveCost` accepts: up to 3 decimals with a comma or a point ("4,5" is
+ * 4 500 000), 0 allowed, null for an empty field, undefined for anything else or above the maximum.
+ */
+export function parseMnok(text: string): number | null | undefined {
+  // Only the ends are trimmed: a space inside ("1 5") is a typo, not 15 MNOK.
+  const raw = text.trim();
+  if (raw === '') return null;
+  const match = /^(\d*)(?:[.,](\d{1,3}))?$/.exec(raw);
+  if (!match || (match[1] === '' && match[2] === undefined)) return undefined;
+  const nok = Number(match[1]) * 1_000_000 + Number((match[2] ?? '').padEnd(3, '0')) * NOK_STEP;
+  return nok <= MAX_RESERVE_COST ? nok : undefined;
+}
 
 /** A new draft: a neutral middle concept, nothing estimated, chosen or reserved. */
 const START_CONCEPT: Concept = { floors: 5, system: 'cast' };

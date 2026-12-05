@@ -37,3 +37,26 @@ export function formatNokAsMnok(nok: number): string {
 
 /** A week number as the student reads it, e.g. 67 → "uke 67". */
 export const formatWeek = (week: number) => `uke ${week}`;
+
+const nbFine = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 3 });
+
+/**
+ * Whole NOK as MNOK with 1–3 decimals, for small amounts that 1 decimal would hide (story 2.8):
+ * 63 000 → "0,063 MNOK", 4 500 000 → "4,5 MNOK". NOK are whole thousands, so 3 decimals are exact.
+ */
+export function formatNokAsMnokFine(nok: number): string {
+  return `${nbFine.format(roundDiv(nok, 1_000) / 1_000)}\u00a0MNOK`;
+}
+
+const weeks1 = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Tenths of a week as the student reads them, e.g. 8 → "0,8 uker". */
+export const formatWeeksTenths = (tenths: number) => `${weeks1.format(tenths / 10)} uker`;
+
+/** Whole weeks with the right noun, e.g. 1 → "1 uke", 4 → "4 uker". */
+export const formatWeeks = (weeks: number) => `${weeks} ${weeks === 1 ? 'uke' : 'uker'}`;
+
+const mnokField = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 3, useGrouping: false });
+
+/** Whole NOK as the text of an MNOK input field, without unit or grouping: 4 500 000 → "4,5". */
+export const formatMnokField = (nok: number) => mnokField.format(roundDiv(nok, 1_000) / 1_000);

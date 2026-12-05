@@ -19,6 +19,7 @@ import {
   ZONES,
 } from '../content/frame';
 import { TARGET_LINE } from '../content/meeting';
+import { exposureText } from '../content/risk';
 import { derive } from '../engine/derive';
 import type { Playthrough } from '../engine/playthrough';
 import type { UiState } from './store';
@@ -49,19 +50,20 @@ export const EMPTY_VIEW: FrameView = {
 /**
  * The frame's figures and steps for a playthrough. A target shows from the meeting line that names it
  * on, and stays. A step is done when it has been left (a `stepLeft` in the log) and is not the open one.
- * Risk exposure stays empty until the risk step (2.8).
+ * Risk exposure shows from when Risiko og reserve first opens (story 2.8): open now or left before.
  */
 export function frameView(state: Playthrough, ui: UiState): FrameView {
-  const { targets, plan } = derive(state);
+  const { targets, plan, exposure } = derive(state);
   const figure = (value: string, target: string, line: number) =>
     ui.seenLines > line ? withTarget(value, target) : EMPTY_VALUE;
   const left = new Set(state.log.flatMap(entry => (entry.kind === 'stepLeft' ? [entry.step] : [])));
+  const riskShown = ui.step === 'risiko' || ui.step === 'leggFrem' || left.has('risiko');
   const status = (id: StepId): StepStatus => (id === ui.step ? 'current' : left.has(id) ? 'done' : 'upcoming');
   return {
     figures: {
       budget: figure(plan ? formatNokAsMnok(plan.cost) : EMPTY_VALUE, formatNokAsMnok(targets.cost), TARGET_LINE.cost),
       finish: figure(plan ? formatWeek(plan.week) : EMPTY_VALUE, formatWeek(targets.week), TARGET_LINE.week),
-      risk: EMPTY_VALUE,
+      risk: riskShown ? exposureText(exposure.expectedTotal, exposure.expectedDelayTenths) : EMPTY_VALUE,
     },
     steps: Object.fromEntries(stepIds.map(id => [id, status(id)])) as Record<StepId, StepStatus>,
   };

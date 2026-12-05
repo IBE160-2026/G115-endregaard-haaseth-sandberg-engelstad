@@ -4,7 +4,7 @@ import type { Part } from './data/params';
 import { PARTS } from './concept';
 import { derive, plannedFinishes } from './derive';
 import { drawAll } from './draws';
-import { type Command, type Playthrough, parseWeeks, reduce, start } from './playthrough';
+import { type Command, type Playthrough, parseMnok, parseWeeks, reduce, start } from './playthrough';
 import { suggestedPlan } from './targets';
 
 const at = 1_000;
@@ -379,5 +379,52 @@ describe('milestones', () => {
       { part: 'frame', week: null },
       { part: 'envelope', week: 40 },
     ]);
+  });
+});
+
+// Story 2.8: reserve input.
+
+describe('reserve parsers', () => {
+  it.each([
+    ['', null],
+    ['0', 0],
+    [' 2 ', 2],
+    ['999', 999],
+    ['-1', undefined],
+    ['2,5', undefined],
+    ['1000', undefined],
+  ])('parseWeeks(%j, 0) is %s', (text, weeks) => {
+    expect(parseWeeks(text, 0)).toBe(weeks);
+  });
+
+  it.each([
+    ['', null],
+    ['0', 0],
+    ['4,5', 4_500_000],
+    ['4.5', 4_500_000],
+    ['3,125', 3_125_000],
+    ['0,001', 1_000],
+    [' 12 ', 12_000_000],
+    ['1000', 1_000_000_000],
+    ['1000,001', undefined],
+    ['1,2345', undefined],
+    ['abc', undefined],
+    ['-1', undefined],
+    ['1,', undefined],
+    [',5', 500_000],
+    ['.25', 250_000],
+    [',', undefined],
+    ['1 5', undefined],
+    ['1\u00a0000', undefined],
+  ])('parseMnok(%j) is %s', (text, nok) => {
+    expect(parseMnok(text)).toBe(nok);
+  });
+
+  it('every parsed MNOK value is accepted by setReserveCost', () => {
+    const s = start({ seed: 1, difficulty: 'medium' });
+    for (const text of ['0', '4,5', '0,001', '1000']) {
+      const cost = parseMnok(text) as number;
+      expect(reduce(s, { type: 'setReserveCost', at: 1, cost }).draft.reserve.cost).toBe(cost);
+    }
   });
 });

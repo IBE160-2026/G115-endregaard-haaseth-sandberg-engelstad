@@ -5,10 +5,19 @@
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
 import { DEFAULT_DIFFICULTY } from '../content/start';
-import { fixed, type Part, type System } from '../engine/data/params';
+import { fixed, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { derive } from '../engine/derive';
 import { PARTS } from '../engine/concept';
-import { type Difficulty, MILESTONE_LIMITS, parseWeeks, STEP_ORDER, start, type Step } from '../engine/playthrough';
+import { knownRisks, responseOutcomes } from '../engine/risks';
+import {
+  type Difficulty,
+  MILESTONE_LIMITS,
+  parseMnok,
+  parseWeeks,
+  STEP_ORDER,
+  start,
+  type Step,
+} from '../engine/playthrough';
 import { mountLanding } from '../landing';
 import { type ActionHandlers, onAction, onInput, setHtml } from './dom';
 import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
@@ -27,6 +36,14 @@ import {
   consequenceHtml,
 } from './surfaces/concept';
 import { meetingHtml, meetingLineHtml, meetingNextLabel } from './surfaces/meeting';
+import {
+  reserveCostValue,
+  reserveWeeksValue,
+  riskConsequenceHtml,
+  riskIncomplete,
+  riskReason,
+  riskStepHtml,
+} from './surfaces/risk';
 import {
   ganttView,
   milestoneKey,
@@ -126,6 +143,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (step === 'oppdrag') return meetingHtml(lines, meetingLine);
     if (step === 'konsept') return conceptHtml(store.get());
     if (step === 'tidsplan') return scheduleHtml(store.get());
+    if (step === 'risiko') return riskStepHtml(store.get());
     return placeholderHtml(step);
   }
 
@@ -133,6 +151,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   function consequenceFor(step: Step): string {
     if (step === 'konsept') return consequenceHtml(store.get());
     if (step === 'tidsplan') return scheduleConsequenceHtml(store.get());
+    if (step === 'risiko') return riskConsequenceHtml(store.get());
     return '';
   }
 
@@ -263,6 +282,18 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
   }
 
+  /** Risiko og reserve's output parts: the primary button's state and its reason. */
+  function renderRisk(form: HTMLElement): void {
+    const state = store.get();
+    const reason = region('risk-reason');
+    const next = form.querySelector<HTMLElement>('[data-action="riskNext"]');
+    if (reason) reason.textContent = riskReason(state);
+    if (next) {
+      if (riskIncomplete(state)) next.setAttribute('aria-disabled', 'true');
+      else next.removeAttribute('aria-disabled');
+    }
+  }
+
   /** Writes the output regions; mounts the step's surface into the form region when the step changes. */
   function render(): void {
     const ui = store.getUi();
@@ -290,6 +321,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       renderConcept(form);
     } else if (ui.step === 'tidsplan') {
       renderSchedule(form);
+    } else if (ui.step === 'risiko') {
+      renderRisk(form);
     } else if (ui.step === 'oppdrag') {
       // Append only the new lines, so the live region announces just them and earlier lines stay put.
       const shown = region('meeting-lines');
@@ -358,6 +391,26 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
 
   const focusById = (id: string) => input(id)?.focus();
 
+  /** Reserve weeks commit on blur or Enter: whole 0–999, or empty. Anything else changes nothing. */
+  function commitReserveWeeks(el: HTMLInputElement): void {
+    if (store.getUi().step !== 'risiko') return;
+    const weeks = parseWeeks(el.value, 0);
+    if (weeks !== undefined && weeks !== store.get().draft.reserve.weeks) {
+      store.dispatch({ type: 'setReserveWeeks', at: deps.now(), weeks });
+    }
+    el.value = reserveWeeksValue(store.get());
+  }
+
+  /** Reserve MNOK commits on blur or Enter: up to 3 decimals with a comma or a point, 0 allowed, or empty. */
+  function commitReserveCost(el: HTMLInputElement): void {
+    if (store.getUi().step !== 'risiko') return;
+    const cost = parseMnok(el.value);
+    if (cost !== undefined && cost !== store.get().draft.reserve.cost) {
+      store.dispatch({ type: 'setReserveCost', at: deps.now(), cost });
+    }
+    el.value = reserveCostValue(store.get());
+  }
+
   card = mountFrame(
     root,
     {
@@ -382,6 +435,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         const before = store.get();
         store.dispatch({ type: 'removeMilestone', at: deps.now(), part });
         if (store.get() !== before) region('form')?.querySelector<HTMLElement>('[data-action="addMilestone"]')?.focus();
+      },
+      riskNext: () => {
+        if (store.getUi().step !== 'risiko' || riskIncomplete(store.get())) return;
+        goTo('leggFrem');
+        focus('.step-title');
       },
       scheduleNext: () => {
         if (store.getUi().step !== 'tidsplan' || scheduleIncomplete(store.get())) return;
@@ -410,6 +468,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         const after = (s: Step) => STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(s);
         if (after('konsept') && blocked(store.get())) return;
         if (after('tidsplan') && scheduleIncomplete(store.get())) return;
+        if (after('risiko') && riskIncomplete(store.get())) return;
         goTo(step);
         focus(step === 'oppdrag' ? '.meeting-heading' : '.step-title');
       },
@@ -445,6 +504,28 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     duration: (el, e) => {
       if (e.type === 'change') commitDuration(el);
     },
+    // Radios: arrow keys move the selection and fire change; exposure follows at once.
+    response: (el, e) => {
+      const risk = el.dataset.risk as Risk['id'] | undefined;
+      const response = el.value as Response;
+      if (e.type !== 'change' || !el.checked || !risk || store.getUi().step !== 'risiko') return;
+      // Only the concept's risks with an offered response are rendered; anything else is ignored, not thrown.
+      const offered = knownRisks(store.get().draft.concept)
+        .filter(cr => cr.risk.id === risk)
+        .flatMap(cr =>
+          responseOutcomes(cr)
+            .filter(o => o.offered)
+            .map(o => o.response),
+        );
+      if (!RESPONSES.includes(response) || !offered.includes(response)) return;
+      store.dispatch({ type: 'setResponse', at: deps.now(), risk, response });
+    },
+    reserveWeeks: (el, e) => {
+      if (e.type === 'change') commitReserveWeeks(el);
+    },
+    reserveCost: (el, e) => {
+      if (e.type === 'change') commitReserveCost(el);
+    },
     milestoneWeek: (el, e) => {
       if (e.type === 'change') commitMilestoneWeek(el);
     },
@@ -468,6 +549,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if ((e as KeyboardEvent).key !== 'Enter' || !el?.dataset) return;
     if (el.dataset.input === 'duration') commitDuration(el);
     if (el.dataset.input === 'milestoneWeek') commitMilestoneWeek(el);
+    if (el.dataset.input === 'reserveWeeks') commitReserveWeeks(el);
+    if (el.dataset.input === 'reserveCost') commitReserveCost(el);
   });
   store.subscribe(render);
   render();

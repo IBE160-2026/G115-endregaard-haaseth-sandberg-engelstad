@@ -24,7 +24,7 @@ export const SCHEDULE_IDS = {
 } as const;
 
 /** A heading for a step that has no surface yet. */
-export function placeholderHtml(step: Exclude<Step, 'oppdrag' | 'konsept' | 'tidsplan'>): string {
+export function placeholderHtml(step: Exclude<Step, 'oppdrag' | 'konsept' | 'tidsplan' | 'risiko'>): string {
   return `
 <h2 class="step-title" tabindex="-1">${STEPS[step]}</h2>`;
 }
