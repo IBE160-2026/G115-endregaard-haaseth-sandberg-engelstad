@@ -56,8 +56,8 @@ The student goes from the start screen, through the site-office meeting and the 
   - Floors slider: discrete stops, mirrored number field, arrows and Home/End.
   - System radios: arrow keys select and update at once.
   - Duration field: commits on blur or Enter.
-  - Milestone rows: name picked from the list plus a week.
-  - Risk rows: aksepter / reduser / overfør / unngå.
+  - Milestone rows: 2–3 rows, name picked from the list plus a week, "Fjern" per row and "Legg til milepæl"; "følger planen" / "endret", and a neutral "Før planlagt ferdig (uke N)" for an early edited week (built in 2.7).
+  - Risk rows: one radio group per risk, aksepter / reduser / overfør / unngå, each with cost now and effect if it occurs; none preselected; overfør hidden when c = 0. Reserve: weeks 0–999 and MNOK with up to 3 decimals, typed, committed on blur or Enter (built in 2.8).
   - No drag-and-drop anywhere.
 - **Consequence table:** on every stage 1 step. Compared values carry a band badge, and an offending row turns red with the limit in brackets.
 - **States:**
@@ -82,4 +82,4 @@ The student goes from the start screen, through the site-office meeting and the 
   - 3D and language: 2.4, then 2.10.
 - **Downstream:**
   - Epic 3 fills the adviser zone. Story 3.3 waits for 2.9. Adviser warnings (R9 schedule, zero-reserve and overpaying *Varsel*), suggestions and "Bruk forslaget" belong to Epic 3, not here.
-  - Epic 4 runs the approved plan. Story 4.9 shows milestone status in stage 2.
+  - Epic 4 runs the approved plan. Story 4.9 shows milestone status in stage 2: *Nådd*, *Ikke nådd*, *I fare*, *Planlagt* (R31, checked in that order).

@@ -71,3 +71,21 @@ Open `?ramme`, go to Tidsplan and fill the six estimates (12, 13, 8, 10, 10, 5).
 | 7   | Pick another name in a row's list | Only free milestones are offered; the row moves to that part and follows the plan             |
 | 8   | "Vis som tabell"                  | A "Milepæler" table with name and week                                                        |
 | 9   | Screen reader on a milestone week | Read as "Uke for Råbygg ferdig", then "følger planen" or "endret"                             |
+
+## Risiko og reserve step (story 2.8)
+
+Open `?ramme`, go through Konsept (5 etasjer, plasstøpt) and Tidsplan (12, 13, 8, 10, 10, 5), then "Neste: Risiko og reserve".
+
+| #   | Check                                                   | Expected                                                                                                                                                    |
+| --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The step opens                                          | Four risks (Arkeologiske funn, Forurenset grunn, Vind stopper kranløft 25 %, Frost og vinterstøp); nothing chosen; _Risikoeksponering_ shows in the top bar |
+| 2   | Keyboard only: Tab into a risk, arrows                  | The arrows move the choice; exposure in the table and the top bar follows at once                                                                           |
+| 3   | Compare the options of one risk                         | Each row shows the cost now and the effect if it occurs; "Unngå" says "risikoen fjernes"                                                                    |
+| 4   | Reserve 2 weeks and "4,5", Tab                          | The fields keep 2 and 4,5; the plan rows show cost and week with reserve and a band                                                                         |
+| 5   | Reserve 0 and 0                                         | Accepted; "Neste" enabled once every risk has a choice                                                                                                      |
+| 6   | "abc" or "1,2345" in MNOK, Tab                          | The field shows its last value                                                                                                                              |
+| 7   | Back to Konsept, choose stål, return                    | Streik hos utenlandsk leverandør replaces Frost og vinterstøp, without "Overfør"; count "1 risiko til"                                                      |
+| 8   | "Neste: Legg frem"                                      | Legg frem opens; back on the rail, every choice and the reserve are kept                                                                                    |
+| 9   | Screen reader on a risk                                 | The group is read with the risk's name and facts, each option with its cost and effect                                                                      |
+| 10  | Top bar before and after the step                       | _Risikoeksponering_ shows "–" until the step opens, then stays on Legg frem and back on Konsept                                                             |
+| 11  | Clear a reserve field, then click Legg frem in the rail | Legg frem does not open while the field is empty                                                                                                            |

@@ -1130,3 +1130,89 @@ body:has(.start-screen) {
   text-align: left;
   font-weight: 600;
 }
+
+/* Risiko og reserve (2.8): one radio group per known risk, each option a row with its name, the cost
+   now and the effect if the risk occurs, so the options can be compared side by side. */
+.app-frame .risk-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.app-frame .risk-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.app-frame .risk {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: 1px solid var(--border-row);
+  border-radius: var(--radius-sm);
+}
+
+.app-frame .risk-legend {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-1);
+}
+
+.app-frame .risk-name {
+  font-weight: 600;
+}
+
+.app-frame .risk-facts {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .risk-option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  column-gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border-row);
+  cursor: pointer;
+}
+
+.app-frame .risk-option:last-child {
+  border-bottom: 0;
+}
+
+.app-frame .risk-option input {
+  grid-row: 1 / span 2;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.app-frame .risk-option .option-name {
+  font-weight: 600;
+}
+
+.app-frame .risk-option .option-now,
+.app-frame .risk-option .option-effect {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .risk-option .option-now {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.app-frame .risk-option .option-effect {
+  grid-column: 2 / span 2;
+}
+
+.app-frame .risk-option:has(input:checked) {
+  background: var(--accent-subtle);
+}
+
+.app-frame .risk-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
