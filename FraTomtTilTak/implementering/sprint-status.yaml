@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 12-05-2026 22:09
+last_updated: 12-05-2026 23:06
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -60,7 +60,7 @@ development_status:
   2-3-start-screen-and-site-office-meeting: done
   2-4-3d-card-with-a-parametric-building: done
   2-5-konsept-step: done
-  2-6-tidsplan-step-with-gantt-chart: review
+  2-6-tidsplan-step-with-gantt-chart: done
   2-7-milestones-in-the-schedule-step: backlog
   2-8-risiko-og-reserve-step: backlog
   2-9-legg-frem-approve-the-plan: backlog
