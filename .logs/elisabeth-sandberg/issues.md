@@ -43,6 +43,9 @@
 - [ ] 2026-12-02 [story-3-2-inn-i-main-og-sprintstatus](985-2026-12-02-18-07-11-story-3-2-inn-i-main-og-sprintstatus.md) — legge inn refleksjonsinnspillet i `refleksjon-prd.md`
 - [x] 2026-12-05 [pr-30-konflikter-og-sprintstatus-2-4](984-2026-12-05-20-15-21-pr-30-konflikter-og-sprintstatus-2-4.md) — merge PR #40 (sprintstatus 2-4 `done`) (løst 2026-12-05: PR #40 flettet)
 - [x] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — pushe `feat/2-5-konsept-step` og lage PR; CI må bekrefte Biome-lint (kunne ikke kjøres lokalt) (løst 2026-12-05: PR #41, CI grønn)
-- [ ] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — få PR #41 bekreftet av gruppa og flettet
+- [x] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — få PR #41 bekreftet av gruppa og flettet (løst 2026-12-05: PR #41 flettet)
 - [ ] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — sjekke Konsept i nettleseren etter radene 1–8 i `app/docs/manual-test-plan.md`
-- [ ] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — sette 2-5 til `done` i sprintstatus når PR-en er flettet
+- [x] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — sette 2-5 til `done` i sprintstatus når PR-en er flettet (løst 2026-12-05: PR #42 flettet)
+- [ ] 2026-12-05 [story-2-6-tidsplan](982-2026-12-05-22-27-20-story-2-6-tidsplan.md) — pushe `feat/2-6-tidsplan-step` og lage PR; CI bekrefter lint
+- [ ] 2026-12-05 [story-2-6-tidsplan](982-2026-12-05-22-27-20-story-2-6-tidsplan.md) — sjekke Tidsplan i nettleseren etter radene 1–13 i Tidsplan-delen av `app/docs/manual-test-plan.md`
+- [ ] 2026-12-05 [story-2-6-tidsplan](982-2026-12-05-22-27-20-story-2-6-tidsplan.md) — utsatt fra review: felles kilde for delnavn (landingssiden og `content/schedule.ts`) og ett `derive`-kall per render
