@@ -36,8 +36,9 @@
 - [x] 2026-11-30 [story-2-1-spilltilstand](988-2026-11-30-20-45-26-story-2-1-spilltilstand.md) — sjekke at CI (lint) er grønn på PR #32, få gruppas bekreftelse og flette. Sett deretter 2-1 til `done` i sprintstatus (løst 2026-11-30: PR #32 flettet)
 - [ ] 2026-11-30 [story-2-1-spilltilstand](988-2026-11-30-20-45-26-story-2-1-spilltilstand.md) — ta opp med gruppa: `footprintLimit` kan ikke utløses med 3–8 etasjer (tomta blir høyst 1 278 m², grensen er 2 000 m²)
 - [ ] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — sjekke 2.3 i nettleseren (`npm run dev` med `?ramme`): tastaturflyt, toppfeltet, gjenåpning av Oppdrag og bekreftelse ved omlasting
-- [ ] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — løse konfliktene mellom 2.3 og PR #30 (2.4) i `app.ts`, `app.test.ts`, `frame.ts` og `styles.css` (den som flettes sist)
+- [x] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — løse konfliktene mellom 2.3 og PR #30 (2.4) i `app.ts`, `app.test.ts`, `frame.ts` og `styles.css` (den som flettes sist) (løst 2026-12-05: main flettet inn i 2.4-branchen, `8a93323`, PR #30 flettet)
 - [ ] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — gruppa bekrefter at Konsept blir et ferdig steg som kan klikkes etter at Oppdrag er åpnet igjen
 - [x] 2026-11-30 [story-2-3-start-og-mote](986-2026-11-30-21-49-10-story-2-3-start-og-mote.md) — få PR #34 bekreftet og flettet. Sett deretter 2-3 til `done` i sprintstatus (løst 2026-11-30: PR #34 flettet, 2-3 satt til `done`)
-- [ ] 2026-12-02 [story-3-2-inn-i-main-og-sprintstatus](985-2026-12-02-18-07-11-story-3-2-inn-i-main-og-sprintstatus.md) — merge PR #39 (sprintstatus 3.1, 3.2, 3.7 og A4)
+- [x] 2026-12-02 [story-3-2-inn-i-main-og-sprintstatus](985-2026-12-02-18-07-11-story-3-2-inn-i-main-og-sprintstatus.md) — merge PR #39 (sprintstatus 3.1, 3.2, 3.7 og A4) (løst før 2026-12-05: PR #39 flettet)
 - [ ] 2026-12-02 [story-3-2-inn-i-main-og-sprintstatus](985-2026-12-02-18-07-11-story-3-2-inn-i-main-og-sprintstatus.md) — legge inn refleksjonsinnspillet i `refleksjon-prd.md`
+- [ ] 2026-12-05 [pr-30-konflikter-og-sprintstatus-2-4](984-2026-12-05-20-15-21-pr-30-konflikter-og-sprintstatus-2-4.md) — merge PR #40 (sprintstatus 2-4 `done`)
