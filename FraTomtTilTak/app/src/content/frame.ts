@@ -39,6 +39,7 @@ export const ZONES = {
   stepRail: 'Steg i planleggingen',
   form: 'Skjema',
   view3d: '3D-visning',
+  gantt: 'Tidsplan som Gantt-diagram',
   consequence: 'Konsekvenser',
   adviser: 'Rådgiver',
 } as const;

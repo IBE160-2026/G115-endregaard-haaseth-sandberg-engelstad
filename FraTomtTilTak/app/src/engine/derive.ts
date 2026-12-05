@@ -43,9 +43,20 @@ export interface ConceptFigures {
   readonly siteOverheadPerWeek: number;
 }
 
+/** What the Tidsplan step shows (R6–R8, FR-8); null until every main part has an estimate. */
+export interface ScheduleFigures {
+  /** Sum of the estimates in weeks, without reserve. */
+  readonly estimatedWeek: number | null;
+  /** R29: the band of the estimated week against the target week. */
+  readonly weekBand: Band | null;
+  /** R7: site overhead in NOK for the estimated construction weeks (parts 2–6). */
+  readonly siteOverhead: number | null;
+}
+
 export interface Derived {
   readonly targets: Targets;
   readonly concept: ConceptFigures;
+  readonly schedule: ScheduleFigures;
   readonly breaches: readonly Breach[];
   /** Main parts without an estimate, in R6 order. */
   readonly missingParts: readonly Part[];
@@ -99,6 +110,11 @@ export function derive(state: Playthrough): Derived {
   if (plan && plan.week > target.week) warnings.push('weekTarget');
 
   const referenceWeek = totalWeeks(referenceDurations(concept));
+  const filled =
+    missingParts.length === 0
+      ? (Object.fromEntries(PARTS.map(part => [part, estimates[part] as number])) as Record<Part, number>)
+      : null;
+  const estimatedWeek = filled ? totalWeeks(filled) : null;
   return {
     targets: target,
     concept: {
@@ -110,6 +126,11 @@ export function derive(state: Playthrough): Derived {
       referenceWeek,
       weekBand: weekBand(referenceWeek, target),
       siteOverheadPerWeek: siteOverhead(1),
+    },
+    schedule: {
+      estimatedWeek,
+      weekBand: estimatedWeek === null ? null : weekBand(estimatedWeek, target),
+      siteOverhead: filled ? siteOverhead(constructionWeeks(filled)) : null,
     },
     breaches,
     missingParts,

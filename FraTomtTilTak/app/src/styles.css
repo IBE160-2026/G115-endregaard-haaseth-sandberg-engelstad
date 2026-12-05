@@ -919,3 +919,140 @@ body:has(.start-screen) {
 .app-frame .consequence-table .row-bad td {
   color: var(--bad-text);
 }
+
+/* Tidsplan step (2.6): duration fields and the Gantt chart in the right column (DESIGN.md
+   gantt-bar-plan, gantt-critical). On Tidsplan the Gantt card takes the 3D card's place; a hidden
+   card must stay hidden even where its class sets a display. */
+.app-frame .card[hidden] {
+  display: none;
+}
+
+.app-frame .schedule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.app-frame .duration-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app-frame .duration-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border-row);
+}
+
+.app-frame .duration-field {
+  width: 64px;
+}
+
+.app-frame .duration-unit {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .gantt-card {
+  grid-area: view;
+  min-height: 0;
+  overflow: auto;
+}
+
+.app-frame .gantt-title {
+  margin: 0 0 var(--space-2);
+  font: var(--type-card-title);
+}
+
+.app-frame .gantt {
+  display: block;
+  width: 100%;
+  /* At the frame's narrowest the chart scrolls in its card instead of shrinking the labels. */
+  min-width: 600px;
+  height: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .gantt .g-stripe {
+  fill: var(--surface-sunken);
+}
+
+.app-frame .gantt .g-grid {
+  stroke: var(--border-row);
+}
+
+.app-frame .gantt .g-axis,
+.app-frame .gantt .g-critical-label {
+  font: 11px var(--font-text);
+  fill: var(--ink-secondary);
+}
+
+.app-frame .gantt .g-label {
+  font: 13px var(--font-text);
+  fill: var(--ink-primary);
+}
+
+.app-frame .gantt .g-bar {
+  fill: var(--accent-subtle);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.app-frame .gantt .g-critical {
+  stroke: var(--accent-strong);
+  stroke-width: 2;
+}
+
+.app-frame .gantt .g-empty {
+  font: 13px var(--font-text);
+  fill: var(--ink-secondary);
+}
+
+.app-frame .gantt .g-target {
+  stroke: var(--ink-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.app-frame .gantt .g-target-label {
+  font: 600 12px var(--font-text);
+  fill: var(--ink-primary);
+}
+
+.app-frame .gantt-table {
+  margin-top: var(--space-3);
+}
+
+.app-frame .gantt-table summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+}
+
+.app-frame .gantt-table table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .gantt-card .gantt-table th,
+.app-frame .gantt-card .gantt-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border-row);
+  text-align: right;
+}
+
+.app-frame .gantt-table th[scope="row"],
+.app-frame .gantt-table thead th:first-child {
+  text-align: left;
+}
+
+.app-frame .gantt-note {
+  margin: var(--space-2) 0 0;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}

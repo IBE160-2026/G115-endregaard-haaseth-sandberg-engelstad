@@ -5,12 +5,13 @@
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
 import { DEFAULT_DIFFICULTY } from '../content/start';
-import { fixed, type System } from '../engine/data/params';
+import { fixed, type Part, type System } from '../engine/data/params';
 import { derive } from '../engine/derive';
 import { type Difficulty, STEP_ORDER, start, type Step } from '../engine/playthrough';
 import { mountLanding } from '../landing';
 import { type ActionHandlers, onAction, onInput, setHtml } from './dom';
 import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
+import { ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
 import { type SceneState, sceneState } from './scene/sceneState';
@@ -25,7 +26,14 @@ import {
   consequenceHtml,
 } from './surfaces/concept';
 import { meetingHtml, meetingLineHtml, meetingNextLabel } from './surfaces/meeting';
-import { placeholderHtml } from './surfaces/schedule';
+import {
+  ganttView,
+  placeholderHtml,
+  scheduleConsequenceHtml,
+  scheduleHtml,
+  scheduleIncomplete,
+  scheduleReason,
+} from './surfaces/schedule';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
 
 /** Everything with an effect that the app needs from outside. Grows with the stories. */
@@ -96,7 +104,7 @@ export function mountApp(root: HTMLElement, deps: AppDeps): void {
   });
 }
 
-/** Mounts the frame for a started playthrough and wires the step rail, the meeting and Konsept. */
+/** Mounts the frame for a started playthrough and wires the step rail, the meeting, Konsept and Tidsplan. */
 function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   const lines = meetingLines({ workplaces: fixed.workplaces.value, ...derive(store.get()).targets });
   const lastLine = lines.length - 1;
@@ -105,25 +113,33 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   let card: CardControl | null = null;
   let shownScene = '';
 
-  /** The surface a step mounts into the form region; the steps after Konsept are headings until 2.6–2.9. */
+  /** The surface a step mounts into the form region; the steps after Tidsplan are headings until 2.8–2.9. */
   function surface(step: Step, meetingLine: number): string {
     if (step === 'oppdrag') return meetingHtml(lines, meetingLine);
     if (step === 'konsept') return conceptHtml(store.get());
+    if (step === 'tidsplan') return scheduleHtml(store.get());
     return placeholderHtml(step);
   }
 
+  /** The consequence table of the open step, or '' for a step without one. */
+  function consequenceFor(step: Step): string {
+    if (step === 'konsept') return consequenceHtml(store.get());
+    if (step === 'tidsplan') return scheduleConsequenceHtml(store.get());
+    return '';
+  }
+
   /**
-   * Konsept's table: written whole when the step opens, then only the rows whose HTML changed, so the
-   * polite live region announces the changed values and not the whole table on every slider stop.
+   * The step's table: written whole when the step opens, then only the rows whose HTML changed, so the
+   * polite live region announces the changed values and not the whole table on every change.
    */
   function renderConsequence(consequence: HTMLElement, opened: boolean): void {
-    const state = store.get();
-    if (opened || store.getUi().step !== 'konsept') {
-      setHtml(consequence, store.getUi().step === 'konsept' ? consequenceHtml(state) : '');
+    const html = consequenceFor(store.getUi().step);
+    if (opened || !html) {
+      setHtml(consequence, html);
       return;
     }
     const fresh = document.createElement('template');
-    fresh.innerHTML = consequenceHtml(state);
+    fresh.innerHTML = html;
     for (const row of fresh.content.querySelectorAll<HTMLTableRowElement>('tr[data-row]')) {
       const shown = consequence.querySelector<HTMLTableRowElement>(`tr[data-row="${row.dataset.row}"]`);
       if (!shown) continue;
@@ -159,6 +175,42 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
   }
 
+  /**
+   * The right column: the Gantt chart on Tidsplan, the 3D card on the other steps (decision 1). The 3D
+   * card is hidden, never unmounted, so its loaded view survives. The Gantt shell is written when
+   * Tidsplan opens; after that only the chart and the table rows, so an opened table stays open.
+   */
+  function renderColumn(step: Step, opened: boolean): void {
+    const gantt = region('gantt');
+    const view3d = region('view3d');
+    if (!gantt) return;
+    const showGantt = step === 'tidsplan';
+    if (opened) {
+      gantt.hidden = !showGantt;
+      if (view3d) view3d.hidden = showGantt;
+      setHtml(gantt, showGantt ? ganttShellHtml(ganttView(store.get())) : '');
+      return;
+    }
+    if (!showGantt) return;
+    const view = ganttView(store.get());
+    const chart = region('gantt-chart');
+    const rows = region('gantt-rows');
+    if (chart) setHtml(chart, ganttSvgHtml(view));
+    if (rows) setHtml(rows, ganttTableRowsHtml(view));
+  }
+
+  /** Tidsplan's output parts: the primary button's state and its reason. */
+  function renderSchedule(form: HTMLElement): void {
+    const state = store.get();
+    const reason = region('schedule-reason');
+    const next = form.querySelector<HTMLElement>('[data-action="scheduleNext"]');
+    if (reason) reason.textContent = scheduleReason(state);
+    if (next) {
+      if (scheduleIncomplete(state)) next.setAttribute('aria-disabled', 'true');
+      else next.removeAttribute('aria-disabled');
+    }
+  }
+
   /** Writes the output regions; mounts the step's surface into the form region when the step changes. */
   function render(): void {
     const ui = store.getUi();
@@ -174,6 +226,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (warnings) setHtml(warnings, warningCount(derive(state).warnings.length));
     const opened = ui.step !== openStep;
     if (consequence) renderConsequence(consequence, opened);
+    renderColumn(ui.step, opened);
     renderScene(ui.step);
     if (!form) return;
     if (opened) {
@@ -183,6 +236,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       if (ui.step === 'konsept') renderConcept(form);
     } else if (ui.step === 'konsept') {
       renderConcept(form);
+    } else if (ui.step === 'tidsplan') {
+      renderSchedule(form);
     } else if (ui.step === 'oppdrag') {
       // Append only the new lines, so the live region announces just them and earlier lines stay put.
       const shown = region('meeting-lines');
@@ -214,12 +269,34 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
 
   const input = (id: string) => root.querySelector<HTMLInputElement>(`#${id}`);
 
+  /**
+   * A duration field commits on blur or Enter: whole weeks 1–999, or empty for none. Anything else,
+   * or the value it already has, sends no command, and the field shows the last accepted value again.
+   */
+  function commitDuration(el: HTMLInputElement): void {
+    const part = el.dataset.part as Part | undefined;
+    if (!part) return;
+    const raw = el.value.trim();
+    const weeks = raw === '' ? null : /^\d{1,3}$/.test(raw) && Number(raw) >= 1 ? Number(raw) : undefined;
+    // Enter commits, and the browser's change on blur or Enter would commit the same value again.
+    if (weeks !== undefined && weeks !== store.get().draft.estimates[part]) {
+      store.dispatch({ type: 'setDuration', at: deps.now(), part, weeks });
+    }
+    const kept = store.get().draft.estimates[part];
+    el.value = kept === null ? '' : String(kept);
+  }
+
   card = mountFrame(
     root,
     {
       conceptNext: () => {
         if (store.getUi().step !== 'konsept' || blocked(store.get())) return;
         goTo('tidsplan');
+        focus('.step-title');
+      },
+      scheduleNext: () => {
+        if (store.getUi().step !== 'tidsplan' || scheduleIncomplete(store.get())) return;
+        goTo('risiko');
         focus('.step-title');
       },
       meetingNext: () => {
@@ -238,9 +315,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       step: el => {
         const step = el.dataset.step as Step | undefined;
         // Only done steps open; the current and upcoming steps do nothing. A step after Konsept stays
-        // shut while the concept breaks a zoning limit, as Neste does.
+        // shut while the concept breaks a zoning limit, and one after Tidsplan while a part has no
+        // estimate, as their Neste buttons do.
         if (!step || frameView(store.get(), store.getUi()).steps[step] !== 'done') return;
-        if (STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf('konsept') && blocked(store.get())) return;
+        const after = (s: Step) => STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(s);
+        if (after('konsept') && blocked(store.get())) return;
+        if (after('tidsplan') && scheduleIncomplete(store.get())) return;
         goTo(step);
         focus(step === 'oppdrag' ? '.meeting-heading' : '.step-title');
       },
@@ -272,6 +352,14 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       if (e.type !== 'change' || !el.checked) return;
       store.dispatch({ type: 'setSystem', at: deps.now(), system: el.value as System });
     },
+    // Duration fields: typing changes nothing until blur (change) or Enter (below).
+    duration: (el, e) => {
+      if (e.type === 'change') commitDuration(el);
+    },
+  });
+  root.addEventListener('keydown', e => {
+    const el = e.target as HTMLInputElement | null;
+    if ((e as KeyboardEvent).key === 'Enter' && el?.dataset?.input === 'duration') commitDuration(el);
   });
   store.subscribe(render);
   render();

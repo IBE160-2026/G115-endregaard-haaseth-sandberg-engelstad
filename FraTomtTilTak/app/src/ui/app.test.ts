@@ -11,6 +11,7 @@ vi.mock('../engine/playthrough', async importOriginal => {
 });
 
 import { CONCEPT, conceptRows } from '../content/concept';
+import { GANTT, PART_NAME, SCHEDULE } from '../content/schedule';
 import {
   BAND_NAME,
   DECISION_LOG,
@@ -713,7 +714,7 @@ describe('Konsept step', () => {
     expect(stepButton(root, 'tidsplan').getAttribute('aria-current')).toBe('step');
   });
 
-  it('the table sits in a polite live region on Konsept only; an input replaces only the rows that changed', () => {
+  it('the table sits in a polite live region; an input replaces only the rows that changed', () => {
     const root = konsept();
     const live = q(root, '[data-region="consequence-live"]');
     expect(live.getAttribute('aria-live')).toBe('polite');
@@ -727,7 +728,7 @@ describe('Konsept step', () => {
     expect(cell('plotArea')).not.toBe(area);
     expectTable(root);
     conceptNext(root).click();
-    expect(root.querySelector('[data-region="consequence-live"]')).toBeNull();
+    expect(q(root, '[data-region="consequence"] caption').textContent).toBe(SCHEDULE.tableCaption);
   });
 
   it('5 floors, cast: the exact rows and the band badge', () => {
@@ -790,7 +791,7 @@ describe('Konsept step', () => {
     const heading = q(root, '[data-region="form"] .step-title');
     expect(heading.textContent).toBe(STEPS.tidsplan);
     expect(document.activeElement).toBe(heading);
-    expect(root.querySelector('[data-region="consequence"] table')).toBeNull();
+    expect(q(root, '[data-region="consequence"] caption').textContent).toBe(SCHEDULE.tableCaption);
     stepButton(root, 'konsept').click();
     expect([slider(root).value, numberField(root).value]).toEqual(['7', '7']);
     expect(radio(root, 'steel').checked).toBe(true);
@@ -821,5 +822,225 @@ describe('Konsept step', () => {
     } finally {
       getContext.mockRestore();
     }
+  });
+});
+
+// Story 2.6: the Tidsplan step (I/O matrix rows).
+
+describe('Tidsplan step', () => {
+  const ORDER = ['permit', 'ground', 'frame', 'envelope', 'interior', 'handover'] as const;
+  const WEEKS = [12, 13, 8, 10, 10, 5];
+
+  /** Starts a playthrough, skips the meeting and goes on from Konsept, so Tidsplan is open. */
+  function tidsplan(d: AppDeps = flowDeps): HTMLElement {
+    setUrl('?ramme');
+    const root = newRoot();
+    mountApp(root, d);
+    startPlaythrough(root);
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    return root;
+  }
+
+  const field = (root: HTMLElement, part: string) => q<HTMLInputElement>(root, `#duration-${part}`);
+  const next = (root: HTMLElement) => q<HTMLButtonElement>(root, '[data-action="scheduleNext"]');
+  const reason = (root: HTMLElement) => q(root, '[data-region="schedule-reason"]').textContent;
+  const bars = (root: HTMLElement) =>
+    [...root.querySelectorAll<SVGRectElement>('[data-region="gantt"] rect.g-bar')].map(b => b.dataset.part);
+  const cellText = (root: HTMLElement, id: string) =>
+    q(root, `[data-region="consequence"] tr[data-row="${id}"] td`).textContent;
+
+  /** Types a value and commits it by blur (change), as a browser does. */
+  function commit(root: HTMLElement, part: string, value: string) {
+    const el = field(root, part);
+    el.focus();
+    el.value = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function fillAll(root: HTMLElement) {
+    for (const [i, part] of ORDER.entries()) commit(root, part, String(WEEKS[i]));
+  }
+
+  it('opens with six empty fields in order, the empty Gantt, and Neste blocked with a count', () => {
+    const root = tidsplan();
+    const fields = [...root.querySelectorAll<HTMLInputElement>('input[data-input="duration"]')];
+    expect(fields.map(f => f.dataset.part)).toEqual([...ORDER]);
+    expect(fields.map(f => f.value)).toEqual(['', '', '', '', '', '']);
+    expect(fields.map(f => q(root, `label[for="${f.id}"]`).textContent)).toEqual(Object.values(PART_NAME));
+    expect(q(root, '[data-region="gantt"] svg').textContent).toContain(GANTT.empty);
+    expect(bars(root)).toEqual([]);
+    expect(next(root).getAttribute('aria-disabled')).toBe('true');
+    expect(reason(root)).toBe('Fyll inn varighet for 6 hoveddeler til.');
+    expect(root.querySelector('.infobar')).toBeNull();
+    expect(cellText(root, 'week')).toBe('–');
+  });
+
+  it('shows the Gantt in the right column instead of the 3D card, and the 3D card again on Konsept', () => {
+    const root = tidsplan();
+    expect(q(root, '[data-region="gantt"]').hidden).toBe(false);
+    expect(q(root, '[data-region="view3d"]').hidden).toBe(true);
+    stepButton(root, 'konsept').click();
+    expect(q(root, '[data-region="gantt"]').hidden).toBe(true);
+    expect(q(root, '[data-region="view3d"]').hidden).toBe(false);
+  });
+
+  it('a commit draws the bar, lowers the count, and keeps focus and the field node', () => {
+    const root = tidsplan();
+    const el = field(root, 'permit');
+    commit(root, 'permit', '12');
+    expect(current().draft.estimates.permit).toBe(12);
+    expect(bars(root)).toEqual(['permit']);
+    expect(reason(root)).toBe('Fyll inn varighet for 5 hoveddeler til.');
+    expect(document.activeElement).toBe(el);
+    expect(field(root, 'permit')).toBe(el);
+    expect(q(root, '[data-region="gantt-rows"] tr[data-part="permit"]').textContent).toBe(`${PART_NAME.permit}01212`);
+  });
+
+  it('Enter commits too', () => {
+    const root = tidsplan();
+    const el = field(root, 'permit');
+    el.focus();
+    el.value = '9';
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(current().draft.estimates.permit).toBe(9);
+    expect(document.activeElement).toBe(el);
+  });
+
+  it('Enter and then blur commit once: the same value again changes nothing', () => {
+    const root = tidsplan();
+    const el = field(root, 'permit');
+    el.focus();
+    el.value = '9';
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const after = current();
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(current()).toBe(after);
+  });
+
+  it('typing alone commits nothing', () => {
+    const root = tidsplan();
+    const el = field(root, 'permit');
+    el.value = '12';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(current().draft.estimates.permit).toBeNull();
+  });
+
+  it('partial: bars stop at the first empty part, later filled parts wait', () => {
+    const root = tidsplan();
+    commit(root, 'permit', '12');
+    commit(root, 'ground', '13');
+    commit(root, 'envelope', '10');
+    expect(bars(root)).toEqual(['permit', 'ground']);
+    expect(reason(root)).toBe('Fyll inn varighet for 3 hoveddeler til.');
+    commit(root, 'frame', '8');
+    expect(bars(root)).toEqual(['permit', 'ground', 'frame', 'envelope']);
+  });
+
+  it('all six: six critical bars, the finish week as the sum with its band, Neste enabled', () => {
+    const root = tidsplan();
+    fillAll(root);
+    expect(bars(root)).toEqual([...ORDER]);
+    const svg = q(root, '[data-region="gantt"] svg');
+    expect(svg.querySelectorAll('.g-critical-label')).toHaveLength(6);
+    expect(svg.getAttribute('aria-label')).toBe(GANTT.name(58));
+    expect(svg.textContent).toContain(GANTT.target(67));
+    const d = derive(current());
+    expect(d.schedule.estimatedWeek).toBe(58);
+    expect(cellText(root, 'week')).toBe(`uke 58 ${BAND_NAME[d.schedule.weekBand!]}`);
+    expect(next(root).hasAttribute('aria-disabled')).toBe(false);
+    expect(reason(root)).toBe('');
+  });
+
+  it('a long estimate past the target moves the band', () => {
+    const root = tidsplan();
+    fillAll(root);
+    commit(root, 'frame', '40');
+    expect(cellText(root, 'week')).toBe(`uke 90 ${BAND_NAME.clearly}`);
+  });
+
+  it.each(['0', '-3', '2,5', 'abc', '1000', '0000'])(
+    '"%s" changes nothing and the field shows the last value',
+    typed => {
+      const root = tidsplan();
+      commit(root, 'frame', '8');
+      const before = current();
+      commit(root, 'frame', typed);
+      expect(current()).toBe(before);
+      expect(current().draft.estimates.frame).toBe(8);
+      expect(field(root, 'frame').value).toBe('8');
+    },
+  );
+
+  it('an invalid first entry leaves the field empty', () => {
+    const root = tidsplan();
+    commit(root, 'frame', 'abc');
+    expect(current().draft.estimates.frame).toBeNull();
+    expect(field(root, 'frame').value).toBe('');
+  });
+
+  it('clearing a field removes its estimate, the finish week and later bars', () => {
+    const root = tidsplan();
+    fillAll(root);
+    commit(root, 'ground', '');
+    expect(current().draft.estimates.ground).toBeNull();
+    expect(bars(root)).toEqual(['permit']);
+    expect(cellText(root, 'week')).toBe('–');
+    expect(reason(root)).toBe('Fyll inn varighet for 1 hoveddel til.');
+  });
+
+  it('one missing: Neste does nothing on click', () => {
+    const root = tidsplan();
+    for (const [i, part] of ORDER.slice(0, 5).entries()) commit(root, part, String(WEEKS[i]));
+    expect(reason(root)).toBe('Fyll inn varighet for 1 hoveddel til.');
+    const before = current().log.length;
+    next(root).click();
+    expect(current().log).toHaveLength(before);
+    expect(stepButton(root, 'tidsplan').getAttribute('aria-current')).toBe('step');
+  });
+
+  it('Neste logs leaving Tidsplan, opens Risiko og reserve; reopening shows the values', () => {
+    const root = tidsplan();
+    fillAll(root);
+    next(root).click();
+    expect(stepLefts('tidsplan')).toHaveLength(1);
+    expect(stepButton(root, 'risiko').getAttribute('aria-current')).toBe('step');
+    expect(q(root, '[data-region="form"] .step-title').textContent).toBe(STEPS.risiko);
+    expect(q(root, '[data-region="gantt"]').hidden).toBe(true);
+    expect(root.querySelector('[data-region="consequence"] table')).toBeNull();
+    stepButton(root, 'tidsplan').click();
+    expect(ORDER.map(part => field(root, part).value)).toEqual(WEEKS.map(String));
+    expect(bars(root)).toEqual([...ORDER]);
+  });
+
+  it('rail skip: a done Risiko og reserve stays shut while a part is missing', () => {
+    const root = tidsplan();
+    fillAll(root);
+    next(root).click();
+    stepButton(root, 'tidsplan').click();
+    commit(root, 'handover', '');
+    const before = current().log.length;
+    stepButton(root, 'risiko').click();
+    expect(current().log).toHaveLength(before);
+    expect(stepButton(root, 'tidsplan').getAttribute('aria-current')).toBe('step');
+  });
+
+  it('an opened "Vis som tabell" stays open after a commit', () => {
+    const root = tidsplan();
+    const details = q<HTMLDetailsElement>(root, '[data-region="gantt"] details');
+    details.open = true;
+    commit(root, 'permit', '12');
+    expect(q(root, '[data-region="gantt"] details')).toBe(details);
+    expect(details.open).toBe(true);
+  });
+
+  it('the Tidsplan table is a polite live region and updates only changed rows', () => {
+    const root = tidsplan();
+    const live = q(root, '[data-region="consequence-live"]');
+    expect(live.getAttribute('aria-live')).toBe('polite');
+    const target = q(root, 'tr[data-row="target"] td');
+    fillAll(root);
+    expect(q(root, 'tr[data-row="target"] td')).toBe(target);
+    expect(q(root, '[data-region="consequence-live"]')).toBe(live);
   });
 });

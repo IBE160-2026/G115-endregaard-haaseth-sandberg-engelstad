@@ -140,3 +140,28 @@ describe('derive: concept figures (story 2.5)', () => {
     expect(d.concept.weekBand).toBe('on');
   });
 });
+
+describe('derive: schedule figures (story 2.6)', () => {
+  it('null until every part has an estimate', () => {
+    const partial = reduce(start({ seed: 1, difficulty: 'easy' }), {
+      type: 'setDuration',
+      at,
+      part: 'permit',
+      weeks: 12,
+    });
+    expect(derive(partial).schedule).toEqual({ estimatedWeek: null, weekBand: null, siteOverhead: null });
+  });
+
+  it('all six: the sum, its band against the target, and site overhead for parts 2–6', () => {
+    const d = derive(estimated);
+    const sum = PARTS.reduce((acc, part) => acc + steel7.durations[part], 0);
+    expect(d.schedule.estimatedWeek).toBe(sum);
+    expect(d.schedule.weekBand).toBe(weekBand(sum, targets()));
+    expect(d.schedule.siteOverhead).toBe((sum - steel7.durations.permit) * params.S14.value);
+  });
+
+  it('a long frame estimate moves the band', () => {
+    const long = reduce(estimated, { type: 'setDuration', at, part: 'frame', weeks: 40 });
+    expect(derive(long).schedule.weekBand).toBe('clearly');
+  });
+});
