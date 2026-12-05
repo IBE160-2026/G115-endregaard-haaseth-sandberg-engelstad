@@ -53,10 +53,34 @@ export interface ScheduleFigures {
   readonly siteOverhead: number | null;
 }
 
+/** A milestone as shown (R31): its week, whether the student typed it, and its part's planned finish. */
+export interface MilestoneFigures {
+  readonly part: Part;
+  /** The typed week, or the planned finish when unedited; null while unedited and not computable. */
+  readonly week: number | null;
+  readonly edited: boolean;
+  /** The part's planned finish (R8 running sum), null while it or an earlier part has no estimate. */
+  readonly plannedFinish: number | null;
+}
+
+/** Each part's planned finish: the running sum of the estimates, null from the first gap on. */
+export function plannedFinishes(estimates: Readonly<Record<Part, number | null>>): Record<Part, number | null> {
+  let at: number | null = 0;
+  const out = {} as Record<Part, number | null>;
+  for (const part of PARTS) {
+    const weeks = estimates[part];
+    at = at === null || weeks === null ? null : at + weeks;
+    out[part] = at;
+  }
+  return out;
+}
+
 export interface Derived {
   readonly targets: Targets;
   readonly concept: ConceptFigures;
   readonly schedule: ScheduleFigures;
+  /** The draft's milestones in R6 order (R31). */
+  readonly milestones: readonly MilestoneFigures[];
   readonly breaches: readonly Breach[];
   /** Main parts without an estimate, in R6 order. */
   readonly missingParts: readonly Part[];
@@ -79,7 +103,7 @@ const BREACH_WARNING: Record<Breach['limit'], WarningCode> = { height: 'heightLi
 
 /** Computes the figures, bands and warnings of a playthrough's draft plan. */
 export function derive(state: Playthrough): Derived {
-  const { concept, estimates, choices, reserve } = state.draft;
+  const { concept, estimates, choices, reserve, milestones } = state.draft;
   const target = targets();
   const breaches = zoningBreaches(concept);
   const missingParts = PARTS.filter(part => estimates[part] === null);
@@ -115,6 +139,7 @@ export function derive(state: Playthrough): Derived {
       ? (Object.fromEntries(PARTS.map(part => [part, estimates[part] as number])) as Record<Part, number>)
       : null;
   const estimatedWeek = filled ? totalWeeks(filled) : null;
+  const finishes = plannedFinishes(estimates);
   return {
     targets: target,
     concept: {
@@ -132,6 +157,12 @@ export function derive(state: Playthrough): Derived {
       weekBand: estimatedWeek === null ? null : weekBand(estimatedWeek, target),
       siteOverhead: filled ? siteOverhead(constructionWeeks(filled)) : null,
     },
+    milestones: milestones.map(m => ({
+      part: m.part,
+      week: m.week ?? finishes[m.part],
+      edited: m.week !== null,
+      plannedFinish: finishes[m.part],
+    })),
     breaches,
     missingParts,
     missingResponses,

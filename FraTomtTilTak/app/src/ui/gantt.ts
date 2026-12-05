@@ -1,8 +1,9 @@
 // The plan's Gantt chart (story 2.6, FR-8, UX-DR27): six main parts in R6 order, all on the critical
 // path, with the target week as a labelled dashed line. Pure: an SVG string plus a "Vis som tabell"
 // equivalent from the same rows, so the picture and the table cannot disagree. Rewritten from the
-// v0.5 chart, which was built on the removed scenario simulation. Stage 2 adds actual and late bars.
-import { GANTT, PART_NAME } from '../content/schedule';
+// v0.5 chart, which was built on the removed scenario simulation. Milestones are diamonds with their
+// week in text (story 2.7). Stage 2 adds actual and late bars.
+import { GANTT, MILESTONE_NAME, PART_NAME } from '../content/schedule';
 import { PARTS } from '../engine/concept';
 import type { Part } from '../engine/data/params';
 
@@ -10,6 +11,8 @@ export interface GanttView {
   /** The student's estimates in whole weeks; null where not filled in. */
   readonly durations: Readonly<Record<Part, number | null>>;
   readonly targetWeek: number;
+  /** The milestones in R6 order; a null week (unedited, not computable yet) draws nothing. */
+  readonly milestones: readonly { readonly part: Part; readonly week: number | null }[];
 }
 
 /** A part placed on the time axis: from its start week to its end week. */
@@ -55,7 +58,8 @@ export function ganttSvgHtml(view: GanttView): string {
   const rows = ganttRows(view.durations);
   const placed = rows.filter(r => r.to !== null);
   const end = rows.at(-1)?.to ?? null;
-  const last = Math.max(view.targetWeek, ...placed.map(r => r.to as number)) + 4;
+  const marked = view.milestones.filter((m): m is { part: Part; week: number } => m.week !== null);
+  const last = Math.max(view.targetWeek, ...placed.map(r => r.to as number), ...marked.map(m => m.week)) + 4;
   const step = AXIS_STEPS.find(st => Math.ceil(last / st) <= 12) ?? AXIS_STEPS[AXIS_STEPS.length - 1];
   const span = Math.ceil(last / step) * step;
   const x = (week: number) => LABEL_W + (week / span) * CHART_W;
@@ -76,9 +80,21 @@ export function ganttSvgHtml(view: GanttView): string {
       `<rect x="${x(r.from)}" y="${y + 9}" width="${Math.max(2, x(r.to) - x(r.from))}" height="${ROW_H - 18}" rx="3" class="g-bar g-critical" data-part="${r.part}"/>`,
     );
   });
-  if (placed.length === 0) {
+  if (placed.length === 0 && marked.length === 0) {
     parts.push(
       `<text x="${LABEL_W + CHART_W / 2}" y="${TOP + (rows.length * ROW_H) / 2}" class="g-empty" text-anchor="middle">${GANTT.empty}</text>`,
+    );
+  }
+  for (const m of marked) {
+    const cx = x(m.week);
+    const cy = TOP + PARTS.indexOf(m.part) * ROW_H + ROW_H / 2;
+    parts.push(
+      `<rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" transform="rotate(45 ${cx} ${cy})" class="g-milestone" data-part="${m.part}"/>`,
+    );
+    // Near the right edge the label goes left of the diamond, so it is not cut off.
+    const left = cx > LABEL_W + CHART_W - 60;
+    parts.push(
+      `<text x="${left ? cx - 11 : cx + 11}" y="${cy + 4}" class="g-milestone-label" text-anchor="${left ? 'end' : 'start'}">${GANTT.milestone(m.week)}</text>`,
     );
   }
   const tx = x(view.targetWeek);
@@ -102,9 +118,16 @@ export function ganttTableRowsHtml(view: GanttView): string {
     .join('');
 }
 
+/** The table equivalent's milestone rows. */
+export function ganttMilestoneRowsHtml(view: GanttView): string {
+  return view.milestones
+    .map(m => `<tr data-part="${m.part}"><th scope="row">${MILESTONE_NAME[m.part]}</th><td>${cell(m.week)}</td></tr>`)
+    .join('');
+}
+
 /**
  * The Gantt region, mounted once per opening: the chart and a closed "Vis som tabell". Later updates
- * rewrite only `gantt-chart` and `gantt-rows`, so an opened table stays open.
+ * rewrite only `gantt-chart`, `gantt-rows` and `gantt-milestones`, so an opened table stays open.
  */
 export function ganttShellHtml(view: GanttView): string {
   return `
@@ -115,6 +138,11 @@ export function ganttShellHtml(view: GanttView): string {
   <table>
     <thead><tr>${GANTT.tableHead.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
     <tbody data-region="gantt-rows">${ganttTableRowsHtml(view)}</tbody>
+  </table>
+  <table>
+    <caption>${GANTT.milestonesCaption}</caption>
+    <thead><tr>${GANTT.milestonesHead.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+    <tbody data-region="gantt-milestones">${ganttMilestoneRowsHtml(view)}</tbody>
   </table>
   <p class="gantt-note">${GANTT.allCritical} ${GANTT.targetNote(view.targetWeek)}</p>
 </details>`;

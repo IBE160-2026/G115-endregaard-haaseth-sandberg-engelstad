@@ -100,7 +100,7 @@ Behavioural. Visual specs live in `DESIGN.md` Components.
 | Consequence table | Every stage 1 step | Recomputes on every change (FR-6). Compared values carry a band badge; an offending row turns red with the limit in brackets. |
 | Duration field | Tidsplan | Whole weeks; empty until filled. Gantt and finish week update on blur or Enter. A value >20 % from the reference triggers a *Varsel* (FR-15). |
 | "Bruk forslaget" | Tidsplan | Fills one main part (or all, via "Bruk alle forslag") with the adviser's share; the field stays editable (FR-9). Logged as followed. |
-| Milestone row | Tidsplan | 2–3 rows: name from a short list ("Tett bygg", "Råbygg ferdig", …) + week. [ASSUMPTION: names picked from a list, not typed.] |
+| Milestone row | Tidsplan | 2–3 rows: name from the fixed list in R31 (one per main part, a part used once) + week, "Fjern" per row and "Legg til milepæl" under them. An unedited week follows the plan ("følger planen"); an edited one stays ("endret"), with a neutral "Før planlagt ferdig (uke N)" when it is earlier than the plan (story 2.7). |
 | Risk row | Risiko og reserve | Probability, impact, then four response options (aksepter / reduser / overfør / unngå) with cost and effect. Risk exposure updates on choice (FR-11). |
 | Reserve fields | Risiko og reserve | Weeks and MNOK; zero is allowed but triggers a *Varsel* (FR-36). |
 | Plan-approval dialog | Legg frem | Summarises open warnings, states "Planen låses som utgangspunkt for byggingen." Buttons: "Godkjenn planen" / "Gå tilbake". Focus starts on "Gå tilbake". [ASSUMPTION] |
@@ -126,7 +126,7 @@ Behavioural. Visual specs live in `DESIGN.md` Components.
 | Empty: decision log before first choice | Decision log | "Ingen beslutninger ennå. Valgene dine lagres her mens du spiller." |
 | Empty: no risk occurred / no estimate overrun / no missed goals | Debrief | State it plainly: "Ingen av risikoene inntraff." / "Ingen hoveddel tok lenger enn anslaget ditt." / "Du bommet ikke på noen læringsmål." |
 | Opportunity event | Stage 2 | Same event card; delta shown in good colour ("−0,8 MNOK") (FR-35). |
-| Milestone status | Stage 2 rail | *Nådd* (good), *I fare* (warning, when forecast passes the milestone week), *Ikke nådd* (bad). [ASSUMPTION for "I fare"] |
+| Milestone status | Stage 2 rail | Four states, checked in this order (R31): *Nådd* (good, the part finished in or before the week), *Ikke nådd* (bad, it finished later or the week passed first), *I fare* (warning, the visible forecast puts the finish after the week), *Planlagt* (neutral, the forecast meets the week). |
 | Reserve used up | Stage 2 | Top-bar card "Reserve igjen: 0" turns warning; Rådgiver notes that further delays now hit the targets directly. |
 | 3D loading / low performance | 3D card | Skeleton plot outline while loading; quality lowers automatically without a message (NFR-4). If WebGL is unavailable, a static illustration plus the text alternative; the playthrough continues. [ASSUMPTION] |
 | Leaving mid-playthrough | Browser | Browser's leave-page confirmation; no save or resume in v1. [ASSUMPTION] |

@@ -14,6 +14,34 @@ export const PART_NAME: Record<Part, string> = {
   handover: 'Overlevering',
 };
 
+/** The milestone for each part, the fixed list in R31. */
+export const MILESTONE_NAME: Record<Part, string> = {
+  permit: 'Tillatelse klar',
+  ground: 'Grunnarbeid ferdig',
+  frame: 'Råbygg ferdig',
+  envelope: 'Tett bygg',
+  interior: 'Teknikk og innredning ferdig',
+  handover: 'Overlevert',
+};
+
+/** The milestone section on Tidsplan (story 2.7). */
+export const MILESTONES = {
+  legend: 'Milepæler',
+  intro: 'Velg 2 eller 3 milepæler. Uka følger planen til du skriver en egen.',
+  nameLabel: (n: number) => `Milepæl ${n}`,
+  weekLabel: (name: string) => `Uke for ${name}`,
+  weekPrefix: 'uke',
+  follows: 'følger planen',
+  edited: 'endret',
+  remove: 'Fjern',
+  removeLabel: (name: string) => `Fjern ${name}`,
+  add: 'Legg til milepæl',
+  minReason: 'Du må ha minst 2 milepæler.',
+  maxReason: 'Du kan ha høyst 3 milepæler.',
+  /** The neutral note when an edited week is earlier than the part's planned finish. */
+  beforeFinish: (week: number) => `Før planlagt ferdig (${formatWeek(week)})`,
+} as const;
+
 export const SCHEDULE = {
   intro:
     'Anslå hvor mange hele uker hver hoveddel tar. Diagrammet oppdateres når du trykker Enter eller går ut av feltet.',
@@ -68,4 +96,8 @@ export const GANTT = {
   /** The table's note that every part is on the critical path. */
   allCritical: 'Alle hoveddelene ligger på kritisk linje: de går etter hverandre.',
   targetNote: (week: number) => `Målet er ${formatWeek(week)}.`,
+  /** A milestone diamond's text, and the table's milestone part. */
+  milestone: (week: number) => formatWeek(week),
+  milestonesHead: ['Milepæl', 'Uke'] as const,
+  milestonesCaption: 'Milepæler',
 } as const;

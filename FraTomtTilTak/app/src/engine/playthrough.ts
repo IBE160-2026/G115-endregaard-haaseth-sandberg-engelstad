@@ -21,16 +21,27 @@ export const STEP_ORDER: readonly Step[] = Object.freeze(['oppdrag', 'konsept', 
 /** Stays 'plan' after approval; Epic 4 moves it on. */
 export type Stage = 'plan' | 'run' | 'debrief';
 
+/**
+ * A milestone (R31): the finish of one main part. `week` null means unedited: it follows the part's
+ * planned finish, which `derive` computes. A typed week stays as typed.
+ */
+export interface Milestone {
+  readonly part: Part;
+  readonly week: number | null;
+}
+
 /** The plan the student is building in stage 1. `null` means not filled in yet. */
 export interface DraftPlan {
   readonly concept: Concept;
   readonly estimates: Readonly<Record<Part, number | null>>;
+  /** 2–3 milestones on different parts, in R6 order (R31). */
+  readonly milestones: readonly Milestone[];
   readonly choices: Choices;
   readonly reserve: { readonly weeks: number | null; readonly cost: number | null };
 }
 
-/** The locked plan. Story 2.7 adds milestones here. */
-export type ApprovedPlan = Plan;
+/** The locked plan: the R8 plan plus the milestones with their weeks resolved at approval. */
+export type ApprovedPlan = Plan & { readonly milestones: readonly { readonly part: Part; readonly week: number }[] };
 
 export type LogEntry =
   | {
@@ -69,6 +80,10 @@ export type Command =
   | { readonly type: 'setFloors'; readonly at: number; readonly floors: number }
   | { readonly type: 'setSystem'; readonly at: number; readonly system: System }
   | { readonly type: 'setDuration'; readonly at: number; readonly part: Part; readonly weeks: number | null }
+  | { readonly type: 'addMilestone'; readonly at: number; readonly part: Part }
+  | { readonly type: 'removeMilestone'; readonly at: number; readonly part: Part }
+  | { readonly type: 'setMilestonePart'; readonly at: number; readonly from: Part; readonly to: Part }
+  | { readonly type: 'setMilestoneWeek'; readonly at: number; readonly part: Part; readonly week: number | null }
   | { readonly type: 'setResponse'; readonly at: number; readonly risk: Risk['id']; readonly response: Response }
   | { readonly type: 'setReserveWeeks'; readonly at: number; readonly weeks: number | null }
   | { readonly type: 'setReserveCost'; readonly at: number; readonly cost: number | null }
@@ -80,10 +95,27 @@ const FLOORS = { min: 3, max: 8 } as const;
 
 /** Upper bounds on typed input, far above any sane plan, so no rule overflows safe integers. */
 const MAX_WEEKS = 999;
+
+/**
+ * Typed text as a week count the commands accept: whole weeks 1–999, null for an empty field, or
+ * undefined for anything else. Duration and milestone fields share it, so the UI and `reduce` agree.
+ */
+export function parseWeeks(text: string): number | null | undefined {
+  const raw = text.trim();
+  if (raw === '') return null;
+  if (!/^\d+$/.test(raw)) return undefined;
+  const weeks = Number(raw);
+  return weeks >= 1 && weeks <= MAX_WEEKS ? weeks : undefined;
+}
+
 const MAX_RESERVE_COST = 1_000_000_000;
 
 /** A new draft: a neutral middle concept, nothing estimated, chosen or reserved. */
 const START_CONCEPT: Concept = { floors: 5, system: 'cast' };
+
+/** R31: how many milestones a plan keeps, and the two it starts with (Råbygg ferdig, Tett bygg). */
+export const MILESTONE_LIMITS = { min: 2, max: 3 } as const;
+const START_MILESTONES: readonly Part[] = ['frame', 'envelope'];
 
 function deepFreeze<T>(value: T): T {
   if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -106,6 +138,7 @@ export function start({ seed, difficulty }: { seed: number; difficulty: Difficul
     draft: {
       concept: { ...START_CONCEPT },
       estimates: Object.fromEntries(PARTS.map(part => [part, null])) as Record<Part, null>,
+      milestones: START_MILESTONES.map(part => ({ part, week: null })),
       choices: {},
       reserve: { weeks: null, cost: null },
     },
@@ -121,6 +154,14 @@ const isWhole = (value: unknown, min: number): value is number =>
 function keepKnown(concept: Concept, choices: Choices): Choices {
   const known = new Set(knownRisks(concept).map(cr => cr.risk.id));
   return Object.fromEntries(Object.entries(choices).filter(([id]) => known.has(id as Risk['id'])));
+}
+
+/** Milestones in R6 order, so the same set always has the same order. */
+const inPartOrder = (milestones: readonly Milestone[]) =>
+  [...milestones].sort((a, b) => PARTS.indexOf(a.part) - PARTS.indexOf(b.part));
+
+function checkPart(part: Part): void {
+  if (!PARTS.includes(part)) throw new Error(`Unknown part: ${part}`);
 }
 
 function withDraft(state: Playthrough, draft: DraftPlan): Playthrough {
@@ -157,9 +198,41 @@ export function reduce(state: Playthrough, command: Command): Playthrough {
       return withDraft(state, { ...draft, concept, choices: keepKnown(concept, draft.choices) });
     }
     case 'setDuration': {
-      if (!PARTS.includes(command.part)) throw new Error(`Unknown part: ${command.part}`);
+      checkPart(command.part);
       if (command.weeks !== null && (!isWhole(command.weeks, 1) || command.weeks > MAX_WEEKS)) return state;
       return withDraft(state, { ...draft, estimates: { ...draft.estimates, [command.part]: command.weeks } });
+    }
+    case 'addMilestone': {
+      checkPart(command.part);
+      const { milestones } = draft;
+      if (milestones.length >= MILESTONE_LIMITS.max || milestones.some(m => m.part === command.part)) return state;
+      return withDraft(state, {
+        ...draft,
+        milestones: inPartOrder([...milestones, { part: command.part, week: null }]),
+      });
+    }
+    case 'removeMilestone': {
+      checkPart(command.part);
+      const { milestones } = draft;
+      if (milestones.length <= MILESTONE_LIMITS.min || !milestones.some(m => m.part === command.part)) return state;
+      return withDraft(state, { ...draft, milestones: milestones.filter(m => m.part !== command.part) });
+    }
+    case 'setMilestonePart': {
+      checkPart(command.from);
+      checkPart(command.to);
+      const { milestones } = draft;
+      if (!milestones.some(m => m.part === command.from) || milestones.some(m => m.part === command.to)) return state;
+      // A new part has another planned finish, so its week follows the plan again.
+      const moved = milestones.map(m => (m.part === command.from ? { part: command.to, week: null } : m));
+      return withDraft(state, { ...draft, milestones: inPartOrder(moved) });
+    }
+    case 'setMilestoneWeek': {
+      checkPart(command.part);
+      const { week } = command;
+      if (week !== null && (!isWhole(week, 1) || week > MAX_WEEKS)) return state;
+      if (!draft.milestones.some(m => m.part === command.part)) return state;
+      const milestones = draft.milestones.map(m => (m.part === command.part ? { part: m.part, week } : m));
+      return withDraft(state, { ...draft, milestones });
     }
     case 'setResponse': {
       if (!risks.some(r => r.id === command.risk)) throw new Error(`Unknown risk: ${command.risk}`);
@@ -196,15 +269,20 @@ export function reduce(state: Playthrough, command: Command): Playthrough {
       );
     }
     case 'approvePlan': {
-      const { plan, canApprove, warnings } = derive(state);
+      const { plan, canApprove, warnings, milestones } = derive(state);
       if (!canApprove || plan === null) return state;
+      // A complete plan has every estimate, so every milestone week resolves.
+      const approved: ApprovedPlan = {
+        ...plan,
+        milestones: milestones.map(m => ({ part: m.part, week: m.week as number })),
+      };
       return withEntry(
         state,
-        { approved: plan },
+        { approved },
         {
           at: command.at,
           kind: 'planApproved',
-          choice: plan,
+          choice: approved,
           recommendation: null,
           warnings: firstTime(state, warnings),
           openWarnings: [...warnings],

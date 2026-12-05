@@ -7,11 +7,12 @@ import { meetingLines } from '../content/meeting';
 import { DEFAULT_DIFFICULTY } from '../content/start';
 import { fixed, type Part, type System } from '../engine/data/params';
 import { derive } from '../engine/derive';
-import { type Difficulty, STEP_ORDER, start, type Step } from '../engine/playthrough';
+import { PARTS } from '../engine/concept';
+import { type Difficulty, MILESTONE_LIMITS, parseWeeks, STEP_ORDER, start, type Step } from '../engine/playthrough';
 import { mountLanding } from '../landing';
 import { type ActionHandlers, onAction, onInput, setHtml } from './dom';
 import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
-import { ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
+import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
 import { type SceneState, sceneState } from './scene/sceneState';
@@ -28,7 +29,14 @@ import {
 import { meetingHtml, meetingLineHtml, meetingNextLabel } from './surfaces/meeting';
 import {
   ganttView,
+  milestoneKey,
+  milestoneLimitReason,
+  milestoneListHtml,
+  milestoneNote,
+  milestoneState,
+  milestoneValue,
   placeholderHtml,
+  SCHEDULE_IDS,
   scheduleConsequenceHtml,
   scheduleHtml,
   scheduleIncomplete,
@@ -195,12 +203,56 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const view = ganttView(store.get());
     const chart = region('gantt-chart');
     const rows = region('gantt-rows');
+    const milestones = region('gantt-milestones');
     if (chart) setHtml(chart, ganttSvgHtml(view));
     if (rows) setHtml(rows, ganttTableRowsHtml(view));
+    if (milestones) setHtml(milestones, ganttMilestoneRowsHtml(view));
   }
 
-  /** Tidsplan's output parts: the primary button's state and its reason. */
+  /**
+   * The milestones: the list is rewritten only when the set of parts changed (add, remove, rename);
+   * otherwise each row's state, note and, while unedited and not focused, its week follow.
+   */
+  function renderMilestones(form: HTMLElement): void {
+    const state = store.get();
+    const list = region('milestone-list');
+    const key = milestoneKey(state);
+    if (list && list.dataset.parts !== key) {
+      list.dataset.parts = key;
+      setHtml(list, milestoneListHtml(state));
+    }
+    for (const m of derive(state).milestones) {
+      const week = input(SCHEDULE_IDS.milestoneWeek(m.part));
+      if (week && !m.edited && document.activeElement !== week) week.value = milestoneValue(m);
+      const shownState = region(SCHEDULE_IDS.milestoneState(m.part));
+      if (shownState) shownState.textContent = milestoneState(m);
+      const note = region(`milestone-note-${m.part}`);
+      if (note) note.textContent = milestoneNote(m);
+    }
+    const count = state.draft.milestones.length;
+    const add = form.querySelector<HTMLElement>('[data-action="addMilestone"]');
+    if (add) blockWith(add, count >= MILESTONE_LIMITS.max);
+    for (const remove of form.querySelectorAll<HTMLElement>('[data-action="removeMilestone"]')) {
+      blockWith(remove, count <= MILESTONE_LIMITS.min);
+    }
+    const limit = region('milestone-limit');
+    if (limit) limit.textContent = milestoneLimitReason(count);
+  }
+
+  /** Sets or clears aria-disabled, with the limit reason as the description while blocked. */
+  function blockWith(el: HTMLElement, blocked: boolean): void {
+    if (blocked) {
+      el.setAttribute('aria-disabled', 'true');
+      el.setAttribute('aria-describedby', SCHEDULE_IDS.milestoneLimit);
+    } else {
+      el.removeAttribute('aria-disabled');
+      el.removeAttribute('aria-describedby');
+    }
+  }
+
+  /** Tidsplan's output parts: the primary button's state and its reason, and the milestones. */
   function renderSchedule(form: HTMLElement): void {
+    renderMilestones(form);
     const state = store.get();
     const reason = region('schedule-reason');
     const next = form.querySelector<HTMLElement>('[data-action="scheduleNext"]');
@@ -276,8 +328,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   function commitDuration(el: HTMLInputElement): void {
     const part = el.dataset.part as Part | undefined;
     if (!part) return;
-    const raw = el.value.trim();
-    const weeks = raw === '' ? null : /^\d{1,3}$/.test(raw) && Number(raw) >= 1 ? Number(raw) : undefined;
+    const weeks = parseWeeks(el.value);
     // Enter commits, and the browser's change on blur or Enter would commit the same value again.
     if (weeks !== undefined && weeks !== store.get().draft.estimates[part]) {
       store.dispatch({ type: 'setDuration', at: deps.now(), part, weeks });
@@ -286,6 +337,27 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     el.value = kept === null ? '' : String(kept);
   }
 
+  /**
+   * A milestone week commits like a duration: whole weeks 1–999, or empty to follow the plan again.
+   * Committing the week an unedited milestone already shows changes nothing, so it keeps following.
+   */
+  function commitMilestoneWeek(el: HTMLInputElement): void {
+    const part = el.dataset.part as Part | undefined;
+    if (!part || store.getUi().step !== 'tidsplan') return;
+    const shown = () => derive(store.get()).milestones.find(m => m.part === part);
+    const before = shown();
+    if (!before) return;
+    const week = parseWeeks(el.value);
+    const same = before.edited ? week === before.week : week === null || week === before.week;
+    if (week !== undefined && !same) {
+      store.dispatch({ type: 'setMilestoneWeek', at: deps.now(), part, week });
+    }
+    const after = shown();
+    if (after) el.value = milestoneValue(after);
+  }
+
+  const focusById = (id: string) => input(id)?.focus();
+
   card = mountFrame(
     root,
     {
@@ -293,6 +365,23 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         if (store.getUi().step !== 'konsept' || blocked(store.get())) return;
         goTo('tidsplan');
         focus('.step-title');
+      },
+      addMilestone: () => {
+        const state = store.get();
+        if (store.getUi().step !== 'tidsplan' || state.draft.milestones.length >= MILESTONE_LIMITS.max) return;
+        const used = state.draft.milestones.map(m => m.part);
+        const part = PARTS.find(p => !used.includes(p));
+        if (!part) return;
+        store.dispatch({ type: 'addMilestone', at: deps.now(), part });
+        focusById(SCHEDULE_IDS.milestoneName(part));
+      },
+      removeMilestone: el => {
+        const part = el.dataset.part as Part | undefined;
+        if (store.getUi().step !== 'tidsplan' || !part || store.get().draft.milestones.length <= MILESTONE_LIMITS.min)
+          return;
+        const before = store.get();
+        store.dispatch({ type: 'removeMilestone', at: deps.now(), part });
+        if (store.get() !== before) region('form')?.querySelector<HTMLElement>('[data-action="addMilestone"]')?.focus();
       },
       scheduleNext: () => {
         if (store.getUi().step !== 'tidsplan' || scheduleIncomplete(store.get())) return;
@@ -356,10 +445,29 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     duration: (el, e) => {
       if (e.type === 'change') commitDuration(el);
     },
+    milestoneWeek: (el, e) => {
+      if (e.type === 'change') commitMilestoneWeek(el);
+    },
+    // A new name moves the milestone to that part; the list is rewritten, so focus goes to the new select.
+    milestoneName: (el, e) => {
+      const from = el.dataset.part as Part | undefined;
+      const to = el.value as Part;
+      if (e.type !== 'change' || store.getUi().step !== 'tidsplan' || !from || from === to) return;
+      if (!PARTS.includes(to)) {
+        el.value = from;
+        return;
+      }
+      const before = store.get();
+      store.dispatch({ type: 'setMilestonePart', at: deps.now(), from, to });
+      if (store.get() === before) el.value = from;
+      else focusById(SCHEDULE_IDS.milestoneName(to));
+    },
   });
   root.addEventListener('keydown', e => {
     const el = e.target as HTMLInputElement | null;
-    if ((e as KeyboardEvent).key === 'Enter' && el?.dataset?.input === 'duration') commitDuration(el);
+    if ((e as KeyboardEvent).key !== 'Enter' || !el?.dataset) return;
+    if (el.dataset.input === 'duration') commitDuration(el);
+    if (el.dataset.input === 'milestoneWeek') commitMilestoneWeek(el);
   });
   store.subscribe(render);
   render();
