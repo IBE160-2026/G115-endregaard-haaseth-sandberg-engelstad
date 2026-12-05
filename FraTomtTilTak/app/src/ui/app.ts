@@ -11,6 +11,8 @@ import { mountLanding } from '../landing';
 import { type ActionHandlers, onAction, setHtml } from './dom';
 import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { setLeaveGuard } from './leaveGuard';
+import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
+import { sceneState } from './scene/sceneState';
 import { createStore, type Store } from './store';
 import { conceptHtml } from './surfaces/concept';
 import { meetingHtml, meetingLineHtml, meetingNextLabel } from './surfaces/meeting';
@@ -22,6 +24,11 @@ export interface AppDeps {
   now(): number;
   /** The seed for a new playthrough: an unsigned 32-bit integer (0 to 2^32 − 1), as mulberry32 takes. */
   seed(): number;
+  /**
+   * Makes the 3D view (story 2.4). main.ts loads `three` lazily here; without it (tests, or no
+   * WebGL) the 3D card shows its static drawing and text instead.
+   */
+  view3d?: View3dFactory;
 }
 
 /** The largest seed mulberry32 takes, 2^32 − 1. */
@@ -44,10 +51,13 @@ export function seedFromUrl(search: string): number | null {
   return seed <= MAX_SEED ? seed : null;
 }
 
-/** Renders the frame into root and attaches the one delegated click listener. */
-export function mountFrame(root: HTMLElement, handlers: ActionHandlers): void {
+/** Renders the frame into root, attaches the one delegated click listener, and mounts the 3D card. */
+export function mountFrame(root: HTMLElement, handlers: ActionHandlers, view3d?: View3dFactory): void {
   setHtml(root, frameHtml());
   onAction(root, handlers);
+  // The 3D card shows the empty site until story 2.5 feeds it the chosen concept (2.4, decision 5).
+  const card = root.querySelector<HTMLElement>('[data-region="view3d"]');
+  if (card) mountViewCard(card, sceneState(null), view3d, view3d ? canUseWebGL() : false);
 }
 
 export function mountApp(root: HTMLElement, deps: AppDeps): void {
@@ -119,28 +129,32 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     focus('.step-title');
   }
 
-  mountFrame(root, {
-    meetingNext: () => {
-      const ui = store.getUi();
-      if (ui.step !== 'oppdrag') return;
-      if (ui.meetingLine >= lastLine) {
-        endMeeting();
-        return;
-      }
-      const line = ui.meetingLine + 1;
-      store.setUi({ meetingLine: line, seenLines: Math.max(ui.seenLines, line + 1) });
+  mountFrame(
+    root,
+    {
+      meetingNext: () => {
+        const ui = store.getUi();
+        if (ui.step !== 'oppdrag') return;
+        if (ui.meetingLine >= lastLine) {
+          endMeeting();
+          return;
+        }
+        const line = ui.meetingLine + 1;
+        store.setUi({ meetingLine: line, seenLines: Math.max(ui.seenLines, line + 1) });
+      },
+      meetingSkip: () => {
+        if (store.getUi().step === 'oppdrag') endMeeting();
+      },
+      step: el => {
+        const step = el.dataset.step as Step | undefined;
+        // Only done steps open; the current and upcoming steps do nothing.
+        if (!step || frameView(store.get(), store.getUi()).steps[step] !== 'done') return;
+        goTo(step);
+        focus(step === 'oppdrag' ? '.meeting-heading' : '.step-title');
+      },
     },
-    meetingSkip: () => {
-      if (store.getUi().step === 'oppdrag') endMeeting();
-    },
-    step: el => {
-      const step = el.dataset.step as Step | undefined;
-      // Only done steps open; the current and upcoming steps do nothing.
-      if (!step || frameView(store.get(), store.getUi()).steps[step] !== 'done') return;
-      goTo(step);
-      focus(step === 'oppdrag' ? '.meeting-heading' : '.step-title');
-    },
-  });
+    deps.view3d,
+  );
   store.subscribe(render);
   render();
   focus('.meeting-heading');

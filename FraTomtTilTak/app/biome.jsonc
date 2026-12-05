@@ -10,10 +10,7 @@
       // with the `parked` list in vite.config.ts and the `exclude` list in tsconfig.json
       // (src/parked.test.ts checks it). Un-parking a file brings it under lint, so that story
       // runs `npm run format` and fixes the findings.
-      "!src/ui/view3d.ts",
       "!src/ui/gantt.ts",
-      "!src/ui/scene/visuals.ts",
-      "!src/ui/scene/visuals.test.ts",
       "!src/ui/scene/world.ts",
       "!src/ui/scene/props.ts",
       "!src/ui/scene/cast.ts",

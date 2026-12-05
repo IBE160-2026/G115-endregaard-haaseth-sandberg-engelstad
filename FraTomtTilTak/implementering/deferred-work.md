@@ -60,3 +60,12 @@
 - source_spec: `FraTomtTilTak/implementering/spec-3-2-warning-rules.md`
   summary: Citations for the R9 schedule warning are split out of story 3.2 (Hedda, 2026-12-01). The group must decide which project and figure each main part cites per system, including precast (not named in the rules), add TU 2015 to `references.ts` as the generic cast-in-place source, and give Elvebredden its floor size (~1,400 m²) and whether `areaM2` is BRA or gross.
   evidence: `app/src/engine/adviser/warn.ts` returns R9 records with `estimate` and `reference` only, no citation field. The two epic AC "steel or CLT cites a project" and "cast-in-place: generic reference with its source" are not met until this follow-up adds a `citation` to the shared record in `adviser/record.ts`.
+- source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
+  summary: Clean up and un-park the v0.5 scene files `src/ui/scene/world.ts`, `props.ts` and `cast.ts` (remove imports from removed v0.5 modules) as their own story, before 2.3 (meeting people) and 4.10 (site props) need them.
+  evidence: Split from story 2.4 on 2026-11-30 (Oskar chose to split; the spec was about 2,800 tokens against the 1,600 limit). 2.4 builds its own plot and ground and imports none of them.
+- source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
+  summary: The un-park story for `world.ts` and `props.ts` must also replace `./visuals`, which story 2.4 deleted: they import `PIT`, `SPOTS`, `FLOOR_H`, `FLOORS`, `TOWER` and the v0.5 `SceneState` from it.
+  evidence: Review of story 2.4. The constants can be restored from git tag `v0.5` (`ByggAPP/src/ui/scene/visuals.ts`), but the v0.5 `SceneState` has a different shape from `ui/scene/sceneState.ts`; map to the new one rather than bring the old one back.
+- source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
+  summary: Add `src/ui/scene/building.test.ts` for the 3D rules once story 2.5 feeds a concept: the red tint of height floorsOverLimit × floor height, the limit line's colour (bad vs warning), and the window counts.
+  evidence: Review of story 2.4; today they are checked only by the manual test plan, because `buildScene` needs the texture loader (a DOM) for its materials.

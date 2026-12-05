@@ -120,8 +120,8 @@ describe('spine arrows: the checker', () => {
   });
 
   it('fails on importing a parked v0.5 file', () => {
-    expect(arrowViolations('src/ui/app.ts', "import { createView3d } from './view3d';")).toEqual([
-      "src/ui/app.ts: imports the parked file './view3d'",
+    expect(arrowViolations('src/ui/app.ts', "import { gantt } from './gantt';")).toEqual([
+      "src/ui/app.ts: imports the parked file './gantt'",
     ]);
   });
 
@@ -171,5 +171,44 @@ describe('spine arrows: the code follows them', () => {
     );
     expect(Object.keys(testFiles).length).toBeGreaterThan(10);
     expect(found).toEqual([]);
+  });
+});
+
+describe('lazy 3D (story 2.4): three never reaches the entry chunk', () => {
+  /** Static, non-type imports in a file (a dynamic import() and `import type` are not followed). */
+  const staticImports = (text: string) =>
+    [
+      ...text.matchAll(
+        /^\s*(?:import|export)\s+(?!type\b)[^'"`;]*?from\s*['"]([^'"]+)['"]|^\s*import\s+['"]([^'"]+)['"]/gm,
+      ),
+    ].map(m => (m[1] ?? m[2]).split('?')[0]);
+  const sourceAt = (path: string) =>
+    srcFiles[`./${path.slice(4)}.ts`] ?? srcFiles[`./${path.slice(4)}`] ?? srcFiles[`./${path.slice(4)}/index.ts`];
+
+  /** Every src file reachable from main.ts through static imports, and the packages they import. */
+  function reachable(): { files: Set<string>; packages: Set<string> } {
+    const files = new Set<string>();
+    const packages = new Set<string>();
+    const queue = ['src/main'];
+    while (queue.length > 0) {
+      const path = queue.pop() as string;
+      if (files.has(path)) continue;
+      const text = sourceAt(path);
+      if (text === undefined) continue;
+      files.add(path);
+      for (const spec of staticImports(text)) {
+        if (!spec.startsWith('.')) packages.add(spec);
+        else queue.push(resolve(path, spec).replace(/\.ts$/, ''));
+      }
+    }
+    return { files, packages };
+  }
+
+  it('the entry reaches the app and the card, but not three or the 3D modules', () => {
+    const { files, packages } = reachable();
+    expect(files).toContain('src/ui/app');
+    expect(files).toContain('src/ui/scene/card');
+    for (const pkg of packages) expect(pkg.startsWith('three'), pkg).toBe(false);
+    for (const lazy of ['view3d', 'building', 'materials', 'sky']) expect(files).not.toContain(`src/ui/scene/${lazy}`);
   });
 });

@@ -241,6 +241,36 @@ describe('setLeaveGuard', () => {
   });
 });
 
+describe('mountApp with ?ramme: the 3D card (story 2.4)', () => {
+  it('without a 3D factory the card shows the empty site as a drawing and text', () => {
+    setUrl('?ramme');
+    const root = newRoot();
+    mountApp(root, deps);
+    startPlaythrough(root);
+    const card = root.querySelector('[data-region="view3d"]');
+    expect(card?.querySelector('.view-title')?.textContent).toBe('Tom tomt');
+    expect(card?.querySelector('.view-stage')?.getAttribute('data-mode')).toBe('fallback');
+  });
+
+  it('with WebGL, the factory from deps gets the card host that holds the canvas', async () => {
+    setUrl('?ramme');
+    // jsdom has no WebGL: pretend it does, so the card asks for the view.
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue({ getExtension: () => null } as unknown as RenderingContext);
+    const factory = vi.fn(() => Promise.resolve({ update: vi.fn(), setActive: vi.fn(), dispose: vi.fn() }));
+    const root = newRoot();
+    mountApp(root, { ...deps, view3d: factory });
+    // The start screen has no 3D card: the frame, and with it the card, comes at Start (story 2.3).
+    expect(factory).not.toHaveBeenCalled();
+    startPlaythrough(root);
+    expect(factory).toHaveBeenCalledWith(root.querySelector('[data-region="view3d-host"]'));
+    await new Promise(r => setTimeout(r, 0));
+    expect(root.querySelector('.view-stage')?.getAttribute('data-mode')).toBe('3d');
+    getContext.mockRestore();
+  });
+});
+
 // Story 2.3: start screen and site-office meeting (I/O matrix rows).
 
 const NOW = 1_234;

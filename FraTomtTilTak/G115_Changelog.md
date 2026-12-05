@@ -2,6 +2,11 @@
 
 Major iterations of the *Regjeringskvartalet Light* project management simulator. Each entry has a summary of at most four lines.
 
+## 3D card with a parametric building, story 2.4 – 2026-11-30
+
+The frame's 3D card shows the site, and later the chosen building, in realistic daylight: photo-scanned CC0 materials per structural system (render, precast concrete, glass curtain wall, timber), gravel, grass and asphalt, under a CC0 HDRI sky with soft shadows and ambient occlusion. `three` and the 5 MB of textures load only with the card.
+Look-only (AD-15), with the v0.5 quality drop, a skeleton while loading, and a drawing plus text when 3D is unavailable. `view3d.ts` is un-parked and rewritten; `world`, `props`, `cast` stay parked for their own story.
+
 ## Risks, reserve, targets and bands, story 1.13 – 2026-11-30
 
 `engine/risks.ts` gives each concept its four known risks (R10), prices accept, reduce, transfer and avoid (R11), and suggests responses and a reserve (R12), comparing exactly before rounding. The R11 factors are a table in `params.ts`. `engine/targets.ts` derives the targets from the reference plan, week 67 and 171 MNOK (R14), and judges results in bands (R29).
