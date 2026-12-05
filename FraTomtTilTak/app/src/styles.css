@@ -1056,3 +1056,77 @@ body:has(.start-screen) {
   font: var(--type-caption);
   color: var(--ink-secondary);
 }
+
+/* Milestones (2.7): 2–3 rows under the duration fields; a diamond per milestone on the Gantt
+   (DESIGN.md Gantt chart: "milestones as diamonds"), always with its week in text. */
+.app-frame .milestones {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app-frame .milestone-help {
+  margin: var(--space-1) 0;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .milestone-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border-row);
+}
+
+.app-frame .milestone-name {
+  min-width: 0;
+  padding: 4px var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  background: var(--surface-card);
+}
+
+.app-frame .milestone-state {
+  min-width: 88px;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .milestone-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .milestone-note:empty {
+  display: none;
+}
+
+.app-frame .milestones .button-secondary {
+  margin-top: var(--space-2);
+}
+
+.app-frame .milestone-row .milestone-remove {
+  margin-top: 0;
+}
+
+.app-frame .gantt .g-milestone {
+  fill: var(--accent-strong);
+  stroke: var(--surface-card);
+  stroke-width: 1.5;
+}
+
+.app-frame .gantt .g-milestone-label {
+  font: 600 11px var(--font-text);
+  fill: var(--ink-primary);
+}
+
+.app-frame .gantt-card .gantt-table caption {
+  margin-top: var(--space-3);
+  text-align: left;
+  font-weight: 600;
+}

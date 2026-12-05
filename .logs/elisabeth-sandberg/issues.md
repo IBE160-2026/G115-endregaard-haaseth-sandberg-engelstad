@@ -46,6 +46,8 @@
 - [x] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — få PR #41 bekreftet av gruppa og flettet (løst 2026-12-05: PR #41 flettet)
 - [ ] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — sjekke Konsept i nettleseren etter radene 1–8 i `app/docs/manual-test-plan.md`
 - [x] 2026-12-05 [story-2-5-konsept](983-2026-12-05-20-40-18-story-2-5-konsept.md) — sette 2-5 til `done` i sprintstatus når PR-en er flettet (løst 2026-12-05: PR #42 flettet)
-- [ ] 2026-12-05 [story-2-6-tidsplan](982-2026-12-05-22-27-20-story-2-6-tidsplan.md) — pushe `feat/2-6-tidsplan-step` og lage PR; CI bekrefter lint
+- [x] 2026-12-05 [story-2-6-tidsplan](982-2026-12-05-22-27-20-story-2-6-tidsplan.md) — pushe `feat/2-6-tidsplan-step` og lage PR; CI bekrefter lint (løst 2026-12-05: PR #43 flettet, 2-6 `done` i PR #44)
 - [ ] 2026-12-05 [story-2-6-tidsplan](982-2026-12-05-22-27-20-story-2-6-tidsplan.md) — sjekke Tidsplan i nettleseren etter radene 1–13 i Tidsplan-delen av `app/docs/manual-test-plan.md`
 - [ ] 2026-12-05 [story-2-6-tidsplan](982-2026-12-05-22-27-20-story-2-6-tidsplan.md) — utsatt fra review: felles kilde for delnavn (landingssiden og `content/schedule.ts`) og ett `derive`-kall per render
+- [ ] 2026-12-05 [story-2-7-milepaeler](981-2026-12-05-23-36-55-story-2-7-milepaeler.md) — pushe `feat/2-7-milestones` og lage PR; CI bekrefter lint
+- [ ] 2026-12-05 [story-2-7-milepaeler](981-2026-12-05-23-36-55-story-2-7-milepaeler.md) — sjekke milepælene i nettleseren etter radene 1–9 i «Tidsplan milestones» i `app/docs/manual-test-plan.md`

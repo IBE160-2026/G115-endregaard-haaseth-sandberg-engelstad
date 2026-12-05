@@ -55,3 +55,19 @@ Open `?ramme`, press Start, "Hopp over", then "Neste: Tidsplan".
 | 11  | Type "012" or " 12 ", then Tab        | The field shows 12                                                                                       |
 | 12  | Window at 1280 px wide                | Gantt labels readable; the chart scrolls in its card rather than shrinking                               |
 | 13  | Long estimates (e.g. 40 weeks Råbygg) | The "mål uke 67" label and the last axis label are not cut off                                           |
+
+## Tidsplan milestones (story 2.7)
+
+Open `?ramme`, go to Tidsplan and fill the six estimates (12, 13, 8, 10, 10, 5).
+
+| #   | Check                             | Expected                                                                                      |
+| --- | --------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1   | The milestone rows                | _Råbygg ferdig_ uke 33 and _Tett bygg_ uke 43, both "følger planen"; diamonds on rows 3 and 4 |
+| 2   | Change Råbygg to 10 weeks         | Both milestone weeks move by 2; the diamonds move                                             |
+| 3   | Type 30 for Råbygg ferdig, Tab    | "endret" and "Før planlagt ferdig (uke 33)"; nothing blocked, no InfoBar                      |
+| 4   | Clear that week, Tab              | Back to uke 33, "følger planen"                                                               |
+| 5   | "Legg til milepæl" by keyboard    | A third row; focus on its name list; the add button now explains the limit of 3               |
+| 6   | "Fjern" on a row                  | Two rows left; focus on "Legg til milepæl"; "Fjern" explains the minimum of 2                 |
+| 7   | Pick another name in a row's list | Only free milestones are offered; the row moves to that part and follows the plan             |
+| 8   | "Vis som tabell"                  | A "Milepæler" table with name and week                                                        |
+| 9   | Screen reader on a milestone week | Read as "Uke for Råbygg ferdig", then "følger planen" or "endret"                             |

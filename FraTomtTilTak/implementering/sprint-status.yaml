@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 12-05-2026 23:06
+last_updated: 12-05-2026 23:27
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -61,7 +61,7 @@ development_status:
   2-4-3d-card-with-a-parametric-building: done
   2-5-konsept-step: done
   2-6-tidsplan-step-with-gantt-chart: done
-  2-7-milestones-in-the-schedule-step: backlog
+  2-7-milestones-in-the-schedule-step: review
   2-8-risiko-og-reserve-step: backlog
   2-9-legg-frem-approve-the-plan: backlog
   2-10-term-explanations-in-plain-norwegian: backlog
@@ -123,7 +123,7 @@ action_items:
     action: "A2: In story 2.7, update EXPERIENCE.md milestone status to the four R31
       states"
     owner: "owner of story 2.7"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-1-retro-item-3-a3-bring-epics-md-story-1-13-and-example"
     epic: 1

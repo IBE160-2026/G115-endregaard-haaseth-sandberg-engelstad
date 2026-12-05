@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Concept } from './concept';
+import type { Part } from './data/params';
 import { PARTS } from './concept';
-import { derive } from './derive';
+import { derive, plannedFinishes } from './derive';
 import { drawAll } from './draws';
-import { type Command, type Playthrough, reduce, start } from './playthrough';
+import { type Command, type Playthrough, parseWeeks, reduce, start } from './playthrough';
 import { suggestedPlan } from './targets';
 
 const at = 1_000;
@@ -41,6 +42,10 @@ describe('start', () => {
       draft: {
         concept: { floors: 5, system: 'cast' },
         estimates: { permit: null, ground: null, frame: null, envelope: null, interior: null, handover: null },
+        milestones: [
+          { part: 'frame', week: null },
+          { part: 'envelope', week: null },
+        ],
         choices: {},
         reserve: { weeks: null, cost: null },
       },
@@ -176,7 +181,15 @@ describe('the decision log', () => {
   it('approves a complete plan without a breach: frozen approved plan and one planApproved entry', () => {
     const filled = run(fresh(), fillCommands({ floors: 7, system: 'steel' }));
     const approved = reduce(filled, { type: 'approvePlan', at: 99 });
-    expect(approved.approved).toEqual(suggestedPlan({ floors: 7, system: 'steel' }));
+    const reference = suggestedPlan({ floors: 7, system: 'steel' });
+    const finish = plannedFinishes(reference.durations);
+    expect(approved.approved).toEqual({
+      ...reference,
+      milestones: [
+        { part: 'frame', week: finish.frame },
+        { part: 'envelope', week: finish.envelope },
+      ],
+    });
     expect(approved.stage).toBe('plan');
     expect(approved.log).toEqual([
       {
@@ -242,5 +255,129 @@ describe('the decision log', () => {
     run(s, [...fillCommands({ floors: 7, system: 'steel' }), { type: 'leaveStep', at, step: 'konsept' }]);
     expect(s).toEqual(before);
     expect(derive(s).plan).toBeNull();
+  });
+});
+
+// Story 2.7: milestones (R31, FR-32).
+
+describe('milestones', () => {
+  const at = 1;
+  const fresh = () => start({ seed: 7, difficulty: 'medium' });
+  const parts = (s: Playthrough) => s.draft.milestones.map(m => m.part);
+  const withEstimates = (s: Playthrough, weeks: Record<string, number>) =>
+    Object.entries(weeks).reduce(
+      (acc, [part, w]) => reduce(acc, { type: 'setDuration', at, part: part as Part, weeks: w }),
+      s,
+    );
+  // Example (e): the estimates of example (c).
+  const estimatesC = { permit: 12, ground: 10, frame: 7, envelope: 8, interior: 8, handover: 4 };
+
+  it('starts with Råbygg ferdig and Tett bygg, both unedited', () => {
+    expect(fresh().draft.milestones).toEqual([
+      { part: 'frame', week: null },
+      { part: 'envelope', week: null },
+    ]);
+  });
+
+  it('adds a third in R6 order, and refuses a fourth or a used part', () => {
+    const three = reduce(fresh(), { type: 'addMilestone', at, part: 'permit' });
+    expect(parts(three)).toEqual(['permit', 'frame', 'envelope']);
+    expect(reduce(three, { type: 'addMilestone', at, part: 'handover' })).toBe(three);
+    expect(reduce(fresh(), { type: 'addMilestone', at, part: 'frame' }).draft.milestones).toHaveLength(2);
+  });
+
+  it('removes down to two and no further', () => {
+    const three = reduce(fresh(), { type: 'addMilestone', at, part: 'handover' });
+    const two = reduce(three, { type: 'removeMilestone', at, part: 'frame' });
+    expect(parts(two)).toEqual(['envelope', 'handover']);
+    expect(reduce(two, { type: 'removeMilestone', at, part: 'envelope' })).toBe(two);
+    expect(reduce(three, { type: 'removeMilestone', at, part: 'permit' })).toBe(three);
+  });
+
+  it('moves a milestone to a free part, which then follows the plan; a used part is refused', () => {
+    const edited = reduce(fresh(), { type: 'setMilestoneWeek', at, part: 'frame', week: 30 });
+    const moved = reduce(edited, { type: 'setMilestonePart', at, from: 'frame', to: 'interior' });
+    expect(moved.draft.milestones).toEqual([
+      { part: 'envelope', week: null },
+      { part: 'interior', week: null },
+    ]);
+    expect(reduce(edited, { type: 'setMilestonePart', at, from: 'frame', to: 'envelope' })).toBe(edited);
+    expect(reduce(edited, { type: 'setMilestonePart', at, from: 'permit', to: 'ground' })).toBe(edited);
+  });
+
+  it.each([0, -1, 2.5, 1000, Number.NaN])('refuses week %s', week => {
+    const s = fresh();
+    expect(reduce(s, { type: 'setMilestoneWeek', at, part: 'frame', week })).toBe(s);
+  });
+
+  it('refuses a week for a part without a milestone, and throws on an unknown part', () => {
+    const s = fresh();
+    expect(reduce(s, { type: 'setMilestoneWeek', at, part: 'permit', week: 10 })).toBe(s);
+    expect(() => reduce(s, { type: 'addMilestone', at, part: 'roof' as Part })).toThrow('Unknown part');
+  });
+
+  it('example (e): unedited weeks follow the estimates (29, 37); an edited week stays; clearing it follows again', () => {
+    const filled = withEstimates(fresh(), estimatesC);
+    expect(derive(filled).milestones).toEqual([
+      { part: 'frame', week: 29, edited: false, plannedFinish: 29 },
+      { part: 'envelope', week: 37, edited: false, plannedFinish: 37 },
+    ]);
+    const edited = reduce(filled, { type: 'setMilestoneWeek', at, part: 'frame', week: 41 });
+    const longer = reduce(edited, { type: 'setDuration', at, part: 'frame', weeks: 9 });
+    expect(derive(longer).milestones).toEqual([
+      { part: 'frame', week: 41, edited: true, plannedFinish: 31 },
+      { part: 'envelope', week: 39, edited: false, plannedFinish: 39 },
+    ]);
+    const cleared = reduce(longer, { type: 'setMilestoneWeek', at, part: 'frame', week: null });
+    expect(derive(cleared).milestones[0]).toEqual({ part: 'frame', week: 31, edited: false, plannedFinish: 31 });
+  });
+
+  it('an unedited week is null while its part or an earlier one has no estimate', () => {
+    const partial = withEstimates(fresh(), { permit: 12, ground: 10, envelope: 8 });
+    expect(derive(partial).milestones.map(m => m.week)).toEqual([null, null]);
+  });
+
+  it('milestones change no cost or week', () => {
+    const filled = withEstimates(fresh(), estimatesC);
+    const edited = reduce(filled, { type: 'setMilestoneWeek', at, part: 'frame', week: 41 });
+    expect(derive(edited).schedule).toEqual(derive(filled).schedule);
+  });
+
+  it('approval locks an edited week as typed and an unedited one as resolved', () => {
+    const filled = run(fresh(), fillCommands({ floors: 7, system: 'steel' }));
+    const edited = reduce(filled, { type: 'setMilestoneWeek', at, part: 'frame', week: 41 });
+    const approved = reduce(edited, { type: 'approvePlan', at });
+    const finish = plannedFinishes(edited.draft.estimates);
+    const expected = [
+      { part: 'frame', week: 41 },
+      { part: 'envelope', week: finish.envelope },
+    ];
+    expect(approved.approved?.milestones).toEqual(expected);
+    const entry = approved.log.at(-1);
+    expect(entry?.kind === 'planApproved' && entry.choice.milestones).toEqual(expected);
+  });
+
+  it.each([
+    ['', null],
+    [' 12 ', 12],
+    ['012', 12],
+    ['999', 999],
+    ['0', undefined],
+    ['1000', undefined],
+    ['2,5', undefined],
+    ['-3', undefined],
+    ['abc', undefined],
+  ])('parseWeeks(%j) is %s', (text, weeks) => {
+    expect(parseWeeks(text)).toBe(weeks);
+  });
+
+  it('leaving a step logs the milestones with the draft', () => {
+    const edited = reduce(fresh(), { type: 'setMilestoneWeek', at, part: 'envelope', week: 40 });
+    const left = reduce(edited, { type: 'leaveStep', at, step: 'tidsplan' });
+    const entry = left.log.at(-1);
+    expect(entry?.kind === 'stepLeft' && entry.choice.milestones).toEqual([
+      { part: 'frame', week: null },
+      { part: 'envelope', week: 40 },
+    ]);
   });
 });

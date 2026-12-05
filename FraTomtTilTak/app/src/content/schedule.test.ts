@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GANTT, missingReason, PART_NAME, scheduleRows } from './schedule';
+import { GANTT, MILESTONE_NAME, MILESTONES, missingReason, PART_NAME, scheduleRows } from './schedule';
 
 const NBSP = '\u00a0';
 
@@ -39,5 +39,25 @@ describe('Tidsplan text', () => {
     expect(GANTT.target(67)).toBe('mål uke 67');
     expect(GANTT.name(null)).toBe('Gantt-diagram, ikke ferdig utfylt');
     expect(GANTT.name(58)).toBe('Gantt-diagram, ferdig uke 58');
+  });
+});
+
+describe('milestone texts (story 2.7)', () => {
+  it('names the six milestones as R31 does', () => {
+    expect(Object.values(MILESTONE_NAME)).toEqual([
+      'Tillatelse klar',
+      'Grunnarbeid ferdig',
+      'Råbygg ferdig',
+      'Tett bygg',
+      'Teknikk og innredning ferdig',
+      'Overlevert',
+    ]);
+  });
+
+  it('writes the week texts with the shared week format', () => {
+    expect(MILESTONES.beforeFinish(33)).toBe('Før planlagt ferdig (uke 33)');
+    expect(GANTT.milestone(33)).toBe('uke 33');
+    expect(MILESTONES.weekLabel('Tett bygg')).toBe('Uke for Tett bygg');
+    expect(MILESTONES.removeLabel('Tett bygg')).toBe('Fjern Tett bygg');
   });
 });

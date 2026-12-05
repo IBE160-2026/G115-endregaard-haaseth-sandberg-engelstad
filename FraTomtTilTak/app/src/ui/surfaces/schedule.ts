@@ -2,17 +2,26 @@
 // once per opening, so the fields keep focus and caret; after that only the outputs change: the
 // consequence table, the Gantt region and the primary button's state and reason. A field commits on
 // blur or Enter. Figures come from `derive`. Pure HTML; text from content. The steps after it are
-// still headings (2.8, 2.9).
+// still headings (2.8, 2.9). Below the fields sit the 2–3 milestones (story 2.7): their list is
+// rewritten only when one is added, removed or renamed; a week change updates only its row's texts.
 import { BAND_NAME, STEPS } from '../../content/frame';
-import { missingReason, PART_NAME, SCHEDULE, scheduleRows } from '../../content/schedule';
+import { MILESTONE_NAME, MILESTONES, missingReason, PART_NAME, SCHEDULE, scheduleRows } from '../../content/schedule';
 import { PARTS } from '../../engine/concept';
-import { derive } from '../../engine/derive';
-import type { Playthrough, Step } from '../../engine/playthrough';
+import type { Part } from '../../engine/data/params';
+import { derive, type MilestoneFigures } from '../../engine/derive';
+import { MILESTONE_LIMITS as LIMITS, type Playthrough, type Step } from '../../engine/playthrough';
 import type { GanttView } from '../gantt';
 import { BAND_CLASS } from './concept';
 
 /** Ids the form uses for labels and descriptions. */
-export const SCHEDULE_IDS = { reason: 'schedule-reason', field: (part: string) => `duration-${part}` } as const;
+export const SCHEDULE_IDS = {
+  reason: 'schedule-reason',
+  field: (part: string) => `duration-${part}`,
+  milestoneName: (part: string) => `milestone-name-${part}`,
+  milestoneWeek: (part: string) => `milestone-week-${part}`,
+  milestoneState: (part: string) => `milestone-state-${part}`,
+  milestoneLimit: 'milestone-limit',
+} as const;
 
 /** A heading for a step that has no surface yet. */
 export function placeholderHtml(step: Exclude<Step, 'oppdrag' | 'konsept' | 'tidsplan'>): string {
@@ -30,6 +39,7 @@ export const scheduleReason = (state: Playthrough) => missingReason(derive(state
 export const ganttView = (state: Playthrough): GanttView => ({
   durations: state.draft.estimates,
   targetWeek: derive(state).targets.week,
+  milestones: derive(state).milestones,
 });
 
 const fieldHtml = (state: Playthrough) => (part: (typeof PARTS)[number]) => {
@@ -43,6 +53,74 @@ const fieldHtml = (state: Playthrough) => (part: (typeof PARTS)[number]) => {
     </div>`;
 };
 
+/** "følger planen" or "endret". */
+export const milestoneState = (m: MilestoneFigures) => (m.edited ? MILESTONES.edited : MILESTONES.follows);
+
+/** The neutral note under an edited week that is earlier than its part's planned finish, or ''. */
+export const milestoneNote = (m: MilestoneFigures) =>
+  m.edited && m.week !== null && m.plannedFinish !== null && m.week < m.plannedFinish
+    ? MILESTONES.beforeFinish(m.plannedFinish)
+    : '';
+
+/** The value a week field shows: the typed week, or the planned finish while unedited. */
+export const milestoneValue = (m: MilestoneFigures) => (m.week === null ? '' : String(m.week));
+
+/** Why add or remove is unavailable: at 2 none can go, at 3 none can come. */
+export const milestoneLimitReason = (count: number) =>
+  count <= LIMITS.min ? MILESTONES.minReason : count >= LIMITS.max ? MILESTONES.maxReason : '';
+
+/** The parts in the list a milestone's dropdown may pick: its own and every free one, in R6 order. */
+function partChoices(own: Part, used: readonly Part[]): readonly Part[] {
+  return PARTS.filter(part => part === own || !used.includes(part));
+}
+
+const milestoneRowHtml = (count: number, used: readonly Part[]) => (m: MilestoneFigures, i: number) => {
+  const name = MILESTONE_NAME[m.part];
+  const ids = {
+    name: SCHEDULE_IDS.milestoneName(m.part),
+    week: SCHEDULE_IDS.milestoneWeek(m.part),
+    state: SCHEDULE_IDS.milestoneState(m.part),
+  };
+  const options = partChoices(m.part, used)
+    .map(part => `<option value="${part}"${part === m.part ? ' selected' : ''}>${MILESTONE_NAME[part]}</option>`)
+    .join('');
+  const removeBlocked = count <= LIMITS.min;
+  return `
+    <div class="milestone-row" data-milestone="${m.part}">
+      <label class="visually-hidden" for="${ids.name}">${MILESTONES.nameLabel(i + 1)}</label>
+      <select class="milestone-name" id="${ids.name}" data-input="milestoneName" data-part="${m.part}">${options}</select>
+      <label class="visually-hidden" for="${ids.week}">${MILESTONES.weekLabel(name)}</label>
+      <span class="duration-unit" aria-hidden="true">${MILESTONES.weekPrefix}</span>
+      <input type="text" class="number-field duration-field" id="${ids.week}" data-input="milestoneWeek" data-part="${m.part}" inputmode="numeric" autocomplete="off" aria-describedby="${ids.state} milestone-note-${m.part}" value="${milestoneValue(m)}">
+      <span class="milestone-state" id="${ids.state}" data-region="${ids.state}">${milestoneState(m)}</span>
+      <button type="button" class="button button-secondary milestone-remove" data-action="removeMilestone" data-part="${m.part}" aria-label="${MILESTONES.removeLabel(name)}"${removeBlocked ? ` aria-disabled="true" aria-describedby="${SCHEDULE_IDS.milestoneLimit}"` : ''}>${MILESTONES.remove}</button>
+      <p class="milestone-note" id="milestone-note-${m.part}" data-region="milestone-note-${m.part}">${milestoneNote(m)}</p>
+    </div>`;
+};
+
+/** The milestone rows; `data-parts` lets the app see when the set changed and the list must be rewritten. */
+export function milestoneListHtml(state: Playthrough): string {
+  const { milestones } = derive(state);
+  const used = milestones.map(m => m.part);
+  return milestones.map(milestoneRowHtml(milestones.length, used)).join('');
+}
+
+/** The key of the milestone set, to compare with the shown list. */
+export const milestoneKey = (state: Playthrough) => state.draft.milestones.map(m => m.part).join(',');
+
+function milestonesHtml(state: Playthrough): string {
+  const count = state.draft.milestones.length;
+  return `
+  <fieldset class="milestones">
+    <legend class="field-label">${MILESTONES.legend}</legend>
+    <p class="milestone-help">${MILESTONES.intro}</p>
+    <div class="milestone-list" data-region="milestone-list" data-parts="${milestoneKey(state)}">${milestoneListHtml(state)}
+    </div>
+    <button type="button" class="button button-secondary" data-action="addMilestone"${count >= LIMITS.max ? ` aria-disabled="true" aria-describedby="${SCHEDULE_IDS.milestoneLimit}"` : ''}>${MILESTONES.add}</button>
+    <p class="milestone-help" id="${SCHEDULE_IDS.milestoneLimit}" data-region="milestone-limit">${milestoneLimitReason(count)}</p>
+  </fieldset>`;
+}
+
 /** The Tidsplan form, mounted once per opening with the draft's current estimates. */
 export function scheduleHtml(state: Playthrough): string {
   const blocked = scheduleIncomplete(state);
@@ -52,7 +130,7 @@ export function scheduleHtml(state: Playthrough): string {
   <p class="step-intro">${SCHEDULE.intro}</p>
   <fieldset class="duration-fields">
     <legend class="field-label">${SCHEDULE.fieldsLegend}</legend>${PARTS.map(fieldHtml(state)).join('')}
-  </fieldset>
+  </fieldset>${milestonesHtml(state)}
   <div class="action-row">
     <button type="button" class="button button-primary" data-action="scheduleNext" aria-describedby="${SCHEDULE_IDS.reason}"${blocked ? ' aria-disabled="true"' : ''}>${SCHEDULE.next}</button>
   </div>

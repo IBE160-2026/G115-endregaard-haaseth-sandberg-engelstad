@@ -11,7 +11,7 @@ vi.mock('../engine/playthrough', async importOriginal => {
 });
 
 import { CONCEPT, conceptRows } from '../content/concept';
-import { GANTT, PART_NAME, SCHEDULE } from '../content/schedule';
+import { GANTT, MILESTONE_NAME, MILESTONES, PART_NAME, SCHEDULE } from '../content/schedule';
 import {
   BAND_NAME,
   DECISION_LOG,
@@ -1042,5 +1042,211 @@ describe('Tidsplan step', () => {
     fillAll(root);
     expect(q(root, 'tr[data-row="target"] td')).toBe(target);
     expect(q(root, '[data-region="consequence-live"]')).toBe(live);
+  });
+});
+
+// Story 2.7: milestones on Tidsplan (I/O matrix rows).
+
+describe('Tidsplan milestones', () => {
+  const ORDER = ['permit', 'ground', 'frame', 'envelope', 'interior', 'handover'] as const;
+  const WEEKS = [12, 13, 8, 10, 10, 5];
+
+  function tidsplan(): HTMLElement {
+    setUrl('?ramme');
+    const root = newRoot();
+    mountApp(root, flowDeps);
+    startPlaythrough(root);
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    return root;
+  }
+
+  function commitTo(el: HTMLInputElement | HTMLSelectElement, value: string) {
+    el.focus();
+    el.value = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  const duration = (root: HTMLElement, part: string) => q<HTMLInputElement>(root, `#duration-${part}`);
+  const week = (root: HTMLElement, part: string) => q<HTMLInputElement>(root, `#milestone-week-${part}`);
+  const nameSelect = (root: HTMLElement, part: string) => q<HTMLSelectElement>(root, `#milestone-name-${part}`);
+  const rows = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLElement>('[data-region="milestone-list"] .milestone-row')].map(
+      r => r.dataset.milestone,
+    );
+  const stateText = (root: HTMLElement, part: string) => q(root, `#milestone-state-${part}`).textContent;
+  const note = (root: HTMLElement, part: string) => q(root, `[data-region="milestone-note-${part}"]`).textContent;
+  const add = (root: HTMLElement) => q<HTMLButtonElement>(root, '[data-action="addMilestone"]');
+  const remove = (root: HTMLElement, part: string) =>
+    q<HTMLButtonElement>(root, `[data-action="removeMilestone"][data-part="${part}"]`);
+  const diamonds = (root: HTMLElement) =>
+    [...root.querySelectorAll<SVGElement>('[data-region="gantt"] .g-milestone')].map(d => d.dataset.part);
+
+  function fillAll(root: HTMLElement) {
+    for (const [i, part] of ORDER.entries()) commitTo(duration(root, part), String(WEEKS[i]));
+  }
+
+  it('starts with Råbygg ferdig and Tett bygg, following the plan', () => {
+    const root = tidsplan();
+    expect(rows(root)).toEqual(['frame', 'envelope']);
+    expect(nameSelect(root, 'frame').selectedOptions[0].textContent).toBe(MILESTONE_NAME.frame);
+    expect(stateText(root, 'frame')).toBe(MILESTONES.follows);
+  });
+
+  it('incomplete: no week and no diamond while an earlier part is empty', () => {
+    const root = tidsplan();
+    commitTo(duration(root, 'permit'), '12');
+    expect(week(root, 'frame').value).toBe('');
+    expect(diamonds(root)).toEqual([]);
+  });
+
+  it('complete: weeks 33 and 43 and diamonds on both rows', () => {
+    const root = tidsplan();
+    fillAll(root);
+    expect(week(root, 'frame').value).toBe('33');
+    expect(week(root, 'envelope').value).toBe('43');
+    expect(diamonds(root)).toEqual(['frame', 'envelope']);
+    expect(q(root, '[data-region="gantt-milestones"]').textContent).toContain('33');
+  });
+
+  it('follows: an unedited week moves with the estimates', () => {
+    const root = tidsplan();
+    fillAll(root);
+    commitTo(duration(root, 'frame'), '10');
+    expect(week(root, 'frame').value).toBe('35');
+    expect(week(root, 'envelope').value).toBe('45');
+  });
+
+  it('edited: a typed week stays, is marked, and gets the neutral note when early', () => {
+    const root = tidsplan();
+    fillAll(root);
+    commitTo(week(root, 'frame'), '30');
+    commitTo(duration(root, 'frame'), '12');
+    expect(week(root, 'frame').value).toBe('30');
+    expect(stateText(root, 'frame')).toBe(MILESTONES.edited);
+    expect(note(root, 'frame')).toBe(MILESTONES.beforeFinish(37));
+    expect(week(root, 'envelope').value).toBe('47');
+    expect(root.querySelector('.infobar')).toBeNull();
+    expect(q(root, '[data-action="scheduleNext"]').hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('no note for an edited week on or after the planned finish', () => {
+    const root = tidsplan();
+    fillAll(root);
+    commitTo(week(root, 'frame'), '40');
+    expect(note(root, 'frame')).toBe('');
+    commitTo(week(root, 'frame'), '33');
+    expect(stateText(root, 'frame')).toBe(MILESTONES.edited);
+    expect(note(root, 'frame')).toBe('');
+  });
+
+  it('reset: clearing an edited week follows the plan again', () => {
+    const root = tidsplan();
+    fillAll(root);
+    commitTo(week(root, 'frame'), '30');
+    commitTo(week(root, 'frame'), '');
+    expect(week(root, 'frame').value).toBe('33');
+    expect(stateText(root, 'frame')).toBe(MILESTONES.follows);
+    expect(current().draft.milestones[0]).toEqual({ part: 'frame', week: null });
+  });
+
+  it('confirming the shown week of an unedited milestone keeps it following', () => {
+    const root = tidsplan();
+    fillAll(root);
+    const el = week(root, 'frame');
+    el.focus();
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(current().draft.milestones[0].week).toBeNull();
+  });
+
+  it('Enter commits a typed week', () => {
+    const root = tidsplan();
+    fillAll(root);
+    const el = week(root, 'frame');
+    el.focus();
+    el.value = '30';
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(current().draft.milestones[0]).toEqual({ part: 'frame', week: 30 });
+    expect(stateText(root, 'frame')).toBe(MILESTONES.edited);
+  });
+
+  it('a week with spaces or a leading zero is read as whole weeks', () => {
+    const root = tidsplan();
+    fillAll(root);
+    commitTo(week(root, 'frame'), ' 030 ');
+    expect(week(root, 'frame').value).toBe('30');
+  });
+
+  it('the note is part of the week field description', () => {
+    const root = tidsplan();
+    expect(week(root, 'frame').getAttribute('aria-describedby')).toBe('milestone-state-frame milestone-note-frame');
+  });
+
+  it('add: a third row on the first free part, focus on its name; add blocked at 3 with a reason', () => {
+    const root = tidsplan();
+    add(root).click();
+    expect(rows(root)).toEqual(['permit', 'frame', 'envelope']);
+    expect(document.activeElement).toBe(nameSelect(root, 'permit'));
+    expect(add(root).getAttribute('aria-disabled')).toBe('true');
+    expect(q(root, '[data-region="milestone-limit"]').textContent).toBe(MILESTONES.maxReason);
+    add(root).click();
+    expect(rows(root)).toHaveLength(3);
+  });
+
+  it('remove: down to two, focus on add; remove blocked at 2 with a reason', () => {
+    const root = tidsplan();
+    expect(remove(root, 'frame').getAttribute('aria-disabled')).toBe('true');
+    expect(q(root, '[data-region="milestone-limit"]').textContent).toBe(MILESTONES.minReason);
+    remove(root, 'frame').click();
+    expect(rows(root)).toEqual(['frame', 'envelope']);
+    add(root).click();
+    remove(root, 'frame').click();
+    expect(rows(root)).toEqual(['permit', 'envelope']);
+    expect(document.activeElement).toBe(add(root));
+    expect(remove(root, 'permit').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('part change: only free parts and its own are offered; a new part follows the plan', () => {
+    const root = tidsplan();
+    fillAll(root);
+    commitTo(week(root, 'frame'), '30');
+    const offered = [...nameSelect(root, 'frame').options].map(o => o.value);
+    expect(offered).toEqual(['permit', 'ground', 'frame', 'interior', 'handover']);
+    commitTo(nameSelect(root, 'frame'), 'interior');
+    expect(rows(root)).toEqual(['envelope', 'interior']);
+    expect(document.activeElement).toBe(nameSelect(root, 'interior'));
+    expect(week(root, 'interior').value).toBe('53');
+    expect(stateText(root, 'interior')).toBe(MILESTONES.follows);
+  });
+
+  it.each(['0', 'abc', '1000', '2,5'])('invalid week "%s": no command, the field shows its last value', typed => {
+    const root = tidsplan();
+    fillAll(root);
+    commitTo(week(root, 'frame'), '30');
+    const before = current();
+    commitTo(week(root, 'frame'), typed);
+    expect(current()).toBe(before);
+    expect(week(root, 'frame').value).toBe('30');
+  });
+
+  it('a week change keeps focus and the field node', () => {
+    const root = tidsplan();
+    fillAll(root);
+    const el = week(root, 'envelope');
+    commitTo(el, '50');
+    expect(week(root, 'envelope')).toBe(el);
+    expect(document.activeElement).toBe(el);
+  });
+
+  it('leave: the step-leave entry carries the milestones', () => {
+    const root = tidsplan();
+    fillAll(root);
+    commitTo(week(root, 'envelope'), '50');
+    q(root, '[data-action="scheduleNext"]').click();
+    const entry = current().log.at(-1);
+    expect(entry?.kind === 'stepLeft' && entry.choice.milestones).toEqual([
+      { part: 'frame', week: null },
+      { part: 'envelope', week: 50 },
+    ]);
   });
 });
