@@ -20,3 +20,18 @@ card shows the empty site; after 2.5, check each row with the Konsept step.
 | 8   | Reduced motion on (OS setting)                   | The camera does not drift; the skeleton does not pulse                                                                                       |
 | 9   | Scroll the card out of view                      | Rendering pauses (GPU use drops in Task Manager)                                                                                             |
 | 10  | Texture budget                                   | `dist/textures` + `dist/hdri` ≤ 15 MB                                                                                                        |
+
+## Konsept step (story 2.5)
+
+Open `http://localhost:5173/?ramme`, press Start, then "Hopp over".
+
+| #   | Check                                 | Expected                                                                                                      |
+| --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1   | Mouse: drag the floors slider 3 → 8   | Number field, bold tick, table and 3D building follow every stop at once; no lag                              |
+| 2   | Keyboard only: Tab to the slider      | Arrow keys move one stop, Home gives 3, End gives 8; focus stays on the slider                                |
+| 3   | Type in the number field              | "7" commits at once; "9" or "2" changes nothing, and on Tab or Enter the field shows the current floors again |
+| 4   | Arrow keys in the system radios       | Each arrow selects the next system; facade, building cost and finish week change at once                      |
+| 5   | 8 floors                              | Red InfoBar at the top, Høyde row red "32 m (maks 28 m)", top floor red in 3D, "1 varsel" in the top bar      |
+| 6   | 8 floors: Tab to "Neste: Tidsplan"    | Button greyed but focusable; Enter does nothing; "Velg 7 etasjer eller færre for å gå videre." under it       |
+| 7   | Screen reader (NVDA or Narrator) at 8 | The InfoBar is read at once (assertive); table changes are read politely; the button reads its reason         |
+| 8   | 7 floors, steel, "Neste: Tidsplan"    | Tidsplan opens with its heading focused; Konsept shows done; clicking Konsept brings back 7 floors and steel  |

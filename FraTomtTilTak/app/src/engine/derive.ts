@@ -2,8 +2,23 @@
 // plan figures by R8, risk exposure by R11, targets by R14, bands by R29, and the blocking and
 // target warnings. Pure: the same state always gives the same result.
 
-import { type Breach, baseCost, constructionWeeks, PARTS, planCost, planWeek, zoningBreaches } from './concept';
-import type { Part, Risk } from './data/params';
+import {
+  type Breach,
+  baseCost,
+  buildingCost,
+  constructionWeeks,
+  footprint,
+  PARTS,
+  planCost,
+  planWeek,
+  plotArea,
+  plotCost,
+  referenceDurations,
+  siteOverhead,
+  totalWeeks,
+  zoningBreaches,
+} from './concept';
+import { type Part, params, type Risk } from './data/params';
 import type { Playthrough } from './playthrough';
 import { type Exposure, exposure, knownRisks } from './risks';
 import { type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
@@ -11,8 +26,26 @@ import { type Band, costBand, type Plan, type Targets, targets, weekBand } from 
 /** A warning the engine raises; the UI names it. Zoning breaches block approval, missed targets only warn. */
 export type WarningCode = 'heightLimit' | 'footprintLimit' | 'costTarget' | 'weekTarget';
 
+/** What the Konsept step shows about the draft concept (R2–R8, FR-3–FR-6). Areas in m², money in NOK. */
+export interface ConceptFigures {
+  readonly footprint: number;
+  readonly plotArea: number;
+  readonly plotCost: number;
+  /** R5 total: work, lifts and fire class. */
+  readonly buildingCost: number;
+  /** Floors × floor height (S4), metres. */
+  readonly height: number;
+  /** R6: the finish week with the reference durations and no reserve. */
+  readonly referenceWeek: number;
+  /** R29: the band of the reference week against the target week. */
+  readonly weekBand: Band;
+  /** R7: site overhead for one construction week. */
+  readonly siteOverheadPerWeek: number;
+}
+
 export interface Derived {
   readonly targets: Targets;
+  readonly concept: ConceptFigures;
   readonly breaches: readonly Breach[];
   /** Main parts without an estimate, in R6 order. */
   readonly missingParts: readonly Part[];
@@ -65,8 +98,19 @@ export function derive(state: Playthrough): Derived {
   if (plan && plan.cost > target.cost) warnings.push('costTarget');
   if (plan && plan.week > target.week) warnings.push('weekTarget');
 
+  const referenceWeek = totalWeeks(referenceDurations(concept));
   return {
     targets: target,
+    concept: {
+      footprint: footprint(concept),
+      plotArea: plotArea(concept),
+      plotCost: plotCost(concept),
+      buildingCost: buildingCost(concept).total,
+      height: concept.floors * params.S4.value,
+      referenceWeek,
+      weekBand: weekBand(referenceWeek, target),
+      siteOverheadPerWeek: siteOverhead(1),
+    },
     breaches,
     missingParts,
     missingResponses,

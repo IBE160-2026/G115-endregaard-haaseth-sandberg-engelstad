@@ -36,3 +36,26 @@ export function onAction(root: ClickRoot, handlers: ActionHandlers): void {
     handlers[action](el);
   });
 }
+
+export type InputHandlers = Record<string, (el: HTMLInputElement, event: Event) => void>;
+
+/** The parts of a root element that onInput needs. */
+export interface InputRoot {
+  addEventListener(type: 'input' | 'change', listener: (e: Event) => void): void;
+}
+
+/**
+ * Delegated `input` and `change` listeners on root: an `<input data-input="name">` that fires either
+ * event runs handlers[name]. The handler reads `event.type` when the two need different treatment
+ * (e.g. live typing on input, restoring an invalid value on change).
+ */
+export function onInput(root: InputRoot, handlers: InputHandlers): void {
+  const listener = (e: Event) => {
+    const el = e.target as HTMLInputElement | null;
+    const name = el?.dataset?.input;
+    if (!el || !name || !Object.hasOwn(handlers, name)) return;
+    handlers[name](el, e);
+  };
+  root.addEventListener('input', listener);
+  root.addEventListener('change', listener);
+}
