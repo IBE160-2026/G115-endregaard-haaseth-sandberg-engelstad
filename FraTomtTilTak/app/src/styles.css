@@ -1103,6 +1103,26 @@ body:has(.start-screen) {
   color: var(--ink-secondary);
 }
 
+/* "Bruk forslaget" (3.4): a button per row, "Bruk alle forslag" under the rows, and the row's basis note. */
+.app-frame .schedule .duration-row {
+  grid-template-columns: 1fr auto auto auto;
+}
+
+.app-frame .duration-basis {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .duration-basis:empty {
+  display: none;
+}
+
+.app-frame .use-all-suggestions {
+  margin-top: var(--space-2);
+}
+
 .app-frame .gantt-card {
   grid-area: view;
   min-height: 0;

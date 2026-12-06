@@ -5,6 +5,8 @@ import { PARTS } from './concept';
 import { derive, plannedFinishes } from './derive';
 import { drawAll } from './draws';
 import { type Command, type Playthrough, parseMnok, parseWeeks, reduce, start } from './playthrough';
+import { suggest } from './adviser/suggest';
+import { warn } from './adviser/warn';
 import { suggestedPlan } from './targets';
 
 const at = 1_000;
@@ -254,6 +256,8 @@ describe('the decision log', () => {
       { type: 'setFloors', at, floors: 6 },
       { type: 'setSystem', at, system: 'clt' },
       { type: 'setDuration', at, part: 'frame', weeks: 3 },
+      { type: 'useSuggestion', at, parts: ['frame'] },
+      { type: 'useSuggestion', at, parts: [...PARTS] },
       { type: 'setResponse', at, risk: 'E4', response: 'avoid' },
       { type: 'setReserveWeeks', at, weeks: 1 },
       { type: 'setReserveCost', at, cost: 1_000 },
@@ -269,6 +273,68 @@ describe('the decision log', () => {
     run(s, [...fillCommands({ floors: 7, system: 'steel' }), { type: 'leaveStep', at, step: 'konsept' }]);
     expect(s).toEqual(before);
     expect(derive(s).plan).toBeNull();
+  });
+});
+
+// Story 3.4: "Bruk forslaget" (FR-9, R12, R27).
+describe('useSuggestion', () => {
+  const steel7 = () =>
+    run(fresh(), [
+      { type: 'setFloors', at, floors: 7 },
+      { type: 'setSystem', at, system: 'steel' },
+    ]);
+
+  it('fills one part with its R12 reference and logs one suggestionFollowed entry', () => {
+    const s = reduce(steel7(), { type: 'useSuggestion', at: 77, parts: ['frame'] });
+    expect(s.draft.estimates.frame).toBe(8);
+    expect(s.draft.estimates.permit).toBeNull();
+    expect(s.log).toEqual([
+      {
+        at: 77,
+        kind: 'suggestionFollowed',
+        step: 'tidsplan',
+        parts: ['frame'],
+        choice: s.draft,
+        recommendation: { ruleId: 'R12', weeks: { frame: 8 } },
+        warnings: [],
+      },
+    ]);
+    expectDeepFrozen(s);
+  });
+
+  it('fills all six in R6 order with the weeks suggest(state, tidsplan) names', () => {
+    const before = steel7();
+    const reversed = [...PARTS].reverse();
+    const s = reduce(before, { type: 'useSuggestion', at, parts: reversed });
+    const suggested = Object.fromEntries(suggest(before, 'tidsplan').map(r => [r.subject, r.values.weeks]));
+    expect(s.draft.estimates).toEqual(suggested);
+    expect(PARTS.map(p => s.draft.estimates[p])).toEqual([12, 13, 8, 10, 10, 5]);
+    expect(s.log).toHaveLength(1);
+    expect(s.log[0]).toMatchObject({ parts: [...PARTS], recommendation: { ruleId: 'R12', weeks: suggested } });
+    expect(derive(s).missingParts).toEqual([]);
+  });
+
+  it('overwrites a typed value and closes its R9 warning', () => {
+    const typed = reduce(steel7(), { type: 'setDuration', at, part: 'frame', weeks: 3 });
+    expect(warn(typed).some(r => r.ruleId === 'R9' && r.subject === 'frame')).toBe(true);
+    const s = reduce(typed, { type: 'useSuggestion', at, parts: ['frame'] });
+    expect(s.draft.estimates.frame).toBe(8);
+    expect(warn(s).some(r => r.ruleId === 'R9' && r.subject === 'frame')).toBe(false);
+  });
+
+  it('leaves out parts that already hold their reference: pressing twice logs one entry', () => {
+    const once = reduce(steel7(), { type: 'useSuggestion', at, parts: ['frame'] });
+    expect(reduce(once, { type: 'useSuggestion', at, parts: ['frame'] })).toBe(once);
+    const all = reduce(once, { type: 'useSuggestion', at, parts: [...PARTS] });
+    expect(all.log).toHaveLength(2);
+    expect(all.log[1]).toMatchObject({ parts: PARTS.filter(p => p !== 'frame') });
+    expect(reduce(all, { type: 'useSuggestion', at, parts: [...PARTS] })).toBe(all);
+  });
+
+  it('refuses no parts, and throws on an unknown part', () => {
+    const s = steel7();
+    expect(reduce(s, { type: 'useSuggestion', at, parts: [] })).toBe(s);
+    expect(() => reduce(s, { type: 'useSuggestion', at, parts: ['roof' as Part] })).toThrow(/part/);
   });
 });
 

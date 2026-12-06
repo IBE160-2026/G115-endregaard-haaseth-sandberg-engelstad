@@ -52,6 +52,17 @@ export const SCHEDULE = {
   tableCaption: 'Tidsplanen mot målet',
 } as const;
 
+/** "Bruk forslaget" on Tidsplan (story 3.4, FR-9): Rådgiver's reference durations, taken by the student. */
+export const USE_SUGGESTION = {
+  one: 'Bruk forslaget',
+  /** The accessible name of a part's button: the part and the suggested weeks. */
+  oneLabel: (part: Part, weeks: number) => `Bruk forslaget for ${PART_NAME[part]}: ${formatWeeks(weeks)}`,
+  all: 'Bruk alle forslag',
+  allLabel: 'Bruk alle forslag: referansevarigheten for alle seks hoveddelene',
+  /** The note on a row whose value is the suggestion it took; the basis in words, no rule id. */
+  basis: (weeks: number) => `Fra Rådgivers forslag (referanse ${formatWeeks(weeks)})`,
+} as const;
+
 /** The reason under a blocked "Neste" while parts lack an estimate; '' when none are missing. */
 export function missingReason(missing: number): string {
   if (missing === 0) return '';

@@ -53,6 +53,7 @@ import {
   riskStepHtml,
 } from './surfaces/risk';
 import {
+  basisNote,
   ganttView,
   milestoneKey,
   milestoneLimitReason,
@@ -109,7 +110,14 @@ function setText(el: HTMLElement, text: string): void {
 }
 
 /** Actions that change the plan or move on; after approval they do nothing (stage 1 is read-only). */
-const READ_ONLY_ACTIONS = ['conceptNext', 'scheduleNext', 'riskNext', 'addMilestone', 'removeMilestone'];
+const READ_ONLY_ACTIONS = [
+  'conceptNext',
+  'scheduleNext',
+  'riskNext',
+  'addMilestone',
+  'removeMilestone',
+  'useSuggestion',
+];
 const LOCKED_NOTE_ID = 'locked-note';
 
 /** The mounted 3D card: `update` shows a new scene state. */
@@ -309,6 +317,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   function renderSchedule(form: HTMLElement): void {
     renderMilestones(form);
     const state = store.get();
+    for (const part of PARTS) {
+      const note = region(SCHEDULE_IDS.basis(part));
+      if (note) setText(note, basisNote(state, part));
+    }
     const alert = region('schedule-alert');
     if (alert) setHtml(alert, scheduleAlertHtml(state));
     const reason = region('schedule-reason');
@@ -624,6 +636,20 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       if (store.getUi().step !== 'konsept' || blocked(store.get())) return;
       goTo('tidsplan');
       focus('.step-title');
+    },
+    // "Bruk forslaget" (story 3.4, FR-9): the student's press dispatches the command, never adviser code
+    // (AD-10). Only the filled fields get their new value; focus stays on the button and no message is posted.
+    useSuggestion: el => {
+      const part = el.dataset.part;
+      if (store.getUi().step !== 'tidsplan' || !part) return;
+      const parts = part === 'all' ? [...PARTS] : PARTS.filter(p => p === part);
+      if (parts.length === 0) return;
+      store.dispatch({ type: 'useSuggestion', at: deps.now(), parts });
+      for (const p of parts) {
+        const field = input(SCHEDULE_IDS.field(p));
+        const weeks = store.get().draft.estimates[p];
+        if (field) field.value = weeks === null ? '' : String(weeks);
+      }
     },
     addMilestone: () => {
       const state = store.get();
