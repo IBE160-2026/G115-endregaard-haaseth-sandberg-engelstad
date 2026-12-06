@@ -1,7 +1,7 @@
 // The app frame (DESIGN.md Layout & Spacing, AD-17): top bar, step rail, main grid and adviser zone.
 // Pure HTML builders; all text comes from content. The key figures and the step rail are rendered from
 // a FrameView (story 2.3), so the app can re-render just those regions; the other zones are filled by
-// later stories (adviser in Epic 3).
+// later stories. The adviser zone holds the adviser window's shell (story 3.3).
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import {
   DECISION_LOG,
@@ -22,6 +22,7 @@ import { TARGET_LINE } from '../content/meeting';
 import { exposureText } from '../content/risk';
 import { derive } from '../engine/derive';
 import type { Playthrough } from '../engine/playthrough';
+import { adviserWindowHtml } from './adviserWindow';
 import type { UiState } from './store';
 import { termSupportHtml } from './terms';
 
@@ -139,7 +140,7 @@ export function frameHtml(view: FrameView = EMPTY_VIEW): string {
     <section class="card consequence-card" data-region="consequence" aria-label="${ZONES.consequence}"></section>
     <section class="card view-card" data-region="view3d" aria-label="${ZONES.view3d}"></section>
     <section class="card gantt-card" data-region="gantt" aria-label="${ZONES.gantt}" hidden></section>
-    <aside class="adviser-zone" id="${ADVISER_ID}" data-region="adviser" aria-label="${ZONES.adviser}" tabindex="-1"></aside>
+    <aside class="adviser-zone" id="${ADVISER_ID}" data-region="adviser" aria-label="${ZONES.adviser}" tabindex="-1">${adviserWindowHtml()}</aside>
   </main>
 </div>
 <div class="dialog-layer" data-region="dialog" hidden></div>${termSupportHtml()}`;

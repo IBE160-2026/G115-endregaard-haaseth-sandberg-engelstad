@@ -383,6 +383,83 @@ body:has(.app-frame) {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The adviser window (story 3.3): header with the face, then the message log, newest at the bottom. */
+.app-frame .adviser-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-frame .adviser-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: var(--type-card-title);
+}
+
+.app-frame .adviser-title {
+  margin: 0;
+  font: var(--type-card-title);
+  color: var(--ink-primary);
+}
+
+.app-frame .adviser-messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 320px;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.app-frame .adviser-message {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  font: var(--type-body);
+  color: var(--ink-primary);
+}
+
+.app-frame .adviser-message[data-kind="varsel"] {
+  background: var(--bad-subtle);
+  border-left: 3px solid var(--bad);
+}
+
+/* A non-blocking Varsel (a missed target) is yellow; the caption still says "Varsel". */
+.app-frame .adviser-message[data-severity="non-blocking"] {
+  background: var(--warning-subtle);
+  border-left-color: var(--warning);
+}
+
+.app-frame .adviser-message p {
+  margin: 0;
+}
+
+.app-frame .adviser-message-label {
+  font: var(--type-caption);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.app-frame .adviser-message .adviser-message-basis {
+  margin-top: var(--space-1);
+  font: var(--type-caption);
+  color: var(--ink-secondary);
 }
 
 /* Desktop notice: shown instead of the frame below 1280 px */

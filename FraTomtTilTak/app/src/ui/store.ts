@@ -1,9 +1,23 @@
 // Holds the current playthrough (AD-7/AD-8) and the view-only UI state. `reduce` is the only writer
 // of the playthrough; the store keeps its latest value and tells listeners when it changes. A refused
 // command returns the same state, so no one is told. UiState (which step is open, how far the meeting
-// has come) never feeds a calculation.
+// has come, the adviser's messages) never feeds a calculation.
 
+import type { Suggestion } from '../engine/adviser/suggest';
+import type { Warning } from '../engine/adviser/warn';
+import type { WarningCode } from '../engine/derive';
 import { type Command, type Playthrough, reduce, type Step } from '../engine/playthrough';
+import type { Band } from '../engine/targets';
+
+/**
+ * One message in the adviser window (story 3.3): its kind and the record data it is worded from, never
+ * text. The window words it from content when it is shown.
+ */
+export type AdviserMessage =
+  | { readonly kind: 'greeting' }
+  | { readonly kind: 'forslag'; readonly step: Step; readonly records: readonly Suggestion[] }
+  | { readonly kind: 'varsel'; readonly record: Warning }
+  | { readonly kind: 'vurdering'; readonly cost: Band; readonly week: Band; readonly openWarnings: number };
 
 export interface UiState {
   /** The step that is open in stage 1. */
@@ -12,10 +26,20 @@ export interface UiState {
   readonly meetingLine: number;
   /** How many meeting lines have been shown at least once in this playthrough. */
   readonly seenLines: number;
+  /** The adviser window's messages, oldest first; only ever appended to. */
+  readonly messages: readonly AdviserMessage[];
+  /** The warning codes open on the last render, so a Varsel is posted only when a warning opens. */
+  readonly openWarnings: readonly WarningCode[];
 }
 
 /** A new playthrough opens on the first meeting line. */
-export const INITIAL_UI: UiState = Object.freeze({ step: 'oppdrag', meetingLine: 0, seenLines: 1 });
+export const INITIAL_UI: UiState = Object.freeze({
+  step: 'oppdrag',
+  meetingLine: 0,
+  seenLines: 1,
+  messages: Object.freeze([]),
+  openWarnings: Object.freeze([]),
+});
 
 export interface Store {
   get(): Playthrough;

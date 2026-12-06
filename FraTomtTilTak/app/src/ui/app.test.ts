@@ -10,7 +10,10 @@ vi.mock('../engine/playthrough', async importOriginal => {
   return { ...actual, start: vi.fn(actual.start), reduce: vi.fn(actual.reduce) };
 });
 
+import { ADVISER, type AdviserText, forslagText, greetingText, varselText, vurderingText } from '../content/adviser';
 import { CONCEPT, conceptRows } from '../content/concept';
+import { suggest } from '../engine/adviser/suggest';
+import { warn } from '../engine/adviser/warn';
 import { formatNokAsMnok, formatNokAsMnokFine } from '../content/format';
 import { exposureText, optionText, RESPONSE_NAME, RISK, RISK_NAME } from '../content/risk';
 import { knownRisks, responseOutcomes } from '../engine/risks';
@@ -18,6 +21,7 @@ import { GANTT, MILESTONE_NAME, MILESTONES, PART_NAME, SCHEDULE } from '../conte
 import {
   BAND_NAME,
   DECISION_LOG,
+  warningCount,
   DESKTOP_NOTICE,
   DONE_STEP,
   EMPTY_VALUE,
@@ -1938,5 +1942,206 @@ describe('term explanations', () => {
     mnok.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(popover(root).hidden).toBe(true);
     expect(document.activeElement).toBe(mnok);
+  });
+});
+
+// Story 3.3, part 1: the adviser window (I/O matrix rows).
+
+describe('adviser window', () => {
+  const WEEKS = { permit: 12, ground: 13, frame: 8, envelope: 10, interior: 10, handover: 5 };
+
+  function fire(el: HTMLInputElement, value?: string) {
+    el.focus();
+    if (value !== undefined) el.value = value;
+    else el.checked = true;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function slide(root: HTMLElement, floors: number) {
+    const slider = q<HTMLInputElement>(root, '#floors-slider');
+    slider.value = String(floors);
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  const items = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-region="adviser-messages"] > li')];
+  const kinds = (root: HTMLElement) => items(root).map(li => li.dataset.kind);
+  const texts = (root: HTMLElement, kind: string) =>
+    items(root)
+      .filter(li => li.dataset.kind === kind)
+      .map(li => li.querySelector('.adviser-message-text')!.textContent);
+  const said = (t: AdviserText | null) => t?.text;
+
+  /** Every message ends with its basis line and shows no rule id. */
+  function expectHouseRules(root: HTMLElement) {
+    for (const li of items(root)) {
+      expect(li.lastElementChild?.textContent).toMatch(/^Grunnlag: .+\.$/);
+      expect(li.textContent).toMatch(/Grunnlag: [^.]+\.$/);
+      expect(li.textContent).not.toMatch(/\b(R\d+|FR-\d+|S\d+)\b/);
+    }
+  }
+
+  /** Konsept → Tidsplan (filled) → Risiko og reserve (filled), not yet on Legg frem. */
+  function toRisk(root: HTMLElement, weeks: Record<string, number> = WEEKS) {
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    for (const [part, w] of Object.entries(weeks)) fire(q<HTMLInputElement>(root, `#duration-${part}`), String(w));
+    q(root, '[data-action="scheduleNext"]').click();
+    for (const input of root.querySelectorAll<HTMLInputElement>('input[data-input="response"][value="accept"]'))
+      fire(input);
+    fire(q<HTMLInputElement>(root, '#reserve-weeks'), '2');
+    fire(q<HTMLInputElement>(root, '#reserve-cost'), '4,5');
+  }
+
+  it('the start screen has no adviser window', () => {
+    setUrl('?ramme');
+    const root = newRoot();
+    mountApp(root, flowDeps);
+    expect(root.querySelector('[data-region="adviser"]')).toBeNull();
+    expect(root.querySelector('[data-region="adviser-messages"]')).toBeNull();
+  });
+
+  it('the site office: the window with its header and a polite log holding only the greeting', () => {
+    const root = started();
+    const zone = q(root, '[data-region="adviser"]');
+    expect(zone.querySelector('.adviser-title')?.textContent).toBe(ADVISER.header);
+    expect(zone.querySelector('button')).toBeNull();
+    const log = q(root, '[data-region="adviser-messages"]');
+    expect(log.getAttribute('role')).toBe('log');
+    expect(log.getAttribute('aria-live')).toBe('polite');
+    expect(kinds(root)).toEqual(['greeting']);
+    expect(texts(root, 'greeting')).toEqual([greetingText().text]);
+    // Meeting lines add nothing.
+    nextButton(root).click();
+    nextButton(root).click();
+    expect(kinds(root)).toEqual(['greeting']);
+    expectHouseRules(root);
+  });
+
+  it('entering Konsept posts one Forslag; at 7 floors both systems work, about 1 MNOK', () => {
+    const root = started();
+    skipButton(root).click();
+    expect(kinds(root)).toEqual(['greeting', 'forslag']);
+    expect(texts(root, 'forslag')).toEqual([said(forslagText('konsept', suggest(current(), 'konsept')))]);
+    slide(root, 7);
+    stepButton(root, 'oppdrag').click();
+    stepButton(root, 'konsept').click();
+    expect(kinds(root)).toEqual(['greeting', 'forslag', 'forslag']);
+    const seven = texts(root, 'forslag')[1];
+    expect(seven).toContain('Stål og Massivtre (CLT)');
+    expect(seven).toContain('rundt 1,0');
+    expect(seven).toContain('begge fungerer');
+    expectHouseRules(root);
+  });
+
+  it('slider ticks 3 → 7 → 3 add no message', () => {
+    const root = started();
+    skipButton(root).click();
+    const before = items(root);
+    for (const n of [3, 4, 5, 6, 7, 6, 5, 4, 3]) slide(root, n);
+    const after = items(root);
+    expect(after).toHaveLength(before.length);
+    for (const [i, li] of after.entries()) expect(li).toBe(before[i]);
+  });
+
+  it('8 floors: one Varsel naming 28 m, then a second only after it closed and reopened', () => {
+    const root = started();
+    skipButton(root).click();
+    const slider = q<HTMLInputElement>(root, '#floors-slider');
+    slider.focus();
+    slide(root, 8);
+    expect(document.activeElement).toBe(slider);
+    expect(kinds(root)).toEqual(['greeting', 'forslag', 'varsel']);
+    expect(texts(root, 'varsel')[0]).toContain('maks 28 m');
+    expect(items(root)[2].dataset.severity).toBe('blocking');
+    // Still open: a change that keeps it open (a new system) posts nothing.
+    fire(q<HTMLInputElement>(root, 'input[data-input="system"][value="steel"]'));
+    slider.focus();
+    expect(texts(root, 'varsel')).toHaveLength(1);
+    slide(root, 7);
+    expect(texts(root, 'varsel')).toHaveLength(1);
+    slide(root, 8);
+    expect(texts(root, 'varsel')).toHaveLength(2);
+    expect(document.activeElement).toBe(slider);
+    expectHouseRules(root);
+  });
+
+  it('re-entering a step posts its Forslag again but no warning again', () => {
+    const root = started();
+    toRisk(root, { ...WEEKS, interior: 30 });
+    expect(derive(current()).warnings).toContain('weekTarget');
+    const opened = ['greeting', 'forslag', 'forslag', 'forslag', 'varsel', 'varsel'];
+    expect(kinds(root)).toEqual(opened);
+    const records = warn(current());
+    const fr13 = (subject: string) => records.find(r => r.ruleId === 'FR-13' && r.subject === subject)!;
+    expect(texts(root, 'varsel')).toEqual([said(varselText(fr13('cost'))), said(varselText(fr13('week')))]);
+    expect(texts(root, 'varsel')[1]).toContain(BAND_NAME[derive(current()).bands!.week]);
+    for (const li of items(root).filter(li => li.dataset.kind === 'varsel'))
+      expect(li.dataset.severity).toBe('non-blocking');
+    stepButton(root, 'tidsplan').click();
+    expect(kinds(root)).toEqual([...opened, 'forslag']);
+    expect(texts(root, 'forslag')[3]).toBe(texts(root, 'forslag')[1]);
+    expectHouseRules(root);
+  });
+
+  it('Legg frem posts one Vurdering with both bands and the top-bar warning count', () => {
+    const root = started();
+    toRisk(root, { ...WEEKS, interior: 30 });
+    q(root, '[data-action="riskNext"]').click();
+    const d = derive(current());
+    expect(kinds(root).filter(k => k === 'vurdering')).toHaveLength(1);
+    expect(texts(root, 'vurdering')).toEqual([said(vurderingText(d.bands!.cost, d.bands!.week, d.warnings.length))]);
+    expect(d.warnings.length).toBe(2);
+    expect(texts(root, 'vurdering')[0]).toContain('Du har 2 åpne varsler');
+    expect(q(root, '[data-region="warnings"]').textContent).toBe(warningCount(d.warnings.length));
+    expectHouseRules(root);
+  });
+
+  it('after approval, re-entering a step from the rail posts no Forslag or Vurdering', () => {
+    const root = started();
+    toRisk(root);
+    q(root, '[data-action="riskNext"]').click();
+    q(root, '[data-action="approve"]').click();
+    q(root, '[data-action="confirmApprove"]').click();
+    expect(current().approved).toBeTruthy();
+    const before = kinds(root);
+    for (const step of ['konsept', 'tidsplan', 'risiko', 'leggFrem']) stepButton(root, step).click();
+    expect(kinds(root)).toEqual(before);
+  });
+
+  it('a plan with no open warnings (the suggested plan, 7 floors steel): the Vurdering says so', () => {
+    const root = started();
+    skipButton(root).click();
+    fire(q<HTMLInputElement>(root, 'input[data-input="system"][value="steel"]'));
+    slide(root, 7);
+    q(root, '[data-action="conceptNext"]').click();
+    for (const r of suggest(current(), 'tidsplan'))
+      fire(q<HTMLInputElement>(root, `#duration-${r.subject}`), String(r.values.weeks));
+    q(root, '[data-action="scheduleNext"]').click();
+    for (const r of suggest(current(), 'risiko')) {
+      if (r.subject === 'reserve') {
+        fire(q<HTMLInputElement>(root, '#reserve-weeks'), String(r.values.weeks));
+        fire(q<HTMLInputElement>(root, '#reserve-cost'), String(Number(r.values.cost) / 1_000_000));
+      } else fire(q<HTMLInputElement>(root, `input[data-risk="${r.subject}"][value="${r.values.response}"]`));
+    }
+    q(root, '[data-action="riskNext"]').click();
+    expect(kinds(root)).not.toContain('varsel');
+    expect(derive(current()).warnings).toEqual([]);
+    expect(texts(root, 'vurdering')[0]).toContain('Du har ingen åpne varsler.');
+  });
+
+  it('new messages are appended: earlier nodes stay, the log scrolls to the newest, focus stays put', () => {
+    const root = started();
+    const greeting = items(root)[0];
+    skipButton(root).click();
+    const title = q(root, '[data-region="form"] .step-title');
+    expect(document.activeElement).toBe(title);
+    expect(items(root)[0]).toBe(greeting);
+    const log = q(root, '[data-region="adviser-messages"]');
+    Object.defineProperty(log, 'scrollHeight', { configurable: true, value: 900 });
+    slide(root, 8);
+    expect(items(root)[0]).toBe(greeting);
+    expect(log.scrollTop).toBe(900);
+    expect(document.activeElement).toBe(title);
+    expect(log.contains(document.activeElement)).toBe(false);
   });
 });

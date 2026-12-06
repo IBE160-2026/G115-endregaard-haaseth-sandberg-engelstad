@@ -7,7 +7,9 @@ import { meetingLines } from '../content/meeting';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
 import { fixed, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
-import { derive } from '../engine/derive';
+import { suggest } from '../engine/adviser/suggest';
+import { type Warning, warn } from '../engine/adviser/warn';
+import { derive, type WarningCode } from '../engine/derive';
 import { PARTS } from '../engine/concept';
 import { knownRisks, responseOutcomes } from '../engine/risks';
 import {
@@ -20,13 +22,14 @@ import {
   type Step,
 } from '../engine/playthrough';
 import { mountLanding } from '../landing';
+import { ADVISER_MESSAGES, adviserMessageHtml } from './adviserWindow';
 import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } from './dom';
 import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
 import { type SceneState, sceneState } from './scene/sceneState';
-import { createStore, type Store } from './store';
+import { type AdviserMessage, createStore, type Store } from './store';
 import {
   blocked,
   CONCEPT_IDS,
@@ -105,6 +108,14 @@ function setText(el: HTMLElement, text: string): void {
 const READ_ONLY_ACTIONS = ['conceptNext', 'scheduleNext', 'riskNext', 'addMilestone', 'removeMilestone'];
 const LOCKED_NOTE_ID = 'locked-note';
 
+/** The warn() record behind each warning code the frame counts: zoning (R4) and missed targets (FR-13). */
+const WARNING_RECORD: Record<WarningCode, (r: Warning) => boolean> = {
+  heightLimit: r => r.ruleId === 'R4' && r.subject === 'height',
+  footprintLimit: r => r.ruleId === 'R4' && r.subject === 'footprint',
+  costTarget: r => r.ruleId === 'FR-13' && r.subject === 'cost',
+  weekTarget: r => r.ruleId === 'FR-13' && r.subject === 'week',
+};
+
 /** The mounted 3D card: `update` shows a new scene state. */
 export interface CardControl {
   update(state: SceneState): void;
@@ -163,6 +174,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   // Assigned right after the frame mounts, before the first render.
   let terms: TermPopover = { show() {}, hide() {}, shownFor: null };
   let shownScene = '';
+  // How many of the adviser's messages are in the window; the list is only ever appended to.
+  let shownMessages = 0;
 
   /** The surface a step mounts into the form region. */
   function surface(step: Step, meetingLine: number): string {
@@ -325,6 +338,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   function render(): void {
     const ui = store.getUi();
     const state = store.get();
+    // A warning that opened since the last render gets a Varsel. Storing the open codes renders again,
+    // so this render stops here and the nested one draws everything.
+    if (postOpenedWarnings()) return;
+    renderAdviser();
     const view = frameView(state, ui);
     const figures = region('key-figures');
     const steps = region('steps');
@@ -368,6 +385,49 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     markCards();
   }
 
+  /**
+   * Compares the open warnings with those of the last render. Returns true when it changed the UI state
+   * (and so rendered again): each newly opened warning gets one Varsel, worded from its warn() record.
+   */
+  function postOpenedWarnings(): boolean {
+    const ui = store.getUi();
+    const state = store.get();
+    const codes = derive(state).warnings;
+    if (codes.length === ui.openWarnings.length && codes.every((c, i) => c === ui.openWarnings[i])) return false;
+    const opened = codes.filter(c => !ui.openWarnings.includes(c));
+    const records = opened.length ? warn(state) : [];
+    const posts = opened.flatMap((code): AdviserMessage[] => {
+      const record = records.find(WARNING_RECORD[code]);
+      return record ? [{ kind: 'varsel', record }] : [];
+    });
+    store.setUi({ openWarnings: codes, messages: posts.length ? [...ui.messages, ...posts] : ui.messages });
+    return true;
+  }
+
+  /** Appends the messages not shown yet and scrolls the list to the newest; focus never moves. */
+  function renderAdviser(): void {
+    const list = region(ADVISER_MESSAGES);
+    const { messages } = store.getUi();
+    if (!list || shownMessages >= messages.length) return;
+    const html = messages.slice(shownMessages).map(adviserMessageHtml).join('');
+    shownMessages = messages.length;
+    if (html) list.insertAdjacentHTML('beforeend', html);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  /** The messages Rådgiver posts on entering a step: a Forslag, or the Vurdering at Legg frem. */
+  function entryMessages(step: Step): AdviserMessage[] {
+    const state = store.get();
+    // After approval the plan is locked: nothing to suggest or assess.
+    if (state.approved) return [];
+    if (step === 'leggFrem') {
+      const { bands, warnings } = derive(state);
+      return bands ? [{ kind: 'vurdering', cost: bands.cost, week: bands.week, openWarnings: warnings.length }] : [];
+    }
+    const records = suggest(state, step);
+    return records.length ? [{ kind: 'forslag', step, records }] : [];
+  }
+
   /** Marks the first occurrence of each term on every card (story 2.10, decision 2: a card is a surface). */
   function markCards(): void {
     for (const name of ['key-figures', 'form', 'consequence', 'gantt', 'dialog']) {
@@ -386,7 +446,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   /** Leaves the open step (logged) and opens `step`; a meeting always restarts at line 1. */
   function goTo(step: Step, ui: { meetingLine?: number; seenLines?: number } = {}): void {
     store.dispatch({ type: 'leaveStep', at: deps.now(), step: store.getUi().step });
-    store.setUi({ step, ...ui, ...(step === 'oppdrag' ? { meetingLine: 0 } : {}) });
+    const messages = [...store.getUi().messages, ...entryMessages(step)];
+    store.setUi({ step, ...ui, ...(step === 'oppdrag' ? { meetingLine: 0 } : {}), messages });
   }
 
   /** Skip or end: both targets are shown and Konsept opens. */
@@ -694,6 +755,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (el.dataset.input === 'reserveWeeks') commitReserveWeeks(el);
     if (el.dataset.input === 'reserveCost') commitReserveCost(el);
   });
+  // The greeting, once, when the site office opens.
+  store.setUi({ messages: [...store.getUi().messages, { kind: 'greeting' }] });
   store.subscribe(render);
   render();
   focus('.meeting-heading');

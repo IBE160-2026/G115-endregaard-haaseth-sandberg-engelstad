@@ -62,7 +62,7 @@ describe('createStore', () => {
 
   it('starts the UI state on the first meeting line of Oppdrag', () => {
     const store = createStore(start({ seed: 3, difficulty: 'hard' }));
-    expect(store.getUi()).toEqual({ step: 'oppdrag', meetingLine: 0, seenLines: 1 });
+    expect(store.getUi()).toEqual({ step: 'oppdrag', meetingLine: 0, seenLines: 1, messages: [], openWarnings: [] });
     expect(store.getUi()).toBe(INITIAL_UI);
   });
 
@@ -72,7 +72,7 @@ describe('createStore', () => {
     const listener = vi.fn();
     store.subscribe(listener);
     store.setUi({ meetingLine: 1, seenLines: 2 });
-    expect(store.getUi()).toEqual({ step: 'oppdrag', meetingLine: 1, seenLines: 2 });
+    expect(store.getUi()).toEqual({ step: 'oppdrag', meetingLine: 1, seenLines: 2, messages: [], openWarnings: [] });
     expect(listener).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledWith();
     expect(store.get()).toBe(initial);
