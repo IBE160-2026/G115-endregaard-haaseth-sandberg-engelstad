@@ -95,6 +95,24 @@ describe('createAdviser', () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 
+  it('status() asks the status route once, before any question, and questions reuse it', async () => {
+    const f = fakeFetch(true, () => json(goodReply));
+    const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p' });
+    expect(await adviser.status()).toBe(true);
+    expect(await adviser.status()).toBe(true);
+    expect(f.mock.calls.map(c => String(c[0]))).toEqual(['/api/adviser/status']);
+    await adviser.ask(q);
+    expect(f.mock.calls.map(c => String(c[0]))).toEqual(['/api/adviser/status', '/api/adviser']);
+  });
+
+  it('with live: false from status(), a question makes no further call', async () => {
+    const f = fakeFetch(false, () => json(goodReply));
+    const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p' });
+    expect(await adviser.status()).toBe(false);
+    expect(await adviser.ask(q)).toMatchObject({ source: 'prepared', reason: 'offline' });
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
   it("another step's answer that needs missing facts falls back to this step's nearest answer, never throws", async () => {
     const f = fakeFetch(false, () => json(goodReply));
     const state = start({ seed: 115, difficulty: 'medium' });
@@ -187,6 +205,14 @@ describe('createAdviser', () => {
     // One status call plus two adviser calls.
     expect(f).toHaveBeenCalledTimes(3);
     expect(adviser.stats().calls).toBe(2);
+  });
+
+  it('atLimit turns true once the calls are used, and stays false before', async () => {
+    const f = fakeFetch(true, () => json(goodReply));
+    const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p', maxCalls: 1 });
+    expect(adviser.atLimit()).toBe(false);
+    await adviser.ask(q);
+    expect(adviser.atLimit()).toBe(true);
   });
 
   it('sends at most 500 characters and 6 history items', async () => {

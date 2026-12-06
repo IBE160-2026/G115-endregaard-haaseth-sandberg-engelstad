@@ -2,8 +2,8 @@
 // tests pass fakes. The published site still shows the landing page; the start screen and everything
 // after it show only with `?ramme` in the URL. That switch is temporary: it stays until stage 2 exists
 // (decision in story 2.9), and Epic 4 removes it.
-import { preparedAnswer } from '../ai/ask';
-import { CLIENT_LIMITS } from '../ai/contract';
+import { type AdviserSession, preparedAnswer } from '../ai/ask';
+import { CLIENT_LIMITS, type Fact, type Turn } from '../ai/contract';
 import { factsFor } from '../ai/facts';
 import { isOffTopic } from '../ai/prepared';
 import { warningCount } from '../content/frame';
@@ -27,7 +27,16 @@ import {
   type Step,
 } from '../engine/playthrough';
 import { mountLanding } from '../landing';
-import { ADVISER_CHIPS, ADVISER_MESSAGES, ADVISER_QUESTION_ID, adviserMessageHtml, chipsHtml } from './adviserWindow';
+import {
+  ADVISER_CHIPS,
+  ADVISER_MESSAGES,
+  ADVISER_QUESTION_ID,
+  ADVISER_STATUS,
+  ADVISER_TYPING,
+  adviserMessageHtml,
+  chipsHtml,
+  messageText,
+} from './adviserWindow';
 import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } from './dom';
 import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
@@ -85,6 +94,12 @@ export interface AppDeps {
    * WebGL) the 3D card shows its static drawing and text instead.
    */
   view3d?: View3dFactory;
+  /**
+   * Story 3.9: makes the adviser session for a new playthrough. main.ts passes the real `createAdviser`;
+   * tests pass a fake. Without it (or while the status route has not said `live: true`) free text is answered
+   * from prepared answers at once, as in story 3.6.
+   */
+  adviser?: () => AdviserSession;
 }
 
 /** The largest seed mulberry32 takes, 2^32 − 1. */
@@ -183,6 +198,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   let shownScene = '';
   // How many of the adviser's messages are in the window; the list is only ever appended to.
   let shownMessages = 0;
+  // Story 3.9: this playthrough's adviser session, whether the model answers, the questions on their way to
+  // it, and the recent free-text turns sent as history. None of it feeds a calculation.
+  const session = deps.adviser?.() ?? null;
+  let live = false;
+  let pending = 0;
+  const history: Turn[] = [];
 
   /** The surface a step mounts into the form region. */
   function surface(step: Step, meetingLine: number): string {
@@ -613,19 +634,74 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const question = field.value.trim().slice(0, CLIENT_LIMITS.questionChars);
     if (!question) return;
     const { step, messages } = store.getUi();
-    let reply: AdviserMessage = { kind: 'steer', step };
-    if (!isOffTopic(question, PREPARED)) {
-      const facts = factsFor(store.get(), step);
-      const answer = preparedAnswer({ step, question, facts }, PREPARED, 'offline');
-      // The answer shown must share a word with the question; the step-only fallback may not (its first
-      // chip), and then the steer is the honest reply.
-      const chosen = preparedById(answer.preparedId ?? '');
-      if (chosen && !isOffTopic(question, [chosen]))
-        reply = { kind: 'svar', answerId: answer.preparedId, facts, prepared: true };
-    }
+    const facts = factsFor(store.get(), step);
     field.value = '';
     field.focus();
+    // Story 3.9: with the model live and calls left, the question goes to the server; otherwise (no key,
+    // status not yet answered, or the limit used) it is answered at once and nothing waits on the network.
+    if (session && live && !session.atLimit()) {
+      store.setUi({ messages: [...messages, { kind: 'question', text: question }] });
+      void askModel(session, question, step, facts);
+      return;
+    }
+    const reply = preparedReply(question, step, facts);
+    remember(question, reply);
     store.setUi({ messages: [...messages, { kind: 'question', text: question }, reply] });
+  }
+
+  /**
+   * The answer from prepared answers (story 3.6): the nearest prepared answer for the step, or a steer back
+   * to the step when no prepared answer shares a word with the question. Also every fallback in story 3.9.
+   */
+  function preparedReply(question: string, step: Step, facts: Fact[]): AdviserMessage {
+    if (isOffTopic(question, PREPARED)) return { kind: 'steer', step };
+    const answer = preparedAnswer({ step, question, facts }, PREPARED, 'offline');
+    // The answer shown must share a word with the question; the step-only fallback may not (its first
+    // chip), and then the steer is the honest reply.
+    const chosen = preparedById(answer.preparedId ?? '');
+    return chosen && !isOffTopic(question, [chosen])
+      ? { kind: 'svar', answerId: answer.preparedId, facts, prepared: true }
+      : { kind: 'steer', step };
+  }
+
+  /** Keeps the free-text exchange for the next question's history, at most the contract's six turns. */
+  function remember(question: string, reply: AdviserMessage): void {
+    const text = messageText(reply);
+    history.push({ role: 'user', text: question });
+    if (text) history.push({ role: 'adviser', text });
+    history.splice(0, Math.max(0, history.length - CLIENT_LIMITS.historyItems));
+  }
+
+  /**
+   * Story 3.9 (FR-17, AD-12): one question to the language model. "Rådgiver skriver …" shows until the answer
+   * comes; the input stays enabled. A reply that passed the figure check shows with its basis; anything else
+   * gets the prepared reply, with no error. The step and facts are those the question was asked with.
+   */
+  async function askModel(s: AdviserSession, question: string, step: Step, facts: Fact[]): Promise<void> {
+    pending += 1;
+    renderAdviserStatus();
+    let reply: AdviserMessage;
+    try {
+      const answer = await s.ask({ step, question, facts, history: [...history] });
+      reply =
+        answer.source === 'model'
+          ? { kind: 'modelSvar', text: answer.text, basis: answer.basis }
+          : preparedReply(question, step, facts);
+    } catch {
+      reply = preparedReply(question, step, facts);
+    }
+    pending -= 1;
+    remember(question, reply);
+    store.setUi({ messages: [...store.getUi().messages, reply] });
+    renderAdviserStatus();
+  }
+
+  /** The header caption ("Forberedte svar" unless the model answers) and the "Rådgiver skriver …" line. */
+  function renderAdviserStatus(): void {
+    const caption = region(ADVISER_STATUS);
+    if (caption) caption.hidden = Boolean(session && live && !session.atLimit());
+    const typing = region(ADVISER_TYPING);
+    if (typing) typing.hidden = pending === 0;
   }
 
   const handlers: ActionHandlers = {
@@ -844,4 +920,13 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   store.subscribe(render);
   render();
   focus('.meeting-heading');
+  // Story 3.9 (AD-14): the status route, once per playthrough, at Start. Until it says live, questions are
+  // answered from prepared answers; a failing status call counts as not live.
+  session
+    ?.status()
+    .then(isLive => {
+      live = isLive;
+      renderAdviserStatus();
+    })
+    .catch(() => undefined);
 }

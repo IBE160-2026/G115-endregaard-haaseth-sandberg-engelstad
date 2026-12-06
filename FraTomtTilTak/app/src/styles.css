@@ -511,6 +511,15 @@ body:has(.app-frame) {
   color: var(--ink-secondary);
 }
 
+/* Story 3.9: "Rådgiver skriver …" under the log while the language model answers. */
+.app-frame .adviser-typing {
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  font: var(--type-caption);
+  font-style: italic;
+  color: var(--ink-secondary);
+}
+
 .app-frame .adviser-ask {
   display: flex;
   gap: var(--space-2);
