@@ -1,4 +1,16 @@
-// Student-facing text for the adviser's free-text answers (AD-16). Norwegian.
+// Student-facing text for the adviser (AD-16): the window's messages (story 3.3) and the free-text
+// answers' fallback lines. Norwegian.
+
+import type { Suggestion } from '../engine/adviser/suggest';
+import type { Warning } from '../engine/adviser/warn';
+import type { Part, Response, Risk, System } from '../engine/data/params';
+import type { Step } from '../engine/playthrough';
+import type { Band } from '../engine/targets';
+import { SYSTEM_LABEL } from './concept';
+import { formatInt, formatNokAsMnok, formatNokAsMnokFine, formatWeek, formatWeeks } from './format';
+import { BAND_NAME } from './frame';
+import { RESPONSE_NAME, RISK_NAME } from './risk';
+import { PART_NAME } from './schedule';
 
 /** Why a prepared answer was shown. Lives here, not in ai/, because content may not import ai (spine arrows). */
 export type FallbackReason = 'offline' | 'unavailable' | 'timeout' | 'limit' | 'guard';
@@ -17,3 +29,142 @@ export const fallbackLine: Record<FallbackReason, string> = {
 /** Shown when no prepared answer exists for the step at all. */
 export const NO_PREPARED_ANSWER =
   'Det har jeg ikke et forberedt svar på. Se på tallene for dette steget, og prøv et av forslagene til spørsmål.';
+
+// Story 3.3: the adviser window. Rådgiver speaks in the first person, calm, with no exclamation marks
+// and no rule ids; results only as the R29 bands. Every message ends with a "Grunnlag: …" line that
+// names its source in words. The texts are built from the engine's records (AD-10), never typed numbers.
+
+/** The window's fixed texts. */
+export const ADVISER = {
+  header: 'Rådgiver',
+  /** The face's fallback: an "R" on accent (DESIGN.md adviser-avatar). */
+  avatar: 'R',
+  greeting: 'Hei, jeg er Rådgiver. Jeg foreslår, advarer og svarer – men du bestemmer.',
+  /** The list's accessible name. */
+  messages: 'Meldinger fra Rådgiver',
+} as const;
+
+/** The caption above each kind of message; the greeting has none. */
+export const MESSAGE_LABEL = {
+  forslag: 'Forslag',
+  varsel: 'Varsel',
+  vurdering: 'Vurdering',
+} as const;
+
+/** One message as the window shows it: the text and its "Grunnlag: …" line. */
+export interface AdviserText {
+  readonly text: string;
+  readonly basis: string;
+}
+
+const basis = (source: string) => `Grunnlag: ${source}.`;
+
+const BASIS = {
+  greeting: basis('slik Rådgiver arbeider i denne simuleringen'),
+  concept: basis('kostnad og ferdig uke for de fire bæresystemene, regnet etter simuleringsreglene'),
+  schedule: basis('referansevarighetene for kontorbygg i simuleringsreglene'),
+  risk: basis('tiltaket med lavest forventet kostnad for hver risiko, og reserveregelen i simuleringsreglene'),
+  zoning: basis('reguleringen av tomta'),
+  targets: basis('målene og båndene i simuleringsreglene'),
+} as const;
+
+/** The greeting at the site office. */
+export const greetingText = (): AdviserText => ({ text: ADVISER.greeting, basis: BASIS.greeting });
+
+const num = (v: unknown) => Number(v);
+
+/** Konsept: the R30 record. Close options are both fine; otherwise one is suggested. */
+function conceptText(r: Suggestion): AdviserText {
+  const v = r.values;
+  const floors = num(v.floors);
+  const system = SYSTEM_LABEL[v.system as System];
+  const runnerUp = SYSTEM_LABEL[v.runnerUp as System];
+  const difference = formatNokAsMnok(num(v.difference));
+  const capped =
+    num(v.requestedFloors) > floors
+      ? `Du har valgt ${v.requestedFloors} etasjer, som tomta ikke tillater, så jeg regner med ${floors}. `
+      : '';
+  const advice = v.close
+    ? `Ved ${floors} etasjer er to bæresystemer nesten like: ${system} og ${runnerUp}. Forskjellen er rundt ${difference}, så begge fungerer.`
+    : `Ved ${floors} etasjer foreslår jeg ${system}. Det nest beste er ${runnerUp}, med rundt ${difference} i forskjell.`;
+  return { text: capped + advice, basis: BASIS.concept };
+}
+
+/** Joins items as Norwegian prose: "a, b og c". */
+function list(items: readonly string[]): string {
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} og ${items.at(-1)}`;
+}
+
+/** Tidsplan: the six reference durations. */
+function scheduleText(records: readonly Suggestion[]): AdviserText {
+  const parts = records.map(r => `${PART_NAME[r.subject as Part]} ${formatWeeks(num(r.values.weeks))}`);
+  return { text: `Jeg foreslår disse varighetene: ${list(parts)}.`, basis: BASIS.schedule };
+}
+
+/** Risiko og reserve: one response per known risk, then the reserve. */
+function riskText(records: readonly Suggestion[]): AdviserText {
+  const responses = records
+    .filter(r => r.subject !== 'reserve')
+    .map(r => `${RISK_NAME[r.subject as Risk['id']]}: ${RESPONSE_NAME[r.values.response as Response].toLowerCase()}`);
+  const reserve = records.find(r => r.subject === 'reserve');
+  const reserveLine = reserve
+    ? ` Sett av en reserve på ${formatWeeks(num(reserve.values.weeks))} og ${formatNokAsMnokFine(num(reserve.values.cost))}.`
+    : '';
+  return { text: `Jeg foreslår disse tiltakene: ${responses.join('; ')}.${reserveLine}`, basis: BASIS.risk };
+}
+
+/** A Forslag on entering a step, from `suggest(state, step)`; null for a step without one. */
+export function forslagText(step: Step, records: readonly Suggestion[]): AdviserText | null {
+  if (records.length === 0) return null;
+  if (step === 'konsept') return conceptText(records[0]);
+  if (step === 'tidsplan') return scheduleText(records);
+  if (step === 'risiko') return riskText(records);
+  return null;
+}
+
+/**
+ * A Varsel for a zoning breach (R4) or a missed target (FR-13). Schedule and reserve warnings are worded
+ * in story 3.3 part 2; until then they give null.
+ */
+export function varselText(r: Warning): AdviserText | null {
+  const v = r.values;
+  if (r.ruleId === 'R4' && r.subject === 'height') {
+    return {
+      text: `Over høydegrensen. Bygget blir ${formatInt(num(v.value))} m høyt; tomta tillater maks ${formatInt(num(v.max))} m. Velg færre etasjer for å gå videre.`,
+      basis: BASIS.zoning,
+    };
+  }
+  if (r.ruleId === 'R4' && r.subject === 'footprint') {
+    return {
+      text: `For stort tomteareal. Konseptet trenger ${formatInt(num(v.value))} m² tomt; tomta har maks ${formatInt(num(v.max))} m². Velg flere etasjer for å gå videre.`,
+      basis: BASIS.zoning,
+    };
+  }
+  if (r.ruleId === 'FR-13' && r.subject === 'cost') {
+    return {
+      text: `Budsjettet er over målet: ${formatNokAsMnokFine(num(v.plan))} mot ${formatNokAsMnokFine(num(v.target))}, ${BAND_NAME[v.band as Band]}. Du kan likevel legge frem planen.`,
+      basis: BASIS.targets,
+    };
+  }
+  if (r.ruleId === 'FR-13' && r.subject === 'week') {
+    return {
+      text: `Ferdigstillelsen er etter målet: ${formatWeek(num(v.plan))} mot ${formatWeek(num(v.target))}, ${BAND_NAME[v.band as Band]}. Du kan likevel legge frem planen.`,
+      basis: BASIS.targets,
+    };
+  }
+  return null;
+}
+
+/** The Vurdering at Legg frem: both bands and the open warnings, which the approval dialog lists. */
+export function vurderingText(cost: Band, week: Band, openWarnings: number): AdviserText {
+  const warnings =
+    openWarnings === 0
+      ? 'Du har ingen åpne varsler.'
+      : openWarnings === 1
+        ? 'Du har 1 åpent varsel; det står i godkjenningen.'
+        : `Du har ${openWarnings} åpne varsler; de står i godkjenningen.`;
+  return {
+    text: `Planen er ${BAND_NAME[cost]} på budsjett og ${BAND_NAME[week]} på ferdigstillelse. ${warnings}`,
+    basis: BASIS.targets,
+  };
+}

@@ -69,3 +69,6 @@
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: Add `src/ui/scene/building.test.ts` for the 3D rules once story 2.5 feeds a concept: the red tint of height floorsOverLimit × floor height, the limit line's colour (bad vs warning), and the window counts.
   evidence: Review of story 2.4; today they are checked only by the manual test plan, because `buildScene` needs the texture loader (a DOM) for its materials.
+- source_spec: `FraTomtTilTak/implementering/spec-3-3-adviser-window.md`
+  summary: Story 3.3 part 2: make `warn()` the one source for the top-bar warning count, yellow InfoBars (R9 in Tidsplan, FR-36 in Risiko og reserve), the approval dialog and the decision log (`warnings`/`openWarnings` as `warn()` keys, logged once), and post a *Varsel* for R9 and FR-36.
+  evidence: Split from story 3.3 by Hedda (2026-12-06) because the full spec was about 2,400 tokens. Today the count, dialog and log use `derive().warnings` (four codes), so R9 and FR-36 warnings from story 3.2 are neither shown, counted nor logged; `app.test.ts:1623` and `:1683` and the playthrough log tests change with it. Epic AC left for this part: "non-blocking warning: yellow InfoBar, count rises, Neste enabled, logged once" and "the dialog lists every open warning".
