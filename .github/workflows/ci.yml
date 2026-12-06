@@ -1,5 +1,6 @@
 # Runs lint, tests and build for the app on every pull request and on pushes to main.
 # Vercel deploys main but runs no tests, so this check is where a red branch shows up (story 1.8).
+# check:bundle scans the built dist/ for the key, its name and the SDK (story 3.8, NFR-2).
 # GitHub reads workflows only from the root .github/, so the app's commands run in FraTomtTilTak/app.
 # The server function in FraTomtTilTak/app/api is in the same package: npm test covers it.
 name: CI
@@ -37,3 +38,4 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run check:bundle
