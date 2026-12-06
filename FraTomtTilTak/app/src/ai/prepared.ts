@@ -1,18 +1,10 @@
 // Picks the nearest prepared answer for a free-text question (FR-16, FR-17, AD-12).
-// The answers themselves come from src/content (story 3.5); this file only chooses.
-import type { Fact } from './contract';
+// The answers themselves and their shape come from src/content/prepared.ts (story 3.5); this file
+// only chooses.
+import type { PreparedAnswer } from '../content/prepared';
 
-export interface PreparedAnswer {
-  id: string;
-  /** The step this answer belongs to. */
-  step: string;
-  /** The suggested question, also used for matching. */
-  question: string;
-  /** Extra words that should match this answer. */
-  keywords?: string[];
-  /** A template filled from the approved facts, never a literal figure. */
-  render(facts: Fact[]): string;
-}
+export type { PreparedAnswer };
+export { PREPARED } from '../content/prepared';
 
 const words = (s: string) =>
   new Set(
@@ -28,7 +20,11 @@ const words = (s: string) =>
  * current step win ties and come first; with no overlap, the step's first answer.
  * Returns null only when there are no prepared answers at all.
  */
-export function nearestPrepared(question: string, step: string, answers: PreparedAnswer[]): PreparedAnswer | null {
+export function nearestPrepared(
+  question: string,
+  step: string,
+  answers: readonly PreparedAnswer[],
+): PreparedAnswer | null {
   if (answers.length === 0) return null;
   const q = words(question);
   const ordered = [...answers.filter(a => a.step === step), ...answers.filter(a => a.step !== step)];

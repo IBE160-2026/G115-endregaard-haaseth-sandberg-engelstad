@@ -49,7 +49,14 @@ export const MESSAGE_LABEL = {
   forslag: 'Forslag',
   varsel: 'Varsel',
   vurdering: 'Vurdering',
+  svar: 'Svar',
 } as const;
+
+/** The chips region's accessible name (story 3.5). */
+export const CHIPS_LABEL = 'Forslag til spørsmål';
+
+/** Read before the student's own question in the log, hidden on screen, so it is not heard as Rådgiver's. */
+export const QUESTION_PREFIX = 'Du spurte:';
 
 /** One message as the window shows it: the text and its "Grunnlag: …" line. */
 export interface AdviserText {
@@ -57,9 +64,10 @@ export interface AdviserText {
   readonly basis: string;
 }
 
+/** A "Grunnlag: …" line: the source in plain words, never a rule id. */
 const basis = (source: string) => `Grunnlag: ${source}.`;
 
-const BASIS = {
+export const BASIS = {
   greeting: basis('slik Rådgiver arbeider i denne simuleringen'),
   concept: basis('kostnad og ferdig uke for de fire bæresystemene, regnet etter simuleringsreglene'),
   schedule: basis('referansevarighetene for kontorbygg i simuleringsreglene'),
@@ -68,7 +76,24 @@ const BASIS = {
   reserve: basis('reserveregelen i simuleringsreglene'),
   response: basis('sannsynligheten og konsekvensen for risikoen i simuleringsreglene'),
   targets: basis('målene og båndene i simuleringsreglene'),
+  // Story 3.5: the sources of the prepared answers.
+  order: basis('byggherrens bestilling og båndene i simuleringsreglene'),
+  steps: basis('stegene i planleggingen'),
+  terms: basis('ordforklaringene i spillet'),
+  systems: basis('byggekostnaden og tiden for råbygget for hvert bæresystem i simuleringsreglene'),
+  deviation: basis('regelen for avvik fra referansen i simuleringsreglene'),
+  overhead: basis('rigg og drift per byggeuke i simuleringsreglene'),
+  exposure: basis('sannsynligheten og konsekvensen for hver risiko i simuleringsreglene'),
+  warnings: basis('varslene for planen, regnet etter simuleringsreglene'),
+  approval: basis('slik godkjenningen virker i spillet'),
 } as const;
+
+/** Whether the plan is approved, as a prepared answer says it. */
+export const PLAN_STATUS = { approved: 'Planen er godkjent', open: 'Planen er ikke godkjent ennå' } as const;
+
+/** The open warnings as a phrase for a prepared answer: "ingen åpne varsler", "1 åpent varsel", "3 åpne varsler". */
+export const openWarningsPhrase = (n: number) =>
+  n === 0 ? 'ingen åpne varsler' : n === 1 ? `${formatInt(n)} åpent varsel` : `${formatInt(n)} åpne varsler`;
 
 /** The greeting at the site office. */
 export const greetingText = (): AdviserText => ({ text: ADVISER.greeting, basis: BASIS.greeting });

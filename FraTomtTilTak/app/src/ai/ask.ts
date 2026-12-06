@@ -37,7 +37,7 @@ export interface Question {
 
 export interface AdviserDeps {
   fetch: typeof fetch;
-  prepared: PreparedAnswer[];
+  prepared: readonly PreparedAnswer[];
   playthroughId: string;
   timeoutMs?: number;
   maxCalls?: number;
@@ -88,11 +88,33 @@ export function createAdviser(deps: AdviserDeps): AdviserSession {
   let calls = 0;
   let discards = 0;
 
+  /** Renders `p` with the facts, or null when it needs a fact this step does not have. */
+  const tryRender = (p: PreparedAnswer | null, facts: Fact[]): string | null => {
+    if (!p) return null;
+    try {
+      return p.render(facts);
+    } catch {
+      return null;
+    }
+  };
+
   const prepared = (q: Question, reason: FallbackReason): Answer => {
-    const p = nearestPrepared(q.question, q.step, deps.prepared);
+    // The nearest answer may belong to another step and need facts this step lacks; then the nearest
+    // among this step's own answers, and failing that the fixed line. Never throws.
+    let p = nearestPrepared(q.question, q.step, deps.prepared);
+    let text = tryRender(p, q.facts);
+    if (text === null) {
+      p = nearestPrepared(
+        q.question,
+        q.step,
+        deps.prepared.filter(a => a.step === q.step),
+      );
+      text = tryRender(p, q.facts);
+    }
+    if (text === null) p = null;
     return {
       source: 'prepared',
-      text: p ? p.render(q.facts) : NO_PREPARED_ANSWER,
+      text: text ?? NO_PREPARED_ANSWER,
       caption: PREPARED_CAPTION,
       reason,
       why: fallbackLine[reason],

@@ -59,7 +59,11 @@
 - [ ] 2026-12-06 [story-2-9-legg-frem](979-2026-12-06-01-10-56-story-2-9-legg-frem.md) — finne ut hvorfor Windows blokkerer `biome.exe` lokalt
 - [ ] 2026-12-06 [story-2-10-begrepsforklaringer](978-2026-12-06-01-59-07-story-2-10-begrepsforklaringer.md) — pushe `feat/2-10-term-explanations` og lage PR; CI bekrefter lint
 - [ ] 2026-12-06 [story-2-10-begrepsforklaringer](978-2026-12-06-01-59-07-story-2-10-begrepsforklaringer.md) — sjekke begrepsforklaringene i nettleseren etter radene 1–11 i `app/docs/manual-test-plan.md`, også med skjermleser
-- [ ] 2026-12-06 [story-3-3-forkastet](977-2026-12-06-13-58-00-story-3-3-forkastet.md) — si fra til Hedda om `backup/3-3-elisabeth-ikke-brukt` (del 2-løsning), og slett branchen når 3.3 er ferdig
+- [x] 2026-12-06 [story-3-3-forkastet](977-2026-12-06-13-58-00-story-3-3-forkastet.md) — si fra til Hedda om `backup/3-3-elisabeth-ikke-brukt` (del 2-løsning), og slett branchen når 3.3 er ferdig (løst 2026-12-06: Hedda fullførte 3.3 i PR #53 og #54, backup-branchen er slettet)
 - [x] 2026-12-06 [story-3-8-vercel](976-2026-12-06-14-14-54-story-3-8-vercel.md) — sette `FTTT_API_KEY` i Vercel bare for Preview (løst: nøkkelen ble lagt inn i Preview 2026-11-25, se ki-radgiver-claude)
 - [ ] 2026-12-06 [story-3-8-vercel](976-2026-12-06-14-14-54-story-3-8-vercel.md) — kjøre 3.8-radene i `app/docs/manual-test-plan.md` (preview og `vercel dev` nå, rad 1–3 på Production etter merge), og sjekke at `vercel dev` virker fra `FraTomtTilTak/app`
 - [x] 2026-12-06 [story-3-8-vercel](976-2026-12-06-14-14-54-story-3-8-vercel.md) — sette 3-8 til `done` i sprintstatus når PR-en er flettet (løst 2026-12-06: PR #56 flettet, 3-8 `done` i egen chore-PR)
+- [ ] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — manuell sjekk av 3.5 med `npm run dev`: alle chips på alle steg, tall mot skjermen, og skjermleser uten fokusflytt
+- [ ] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — utsatt fra review: `reserveShare` i `ai/facts.ts` skal leses fra motoren (står i `deferred-work.md`)
+- [ ] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — få PR #58 (story 3.5) gjennomgått og flettet, og sette 3.5 til `done` i sprintstatus
+- [ ] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — si fra til gruppa at 3.4 bør startes fra `main` etter at #58 er flettet (begge endrer `ui/app.ts` og `styles.css`)

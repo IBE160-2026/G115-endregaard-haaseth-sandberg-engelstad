@@ -1,31 +1,52 @@
 // The adviser window (story 3.3): the shell in the frame's adviser zone and one message at a time.
 // Pure HTML; all text comes from content. The shell is written once with the frame; after that the app
 // only appends messages to the list, so the polite log announces just the new one and focus stays put.
+// Story 3.5: the chips region after the log, written only when a step opens.
 import {
   ADVISER,
   type AdviserText,
+  CHIPS_LABEL,
+  QUESTION_PREFIX,
   forslagText,
   greetingText,
   MESSAGE_LABEL,
   varselText,
   vurderingText,
 } from '../content/adviser';
+import { chipsFor, preparedById } from '../content/prepared';
+import type { Step } from '../engine/playthrough';
 import type { AdviserMessage } from './store';
 
 /** The `data-region` of the message list. */
 export const ADVISER_MESSAGES = 'adviser-messages';
+/** The `data-region` of the chips. */
+export const ADVISER_CHIPS = 'adviser-chips';
 
-/** The inside of the adviser zone: the header with the face, and an empty message log. */
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** The inside of the adviser zone: the header with the face, an empty message log and an empty chips region. */
 export function adviserWindowHtml(): string {
   return `
       <div class="adviser-header">
         <span class="adviser-avatar" aria-hidden="true">${ADVISER.avatar}</span>
         <h2 class="adviser-title">${ADVISER.header}</h2>
       </div>
-      <ol class="adviser-messages" data-region="${ADVISER_MESSAGES}" role="log" aria-live="polite" aria-label="${ADVISER.messages}"></ol>`;
+      <ol class="adviser-messages" data-region="${ADVISER_MESSAGES}" role="log" aria-live="polite" aria-label="${ADVISER.messages}"></ol>
+      <div class="adviser-chips" data-region="${ADVISER_CHIPS}" role="group" aria-label="${CHIPS_LABEL}"></div>`;
 }
 
-/** The message's text and basis, or null when it has none (a step without a Forslag). */
+/** The chips of a step: one button per prepared answer, its question as the label. */
+export function chipsHtml(step: Step): string {
+  return chipsFor(step)
+    .map(
+      a =>
+        `<button type="button" class="adviser-chip" data-action="chip" data-answer="${a.id}">${escapeHtml(a.question)}</button>`,
+    )
+    .join('');
+}
+
+/** The message's text and basis, or null when it has none (a step without a Forslag, or a question). */
 function textOf(m: AdviserMessage): AdviserText | null {
   switch (m.kind) {
     case 'greeting':
@@ -36,16 +57,27 @@ function textOf(m: AdviserMessage): AdviserText | null {
       return varselText(m.record);
     case 'vurdering':
       return vurderingText(m.cost, m.week, m.openWarnings);
+    case 'svar': {
+      const answer = preparedById(m.answerId);
+      return answer ? { text: answer.render(m.facts), basis: answer.basis } : null;
+    }
+    case 'question':
+      return null;
   }
 }
 
 /** One message as a list item: its caption (none for the greeting), its text, and the basis line last. */
 export function adviserMessageHtml(m: AdviserMessage): string {
+  // The student's own line: just the question, no caption and no basis.
+  if (m.kind === 'question') {
+    return `<li class="adviser-message" data-kind="question"><p class="adviser-message-text"><span class="visually-hidden">${QUESTION_PREFIX} </span>${escapeHtml(m.text)}</p></li>`;
+  }
   const said = textOf(m);
   if (!said) return '';
   // A zoning breach blocks Neste; a missed target does not (EXPERIENCE.md State Patterns).
   const severity =
     m.kind === 'varsel' ? ` data-severity="${m.record.ruleId === 'R4' ? 'blocking' : 'non-blocking'}"` : '';
   const label = m.kind === 'greeting' ? '' : `<p class="adviser-message-label">${MESSAGE_LABEL[m.kind]}</p>`;
-  return `<li class="adviser-message" data-kind="${m.kind}"${severity}>${label}<p class="adviser-message-text">${said.text}</p><p class="adviser-message-basis">${said.basis}</p></li>`;
+  const text = m.kind === 'svar' ? escapeHtml(said.text) : said.text;
+  return `<li class="adviser-message" data-kind="${m.kind}"${severity}>${label}<p class="adviser-message-text">${text}</p><p class="adviser-message-basis">${said.basis}</p></li>`;
 }
