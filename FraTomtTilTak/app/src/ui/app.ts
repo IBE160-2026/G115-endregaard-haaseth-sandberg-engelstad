@@ -2,10 +2,13 @@
 // tests pass fakes. The published site still shows the landing page; the start screen and everything
 // after it show only with `?ramme` in the URL. That switch is temporary: it stays until stage 2 exists
 // (decision in story 2.9), and Epic 4 removes it.
+import { preparedAnswer } from '../ai/ask';
+import { CLIENT_LIMITS } from '../ai/contract';
 import { factsFor } from '../ai/facts';
+import { isOffTopic } from '../ai/prepared';
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
-import { preparedById } from '../content/prepared';
+import { PREPARED, preparedById } from '../content/prepared';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
 import { fixed, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
@@ -24,7 +27,7 @@ import {
   type Step,
 } from '../engine/playthrough';
 import { mountLanding } from '../landing';
-import { ADVISER_CHIPS, ADVISER_MESSAGES, adviserMessageHtml, chipsHtml } from './adviserWindow';
+import { ADVISER_CHIPS, ADVISER_MESSAGES, ADVISER_QUESTION_ID, adviserMessageHtml, chipsHtml } from './adviserWindow';
 import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } from './dom';
 import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
@@ -598,6 +601,33 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (returnFocus) region('form')?.querySelector<HTMLElement>('[data-action="approve"]')?.focus();
   }
 
+  /**
+   * Free text without a server (story 3.6, FR-17): the question and, in the same update, the nearest
+   * prepared answer for the open step, or a steer back to the step when no prepared answer shares a word
+   * with it. Like a chip: no network and no command, and it works after approval too. The field is
+   * cleared and keeps focus.
+   */
+  function askFreeText(): void {
+    const field = root.querySelector<HTMLInputElement>(`#${ADVISER_QUESTION_ID}`);
+    if (!field) return;
+    const question = field.value.trim().slice(0, CLIENT_LIMITS.questionChars);
+    if (!question) return;
+    const { step, messages } = store.getUi();
+    let reply: AdviserMessage = { kind: 'steer', step };
+    if (!isOffTopic(question, PREPARED)) {
+      const facts = factsFor(store.get(), step);
+      const answer = preparedAnswer({ step, question, facts }, PREPARED, 'offline');
+      // The answer shown must share a word with the question; the step-only fallback may not (its first
+      // chip), and then the steer is the honest reply.
+      const chosen = preparedById(answer.preparedId ?? '');
+      if (chosen && !isOffTopic(question, [chosen]))
+        reply = { kind: 'svar', answerId: answer.preparedId, facts, prepared: true };
+    }
+    field.value = '';
+    field.focus();
+    store.setUi({ messages: [...messages, { kind: 'question', text: question }, reply] });
+  }
+
   const handlers: ActionHandlers = {
     approve: () => {
       if (store.getUi().step !== 'leggFrem' || store.get().approved || approvalBlockedReason(store.get())) return;
@@ -632,6 +662,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         ],
       });
     },
+    // Free text (story 3.6): Send, or Enter in the field.
+    ask: () => askFreeText(),
     conceptNext: () => {
       if (store.getUi().step !== 'konsept' || blocked(store.get())) return;
       goTo('tidsplan');
@@ -792,7 +824,16 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   );
   root.addEventListener('keydown', e => {
     const el = e.target as HTMLInputElement | null;
-    if ((e as KeyboardEvent).key !== 'Enter' || !el?.dataset || store.get().approved) return;
+    if ((e as KeyboardEvent).key !== 'Enter' || !el?.dataset) return;
+    // The adviser's field sends, also after approval (story 3.6).
+    if (el.id === ADVISER_QUESTION_ID) {
+      // Enter that ends an IME composition is not a send.
+      if ((e as KeyboardEvent).isComposing) return;
+      e.preventDefault();
+      askFreeText();
+      return;
+    }
+    if (store.get().approved) return;
     if (el.dataset.input === 'duration') commitDuration(el);
     if (el.dataset.input === 'milestoneWeek') commitMilestoneWeek(el);
     if (el.dataset.input === 'reserveWeeks') commitReserveWeeks(el);

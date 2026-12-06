@@ -80,6 +80,54 @@ function isReply(x: unknown): x is AdviserReply {
   );
 }
 
+/** A prepared answer, as `createAdviser` and the window's free text (story 3.6) show it. */
+export type PreparedReply = Extract<Answer, { source: 'prepared' }>;
+
+/**
+ * `p` rendered with the facts, or null when it needs a fact this step does not have or its text or basis
+ * holds a figure outside the facts (AD-12).
+ */
+function tryRender(p: PreparedAnswer | null, facts: Fact[]): string | null {
+  if (!p) return null;
+  let text: string;
+  try {
+    text = p.render(facts);
+  } catch {
+    return null;
+  }
+  // The basis is checked too; a hand-built answer without one (api/_lib/endToEnd.test.js) is checked on its text.
+  return guard(p.basis ? [text, p.basis] : [text], facts) ? text : null;
+}
+
+/**
+ * The prepared answer to a question, with no network (FR-17, AD-12): the nearest answer rendered with the
+ * step's facts; if it cannot be rendered or fails the figure check, the nearest among the step's own
+ * answers; failing that, the fixed line. Pure, and never throws. `createAdviser` falls back to it, and the
+ * window answers free text with it while there is no server.
+ */
+export function preparedAnswer(q: Question, answers: readonly PreparedAnswer[], reason: FallbackReason): PreparedReply {
+  // The nearest answer may belong to another step and need facts this step lacks.
+  let p = nearestPrepared(q.question, q.step, answers);
+  let text = tryRender(p, q.facts);
+  if (text === null) {
+    p = nearestPrepared(
+      q.question,
+      q.step,
+      answers.filter(a => a.step === q.step),
+    );
+    text = tryRender(p, q.facts);
+  }
+  if (text === null) p = null;
+  return {
+    source: 'prepared',
+    text: text ?? NO_PREPARED_ANSWER,
+    caption: PREPARED_CAPTION,
+    reason,
+    why: fallbackLine[reason],
+    preparedId: p?.id ?? null,
+  };
+}
+
 /** One adviser per playthrough. It asks the status route once, on the first question. */
 export function createAdviser(deps: AdviserDeps): AdviserSession {
   const timeoutMs = deps.timeoutMs ?? CLIENT_LIMITS.timeoutMs;
@@ -88,39 +136,7 @@ export function createAdviser(deps: AdviserDeps): AdviserSession {
   let calls = 0;
   let discards = 0;
 
-  /** Renders `p` with the facts, or null when it needs a fact this step does not have. */
-  const tryRender = (p: PreparedAnswer | null, facts: Fact[]): string | null => {
-    if (!p) return null;
-    try {
-      return p.render(facts);
-    } catch {
-      return null;
-    }
-  };
-
-  const prepared = (q: Question, reason: FallbackReason): Answer => {
-    // The nearest answer may belong to another step and need facts this step lacks; then the nearest
-    // among this step's own answers, and failing that the fixed line. Never throws.
-    let p = nearestPrepared(q.question, q.step, deps.prepared);
-    let text = tryRender(p, q.facts);
-    if (text === null) {
-      p = nearestPrepared(
-        q.question,
-        q.step,
-        deps.prepared.filter(a => a.step === q.step),
-      );
-      text = tryRender(p, q.facts);
-    }
-    if (text === null) p = null;
-    return {
-      source: 'prepared',
-      text: text ?? NO_PREPARED_ANSWER,
-      caption: PREPARED_CAPTION,
-      reason,
-      why: fallbackLine[reason],
-      preparedId: p?.id ?? null,
-    };
-  };
+  const prepared = (q: Question, reason: FallbackReason): Answer => preparedAnswer(q, deps.prepared, reason);
 
   async function ask(q: Question): Promise<Answer> {
     live ??= readLive(deps.fetch, timeoutMs);
