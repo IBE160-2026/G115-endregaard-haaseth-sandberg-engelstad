@@ -51,5 +51,9 @@
 - [ ] 2026-12-05 [story-2-6-tidsplan](982-2026-12-05-22-27-20-story-2-6-tidsplan.md) — utsatt fra review: felles kilde for delnavn (landingssiden og `content/schedule.ts`) og ett `derive`-kall per render
 - [x] 2026-12-05 [story-2-7-milepaeler](981-2026-12-05-23-36-55-story-2-7-milepaeler.md) — pushe `feat/2-7-milestones` og lage PR; CI bekrefter lint (løst 2026-12-05: PR #45 flettet, 2-7 `done` i PR #46)
 - [ ] 2026-12-05 [story-2-7-milepaeler](981-2026-12-05-23-36-55-story-2-7-milepaeler.md) — sjekke milepælene i nettleseren etter radene 1–9 i «Tidsplan milestones» i `app/docs/manual-test-plan.md`
-- [ ] 2026-12-06 [story-2-8-risiko-og-reserve](980-2026-12-06-00-03-52-story-2-8-risiko-og-reserve.md) — pushe `feat/2-8-risiko-og-reserve` og lage PR; CI bekrefter lint
+- [x] 2026-12-06 [story-2-8-risiko-og-reserve](980-2026-12-06-00-03-52-story-2-8-risiko-og-reserve.md) — pushe `feat/2-8-risiko-og-reserve` og lage PR; CI bekrefter lint (løst 2026-12-06: PR #47 flettet, 2-8 `done` i PR #48)
 - [ ] 2026-12-06 [story-2-8-risiko-og-reserve](980-2026-12-06-00-03-52-story-2-8-risiko-og-reserve.md) — sjekke Risiko og reserve i nettleseren etter radene 1–11 i `app/docs/manual-test-plan.md`
+- [ ] 2026-12-06 [story-2-9-legg-frem](979-2026-12-06-01-10-56-story-2-9-legg-frem.md) — pushe `feat/2-9-legg-frem` og lage PR; CI bekrefter lint (Biome blokkert lokalt)
+- [ ] 2026-12-06 [story-2-9-legg-frem](979-2026-12-06-01-10-56-story-2-9-legg-frem.md) — sjekke Legg frem og godkjenning i nettleseren etter radene 1–12 i `app/docs/manual-test-plan.md`
+- [ ] 2026-12-06 [story-2-9-legg-frem](979-2026-12-06-01-10-56-story-2-9-legg-frem.md) — Epic 3: ikke-blokkerende varsler fra Tidsplan og Risiko skal komme opp igjen i godkjenningsdialogen
+- [ ] 2026-12-06 [story-2-9-legg-frem](979-2026-12-06-01-10-56-story-2-9-legg-frem.md) — finne ut hvorfor Windows blokkerer `biome.exe` lokalt

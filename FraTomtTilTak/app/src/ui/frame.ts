@@ -51,6 +51,8 @@ export const EMPTY_VIEW: FrameView = {
  * The frame's figures and steps for a playthrough. A target shows from the meeting line that names it
  * on, and stays. A step is done when it has been left (a `stepLeft` in the log) and is not the open one.
  * Risk exposure shows from when Risiko og reserve first opens (story 2.8): open now or left before.
+ * After approval every step but the open one is done: `reduce` logs nothing more, and the rail opens
+ * any stage 1 step to look at (story 2.9).
  */
 export function frameView(state: Playthrough, ui: UiState): FrameView {
   const { targets, plan, exposure } = derive(state);
@@ -58,7 +60,8 @@ export function frameView(state: Playthrough, ui: UiState): FrameView {
     ui.seenLines > line ? withTarget(value, target) : EMPTY_VALUE;
   const left = new Set(state.log.flatMap(entry => (entry.kind === 'stepLeft' ? [entry.step] : [])));
   const riskShown = ui.step === 'risiko' || ui.step === 'leggFrem' || left.has('risiko');
-  const status = (id: StepId): StepStatus => (id === ui.step ? 'current' : left.has(id) ? 'done' : 'upcoming');
+  const status = (id: StepId): StepStatus =>
+    id === ui.step ? 'current' : left.has(id) || state.approved ? 'done' : 'upcoming';
   return {
     figures: {
       budget: figure(plan ? formatNokAsMnok(plan.cost) : EMPTY_VALUE, formatNokAsMnok(targets.cost), TARGET_LINE.cost),
@@ -137,5 +140,6 @@ export function frameHtml(view: FrameView = EMPTY_VIEW): string {
     <section class="card gantt-card" data-region="gantt" aria-label="${ZONES.gantt}" hidden></section>
     <aside class="adviser-zone" id="${ADVISER_ID}" data-region="adviser" aria-label="${ZONES.adviser}" tabindex="-1"></aside>
   </main>
-</div>`;
+</div>
+<div class="dialog-layer" data-region="dialog" hidden></div>`;
 }

@@ -9,7 +9,7 @@ import { MILESTONE_NAME, MILESTONES, missingReason, PART_NAME, SCHEDULE, schedul
 import { PARTS } from '../../engine/concept';
 import type { Part } from '../../engine/data/params';
 import { derive, type MilestoneFigures } from '../../engine/derive';
-import { MILESTONE_LIMITS as LIMITS, type Playthrough, type Step } from '../../engine/playthrough';
+import { MILESTONE_LIMITS as LIMITS, type Playthrough } from '../../engine/playthrough';
 import type { GanttView } from '../gantt';
 import { BAND_CLASS } from './concept';
 
@@ -22,12 +22,6 @@ export const SCHEDULE_IDS = {
   milestoneState: (part: string) => `milestone-state-${part}`,
   milestoneLimit: 'milestone-limit',
 } as const;
-
-/** A heading for a step that has no surface yet. */
-export function placeholderHtml(step: Exclude<Step, 'oppdrag' | 'konsept' | 'tidsplan' | 'risiko'>): string {
-  return `
-<h2 class="step-title" tabindex="-1">${STEPS[step]}</h2>`;
-}
 
 /** True while a main part has no estimate; it blocks "Neste" and the steps after Tidsplan. */
 export const scheduleIncomplete = (state: Playthrough) => derive(state).missingParts.length > 0;

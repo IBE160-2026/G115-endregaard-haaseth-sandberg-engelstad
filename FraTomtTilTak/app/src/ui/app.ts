@@ -1,7 +1,7 @@
 // The app's single entry point (AD-17). main.ts passes the real dependencies;
 // tests pass fakes. The published site still shows the landing page; the start screen and everything
-// after it show only with `?ramme` in the URL. That switch is temporary: it stays until the plan is
-// playable, and story 2.9 removes it.
+// after it show only with `?ramme` in the URL. That switch is temporary: it stays until stage 2 exists
+// (decision in story 2.9), and Epic 4 removes it.
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
 import { DEFAULT_DIFFICULTY } from '../content/start';
@@ -19,7 +19,7 @@ import {
   type Step,
 } from '../engine/playthrough';
 import { mountLanding } from '../landing';
-import { type ActionHandlers, onAction, onInput, setHtml } from './dom';
+import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } from './dom';
 import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
@@ -36,6 +36,8 @@ import {
   consequenceHtml,
 } from './surfaces/concept';
 import { meetingHtml, meetingLineHtml, meetingNextLabel } from './surfaces/meeting';
+import { PRESENT } from '../content/present';
+import { approvalBlockedReason, approvalDialogHtml, presentHtml } from './surfaces/present';
 import {
   reserveCostValue,
   reserveWeeksValue,
@@ -52,7 +54,6 @@ import {
   milestoneNote,
   milestoneState,
   milestoneValue,
-  placeholderHtml,
   SCHEDULE_IDS,
   scheduleConsequenceHtml,
   scheduleHtml,
@@ -94,6 +95,10 @@ export function seedFromUrl(search: string): number | null {
   return seed <= MAX_SEED ? seed : null;
 }
 
+/** Actions that change the plan or move on; after approval they do nothing (stage 1 is read-only). */
+const READ_ONLY_ACTIONS = ['conceptNext', 'scheduleNext', 'riskNext', 'addMilestone', 'removeMilestone'];
+const LOCKED_NOTE_ID = 'locked-note';
+
 /** The mounted 3D card: `update` shows a new scene state. */
 export interface CardControl {
   update(state: SceneState): void;
@@ -129,6 +134,19 @@ export function mountApp(root: HTMLElement, deps: AppDeps): void {
   });
 }
 
+/**
+ * After approval no field commits anything (stage 1 is read-only): the fields are disabled, and this
+ * guard also covers events that reach a handler anyway.
+ */
+function lockAfterApproval(store: Store, handlers: InputHandlers): InputHandlers {
+  return Object.fromEntries(
+    Object.entries(handlers).map(([name, handler]) => [
+      name,
+      (el: HTMLInputElement, e: Event) => (store.get().approved ? undefined : handler(el, e)),
+    ]),
+  );
+}
+
 /** Mounts the frame for a started playthrough and wires the step rail, the meeting, Konsept and Tidsplan. */
 function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   const lines = meetingLines({ workplaces: fixed.workplaces.value, ...derive(store.get()).targets });
@@ -138,13 +156,13 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   let card: CardControl | null = null;
   let shownScene = '';
 
-  /** The surface a step mounts into the form region; the steps after Tidsplan are headings until 2.8–2.9. */
+  /** The surface a step mounts into the form region. */
   function surface(step: Step, meetingLine: number): string {
     if (step === 'oppdrag') return meetingHtml(lines, meetingLine);
     if (step === 'konsept') return conceptHtml(store.get());
     if (step === 'tidsplan') return scheduleHtml(store.get());
     if (step === 'risiko') return riskStepHtml(store.get());
-    return placeholderHtml(step);
+    return presentHtml(store.get());
   }
 
   /** The consequence table of the open step, or '' for a step without one. */
@@ -336,6 +354,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const next = form.querySelector<HTMLElement>('[data-action="meetingNext"]');
       if (next) next.textContent = meetingNextLabel(ui.meetingLine, lines.length);
     }
+    // Last on every path, so no partial render can make a control look active again.
+    applyReadOnly(form);
   }
 
   const focus = (selector: string) => region('form')?.querySelector<HTMLElement>(selector)?.focus();
@@ -411,142 +431,234 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     el.value = reserveCostValue(store.get());
   }
 
-  card = mountFrame(
-    root,
-    {
-      conceptNext: () => {
-        if (store.getUi().step !== 'konsept' || blocked(store.get())) return;
-        goTo('tidsplan');
-        focus('.step-title');
-      },
-      addMilestone: () => {
-        const state = store.get();
-        if (store.getUi().step !== 'tidsplan' || state.draft.milestones.length >= MILESTONE_LIMITS.max) return;
-        const used = state.draft.milestones.map(m => m.part);
-        const part = PARTS.find(p => !used.includes(p));
-        if (!part) return;
-        store.dispatch({ type: 'addMilestone', at: deps.now(), part });
-        focusById(SCHEDULE_IDS.milestoneName(part));
-      },
-      removeMilestone: el => {
-        const part = el.dataset.part as Part | undefined;
-        if (store.getUi().step !== 'tidsplan' || !part || store.get().draft.milestones.length <= MILESTONE_LIMITS.min)
-          return;
-        const before = store.get();
-        store.dispatch({ type: 'removeMilestone', at: deps.now(), part });
-        if (store.get() !== before) region('form')?.querySelector<HTMLElement>('[data-action="addMilestone"]')?.focus();
-      },
-      riskNext: () => {
-        if (store.getUi().step !== 'risiko' || riskIncomplete(store.get())) return;
-        goTo('leggFrem');
-        focus('.step-title');
-      },
-      scheduleNext: () => {
-        if (store.getUi().step !== 'tidsplan' || scheduleIncomplete(store.get())) return;
-        goTo('risiko');
-        focus('.step-title');
-      },
-      meetingNext: () => {
-        const ui = store.getUi();
-        if (ui.step !== 'oppdrag') return;
-        if (ui.meetingLine >= lastLine) {
-          endMeeting();
-          return;
-        }
-        const line = ui.meetingLine + 1;
-        store.setUi({ meetingLine: line, seenLines: Math.max(ui.seenLines, line + 1) });
-      },
-      meetingSkip: () => {
-        if (store.getUi().step === 'oppdrag') endMeeting();
-      },
-      step: el => {
-        const step = el.dataset.step as Step | undefined;
-        // Only done steps open; the current and upcoming steps do nothing. A step after Konsept stays
-        // shut while the concept breaks a zoning limit, and one after Tidsplan while a part has no
-        // estimate, as their Neste buttons do.
-        if (!step || frameView(store.get(), store.getUi()).steps[step] !== 'done') return;
-        const after = (s: Step) => STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(s);
-        if (after('konsept') && blocked(store.get())) return;
-        if (after('tidsplan') && scheduleIncomplete(store.get())) return;
-        if (after('risiko') && riskIncomplete(store.get())) return;
-        goTo(step);
-        focus(step === 'oppdrag' ? '.meeting-heading' : '.step-title');
-      },
+  /**
+   * After approval stage 1 is read-only (FR-13): every field is disabled and the primaries do nothing.
+   * The rail still opens done steps to look at.
+   */
+  function applyReadOnly(form: HTMLElement): void {
+    if (!store.get().approved) return;
+    for (const el of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')) el.disabled = true;
+    const actions = form.querySelectorAll<HTMLElement>(READ_ONLY_ACTIONS.map(a => `[data-action="${a}"]`).join(','));
+    // A visible note under the step title says why, and is each locked button's description.
+    if (actions.length && !form.querySelector(`#${LOCKED_NOTE_ID}`)) {
+      form
+        .querySelector('.step-title')
+        ?.insertAdjacentHTML('afterend', `<p class="locked-note" id="${LOCKED_NOTE_ID}">${PRESENT.locked}</p>`);
+    }
+    for (const el of actions) {
+      el.setAttribute('aria-disabled', 'true');
+      el.setAttribute('aria-describedby', LOCKED_NOTE_ID);
+    }
+  }
+
+  const appFrame = () => root.querySelector<HTMLElement>('.app-frame');
+  const dialogButton = (action: string) => region('dialog')?.querySelector<HTMLElement>(`[data-action="${action}"]`);
+
+  /**
+   * While the dialog is open: Esc goes back; Tab and Shift+Tab stay between its two buttons. On the
+   * document, so it works wherever focus is.
+   */
+  function onDialogKey(e: KeyboardEvent): void {
+    const layer = region('dialog');
+    if (!layer || layer.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeDialog(true);
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const buttons = [...layer.querySelectorAll<HTMLElement>('button')];
+    const at = buttons.indexOf(document.activeElement as HTMLElement);
+    const step = e.shiftKey ? -1 : 1;
+    e.preventDefault();
+    buttons[(at + step + buttons.length) % buttons.length]?.focus();
+  }
+
+  /** Opens the plan-approval dialog over a scrim; the frame behind it is inert; focus starts on "Gå tilbake". */
+  function openDialog(): void {
+    const layer = region('dialog');
+    if (!layer) return;
+    setHtml(layer, approvalDialogHtml(store.get()));
+    layer.hidden = false;
+    appFrame()?.setAttribute('inert', '');
+    document.addEventListener('keydown', onDialogKey);
+    dialogButton('cancelApprove')?.focus();
+  }
+
+  /** Closes the dialog; `returnFocus` puts focus back on "Godkjenn planen". */
+  function closeDialog(returnFocus: boolean): void {
+    const layer = region('dialog');
+    if (!layer || layer.hidden) return;
+    layer.hidden = true;
+    setHtml(layer, '');
+    appFrame()?.removeAttribute('inert');
+    document.removeEventListener('keydown', onDialogKey);
+    if (returnFocus) region('form')?.querySelector<HTMLElement>('[data-action="approve"]')?.focus();
+  }
+
+  const handlers: ActionHandlers = {
+    approve: () => {
+      if (store.getUi().step !== 'leggFrem' || store.get().approved || approvalBlockedReason(store.get())) return;
+      openDialog();
     },
-    deps.view3d,
-  );
-  onInput(root, {
-    // The slider: every stop commits at once; the number field mirrors it.
-    floors: (el, e) => {
-      // A drag ends with a change event carrying the value input already committed.
-      if (e.type !== 'input') return;
-      store.dispatch({ type: 'setFloors', at: deps.now(), floors: Number(el.value) });
-      const number = input(CONCEPT_IDS.number);
-      if (number) number.value = String(store.get().draft.concept.floors);
-    },
-    // The number field: a whole number in range commits while typing; anything else is ignored, and
-    // on change (blur or Enter) the field goes back to the current floors.
-    floorsNumber: (el, e) => {
-      if (/^\d+$/.test(el.value)) {
-        store.dispatch({ type: 'setFloors', at: deps.now(), floors: Number(el.value) });
-      }
-      const floors = String(store.get().draft.concept.floors);
-      const slider = input(CONCEPT_IDS.slider);
-      if (slider) slider.value = floors;
-      if (e.type === 'change') el.value = floors;
-    },
-    // Radios: arrow keys move the selection and fire change; the figures and 3D follow at once.
-    system: (el, e) => {
-      if (e.type !== 'change' || !el.checked) return;
-      store.dispatch({ type: 'setSystem', at: deps.now(), system: el.value as System });
-    },
-    // Duration fields: typing changes nothing until blur (change) or Enter (below).
-    duration: (el, e) => {
-      if (e.type === 'change') commitDuration(el);
-    },
-    // Radios: arrow keys move the selection and fire change; exposure follows at once.
-    response: (el, e) => {
-      const risk = el.dataset.risk as Risk['id'] | undefined;
-      const response = el.value as Response;
-      if (e.type !== 'change' || !el.checked || !risk || store.getUi().step !== 'risiko') return;
-      // Only the concept's risks with an offered response are rendered; anything else is ignored, not thrown.
-      const offered = knownRisks(store.get().draft.concept)
-        .filter(cr => cr.risk.id === risk)
-        .flatMap(cr =>
-          responseOutcomes(cr)
-            .filter(o => o.offered)
-            .map(o => o.response),
-        );
-      if (!RESPONSES.includes(response) || !offered.includes(response)) return;
-      store.dispatch({ type: 'setResponse', at: deps.now(), risk, response });
-    },
-    reserveWeeks: (el, e) => {
-      if (e.type === 'change') commitReserveWeeks(el);
-    },
-    reserveCost: (el, e) => {
-      if (e.type === 'change') commitReserveCost(el);
-    },
-    milestoneWeek: (el, e) => {
-      if (e.type === 'change') commitMilestoneWeek(el);
-    },
-    // A new name moves the milestone to that part; the list is rewritten, so focus goes to the new select.
-    milestoneName: (el, e) => {
-      const from = el.dataset.part as Part | undefined;
-      const to = el.value as Part;
-      if (e.type !== 'change' || store.getUi().step !== 'tidsplan' || !from || from === to) return;
-      if (!PARTS.includes(to)) {
-        el.value = from;
+    confirmApprove: () => {
+      if (store.getUi().step !== 'leggFrem' || approvalBlockedReason(store.get())) {
+        closeDialog(true);
         return;
       }
-      const before = store.get();
-      store.dispatch({ type: 'setMilestonePart', at: deps.now(), from, to });
-      if (store.get() === before) el.value = from;
-      else focusById(SCHEDULE_IDS.milestoneName(to));
+      store.dispatch({ type: 'approvePlan', at: deps.now() });
+      // If reduce refused, focus goes back to "Godkjenn planen" rather than being lost.
+      closeDialog(!store.get().approved);
+      const form = region('form');
+      if (!form || !store.get().approved) return;
+      setHtml(form, presentHtml(store.get()));
+      form.querySelector<HTMLElement>('.present-approved-title')?.focus();
     },
+    cancelApprove: () => closeDialog(true),
+    conceptNext: () => {
+      if (store.getUi().step !== 'konsept' || blocked(store.get())) return;
+      goTo('tidsplan');
+      focus('.step-title');
+    },
+    addMilestone: () => {
+      const state = store.get();
+      if (store.getUi().step !== 'tidsplan' || state.draft.milestones.length >= MILESTONE_LIMITS.max) return;
+      const used = state.draft.milestones.map(m => m.part);
+      const part = PARTS.find(p => !used.includes(p));
+      if (!part) return;
+      store.dispatch({ type: 'addMilestone', at: deps.now(), part });
+      focusById(SCHEDULE_IDS.milestoneName(part));
+    },
+    removeMilestone: el => {
+      const part = el.dataset.part as Part | undefined;
+      if (store.getUi().step !== 'tidsplan' || !part || store.get().draft.milestones.length <= MILESTONE_LIMITS.min)
+        return;
+      const before = store.get();
+      store.dispatch({ type: 'removeMilestone', at: deps.now(), part });
+      if (store.get() !== before) region('form')?.querySelector<HTMLElement>('[data-action="addMilestone"]')?.focus();
+    },
+    riskNext: () => {
+      if (store.getUi().step !== 'risiko' || riskIncomplete(store.get())) return;
+      goTo('leggFrem');
+      focus('.step-title');
+    },
+    scheduleNext: () => {
+      if (store.getUi().step !== 'tidsplan' || scheduleIncomplete(store.get())) return;
+      goTo('risiko');
+      focus('.step-title');
+    },
+    meetingNext: () => {
+      const ui = store.getUi();
+      if (ui.step !== 'oppdrag') return;
+      if (ui.meetingLine >= lastLine) {
+        endMeeting();
+        return;
+      }
+      const line = ui.meetingLine + 1;
+      store.setUi({ meetingLine: line, seenLines: Math.max(ui.seenLines, line + 1) });
+    },
+    meetingSkip: () => {
+      if (store.getUi().step === 'oppdrag') endMeeting();
+    },
+    step: el => {
+      const step = el.dataset.step as Step | undefined;
+      // Only done steps open; the current and upcoming steps do nothing. A step after Konsept stays
+      // shut while the concept breaks a zoning limit, and one after Tidsplan while a part has no
+      // estimate, as their Neste buttons do.
+      if (!step || frameView(store.get(), store.getUi()).steps[step] !== 'done') return;
+      const after = (s: Step) => STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(s);
+      if (after('konsept') && blocked(store.get())) return;
+      if (after('tidsplan') && scheduleIncomplete(store.get())) return;
+      if (after('risiko') && riskIncomplete(store.get())) return;
+      goTo(step);
+      focus(step === 'oppdrag' ? '.meeting-heading' : '.step-title');
+    },
+  };
+  // The primaries and milestone buttons do nothing after approval; the rail and the dialog still work.
+  for (const action of READ_ONLY_ACTIONS) {
+    const handler = handlers[action];
+    if (handler) handlers[action] = el => (store.get().approved ? undefined : handler(el));
+  }
+  card = mountFrame(root, handlers, deps.view3d);
+  // A press on the scrim or the dialog's text keeps focus where it is, inside the dialog.
+  region('dialog')?.addEventListener('mousedown', e => {
+    if (!(e.target as Element | null)?.closest('button')) e.preventDefault();
   });
+  onInput(
+    root,
+    lockAfterApproval(store, {
+      // The slider: every stop commits at once; the number field mirrors it.
+      floors: (el, e) => {
+        // A drag ends with a change event carrying the value input already committed.
+        if (e.type !== 'input') return;
+        store.dispatch({ type: 'setFloors', at: deps.now(), floors: Number(el.value) });
+        const number = input(CONCEPT_IDS.number);
+        if (number) number.value = String(store.get().draft.concept.floors);
+      },
+      // The number field: a whole number in range commits while typing; anything else is ignored, and
+      // on change (blur or Enter) the field goes back to the current floors.
+      floorsNumber: (el, e) => {
+        if (/^\d+$/.test(el.value)) {
+          store.dispatch({ type: 'setFloors', at: deps.now(), floors: Number(el.value) });
+        }
+        const floors = String(store.get().draft.concept.floors);
+        const slider = input(CONCEPT_IDS.slider);
+        if (slider) slider.value = floors;
+        if (e.type === 'change') el.value = floors;
+      },
+      // Radios: arrow keys move the selection and fire change; the figures and 3D follow at once.
+      system: (el, e) => {
+        if (e.type !== 'change' || !el.checked) return;
+        store.dispatch({ type: 'setSystem', at: deps.now(), system: el.value as System });
+      },
+      // Duration fields: typing changes nothing until blur (change) or Enter (below).
+      duration: (el, e) => {
+        if (e.type === 'change') commitDuration(el);
+      },
+      // Radios: arrow keys move the selection and fire change; exposure follows at once.
+      response: (el, e) => {
+        const risk = el.dataset.risk as Risk['id'] | undefined;
+        const response = el.value as Response;
+        if (e.type !== 'change' || !el.checked || !risk || store.getUi().step !== 'risiko') return;
+        // Only the concept's risks with an offered response are rendered; anything else is ignored, not thrown.
+        const offered = knownRisks(store.get().draft.concept)
+          .filter(cr => cr.risk.id === risk)
+          .flatMap(cr =>
+            responseOutcomes(cr)
+              .filter(o => o.offered)
+              .map(o => o.response),
+          );
+        if (!RESPONSES.includes(response) || !offered.includes(response)) return;
+        store.dispatch({ type: 'setResponse', at: deps.now(), risk, response });
+      },
+      reserveWeeks: (el, e) => {
+        if (e.type === 'change') commitReserveWeeks(el);
+      },
+      reserveCost: (el, e) => {
+        if (e.type === 'change') commitReserveCost(el);
+      },
+      milestoneWeek: (el, e) => {
+        if (e.type === 'change') commitMilestoneWeek(el);
+      },
+      // A new name moves the milestone to that part; the list is rewritten, so focus goes to the new select.
+      milestoneName: (el, e) => {
+        const from = el.dataset.part as Part | undefined;
+        const to = el.value as Part;
+        if (e.type !== 'change' || store.getUi().step !== 'tidsplan' || !from || from === to) return;
+        if (!PARTS.includes(to)) {
+          el.value = from;
+          return;
+        }
+        const before = store.get();
+        store.dispatch({ type: 'setMilestonePart', at: deps.now(), from, to });
+        if (store.get() === before) el.value = from;
+        else focusById(SCHEDULE_IDS.milestoneName(to));
+      },
+    }),
+  );
   root.addEventListener('keydown', e => {
     const el = e.target as HTMLInputElement | null;
-    if ((e as KeyboardEvent).key !== 'Enter' || !el?.dataset) return;
+    if ((e as KeyboardEvent).key !== 'Enter' || !el?.dataset || store.get().approved) return;
     if (el.dataset.input === 'duration') commitDuration(el);
     if (el.dataset.input === 'milestoneWeek') commitMilestoneWeek(el);
     if (el.dataset.input === 'reserveWeeks') commitReserveWeeks(el);
