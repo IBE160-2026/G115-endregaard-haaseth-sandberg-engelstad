@@ -133,6 +133,7 @@ export function ganttShellHtml(view: GanttView): string {
   return `
 <h2 class="gantt-title">${GANTT.title}</h2>
 <div class="gantt-chart" data-region="gantt-chart">${ganttSvgHtml(view)}</div>
+<p class="gantt-legend">${GANTT.allCritical}</p>
 <details class="gantt-table">
   <summary>${GANTT.showTable}</summary>
   <table>
@@ -144,6 +145,6 @@ export function ganttShellHtml(view: GanttView): string {
     <thead><tr>${GANTT.milestonesHead.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
     <tbody data-region="gantt-milestones">${ganttMilestoneRowsHtml(view)}</tbody>
   </table>
-  <p class="gantt-note">${GANTT.allCritical} ${GANTT.targetNote(view.targetWeek)}</p>
+  <p class="gantt-note">${GANTT.targetNote(view.targetWeek)}</p>
 </details>`;
 }

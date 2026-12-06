@@ -108,3 +108,21 @@ Open `?ramme`, finish Konsept, Tidsplan and Risiko og reserve, then press "Neste
 | 10  | Open the dialog, click the dark scrim, press Esc        | The dialog closes; focus is on "Godkjenn planen"                                                                                                                                                |
 | 11  | After approval, rail to Konsept, then back to Legg frem | Legg frem opens again with "Planen er godkjent"                                                                                                                                                 |
 | 12  | Narrow the window below 1280 px with the dialog open    | Only the desktop notice shows, no dialog over it                                                                                                                                                |
+
+## Term explanations (story 2.10)
+
+Open `?ramme` and go through every step to Legg frem.
+
+| #   | Action                                                  | Expected                                                                                                                                    |
+| --- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Look at each card on each step                          | The first MNOK, %BYA, CLT, kritisk linje, reserve and rigg og drift on each card has a dotted underline; later ones on the same card do not |
+| 2   | Hover an underlined term, then move onto the box        | A small box with a plain explanation opens under it and stays while the pointer is on the term or the box; moving away closes it            |
+| 3   | Tab through a step                                      | Each underlined term takes focus once and opens its box; Tab on closes it                                                                   |
+| 4   | Esc on an open box                                      | It closes; focus stays on the term                                                                                                          |
+| 5   | Open the approval dialog, focus a term in it, press Esc | Only the box closes; the dialog stays open; a second Esc closes the dialog                                                                  |
+| 6   | Move the floors slider on Konsept                       | The underlines stay on the first occurrence; the table does not flicker                                                                     |
+| 7   | Screen reader on a term                                 | It reads the term and then its explanation                                                                                                  |
+| 8   | A term near the bottom or right edge                    | The box stays inside the window                                                                                                             |
+| 9   | Konsept: click "CLT" in "Massivtre (CLT)"               | The box opens on hover; the system does not change. Tab to the CLT option: the box opens                                                    |
+| 10  | Tidsplan and Legg frem: the line under the Gantt        | "kritisk linje" is underlined there, visible without opening "Vis som tabell"                                                               |
+| 11  | Scroll the page with a box open                         | The box closes rather than floating away                                                                                                    |
