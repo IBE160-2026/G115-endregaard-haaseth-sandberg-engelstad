@@ -65,3 +65,5 @@
 - [x] 2026-12-06 [story-3-8-vercel](976-2026-12-06-14-14-54-story-3-8-vercel.md) — sette 3-8 til `done` i sprintstatus når PR-en er flettet (løst 2026-12-06: PR #56 flettet, 3-8 `done` i egen chore-PR)
 - [ ] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — manuell sjekk av 3.5 med `npm run dev`: alle chips på alle steg, tall mot skjermen, og skjermleser uten fokusflytt
 - [ ] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — utsatt fra review: `reserveShare` i `ai/facts.ts` skal leses fra motoren (står i `deferred-work.md`)
+- [ ] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — få PR #58 (story 3.5) gjennomgått og flettet, og sette 3.5 til `done` i sprintstatus
+- [ ] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — si fra til gruppa at 3.4 bør startes fra `main` etter at #58 er flettet (begge endrer `ui/app.ts` og `styles.css`)
