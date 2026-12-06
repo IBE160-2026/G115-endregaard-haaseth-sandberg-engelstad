@@ -7,6 +7,7 @@ import {
   PART_NAME,
   scheduleRows,
   scheduleWarningInfo,
+  USE_SUGGESTION,
 } from './schedule';
 
 const NBSP = '\u00a0';
@@ -92,5 +93,19 @@ describe('the R9 InfoBar (story 3.3 part 2)', () => {
       lead: 'Mye lengre enn referansen.',
       text: 'Teknikk og innredning: du har 30 uker, referansen er 10 uker.',
     });
+  });
+});
+
+describe('"Bruk forslaget" text (story 3.4)', () => {
+  it('names the part and the suggested weeks for screen readers, starting with the visible label', () => {
+    expect(USE_SUGGESTION.oneLabel('frame', 8)).toBe('Bruk forslaget for Råbygg: 8 uker');
+    expect(USE_SUGGESTION.oneLabel('handover', 1)).toBe('Bruk forslaget for Overlevering: 1 uke');
+    expect(USE_SUGGESTION.oneLabel('frame', 8).startsWith(USE_SUGGESTION.one)).toBe(true);
+    expect(USE_SUGGESTION.allLabel.startsWith(USE_SUGGESTION.all)).toBe(true);
+  });
+
+  it('says the basis in words, without a rule id', () => {
+    expect(USE_SUGGESTION.basis(8)).toBe('Fra Rådgivers forslag (referanse 8 uker)');
+    expect(USE_SUGGESTION.basis(8)).not.toMatch(/R\d/);
   });
 });

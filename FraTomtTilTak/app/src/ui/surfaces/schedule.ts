@@ -13,9 +13,10 @@ import {
   SCHEDULE,
   scheduleRows,
   scheduleWarningInfo,
+  USE_SUGGESTION,
 } from '../../content/schedule';
 import { warn } from '../../engine/adviser/warn';
-import { PARTS } from '../../engine/concept';
+import { PARTS, referenceDurations } from '../../engine/concept';
 import type { Part } from '../../engine/data/params';
 import { derive, type MilestoneFigures } from '../../engine/derive';
 import { MILESTONE_LIMITS as LIMITS, type Playthrough } from '../../engine/playthrough';
@@ -26,6 +27,7 @@ import { BAND_CLASS, warningInfobarHtml } from './concept';
 export const SCHEDULE_IDS = {
   reason: 'schedule-reason',
   field: (part: string) => `duration-${part}`,
+  basis: (part: string) => `duration-basis-${part}`,
   milestoneName: (part: string) => `milestone-name-${part}`,
   milestoneWeek: (part: string) => `milestone-week-${part}`,
   milestoneState: (part: string) => `milestone-state-${part}`,
@@ -45,14 +47,41 @@ export const ganttView = (state: Playthrough): GanttView => ({
   milestones: derive(state).milestones,
 });
 
+/**
+ * The R12 weeks a part's value came from: the weeks of the last "Bruk forslaget" that filled it, while
+ * the estimate and the current reference still equal them; null once the student typed another value,
+ * the concept changed the reference, or none was taken.
+ */
+export function suggestionBasis(state: Playthrough, part: Part): number | null {
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.kind !== 'suggestionFollowed' || !entry.parts.includes(part)) continue;
+    const weeks = entry.recommendation.weeks[part];
+    // A concept changed since then has another reference: the note would no longer be the suggestion.
+    const current = referenceDurations(state.draft.concept)[part];
+    return weeks !== undefined && state.draft.estimates[part] === weeks && weeks === current ? weeks : null;
+  }
+  return null;
+}
+
+/** The basis note under a duration row, or '' when its value is not a taken suggestion. */
+export const basisNote = (state: Playthrough, part: Part) => {
+  const weeks = suggestionBasis(state, part);
+  return weeks === null ? '' : USE_SUGGESTION.basis(weeks);
+};
+
 const fieldHtml = (state: Playthrough) => (part: (typeof PARTS)[number]) => {
   const value = state.draft.estimates[part];
   const id = SCHEDULE_IDS.field(part);
+  const basis = SCHEDULE_IDS.basis(part);
+  const suggested = referenceDurations(state.draft.concept)[part];
   return `
     <div class="duration-row">
       <label class="duration-label" for="${id}">${PART_NAME[part]}</label>
-      <input type="text" class="number-field duration-field" id="${id}" data-input="duration" data-part="${part}" inputmode="numeric" autocomplete="off" aria-describedby="${id}-unit" value="${value ?? ''}">
+      <input type="text" class="number-field duration-field" id="${id}" data-input="duration" data-part="${part}" inputmode="numeric" autocomplete="off" aria-describedby="${id}-unit ${basis}" value="${value ?? ''}">
       <span class="duration-unit" id="${id}-unit">${SCHEDULE.weeksUnit}</span>
+      <button type="button" class="button button-secondary use-suggestion" data-action="useSuggestion" data-part="${part}" aria-label="${USE_SUGGESTION.oneLabel(part, suggested)}">${USE_SUGGESTION.one}</button>
+      <p class="duration-basis" id="${basis}" data-region="${basis}">${basisNote(state, part)}</p>
     </div>`;
 };
 
@@ -141,6 +170,7 @@ export function scheduleHtml(state: Playthrough): string {
   <p class="step-intro">${SCHEDULE.intro}</p>
   <fieldset class="duration-fields">
     <legend class="field-label">${SCHEDULE.fieldsLegend}</legend>${PARTS.map(fieldHtml(state)).join('')}
+    <button type="button" class="button button-secondary use-all-suggestions" data-action="useSuggestion" data-part="all" aria-label="${USE_SUGGESTION.allLabel}">${USE_SUGGESTION.all}</button>
   </fieldset>${milestonesHtml(state)}
   <div class="action-row">
     <button type="button" class="button button-primary" data-action="scheduleNext" aria-describedby="${SCHEDULE_IDS.reason}"${blocked ? ' aria-disabled="true"' : ''}>${SCHEDULE.next}</button>

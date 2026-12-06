@@ -31,7 +31,7 @@ import { warn, warningKey } from '../engine/adviser/warn';
 import { formatNokAsMnok, formatNokAsMnokFine } from '../content/format';
 import { exposureText, optionText, RESPONSE_NAME, RISK, RISK_NAME } from '../content/risk';
 import { knownRisks, responseOutcomes } from '../engine/risks';
-import { GANTT, MILESTONE_NAME, MILESTONES, PART_NAME, SCHEDULE } from '../content/schedule';
+import { GANTT, MILESTONE_NAME, MILESTONES, PART_NAME, SCHEDULE, USE_SUGGESTION } from '../content/schedule';
 import {
   BAND_NAME,
   DECISION_LOG,
@@ -1070,6 +1070,136 @@ describe('Tidsplan step', () => {
   });
 });
 
+// Story 3.4: "Bruk forslaget" on Tidsplan (I/O matrix rows).
+
+describe('Bruk forslaget', () => {
+  const ORDER = ['permit', 'ground', 'frame', 'envelope', 'interior', 'handover'] as const;
+
+  /** Tidsplan open on a 7-floor steel concept. */
+  function tidsplan(): HTMLElement {
+    const root = started();
+    skipButton(root).click();
+    const slider = q<HTMLInputElement>(root, '#floors-slider');
+    slider.value = '7';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    const steel = q<HTMLInputElement>(root, 'input[name="system"][value="steel"]');
+    steel.checked = true;
+    steel.dispatchEvent(new Event('change', { bubbles: true }));
+    q(root, '[data-action="conceptNext"]').click();
+    return root;
+  }
+
+  const field = (root: HTMLElement, part: string) => q<HTMLInputElement>(root, `#duration-${part}`);
+  const useOne = (root: HTMLElement, part: string) =>
+    q<HTMLButtonElement>(root, `[data-action="useSuggestion"][data-part="${part}"]`);
+  const note = (root: HTMLElement, part: string) => q(root, `[data-region="duration-basis-${part}"]`).textContent;
+  const followed = () => current().log.filter(e => e.kind === 'suggestionFollowed');
+  const messageCount = (root: HTMLElement) => root.querySelectorAll('[data-region="adviser-messages"] > li').length;
+  const bars = (root: HTMLElement) =>
+    [...root.querySelectorAll<SVGRectElement>('[data-region="gantt"] rect.g-bar')].map(b => b.dataset.part);
+  function commit(root: HTMLElement, part: string, value: string) {
+    const el = field(root, part);
+    el.focus();
+    el.value = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  it('has a labelled button per part and one "Bruk alle forslag" in the form', () => {
+    const root = tidsplan();
+    const form = q(root, '[data-region="form"]');
+    const reference = referenceDurations({ floors: 7, system: 'steel' });
+    for (const part of ORDER) {
+      expect(useOne(root, part).textContent).toBe(USE_SUGGESTION.one);
+      expect(useOne(root, part).getAttribute('aria-label')).toBe(USE_SUGGESTION.oneLabel(part, reference[part]));
+      expect(form.contains(useOne(root, part))).toBe(true);
+    }
+    expect(useOne(root, 'all').textContent).toBe(USE_SUGGESTION.all);
+    expect(q(root, '[data-region="adviser"]').querySelector('[data-action="useSuggestion"]')).toBeNull();
+    expect(ORDER.map(p => note(root, p))).toEqual(['', '', '', '', '', '']);
+  });
+
+  it('one part: the frame field gets 8, the note shows, one entry is logged by the UI handler', () => {
+    const root = tidsplan();
+    const el = field(root, 'frame');
+    useOne(root, 'frame').click();
+    expect(el.value).toBe('8');
+    expect(field(root, 'frame')).toBe(el);
+    expect(current().draft.estimates.frame).toBe(8);
+    expect(note(root, 'frame')).toBe(USE_SUGGESTION.basis(8));
+    expect(note(root, 'permit')).toBe('');
+    expect(followed()).toHaveLength(1);
+    expect(followed()[0]).toMatchObject({
+      at: NOW,
+      parts: ['frame'],
+      recommendation: { ruleId: 'R12', weeks: { frame: 8 } },
+      warnings: [],
+    });
+    // The command comes from the button's handler, through reduce with the UI's own command.
+    expect(vi.mocked(reduce).mock.calls.at(-1)![1]).toEqual({ type: 'useSuggestion', at: NOW, parts: ['frame'] });
+  });
+
+  it('all: every field gets its reference, one entry, the Gantt is full and Neste is enabled', () => {
+    const root = tidsplan();
+    useOne(root, 'all').click();
+    expect(ORDER.map(p => field(root, p).value)).toEqual(['12', '13', '8', '10', '10', '5']);
+    expect(followed()).toHaveLength(1);
+    expect(followed()[0]).toMatchObject({ parts: [...ORDER] });
+    expect(bars(root)).toEqual([...ORDER]);
+    expect(q(root, '[data-action="scheduleNext"]').getAttribute('aria-disabled')).toBeNull();
+    expect(q(root, '[data-region="schedule-reason"]').textContent).toBe('');
+    expect(q(root, '[data-region="consequence"] tr[data-row="week"] td').textContent).not.toBe('–');
+    for (const part of ORDER) expect(note(root, part)).not.toBe('');
+  });
+
+  it('overwrite: a typed 3 with its R9 warning becomes 8, the warning closes and the count drops', () => {
+    const root = tidsplan();
+    commit(root, 'frame', '3');
+    const count = warn(current()).length;
+    expect(warn(current()).some(r => r.ruleId === 'R9' && r.subject === 'frame')).toBe(true);
+    expect(q(root, '[data-region="warnings"]').textContent).toBe(warningCount(count));
+    useOne(root, 'frame').click();
+    expect(field(root, 'frame').value).toBe('8');
+    expect(warn(current()).some(r => r.ruleId === 'R9' && r.subject === 'frame')).toBe(false);
+    expect(warn(current()).length).toBe(count - 1);
+    expect(q(root, '[data-region="warnings"]').textContent).toBe(warningCount(count - 1));
+    expect(q(root, '[data-region="schedule-alert"]').textContent).not.toContain(PART_NAME.frame);
+  });
+
+  it('edit after: typing 9 commits as usual and the note goes', () => {
+    const root = tidsplan();
+    useOne(root, 'frame').click();
+    commit(root, 'frame', '9');
+    expect(current().draft.estimates.frame).toBe(9);
+    expect(field(root, 'frame').value).toBe('9');
+    expect(note(root, 'frame')).toBe('');
+  });
+
+  it('a concept change after the suggestion changes the reference, so the note goes', () => {
+    const root = tidsplan();
+    useOne(root, 'frame').click();
+    expect(note(root, 'frame')).toBe(USE_SUGGESTION.basis(8));
+    stepButton(root, 'konsept').click();
+    const slider = q<HTMLInputElement>(root, '#floors-slider');
+    slider.value = '5';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    q(root, '[data-action="conceptNext"]').click();
+    expect(current().draft.estimates.frame).toBe(8);
+    expect(referenceDurations(current().draft.concept).frame).not.toBe(8);
+    expect(note(root, 'frame')).toBe('');
+  });
+
+  it('focus: pressed from the keyboard, focus stays on the button and no message is posted', () => {
+    const root = tidsplan();
+    const button = useOne(root, 'frame');
+    button.focus();
+    const messages = messageCount(root);
+    button.click();
+    expect(document.activeElement).toBe(button);
+    expect(useOne(root, 'frame')).toBe(button);
+    expect(messageCount(root)).toBe(messages);
+  });
+});
+
 // Story 2.7: milestones on Tidsplan (I/O matrix rows).
 
 describe('Tidsplan milestones', () => {
@@ -1572,7 +1702,14 @@ describe('Legg frem step', () => {
     (document.activeElement ?? root).dispatchEvent(new KeyboardEvent('keydown', { key: k, shiftKey, bubbles: true }));
   const title = (root: HTMLElement) => q(root, '[data-region="form"] .step-title').textContent;
   const reduceCalls = () => vi.mocked(reduce).mock.calls.length;
-  const STAGE_1_ACTIONS = ['conceptNext', 'scheduleNext', 'riskNext', 'addMilestone', 'removeMilestone'];
+  const STAGE_1_ACTIONS = [
+    'conceptNext',
+    'scheduleNext',
+    'riskNext',
+    'addMilestone',
+    'removeMilestone',
+    'useSuggestion',
+  ];
 
   /** Uses every field and every state-changing button of the open step, as a student could. */
   function useEveryControl(root: HTMLElement) {

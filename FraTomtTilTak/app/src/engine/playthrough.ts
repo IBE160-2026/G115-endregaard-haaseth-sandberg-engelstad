@@ -3,7 +3,7 @@
 // only as `at` on a command and is written only to the decision log, so the same seed and the same
 // commands give a deep-equal state (FR-30).
 
-import { type Concept, checkConcept, PARTS } from './concept';
+import { type Concept, checkConcept, PARTS, referenceDurations } from './concept';
 import { type Part, params, RESPONSES, type Response, type Risk, risks, type System } from './data/params';
 import { type WarningKey, warn, warningKey } from './adviser/warn';
 import { derive } from './derive';
@@ -62,6 +62,19 @@ export type LogEntry =
       readonly warnings: readonly WarningKey[];
       /** The key of every warning open at approval, also those logged before (FR-13). */
       readonly openWarnings: readonly WarningKey[];
+    }
+  | {
+      readonly at: number;
+      /** The student pressed "Bruk forslaget" or "Bruk alle forslag" on Tidsplan (FR-9, R12). */
+      readonly kind: 'suggestionFollowed';
+      readonly step: 'tidsplan';
+      /** The parts filled, in R6 order. */
+      readonly parts: readonly Part[];
+      /** The draft after the suggestion was applied. */
+      readonly choice: DraftPlan;
+      /** The R12 reference duration each filled part got. */
+      readonly recommendation: { readonly ruleId: 'R12'; readonly weeks: Readonly<Partial<Record<Part, number>>> };
+      readonly warnings: readonly WarningKey[];
     };
 
 export interface Playthrough {
@@ -81,6 +94,8 @@ export type Command =
   | { readonly type: 'setFloors'; readonly at: number; readonly floors: number }
   | { readonly type: 'setSystem'; readonly at: number; readonly system: System }
   | { readonly type: 'setDuration'; readonly at: number; readonly part: Part; readonly weeks: number | null }
+  /** "Bruk forslaget" (one part) or "Bruk alle forslag" (all six): fills the R12 reference durations. */
+  | { readonly type: 'useSuggestion'; readonly at: number; readonly parts: readonly Part[] }
   | { readonly type: 'addMilestone'; readonly at: number; readonly part: Part }
   | { readonly type: 'removeMilestone'; readonly at: number; readonly part: Part }
   | { readonly type: 'setMilestonePart'; readonly at: number; readonly from: Part; readonly to: Part }
@@ -220,6 +235,29 @@ export function reduce(state: Playthrough, command: Command): Playthrough {
       checkPart(command.part);
       if (command.weeks !== null && (!isWhole(command.weeks, 1) || command.weeks > MAX_WEEKS)) return state;
       return withDraft(state, { ...draft, estimates: { ...draft.estimates, [command.part]: command.weeks } });
+    }
+    case 'useSuggestion': {
+      for (const part of command.parts) checkPart(part);
+      // R6 order, each part once; the weeks are the ones suggest(state, 'tidsplan') names. A part that
+      // already holds its reference changes nothing and is left out; with none left, nothing is logged.
+      const reference = referenceDurations(draft.concept);
+      const parts = PARTS.filter(part => command.parts.includes(part) && draft.estimates[part] !== reference[part]);
+      if (parts.length === 0) return state;
+      const weeks = Object.fromEntries(parts.map(part => [part, reference[part]])) as Partial<Record<Part, number>>;
+      const choice: DraftPlan = { ...draft, estimates: { ...draft.estimates, ...weeks } };
+      return withEntry(
+        state,
+        { draft: choice },
+        {
+          at: command.at,
+          kind: 'suggestionFollowed',
+          step: 'tidsplan',
+          parts,
+          choice,
+          recommendation: { ruleId: 'R12', weeks },
+          warnings: [],
+        },
+      );
     }
     case 'addMilestone': {
       checkPart(command.part);
