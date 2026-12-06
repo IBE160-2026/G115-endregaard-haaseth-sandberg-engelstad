@@ -1,8 +1,8 @@
 // Client tests with a fake fetch (AD-19). No key, no network.
 import { describe, expect, it, vi } from 'vitest';
-import { createAdviser, type Question } from './ask';
+import { createAdviser, preparedAnswer, type Question } from './ask';
 import type { Fact } from './contract';
-import { NO_PREPARED_ANSWER } from '../content/adviser';
+import { NO_PREPARED_ANSWER, PREPARED_CAPTION } from '../content/adviser';
 import { start } from '../engine/playthrough';
 import { factsFor } from './facts';
 import { nearestPrepared, PREPARED, type PreparedAnswer } from './prepared';
@@ -205,4 +205,62 @@ describe('createAdviser', () => {
     expect(a).toMatchObject({ source: 'prepared', preparedId: null });
     expect(a.text.length).toBeGreaterThan(0);
   });
+});
+
+describe('preparedAnswer (story 3.6)', () => {
+  it('is the offline answer createAdviser gives, with no network', async () => {
+    const f = fakeFetch(false, () => json(goodReply));
+    const fromAdviser = await createAdviser({ fetch: f, prepared, playthroughId: 'p' }).ask(q);
+    const direct = preparedAnswer(q, prepared, 'offline');
+    expect(direct).toEqual(fromAdviser);
+    expect(direct).toMatchObject({ source: 'prepared', caption: PREPARED_CAPTION, preparedId: 'frame' });
+  });
+
+  it("skips an answer whose rendered text fails the figure check, for the step's own nearest answer", () => {
+    const leaky: PreparedAnswer = {
+      id: 'leak',
+      step: 'risiko',
+      question: 'Hvor lang tid tar råbygget?',
+      render: () => 'Råbygget tar 99 uker.',
+      basis: 'Grunnlag: en test.',
+    };
+    const a = preparedAnswer(q, [leaky, prepared[2]], 'offline');
+    expect(a.preparedId).toBe('crew');
+    expect(a.text).toBe('Om mannskap.');
+  });
+
+  it('createAdviser offline also skips a figure-leaking answer (the check is not only in preparedAnswer)', async () => {
+    const leaky: PreparedAnswer = {
+      id: 'leak',
+      step: 'risiko',
+      question: 'Hvor lang tid tar råbygget?',
+      render: () => 'Råbygget tar 99 uker.',
+      basis: 'Grunnlag: en test.',
+    };
+    const f = fakeFetch(false, () => json(goodReply));
+    const a = await createAdviser({ fetch: f, prepared: [leaky, prepared[2]], playthroughId: 'p' }).ask(q);
+    expect(a).toMatchObject({ source: 'prepared', reason: 'offline', preparedId: 'crew', text: 'Om mannskap.' });
+  });
+
+  it('gives the fixed line when nothing passes, and never throws', () => {
+    const throwing: PreparedAnswer = {
+      ...prepared[1],
+      render: () => {
+        throw new Error('no fact');
+      },
+    };
+    expect(preparedAnswer(q, [throwing], 'offline')).toMatchObject({ text: NO_PREPARED_ANSWER, preparedId: null });
+    expect(preparedAnswer(q, [], 'offline')).toMatchObject({ text: NO_PREPARED_ANSWER, preparedId: null });
+  });
+
+  it.each(['oppdrag', 'konsept', 'tidsplan', 'risiko', 'leggFrem'] as const)(
+    "%s: every chip question asked as free text passes the guard with the step's facts",
+    step => {
+      const facts = factsFor(start({ seed: 115, difficulty: 'medium' }), step);
+      for (const p of PREPARED) {
+        const a = preparedAnswer({ step, question: p.question, facts }, PREPARED, 'offline');
+        expect(a.text).not.toBe(NO_PREPARED_ANSWER);
+      }
+    },
+  );
 });

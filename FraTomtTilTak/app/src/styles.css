@@ -498,6 +498,40 @@ body:has(.app-frame) {
   background: var(--accent-subtle);
 }
 
+/* Story 3.6: the header's status caption, and the free-text field with "Send" under the chips. */
+.app-frame .adviser-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-frame .adviser-status {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .adviser-ask {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.app-frame .adviser-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  font: var(--type-body);
+  color: var(--ink-primary);
+}
+
+.app-frame .adviser-send {
+  flex: none;
+}
+
 /* Desktop notice: shown instead of the frame below 1280 px */
 .desktop-notice {
   display: none;

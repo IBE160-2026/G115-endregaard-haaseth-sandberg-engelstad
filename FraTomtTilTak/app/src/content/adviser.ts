@@ -8,7 +8,7 @@ import type { Step } from '../engine/playthrough';
 import type { Band } from '../engine/targets';
 import { SYSTEM_LABEL } from './concept';
 import { formatInt, formatNokAsMnok, formatNokAsMnokFine, formatWeek, formatWeeks } from './format';
-import { BAND_NAME } from './frame';
+import { BAND_NAME, STEPS } from './frame';
 import { RESPONSE_NAME, RISK_NAME } from './risk';
 import { PART_NAME } from './schedule';
 
@@ -42,6 +42,8 @@ export const ADVISER = {
   greeting: 'Hei, jeg er Rådgiver. Jeg foreslår, advarer og svarer – men du bestemmer.',
   /** The list's accessible name. */
   messages: 'Meldinger fra Rådgiver',
+  /** The header's status caption (EXPERIENCE.md): with no key, Rådgiver answers from prepared answers. */
+  status: 'Forberedte svar',
 } as const;
 
 /** The caption above each kind of message; the greeting has none. */
@@ -54,6 +56,16 @@ export const MESSAGE_LABEL = {
 
 /** The chips region's accessible name (story 3.5). */
 export const CHIPS_LABEL = 'Forslag til spørsmål';
+
+/** The free-text field and its button under the chips (story 3.6). */
+export const ASK = {
+  label: 'Spør Rådgiver',
+  placeholder: 'Skriv et spørsmål om steget',
+  send: 'Send',
+} as const;
+
+/** The caption line of an answer to free text without a server: "Svar · Forberedt svar". */
+export const PREPARED_LABEL = `${MESSAGE_LABEL.svar} · ${PREPARED_CAPTION}`;
 
 /** Read before the student's own question in the log, hidden on screen, so it is not heard as Rådgiver's. */
 export const QUESTION_PREFIX = 'Du spurte:';
@@ -86,7 +98,27 @@ export const BASIS = {
   exposure: basis('sannsynligheten og konsekvensen for hver risiko i simuleringsreglene'),
   warnings: basis('varslene for planen, regnet etter simuleringsreglene'),
   approval: basis('slik godkjenningen virker i spillet'),
+  // Story 3.6: the fixed line when no prepared answer fits.
+  prepared: basis('de forberedte svarene for dette steget'),
 } as const;
+
+/**
+ * Story 3.6: what each step is about and the chip the off-topic steer points to (EXPERIENCE.md, off-topic
+ * question). The question is worded after one of the step's own chips, which are shown under the list.
+ */
+const STEER: Record<Step, { topic: string; ask: string }> = {
+  oppdrag: { topic: 'byggherrens bestilling og målene for prosjektet', ask: 'hva målene er' },
+  konsept: { topic: 'antall etasjer og bæresystem', ask: 'hva som skiller bæresystemene' },
+  tidsplan: { topic: 'tidsplanen', ask: 'hvor referansevarighetene kommer fra' },
+  risiko: { topic: 'risikoene og reserven', ask: 'hvordan forventet kostnad regnes' },
+  leggFrem: { topic: 'planen mot målene', ask: 'hvilke varsler som er åpne' },
+};
+
+/** The answer to an off-topic question: back to the current step and its suggested questions. */
+export const steerText = (step: Step): AdviserText => ({
+  text: `Det kan jeg ikke svare på her. I dette steget, ${STEPS[step]}, handler det om ${STEER[step].topic} – vil du vite ${STEER[step].ask}? Du kan også velge et av forslagene til spørsmål under.`,
+  basis: BASIS.steps,
+});
 
 /** Whether the plan is approved, as a prepared answer says it. */
 export const PLAN_STATUS = { approved: 'Planen er godkjent', open: 'Planen er ikke godkjent ennå' } as const;

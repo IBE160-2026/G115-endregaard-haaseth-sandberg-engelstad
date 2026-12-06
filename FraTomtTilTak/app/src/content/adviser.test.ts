@@ -4,7 +4,20 @@ import { type Warning, warn } from '../engine/adviser/warn';
 import type { System } from '../engine/data/params';
 import { type Playthrough, reduce, type Step, start } from '../engine/playthrough';
 import { formatNokAsMnokFine } from './format';
-import { type AdviserText, ADVISER, forslagText, greetingText, varselText, vurderingText } from './adviser';
+import {
+  type AdviserText,
+  ADVISER,
+  ASK,
+  forslagText,
+  greetingText,
+  MESSAGE_LABEL,
+  PREPARED_CAPTION,
+  PREPARED_LABEL,
+  steerText,
+  varselText,
+  vurderingText,
+} from './adviser';
+import { STEPS } from './frame';
 
 const NBSP = String.fromCharCode(0xa0);
 
@@ -167,5 +180,24 @@ describe('adviser window texts (story 3.3)', () => {
     expect(two.basis).toBe('Grunnlag: målene og båndene i simuleringsreglene.');
     expect(vurderingText('clearly', 'on', 1).text).toContain('Du har 1 åpent varsel; det står i godkjenningen.');
     expect(vurderingText('on', 'on', 0).text).toContain('Du har ingen åpne varsler.');
+  });
+});
+
+describe('free text texts (story 3.6)', () => {
+  it('the field, Send and the header caption', () => {
+    expect(ASK.send).toBe('Send');
+    expect(ASK.label.length).toBeGreaterThan(0);
+    expect(ADVISER.status).toBe('Forberedte svar');
+    expect(PREPARED_LABEL).toBe(`${MESSAGE_LABEL.svar} · ${PREPARED_CAPTION}`);
+    expect(PREPARED_CAPTION).toBe('Forberedt svar');
+  });
+
+  it.each(Object.keys(STEPS) as Step[])('%s: the off-topic steer names the step and asks about it', step => {
+    const t = steerText(step);
+    expectHouseRules(t);
+    expect(t.text).toMatch(/^Det kan jeg ikke svare på her\. I dette steget, /);
+    expect(t.text).toContain(STEPS[step]);
+    expect(t.text).toMatch(/ – vil du vite [^?]+\?/);
+    expect(t.text).not.toMatch(/\d/);
   });
 });

@@ -15,6 +15,59 @@ const words = (s: string) =>
       .filter(w => w.length > 2),
   );
 
+/** How many of the question's words (over 2 letters) the answer's question and keywords share. */
+const overlap = (q: Set<string>, a: PreparedAnswer) => {
+  const own = words([a.question, ...(a.keywords ?? [])].join(' '));
+  let score = 0;
+  for (const w of q) if (own.has(w)) score++;
+  return score;
+};
+
+/**
+ * Common question and filler words (spec 3.6, amended 2026-12-06). They appear in many prepared questions,
+ * so they do not count in the off-topic check; nearestPrepared still counts them.
+ */
+const FILLER = new Set([
+  'hva',
+  'hvor',
+  'hvordan',
+  'hvorfor',
+  'hvem',
+  'når',
+  'hvilke',
+  'hvilken',
+  'hvilket',
+  'jeg',
+  'du',
+  'det',
+  'den',
+  'som',
+  'for',
+  'skal',
+  'kan',
+  'med',
+  'ikke',
+  'har',
+  'blir',
+  'til',
+  'meg',
+  'deg',
+  'min',
+  'din',
+  'mitt',
+  'ditt',
+  'egentlig',
+]);
+
+/**
+ * Story 3.6: true when the question's words (over 2 letters, filler words left out) share none with any
+ * prepared answer's question or keywords. Such a question is steered back to the current step.
+ */
+export function isOffTopic(question: string, answers: readonly PreparedAnswer[]): boolean {
+  const q = new Set([...words(question)].filter(w => !FILLER.has(w)));
+  return answers.every(a => overlap(q, a) === 0);
+}
+
 /**
  * The prepared answer whose words overlap most with the question. Answers for the
  * current step win ties and come first; with no overlap, the step's first answer.
@@ -31,9 +84,7 @@ export function nearestPrepared(
   let best = ordered[0];
   let bestScore = -1;
   for (const a of ordered) {
-    const own = words([a.question, ...(a.keywords ?? [])].join(' '));
-    let score = 0;
-    for (const w of q) if (own.has(w)) score++;
+    const score = overlap(q, a);
     if (score > bestScore) {
       best = a;
       bestScore = score;

@@ -13,7 +13,12 @@ vi.mock('../engine/playthrough', async importOriginal => {
 import {
   ADVISER,
   type AdviserText,
+  ASK,
   CHIPS_LABEL,
+  NO_PREPARED_ANSWER,
+  PREPARED_CAPTION,
+  PREPARED_LABEL,
+  steerText,
   forslagText,
   greetingText,
   MESSAGE_LABEL,
@@ -22,6 +27,8 @@ import {
   vurderingText,
 } from '../content/adviser';
 import { chipsFor, PREPARED } from '../content/prepared';
+import { preparedAnswer } from '../ai/ask';
+import { CLIENT_LIMITS } from '../ai/contract';
 import { factsFor } from '../ai/facts';
 import { guard } from '../ai/guard';
 import { referenceDurations } from '../engine/concept';
@@ -2155,8 +2162,12 @@ describe('adviser window', () => {
     const root = started();
     const zone = q(root, '[data-region="adviser"]');
     expect(zone.querySelector('.adviser-title')?.textContent).toBe(ADVISER.header);
-    // No close or minimise control: the only buttons are the chips (story 3.5).
-    expect([...zone.querySelectorAll('button')].every(b => b.classList.contains('adviser-chip'))).toBe(true);
+    // No close or minimise control: the only buttons are the chips (story 3.5) and Send (story 3.6).
+    expect(
+      [...zone.querySelectorAll('button')].every(
+        b => b.classList.contains('adviser-chip') || b.classList.contains('adviser-send'),
+      ),
+    ).toBe(true);
     const log = q(root, '[data-region="adviser-messages"]');
     expect(log.getAttribute('role')).toBe('log');
     expect(log.getAttribute('aria-live')).toBe('polite');
@@ -2699,5 +2710,220 @@ describe('chips and prepared answers (story 3.5)', () => {
     press(chip(root, 'Hvilke varsler er åpne?'));
     expect(reduce).not.toHaveBeenCalled();
     expect(svarText(svars(root).at(-1)!)).toContain(`Du har ${open} åpne varsler.`);
+  });
+});
+
+describe('free text without a server (story 3.6)', () => {
+  const items = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-region="adviser-messages"] > li')];
+  const field = (root: HTMLElement) => q<HTMLInputElement>(root, '#adviser-question');
+  const send = (root: HTMLElement) => q<HTMLButtonElement>(root, '[data-action="ask"]');
+  const chipLabels = (root: HTMLElement) =>
+    [...root.querySelectorAll('[data-region="adviser-chips"] button.adviser-chip')].map(c => c.textContent);
+  const text = (li: HTMLElement) => li.querySelector('.adviser-message-text')!.textContent!;
+
+  /** Types a question and presses Send, as a mouse user would. */
+  function ask(root: HTMLElement, question: string) {
+    field(root).focus();
+    field(root).value = question;
+    send(root).click();
+  }
+
+  /** Types a question and presses Enter in the field. */
+  function askWithEnter(root: HTMLElement, question: string) {
+    const el = field(root);
+    el.focus();
+    el.value = question;
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  }
+
+  function toTidsplan(root: HTMLElement) {
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+  }
+
+  let fetch: ReturnType<typeof vi.fn>;
+  beforeEach(() => {
+    fetch = vi.fn(() => Promise.reject(new TypeError('offline')));
+    vi.stubGlobal('fetch', fetch);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('the window has a labelled field and a Send button under the chips, and the header says "Forberedte svar"', () => {
+    const root = started();
+    const zone = q(root, '[data-region="adviser"]');
+    expect(zone.querySelector('.adviser-status')?.textContent).toBe(ADVISER.status);
+    const input = field(root);
+    expect(root.querySelector(`label[for="${input.id}"]`)?.textContent).toBe(ASK.label);
+    expect(input.maxLength).toBe(CLIENT_LIMITS.questionChars);
+    expect(input.disabled).toBe(false);
+    expect(send(root).textContent).toBe(ASK.send);
+    expect(send(root).getAttribute('type')).toBe('button');
+    const chips = q(root, '[data-region="adviser-chips"]');
+    expect(chips.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('on-topic (Tidsplan): Du spurte + the nearest prepared answer, captioned "Forberedt svar", with a Grunnlag', () => {
+    const root = started();
+    toTidsplan(root);
+    const question = 'hvor lang tid tar råbygget?';
+    const before = items(root).length;
+    ask(root, question);
+    const added = items(root).slice(before);
+    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
+    expect(added[0].textContent).toBe(`${QUESTION_PREFIX} ${question}`);
+    const facts = factsFor(current(), 'tidsplan');
+    const expected = preparedAnswer({ step: 'tidsplan', question, facts }, PREPARED, 'offline');
+    expect(expected.preparedId).not.toBeNull();
+    expect(text(added[1])).toBe(expected.text);
+    expect(added[1].querySelector('.adviser-message-label')?.textContent).toBe(PREPARED_LABEL);
+    expect(added[1].textContent).toContain(PREPARED_CAPTION);
+    const basis = added[1].lastElementChild!.textContent!;
+    expect(basis).toMatch(/^Grunnlag: .+\.$/);
+    // No figure leak: the answer and its basis pass the guard with the step's facts.
+    expect(guard([text(added[1]), basis], facts)).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('off-topic (Konsept): a steer back to Konsept, captioned, and the chips stay as they were', () => {
+    const root = started();
+    skipButton(root).click();
+    const chipsBefore = [...root.querySelectorAll('[data-region="adviser-chips"] button')];
+    const before = items(root).length;
+    ask(root, 'hvem vant fotballkampen?');
+    const added = items(root).slice(before);
+    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'steer']);
+    expect(text(added[1])).toBe(steerText('konsept').text);
+    expect(text(added[1])).toContain(STEPS.konsept);
+    expect(text(added[1])).toMatch(/^Det kan jeg ikke svare på her\. I dette steget/);
+    expect(added[1].querySelector('.adviser-message-label')?.textContent).toBe(PREPARED_LABEL);
+    expect(added[1].lastElementChild?.textContent).toMatch(/^Grunnlag: .+\.$/);
+    expect(chipLabels(root)).toEqual(chipsFor('konsept').map(a => a.question));
+    const chipsAfter = [...root.querySelectorAll('[data-region="adviser-chips"] button')];
+    for (const [i, c] of chipsAfter.entries()) expect(c).toBe(chipsBefore[i]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(['Hva er klokka?', 'Hvordan blir været i morgen?', 'Hvor ligger Paris?'])(
+    'off-topic with a question word (Konsept): «%s» gets the steer',
+    question => {
+      const root = started();
+      skipButton(root).click();
+      const before = items(root).length;
+      ask(root, question);
+      const added = items(root).slice(before);
+      expect(added.map(li => li.dataset.kind)).toEqual(['question', 'steer']);
+      expect(text(added[1])).toBe(steerText('konsept').text);
+    },
+  );
+
+  it('a real question starting with «Hva» is still answered (Risiko og reserve, «Hva er rigg og drift?»)', () => {
+    const root = started();
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    const before = items(root).length;
+    ask(root, 'Hva er rigg og drift?');
+    const added = items(root).slice(before);
+    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
+    expect(text(added[1])).toBe(TERMS.riggOgDrift.explanation);
+  });
+
+  it("a question that only matches another step's answer, which cannot render here, gets the steer, not an unrelated chip", () => {
+    const root = started();
+    toTidsplan(root);
+    const question = 'Hvor stor reserve?';
+    const facts = factsFor(current(), 'tidsplan');
+    // The nearest answer is Risiko og reserve's, which needs facts Tidsplan lacks; the step-only fallback
+    // shares no word with the question.
+    expect(preparedAnswer({ step: 'tidsplan', question, facts }, PREPARED, 'offline').preparedId).not.toBeNull();
+    const before = items(root).length;
+    ask(root, question);
+    const added = items(root).slice(before);
+    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'steer']);
+    expect(text(added[1])).toBe(steerText('tidsplan').text);
+  });
+
+  it('empty or whitespace only: nothing is posted', () => {
+    const root = started();
+    const before = items(root).length;
+    ask(root, '   ');
+    askWithEnter(root, '');
+    expect(items(root)).toHaveLength(before);
+  });
+
+  it('a long question is cut to 500 characters and answered', () => {
+    const root = started();
+    toTidsplan(root);
+    const long = `hvor lang tid tar råbygget ${'x'.repeat(800)}`;
+    const before = items(root).length;
+    ask(root, long);
+    const added = items(root).slice(before);
+    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
+    expect(text(added[0])).toBe(`${QUESTION_PREFIX} ${long.slice(0, CLIENT_LIMITS.questionChars)}`);
+    expect(text(added[1])).not.toBe(NO_PREPARED_ANSWER);
+  });
+
+  it('Enter sends like Send; the field is cleared and keeps focus', () => {
+    const root = started();
+    toTidsplan(root);
+    const before = items(root).length;
+    askWithEnter(root, 'Hva koster en uke ekstra?');
+    expect(
+      items(root)
+        .slice(before)
+        .map(li => li.dataset.kind),
+    ).toEqual(['question', 'svar']);
+    expect(field(root).value).toBe('');
+    expect(document.activeElement).toBe(field(root));
+    ask(root, 'Hva koster en uke ekstra?');
+    expect(items(root).slice(before)).toHaveLength(4);
+    expect(field(root).value).toBe('');
+    expect(document.activeElement).toBe(field(root));
+  });
+
+  it('the playthrough is untouched: no command, the same state object and log, no fetch', () => {
+    const root = started();
+    toTidsplan(root);
+    const state = current();
+    const log = state.log;
+    const calls = vi.mocked(reduce).mock.calls.length;
+    ask(root, 'hvor lang tid tar råbygget?');
+    ask(root, 'hvem vant fotballkampen?');
+    askWithEnter(root, 'Hva er kritisk linje?');
+    expect(vi.mocked(reduce).mock.calls).toHaveLength(calls);
+    expect(current()).toBe(state);
+    expect(current().log).toBe(log);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('after approval the field still answers, from a prepared answer', () => {
+    const root = started();
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    const change = (el: HTMLInputElement, value?: string) => {
+      if (value !== undefined) el.value = value;
+      else el.checked = true;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    for (const r of suggest(current(), 'tidsplan'))
+      change(q<HTMLInputElement>(root, `#duration-${r.subject}`), String(r.values.weeks));
+    q(root, '[data-action="scheduleNext"]').click();
+    for (const r of suggest(current(), 'risiko')) {
+      if (r.subject === 'reserve') {
+        change(q<HTMLInputElement>(root, '#reserve-weeks'), String(r.values.weeks));
+        change(q<HTMLInputElement>(root, '#reserve-cost'), String(Number(r.values.cost) / 1_000_000));
+      } else change(q<HTMLInputElement>(root, `input[data-risk="${r.subject}"][value="${r.values.response}"]`));
+    }
+    q(root, '[data-action="riskNext"]').click();
+    q(root, '[data-action="approve"]').click();
+    q(root, '[data-action="confirmApprove"]').click();
+    expect(current().approved).toBeTruthy();
+    expect(field(root).disabled).toBe(false);
+    const before = items(root).length;
+    askWithEnter(root, 'Hvilke varsler er åpne?');
+    const added = items(root).slice(before);
+    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
+    expect(added[1].dataset.prepared).toBe('true');
   });
 });
