@@ -10,7 +10,8 @@
     "test": "vitest run",
     "lint": "biome check --error-on-warnings .",
     "format": "biome format --write .",
-    "icons": "node assets/icons/generate.mjs"
+    "icons": "node assets/icons/generate.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

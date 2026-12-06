@@ -30,13 +30,32 @@ npm install
 npm run dev     # serves the app at http://localhost:5173
 npm test        # runs the tests
 npm run build   # type-checks and builds to dist/
+npm run check:bundle  # after a build: fails if dist/ holds the key name, the SDK or process.env
 npm run lint    # checks lint rules and formatting (Biome); fails on any error or warning
 npm run format  # rewrites files to the shared format
 ```
 
-On every pull request and every push to `main`, GitHub Actions runs `npm run lint`, `npm test` and `npm run build` on Node 22 (`.github/workflows/ci.yml`). A red check means one of them failed. Vercel only builds (which includes the type check) and runs neither lint nor tests.
+On every pull request and every push to `main`, GitHub Actions runs `npm run lint`, `npm test`, `npm run build` and `npm run check:bundle` on Node 22 (`.github/workflows/ci.yml`). A red check means one of them failed. Vercel only builds (which includes the type check) and runs neither lint nor tests.
 
 > **Windows 11 with Smart App Control:** Windows may block `biome.exe` ("En programkontrollpolicy har blokkert denne filen" / "An Application Control policy has blocked this file"). Then `npm run lint` and `npm run format` do not run. `npm test` notices that Biome cannot start and skips the 7 lint tests in `src/lint.test.ts` with a message, so the local suite stays green; all other tests and the app itself are unaffected. CI (where `CI=true`) never skips them: it runs lint and tests on Linux for every pull request and push to `main`, so see the CI result on GitHub.
+
+### Kjøre lokalt
+
+There are two ways to run the game locally, and they differ only in how Rådgiver answers free-text questions.
+
+- **Prepared answers: `npm run dev`.** Vite serves the game but does not run the server function in `app/api/`. `GET /api/adviser/status` therefore returns the game's HTML page instead of JSON, the client reads that as "no live adviser", and every question gets a prepared answer marked *Forberedt svar*. Nothing shows as an error. This needs no key and no account.
+- **Live adviser: `vercel dev`.** This runs the game and the functions in `app/api/` together, with the key from Vercel. It needs access to the group's Vercel project, whose Root Directory is `FraTomtTilTak/app`:
+
+  ```bash
+  cd FraTomtTilTak/app
+  npx vercel link                                       # once: pick the group's project
+  npx vercel env pull .env.local --environment=preview  # writes FTTT_API_KEY to .env.local
+  npx vercel dev                                        # GET /api/adviser/status gives {"live":true}
+  ```
+
+  `.env.local` is ignored by git (the root `.gitignore` ignores `.env` and `.env.*` and keeps only `.env.example`). Never commit it, and never give the key a `VITE_` prefix. `vercel` is not a dependency of the app; `npx` fetches it.
+
+**The key per environment.** `FTTT_API_KEY` is set in Vercel for **Preview only** (decided 2026-12-06). `vercel dev` and pull-request previews run the live adviser. Production runs on prepared answers until the live check in story 3.9. The key is set by hand in the Vercel dashboard; no code reads it outside `app/api/_lib/adviser.js`.
 
 The simulation engine will live in `FraTomtTilTak/app/src/engine/` (built from story 1.9) and has no UI code.
 
@@ -53,13 +72,13 @@ The simulation engine will live in `FraTomtTilTak/app/src/engine/` (built from s
 | Content | `app/src/content` | Norwegian text and prepared answers, filled with figures from the engine. |
 | AI layer | `app/src/ai` | Sends a free-text question to the server, checks the reply, and falls back to a prepared answer. |
 | View | `app/src/ui` | Screens, Gantt chart and the 3D site. Holds the state and shows it. |
-| Server function | `app/server` | Holds the Claude key and calls the Claude API. Nothing else. |
+| Server function | `app/api` | Holds the Claude key and calls the Claude API. Nothing else. |
 
 **Data flow.** The student's choice becomes a command. The command changes the one playthrough state, and the engine recalculates everything from that state. The view and the 3D site only read the state; they never change figures. Every choice is recorded in the decision log.
 
-**Where Claude is called, and how the key is protected.** Only free-text questions to the adviser go to Claude (FR-17). The browser sends the question and the approved facts to `/api/adviser` on Vercel. The server function adds the key from a Vercel environment variable and calls Claude (`claude-sonnet-5-5`). The key is never in the repository or the browser; the repository has only `.env.example` without values. The function limits calls per playthrough and per IP address, and a spend limit on the Claude account is the hard cap. Before a reply is shown, every number in it is checked against the engine's figures; if one does not match, the reply is discarded.
+**Where Claude is called, and how the key is protected.** Only free-text questions to the adviser go to Claude (FR-17). The browser sends the question and the approved facts to `/api/adviser` on Vercel. The server function adds the key from a Vercel environment variable and calls Claude (`claude-haiku-5-5`). The key is never in the repository or the browser; the repository has only `.env.example` without values. The function limits calls per playthrough and per IP address, and a spend limit on the Claude account is the hard cap. Before a reply is shown, every number in it is checked against the engine's figures; if one does not match, the reply is discarded.
 
-**Without a key.** The whole game works with no key, no account and no server: suggestions and warnings are rules, and every question gets a prepared answer, marked *Forberedt svar*. This is the default locally and on Vercel previews. With a key, a failed or slow call (8 seconds) also falls back to a prepared answer.
+**Without a key.** The whole game works with no key, no account and no server: suggestions and warnings are rules, and every question gets a prepared answer, marked *Forberedt svar*. This is the default with `npm run dev`, and on Production until story 3.9; `vercel dev` and Vercel previews have the key (see *Kjøre lokalt*). With a key, a failed or slow call (8 seconds) also falls back to a prepared answer.
 
 ```mermaid
 graph LR

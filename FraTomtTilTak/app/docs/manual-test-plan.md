@@ -126,3 +126,20 @@ Open `?ramme` and go through every step to Legg frem.
 | 9   | Konsept: click "CLT" in "Massivtre (CLT)"               | The box opens on hover; the system does not change. Tab to the CLT option: the box opens                                                    |
 | 10  | Tidsplan and Legg frem: the line under the Gantt        | "kritisk linje" is underlined there, visible without opening "Vis som tabell"                                                               |
 | 11  | Scroll the page with a box open                         | The box closes rather than floating away                                                                                                    |
+
+## Deploy and local adviser (story 3.8)
+
+Rows 1–3 need a deploy without `FTTT_API_KEY`. That is Production, which runs the story 3.8 code only after the
+merge, so run rows 1–3 on Production after the merge. Run row 4 with `vercel dev` after
+`npx vercel env pull .env.local --environment=preview` (see "Kjøre lokalt" in the README), row 5 with `npm run dev`,
+and row 6 on the pull request's preview deploy. `<url>` is the deploy's address or `http://localhost:3000` for
+`vercel dev`. Never paste the key into a command, an issue or a log.
+
+| #   | Action                                                                                               | Expected                                                                                           |
+| --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1   | Open the no-key deploy and play to Legg frem; open `<url>/api/adviser/status`                        | The game runs and questions get _Forberedt svar_; the status route gives `{"live":false}`          |
+| 2   | `curl -i -X POST <url>/api/adviser -H 'content-type: application/json' -d '{}'` on the no-key deploy | Status 503                                                                                         |
+| 3   | `curl -i <url>/api/adviser`                                                                          | Status 405                                                                                         |
+| 4   | `npx vercel dev` with the pulled `.env.local`; open `/api/adviser/status`                            | `{"live":true}`                                                                                    |
+| 5   | `npm run dev`; open `http://localhost:5173/api/adviser/status`, then play a step and ask a question  | The status route returns HTML, not JSON; the game shows no error and answers with _Forberedt svar_ |
+| 6   | Open the pull request's preview deploy at `<url>/api/adviser/status`                                 | `{"live":true}`                                                                                    |

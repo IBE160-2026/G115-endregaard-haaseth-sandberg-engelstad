@@ -72,3 +72,7 @@
 - source_spec: `FraTomtTilTak/implementering/spec-3-3-adviser-window.md`
   summary: Story 3.3 part 2: make `warn()` the one source for the top-bar warning count, yellow InfoBars (R9 in Tidsplan, FR-36 in Risiko og reserve), the approval dialog and the decision log (`warnings`/`openWarnings` as `warn()` keys, logged once), and post a *Varsel* for R9 and FR-36.
   evidence: Split from story 3.3 by Hedda (2026-12-06) because the full spec was about 2,400 tokens. Today the count, dialog and log use `derive().warnings` (four codes), so R9 and FR-36 warnings from story 3.2 are neither shown, counted nor logged; `app.test.ts:1623` and `:1683` and the playthrough log tests change with it. Epic AC left for this part: "non-blocking warning: yellow InfoBar, count rises, Neste enabled, logged once" and "the dialog lists every open warning".
+
+- source_spec: `FraTomtTilTak/implementering/spec-3-8-vercel-services-and-local-proxy.md`
+  summary: Check that `npx vercel link` and `npx vercel dev` work when run from `FraTomtTilTak/app` while the Vercel project's Root Directory is `FraTomtTilTak/app`, and fix the README's "Kjøre lokalt" folder if not.
+  evidence: Review finding (maybe-false): the CLI may append the Root Directory to the current path and fail with "path does not exist". Settled by the manual 3.8 row for `vercel dev`.

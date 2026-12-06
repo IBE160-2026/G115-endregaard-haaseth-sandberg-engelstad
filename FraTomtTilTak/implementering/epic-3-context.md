@@ -4,7 +4,7 @@
 
 ## Goal
 
-Rådgiver, the adviser, suggests, warns and answers in stage 1, and it works the same with or without an API key. The rules come first: suggestions and warnings are pure engine code that returns data, tested against the worked examples. Next comes the adviser window. It fills the reserved bottom-right zone left by Epic 2 with *Forslag*, *Varsel*, *Svar* and *Vurdering* messages, plus "Bruk forslaget", chips and prepared answers. Free text works without a server, using the nearest prepared answer. A key adds the language model through one small server function, and nothing else. The epic matters because it puts the PRD's learning loop into the product: students compare their own estimates with what real projects did, and every number Rådgiver shows matches the engine. Story 3.7's server function (PR #14) is already merged, but sprint status still lists it as backlog (retro action A4). Parts of 3.6 and 3.9 (`src/ai/ask.ts`, `guard.ts`, `prepared.ts`) are also on main.
+Rådgiver, the adviser, suggests, warns and answers in stage 1, and it works the same with or without an API key. The rules come first: suggestions and warnings are pure engine code that returns data, tested against the worked examples. Next comes the adviser window. It fills the reserved bottom-right zone left by Epic 2 with *Forslag*, *Varsel*, *Svar* and *Vurdering* messages, plus "Bruk forslaget", chips and prepared answers. Free text works without a server, using the nearest prepared answer. A key adds the language model through one small server function, and nothing else. The epic matters because it puts the PRD's learning loop into the product: students compare their own estimates with what real projects did, and every number Rådgiver shows matches the engine. Status 2026-12-06: stories 3.1, 3.2 and 3.7 (server function, PR #14) are done; 3.3 is done (PR #53 window and messages, PR #54 `warn()` as the one source for count, dialog, log and InfoBars); 3.8 is in progress (deploy-shape tests, bundle scan, `FTTT_API_KEY` in Vercel Preview only, Production on prepared answers until 3.9). Parts of 3.6 and 3.9 (`src/ai/ask.ts`, `guard.ts`, `prepared.ts`) are also on main.
 
 ## Stories
 
@@ -118,3 +118,8 @@ Rådgiver, the adviser, suggests, warns and answers in stage 1, and it works the
   - `engine/adviser/recommend` and the stage 2 *Vurdering* belong to Epic 4.
   - Past warnings resurface in the Epic 5 debrief ("Rådgiver advarte: …").
   - Epic 6 checks NFR-1 and NFR-2 with the no-key DOM flow.
+
+## Planning updates since compile (2026-12-06)
+
+- DESIGN.md: the 3D palette is now realistic daylight. EXPERIENCE.md: milestone rows and the four R31 milestone states. Neither changes the adviser rules above.
+- UX detail for the window (DESIGN.md): it is the only floating element with a real shadow; chips are 12 px, `accent-strong` text, 4 px radius; the "Grunnlag" line is caption size; message history persists across steps.
