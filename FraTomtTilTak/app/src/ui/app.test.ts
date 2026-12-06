@@ -10,7 +10,21 @@ vi.mock('../engine/playthrough', async importOriginal => {
   return { ...actual, start: vi.fn(actual.start), reduce: vi.fn(actual.reduce) };
 });
 
-import { ADVISER, type AdviserText, forslagText, greetingText, varselText, vurderingText } from '../content/adviser';
+import {
+  ADVISER,
+  type AdviserText,
+  CHIPS_LABEL,
+  forslagText,
+  greetingText,
+  MESSAGE_LABEL,
+  QUESTION_PREFIX,
+  varselText,
+  vurderingText,
+} from '../content/adviser';
+import { chipsFor, PREPARED } from '../content/prepared';
+import { factsFor } from '../ai/facts';
+import { guard } from '../ai/guard';
+import { referenceDurations } from '../engine/concept';
 import { CONCEPT, conceptRows } from '../content/concept';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
@@ -34,7 +48,7 @@ import { TERM_IDS, TERMS } from '../content/terms';
 import { DIFFICULTIES, START } from '../content/start';
 import { fixed } from '../engine/data/params';
 import { derive } from '../engine/derive';
-import { type Playthrough, reduce, start } from '../engine/playthrough';
+import { type Playthrough, reduce, STEP_ORDER, type Step, start } from '../engine/playthrough';
 import { mountLanding } from '../landing';
 import { type AppDeps, mountApp, mountFrame, seedFromUrl } from './app';
 import { setLeaveGuard } from './leaveGuard';
@@ -2004,7 +2018,8 @@ describe('adviser window', () => {
     const root = started();
     const zone = q(root, '[data-region="adviser"]');
     expect(zone.querySelector('.adviser-title')?.textContent).toBe(ADVISER.header);
-    expect(zone.querySelector('button')).toBeNull();
+    // No close or minimise control: the only buttons are the chips (story 3.5).
+    expect([...zone.querySelectorAll('button')].every(b => b.classList.contains('adviser-chip'))).toBe(true);
     const log = q(root, '[data-region="adviser-messages"]');
     expect(log.getAttribute('role')).toBe('log');
     expect(log.getAttribute('aria-live')).toBe('polite');
@@ -2360,5 +2375,192 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     fire(q<HTMLInputElement>(root, 'input[data-risk="E2"][value="accept"]'));
     expect(keys()).toContain('FR-36:reserve');
     expect(q(root, '[data-region="risk-alert"] .infobar-warning')).toBe(bar);
+  });
+});
+
+describe('chips and prepared answers (story 3.5)', () => {
+  function fire(el: HTMLInputElement, value?: string) {
+    el.focus();
+    if (value !== undefined) el.value = value;
+    else el.checked = true;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function slide(root: HTMLElement, floors: number) {
+    const slider = q<HTMLInputElement>(root, '#floors-slider');
+    slider.value = String(floors);
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  const chipRegion = (root: HTMLElement) => q(root, '[data-region="adviser-chips"]');
+  const chips = (root: HTMLElement) => [...chipRegion(root).querySelectorAll<HTMLButtonElement>('button.adviser-chip')];
+  const chip = (root: HTMLElement, question: string) => chips(root).find(c => c.textContent === question)!;
+  const items = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-region="adviser-messages"] > li')];
+  const svars = (root: HTMLElement) => items(root).filter(li => li.dataset.kind === 'svar');
+  const svarText = (li: HTMLElement) => li.querySelector('.adviser-message-text')!.textContent!;
+
+  /** Presses a chip with focus on it, as a keyboard or mouse user would. */
+  function press(button: HTMLButtonElement) {
+    button.focus();
+    button.click();
+  }
+
+  /** Fills Tidsplan with the suggested durations and moves on. */
+  function fillSchedule(root: HTMLElement) {
+    for (const r of suggest(current(), 'tidsplan'))
+      fire(q<HTMLInputElement>(root, `#duration-${r.subject}`), String(r.values.weeks));
+  }
+
+  /** Fills Risiko og reserve with the suggested responses and reserve. */
+  function fillRisk(root: HTMLElement) {
+    for (const r of suggest(current(), 'risiko')) {
+      if (r.subject === 'reserve') {
+        fire(q<HTMLInputElement>(root, '#reserve-weeks'), String(r.values.weeks));
+        fire(q<HTMLInputElement>(root, '#reserve-cost'), String(Number(r.values.cost) / 1_000_000));
+      } else fire(q<HTMLInputElement>(root, `input[data-risk="${r.subject}"][value="${r.values.response}"]`));
+    }
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('each step opens with its own 3–5 chips, in a labelled group after the log and after the primary action', () => {
+    const root = started();
+    const region = chipRegion(root);
+    expect(region.getAttribute('role')).toBe('group');
+    expect(region.getAttribute('aria-label')).toBe(CHIPS_LABEL);
+    expect(q(root, '[data-region="adviser-messages"]').nextElementSibling).toBe(region);
+    const labels = () => chips(root).map(c => c.textContent);
+    expect(labels()).toEqual(chipsFor('oppdrag').map(a => a.question));
+    skipButton(root).click();
+    expect(labels()).toEqual(chipsFor('konsept').map(a => a.question));
+    const next = q(root, '[data-action="conceptNext"]');
+    expect(next.compareDocumentPosition(chips(root)[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    next.click();
+    expect(labels()).toEqual(chipsFor('tidsplan').map(a => a.question));
+    fillSchedule(root);
+    q(root, '[data-action="scheduleNext"]').click();
+    expect(labels()).toEqual(chipsFor('risiko').map(a => a.question));
+    fillRisk(root);
+    q(root, '[data-action="riskNext"]').click();
+    expect(labels()).toEqual(chipsFor('leggFrem').map(a => a.question));
+    for (const step of STEP_ORDER) {
+      expect(chipsFor(step).length).toBeGreaterThanOrEqual(3);
+      expect(chipsFor(step).length).toBeLessThanOrEqual(5);
+    }
+    for (const c of chips(root)) {
+      expect(c.getAttribute('type')).toBe('button');
+      expect(c.dataset.action).toBe('chip');
+    }
+  });
+
+  it("no network: Tidsplan's reference chip answers with the six reference weeks and a Grunnlag; fetch is never called", () => {
+    const fetch = vi.fn(() => Promise.reject(new TypeError('offline')));
+    vi.stubGlobal('fetch', fetch);
+    const root = started();
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    const question = 'Hvor kommer referansevarighetene fra?';
+    const before = items(root).length;
+    const button = chip(root, question);
+    press(button);
+    const added = items(root).slice(before);
+    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
+    // The student's line is read as theirs: a visually hidden prefix, then the question.
+    expect(added[0].textContent).toBe(`${QUESTION_PREFIX} ${question}`);
+    expect(added[0].querySelector('.visually-hidden')?.textContent).toBe(`${QUESTION_PREFIX} `);
+    expect(added[1].querySelector('.adviser-message-label')?.textContent).toBe(MESSAGE_LABEL.svar);
+    const text = svarText(added[1]);
+    for (const weeks of Object.values(referenceDurations(current().draft.concept)))
+      expect(text).toMatch(new RegExp(`\\b${weeks} uker?\\b`));
+    expect(added[1].lastElementChild?.textContent).toMatch(/^Grunnlag: .+\.$/);
+    expect(added[1].textContent).not.toMatch(/\b(R\d+|FR-\d+|S\d+)\b/);
+    expect(fetch).not.toHaveBeenCalled();
+    // Focus stays on the chip; the polite log announces the new messages.
+    expect(document.activeElement).toBe(button);
+    expect(q(root, '[data-region="adviser-messages"]').getAttribute('aria-live')).toBe('polite');
+  });
+
+  it("a term chip (Konsept, CLT) answers with the term's popover text", () => {
+    const root = started();
+    skipButton(root).click();
+    press(chip(root, 'Hva er CLT?'));
+    expect(svarText(svars(root).at(-1)!)).toBe(TERMS.clt.explanation);
+  });
+
+  it.each([3, 7])('%i floors: every chip on every step passes the guard with its facts', floors => {
+    const root = started();
+    const pressAll = (step: Step) => {
+      expect(chips(root).map(c => c.textContent)).toEqual(chipsFor(step).map(a => a.question));
+      for (const c of chips(root)) {
+        press(c);
+        const li = svars(root).at(-1)!;
+        const facts = factsFor(current(), step);
+        const basis = li.querySelector('.adviser-message-basis')!.textContent!;
+        expect(guard([svarText(li), basis], facts), svarText(li)).toBe(true);
+        expect(li.lastElementChild?.textContent).toMatch(/^Grunnlag: [^.]+\.$/);
+      }
+    };
+    pressAll('oppdrag');
+    skipButton(root).click();
+    slide(root, floors);
+    pressAll('konsept');
+    q(root, '[data-action="conceptNext"]').click();
+    fillSchedule(root);
+    pressAll('tidsplan');
+    q(root, '[data-action="scheduleNext"]').click();
+    fillRisk(root);
+    pressAll('risiko');
+    q(root, '[data-action="riskNext"]').click();
+    pressAll('leggFrem');
+    expect(svars(root)).toHaveLength(PREPARED.length);
+  });
+
+  it('an old answer never changes: ask, change floors, ask again', () => {
+    const root = started();
+    skipButton(root).click();
+    slide(root, 3);
+    press(chip(root, 'Hva skiller bæresystemene?'));
+    const first = svars(root)[0];
+    const firstText = svarText(first);
+    expect(firstText).toContain('Ved 3 etasjer');
+    slide(root, 6);
+    press(chip(root, 'Hva skiller bæresystemene?'));
+    expect(svars(root)).toHaveLength(2);
+    expect(svars(root)[0]).toBe(first);
+    expect(svarText(first)).toBe(firstText);
+    expect(svarText(svars(root)[1])).toContain('Ved 6 etasjer');
+    expect(svarText(svars(root)[1])).not.toBe(firstText);
+  });
+
+  it('a slider tick on Konsept does not rewrite the chips region', () => {
+    const root = started();
+    skipButton(root).click();
+    const before = chips(root);
+    for (const n of [4, 5, 6, 7, 8, 7]) slide(root, n);
+    const after = chips(root);
+    expect(after).toHaveLength(before.length);
+    for (const [i, c] of after.entries()) expect(c).toBe(before[i]);
+  });
+
+  it('after approval, «Hvilke varsler er åpne?» answers with the open count and dispatches no command', () => {
+    const root = started();
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    fillSchedule(root);
+    fire(q<HTMLInputElement>(root, '#duration-interior'), '30');
+    q(root, '[data-action="scheduleNext"]').click();
+    fillRisk(root);
+    q(root, '[data-action="riskNext"]').click();
+    q(root, '[data-action="approve"]').click();
+    q(root, '[data-action="confirmApprove"]').click();
+    expect(current().approved).toBeTruthy();
+    const open = warn(current()).length;
+    expect(open).toBeGreaterThan(1);
+    vi.mocked(reduce).mockClear();
+    press(chip(root, 'Hvilke varsler er åpne?'));
+    expect(reduce).not.toHaveBeenCalled();
+    expect(svarText(svars(root).at(-1)!)).toContain(`Du har ${open} åpne varsler.`);
   });
 });

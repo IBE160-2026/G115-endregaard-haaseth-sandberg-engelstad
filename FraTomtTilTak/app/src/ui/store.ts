@@ -3,6 +3,7 @@
 // command returns the same state, so no one is told. UiState (which step is open, how far the meeting
 // has come, the adviser's messages) never feeds a calculation.
 
+import type { Fact } from '../ai/contract';
 import type { Suggestion } from '../engine/adviser/suggest';
 import type { Warning, WarningKey } from '../engine/adviser/warn';
 import { type Command, type Playthrough, reduce, type Step } from '../engine/playthrough';
@@ -16,7 +17,11 @@ export type AdviserMessage =
   | { readonly kind: 'greeting' }
   | { readonly kind: 'forslag'; readonly step: Step; readonly records: readonly Suggestion[] }
   | { readonly kind: 'varsel'; readonly record: Warning }
-  | { readonly kind: 'vurdering'; readonly cost: Band; readonly week: Band; readonly openWarnings: number };
+  | { readonly kind: 'vurdering'; readonly cost: Band; readonly week: Band; readonly openWarnings: number }
+  // Story 3.5: a chip pressed. The question as the student asked it, then the prepared answer's id and the
+  // facts it was filled from, captured when pressed, so an old answer never changes.
+  | { readonly kind: 'question'; readonly text: string }
+  | { readonly kind: 'svar'; readonly answerId: string; readonly facts: readonly Fact[] };
 
 export interface UiState {
   /** The step that is open in stage 1. */

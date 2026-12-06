@@ -2,26 +2,37 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createAdviser, type Question } from './ask';
 import type { Fact } from './contract';
-import type { PreparedAnswer } from './prepared';
+import { NO_PREPARED_ANSWER } from '../content/adviser';
+import { start } from '../engine/playthrough';
+import { factsFor } from './facts';
+import { nearestPrepared, PREPARED, type PreparedAnswer } from './prepared';
 
 const facts: Fact[] = [{ id: 'frameWeeks', label: 'Råbygg, sammenlignbare prosjekter', value: '18 uker' }];
 const prepared: PreparedAnswer[] = [
-  { id: 'reserve', step: 'risk', question: 'Hvor stor reserve trenger jeg?', render: () => 'Om reserve.' },
+  {
+    id: 'reserve',
+    step: 'risiko',
+    question: 'Hvor stor reserve trenger jeg?',
+    render: () => 'Om reserve.',
+    basis: 'Grunnlag: reserveregelen.',
+  },
   {
     id: 'frame',
-    step: 'estimate',
+    step: 'tidsplan',
     question: 'Hvor lang tid tar råbygget?',
     render: f => `Råbygget tok ${f[0].value}.`,
+    basis: 'Grunnlag: referansene.',
   },
   {
     id: 'crew',
-    step: 'estimate',
+    step: 'tidsplan',
     question: 'Hjelper det med flere arbeidere?',
     keywords: ['mannskap'],
     render: () => 'Om mannskap.',
+    basis: 'Grunnlag: mannskapet.',
   },
 ];
-const q: Question = { step: 'estimate', question: 'Hvorfor tar råbygget så lang tid?', facts };
+const q: Question = { step: 'tidsplan', question: 'Hvorfor tar råbygget så lang tid?', facts };
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -82,6 +93,33 @@ describe('createAdviser', () => {
     expect(await adviser.ask(q)).toMatchObject({ source: 'prepared', reason: 'offline' });
     await adviser.ask(q);
     expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it("another step's answer that needs missing facts falls back to this step's nearest answer, never throws", async () => {
+    const f = fakeFetch(false, () => json(goodReply));
+    const state = start({ seed: 115, difficulty: 'medium' });
+    const tidsplan: Question = {
+      step: 'tidsplan',
+      question: 'Hvor stor reserve?',
+      facts: factsFor(state, 'tidsplan'),
+    };
+    // The question alone matches Risiko og reserve's answer, which needs facts Tidsplan does not have.
+    expect(nearestPrepared(tidsplan.question, 'tidsplan', PREPARED)?.step).toBe('risiko');
+    const a = await createAdviser({ fetch: f, prepared: PREPARED, playthroughId: 'p' }).ask(tidsplan);
+    expect(a).toMatchObject({ source: 'prepared', reason: 'offline' });
+    const id = a.source === 'prepared' ? a.preparedId : null;
+    expect(PREPARED.find(p => p.id === id)?.step).toBe('tidsplan');
+    expect(a.text).not.toBe(NO_PREPARED_ANSWER);
+  });
+
+  it('when no answer can be rendered, gives the fixed line', async () => {
+    const f = fakeFetch(false, () => json(goodReply));
+    const a = await createAdviser({ fetch: f, prepared: PREPARED, playthroughId: 'p' }).ask({
+      step: 'tidsplan',
+      question: 'Hvor stor reserve?',
+      facts: [],
+    });
+    expect(a).toMatchObject({ source: 'prepared', text: NO_PREPARED_ANSWER, preparedId: null });
   });
 
   it("treats Vite's HTML fallback on the status route as not live", async () => {

@@ -76,3 +76,7 @@
 - source_spec: `FraTomtTilTak/implementering/spec-3-8-vercel-services-and-local-proxy.md`
   summary: Check that `npx vercel link` and `npx vercel dev` work when run from `FraTomtTilTak/app` while the Vercel project's Root Directory is `FraTomtTilTak/app`, and fix the README's "Kjøre lokalt" folder if not.
   evidence: Review finding (maybe-false): the CLI may append the Root Directory to the current path and fail with "path does not exist". Settled by the manual 3.8 row for `vercel dev`.
+
+- source_spec: `FraTomtTilTak/implementering/spec-3-5-suggested-questions-and-prepared-answers.md`
+  summary: Read the reserve share in `ai/facts.ts` (`reserveShare`) from an engine export instead of recomputing the average of S24, so the prepared answer follows `suggestedReserve` if the rule changes.
+  evidence: Review finding: `facts.ts` repeats `suggestedReserve`'s average in `engine/risks.ts`; a rule change would leave the answer on the old share, and guard cannot see it.

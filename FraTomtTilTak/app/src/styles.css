@@ -462,6 +462,42 @@ body:has(.app-frame) {
   color: var(--ink-secondary);
 }
 
+/* The student's question (story 3.5): on the right, on accent-subtle, with no caption or basis. */
+.app-frame .adviser-message[data-kind="question"] {
+  align-self: flex-end;
+  max-width: 85%;
+  background: var(--accent-subtle);
+  color: var(--accent-strong);
+}
+
+/* Suggested questions (story 3.5, DESIGN.md chip): 12 px, accent-strong text, 4 px radius. */
+.app-frame .adviser-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.app-frame .adviser-chips:empty {
+  display: none;
+}
+
+.app-frame .adviser-chip {
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-bar);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  font: var(--type-caption);
+  color: var(--accent-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-frame .adviser-chip:hover {
+  background: var(--accent-subtle);
+}
+
 /* Desktop notice: shown instead of the frame below 1280 px */
 .desktop-notice {
   display: none;

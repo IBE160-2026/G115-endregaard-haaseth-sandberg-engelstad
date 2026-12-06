@@ -2,8 +2,10 @@
 // tests pass fakes. The published site still shows the landing page; the start screen and everything
 // after it show only with `?ramme` in the URL. That switch is temporary: it stays until stage 2 exists
 // (decision in story 2.9), and Epic 4 removes it.
+import { factsFor } from '../ai/facts';
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
+import { preparedById } from '../content/prepared';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
 import { fixed, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
@@ -22,7 +24,7 @@ import {
   type Step,
 } from '../engine/playthrough';
 import { mountLanding } from '../landing';
-import { ADVISER_MESSAGES, adviserMessageHtml } from './adviserWindow';
+import { ADVISER_CHIPS, ADVISER_MESSAGES, adviserMessageHtml, chipsHtml } from './adviserWindow';
 import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } from './dom';
 import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
@@ -350,6 +352,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (steps) setHtml(steps, stepsHtml(view));
     if (warnings) setHtml(warnings, warningCount(warn(state).length));
     const opened = ui.step !== openStep;
+    // The chips change with the step and are written only when it opens, never on input.
+    const chips = region(ADVISER_CHIPS);
+    if (opened && chips) setHtml(chips, chipsHtml(ui.step));
     if (consequence) renderConsequence(consequence, opened);
     renderColumn(ui.step, opened);
     renderScene(ui.step);
@@ -601,6 +606,20 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       form.querySelector<HTMLElement>('.present-approved-title')?.focus();
     },
     cancelApprove: () => closeDialog(true),
+    // A chip (story 3.5): the question and its prepared answer, filled from the facts as they are now. No
+    // network and no command; it works after approval too, and focus stays on the chip.
+    chip: el => {
+      const answer = preparedById(el.dataset.answer ?? '');
+      if (!answer) return;
+      const facts = factsFor(store.get(), answer.step);
+      store.setUi({
+        messages: [
+          ...store.getUi().messages,
+          { kind: 'question', text: answer.question },
+          { kind: 'svar', answerId: answer.id, facts },
+        ],
+      });
+    },
     conceptNext: () => {
       if (store.getUi().step !== 'konsept' || blocked(store.get())) return;
       goTo('tidsplan');

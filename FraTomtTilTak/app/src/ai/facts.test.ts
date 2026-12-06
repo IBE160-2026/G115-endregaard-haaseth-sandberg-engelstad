@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { PLAN_STATUS } from '../content/adviser';
+import { PREPARED } from '../content/prepared';
+import { suggest } from '../engine/adviser/suggest';
+import { warn } from '../engine/adviser/warn';
+import { referenceDurations } from '../engine/concept';
+import type { Part, Response, Risk, System } from '../engine/data/params';
+import { type Command, type Playthrough, reduce, STEP_ORDER, start } from '../engine/playthrough';
+import { factsFor } from './facts';
+import { guard } from './guard';
+
+const at = 0;
+const run = (state: Playthrough, commands: Command[]) => commands.reduce(reduce, state);
+
+/** A fresh playthrough with the given concept. */
+const fresh = (floors: number, system: System) =>
+  run(start({ seed: 115, difficulty: 'medium' }), [
+    { type: 'setSystem', at, system },
+    { type: 'setFloors', at, floors },
+  ]);
+
+/** The suggested plan filled in (reference durations, suggested responses and reserve), optionally approved. */
+function planned(floors: number, system: System, approve = false): Playthrough {
+  let state = fresh(floors, system);
+  for (const r of suggest(state, 'tidsplan'))
+    state = reduce(state, { type: 'setDuration', at, part: r.subject as Part, weeks: Number(r.values.weeks) });
+  for (const r of suggest(state, 'risiko')) {
+    if (r.subject === 'reserve') {
+      state = run(state, [
+        { type: 'setReserveWeeks', at, weeks: Number(r.values.weeks) },
+        { type: 'setReserveCost', at, cost: Number(r.values.cost) },
+      ]);
+    } else {
+      state = reduce(state, {
+        type: 'setResponse',
+        at,
+        risk: r.subject as Risk['id'],
+        response: r.values.response as Response,
+      });
+    }
+  }
+  return approve ? reduce(state, { type: 'approvePlan', at }) : state;
+}
+
+/** A plan with open warnings: interior far over its reference and an empty reserve. */
+function warned(floors: number, system: System): Playthrough {
+  return run(planned(floors, system), [
+    { type: 'setDuration', at, part: 'interior', weeks: 30 },
+    { type: 'setReserveWeeks', at, weeks: 0 },
+  ]);
+}
+
+const SYSTEMS: System[] = ['cast', 'precast', 'steel', 'clt'];
+const cases = [3, 7].flatMap(floors =>
+  SYSTEMS.flatMap(system => [
+    [`${floors} floors ${system}, fresh`, fresh(floors, system)] as const,
+    [`${floors} floors ${system}, planned`, planned(floors, system)] as const,
+    [`${floors} floors ${system}, warned`, warned(floors, system)] as const,
+    [`${floors} floors ${system}, approved`, planned(floors, system, true)] as const,
+  ]),
+);
+
+describe('factsFor (story 3.5)', () => {
+  it.each(cases)('%s: every answer renders with its step facts and passes the guard', (_, state) => {
+    for (const answer of PREPARED) {
+      const facts = factsFor(state, answer.step);
+      const text = answer.render(facts);
+      expect(text.length, answer.id).toBeGreaterThan(0);
+      expect(guard([text, answer.basis], facts), `${answer.id}: ${text}`).toBe(true);
+    }
+  });
+
+  it('8 floors (over the height limit) still gives facts for every step', () => {
+    const state = fresh(8, 'steel');
+    for (const answer of PREPARED) expect(() => answer.render(factsFor(state, answer.step))).not.toThrow();
+  });
+
+  it('every fact has an id, a label and a value; ids are unique per step', () => {
+    for (const step of STEP_ORDER) {
+      const facts = factsFor(planned(7, 'steel'), step);
+      expect(new Set(facts.map(f => f.id)).size).toBe(facts.length);
+      for (const f of facts) {
+        expect(f.label).not.toBe('');
+        expect(f.value).not.toBe('');
+      }
+    }
+  });
+
+  it('the same state and step give the same facts', () => {
+    const state = planned(5, 'clt');
+    for (const step of STEP_ORDER) expect(factsFor(state, step)).toEqual(factsFor(state, step));
+  });
+
+  it("Tidsplan's reference answer names the concept's six reference durations", () => {
+    const state = fresh(3, 'clt');
+    const answer = PREPARED.find(a => a.id === 'tidsplan-referanse')!;
+    const text = answer.render(factsFor(state, 'tidsplan'));
+    for (const weeks of Object.values(referenceDurations(state.draft.concept))) {
+      expect(text).toMatch(new RegExp(`\\b${weeks} uker?\\b`));
+    }
+  });
+
+  it('the height answer: 7 floors fit under 28 m, an 8th makes 32 m', () => {
+    const text = PREPARED.find(a => a.id === 'konsept-etasjer')!.render(factsFor(fresh(3, 'steel'), 'konsept'));
+    expect(text).toContain('28 m');
+    expect(text).toContain('7 etasjer holder seg innenfor');
+    expect(text).toContain('32 m');
+  });
+
+  it('the deviation answer: interior 10 weeks, 8 to 12 pass (S25 example)', () => {
+    const text = PREPARED.find(a => a.id === 'tidsplan-varsel')!.render(factsFor(fresh(7, 'steel'), 'tidsplan'));
+    expect(text).toContain('20 %');
+    expect(text).toContain('referansen 10 uker');
+    expect(text).toContain('fra 8 uker til 12 uker');
+  });
+
+  it('Legg frem: the open count and each open warning', () => {
+    const state = warned(7, 'steel');
+    const facts = factsFor(state, 'leggFrem');
+    const text = PREPARED.find(a => a.id === 'leggFrem-varsler')!.render(facts);
+    const open = warn(state).length;
+    expect(open).toBeGreaterThan(1);
+    expect(text).toContain(`Du har ${open} åpne varsler.`);
+    expect(facts.filter(f => f.id.startsWith('warning.'))).toHaveLength(open);
+    const none = PREPARED.find(a => a.id === 'leggFrem-varsler')!.render(factsFor(planned(7, 'steel'), 'leggFrem'));
+    expect(none).toBe('Du har ingen åpne varsler.');
+  });
+});
+
+describe('factsFor: Legg frem wording (story 3.5)', () => {
+  const answer = (id: string) => PREPARED.find(a => a.id === id)!;
+
+  it('one open warning reads "1 åpent varsel"', () => {
+    const state = reduce(fresh(7, 'steel'), { type: 'setDuration', at, part: 'interior', weeks: 30 });
+    expect(warn(state)).toHaveLength(1);
+    expect(answer('leggFrem-varsler').render(factsFor(state, 'leggFrem'))).toMatch(/^Du har 1 åpent varsel\. /);
+  });
+
+  it('the approval answer says the plan is not approved before, and approved after', () => {
+    const godkjenn = answer('leggFrem-godkjenn');
+    expect(godkjenn.render(factsFor(planned(7, 'steel'), 'leggFrem'))).toMatch(new RegExp(`^${PLAN_STATUS.open}. `));
+    expect(godkjenn.render(factsFor(planned(7, 'steel', true), 'leggFrem'))).toMatch(
+      new RegExp(`^${PLAN_STATUS.approved}. `),
+    );
+  });
+});
