@@ -1,6 +1,6 @@
 /* Fra tomt til tak: DESIGN.md tokens and the app frame (story 2.2). Light mode only.
    :root holds tokens only, and every rule is scoped under .app-frame, .start-screen, .desktop-notice or
-   .dialog-layer (the plan-approval dialog, outside the frame so the frame can be inert),
+   .dialog-layer (the plan-approval dialog, outside the frame so the frame can be inert) or .term-popover,
    so this file changes nothing on the landing page, which brings its own CSS. */
 :root {
   /* Colours: surfaces */
@@ -396,6 +396,10 @@ body:has(.app-frame) {
   }
 
   .dialog-layer {
+    display: none;
+  }
+
+  .term-popover {
     display: none;
   }
 
@@ -1064,6 +1068,7 @@ body:has(.start-screen) {
   text-align: left;
 }
 
+.app-frame .gantt-legend,
 .app-frame .gantt-note {
   margin: var(--space-2) 0 0;
   font: var(--type-caption);
@@ -1322,4 +1327,34 @@ body:has(.dialog-layer:not([hidden])) {
 .dialog-layer .dialog h3,
 .dialog-layer .dialog-warnings {
   margin: 0;
+}
+
+/* Term explanations (story 2.10, UX-DR17): the first occurrence on a card, and its popover */
+.app-frame .term,
+.dialog-layer .term {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.app-frame .term:focus-visible,
+.dialog-layer .term:focus-visible {
+  border-radius: 2px;
+}
+
+.term-popover {
+  position: fixed;
+  z-index: 200;
+  max-width: 20rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  font: var(--type-body);
+  box-shadow: var(--shadow-float);
+}
+
+.term-popover[hidden] {
+  display: none;
 }

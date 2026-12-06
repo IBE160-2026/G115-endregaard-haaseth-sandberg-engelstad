@@ -6,7 +6,7 @@ import { BAND_NAME, STEPS } from '../../content/frame';
 import { formatNokAsMnok, formatWeek } from '../../content/format';
 import { APPROVAL, PRESENT, type WarningFigures, warningText } from '../../content/present';
 import { exposureText } from '../../content/risk';
-import { MILESTONE_NAME } from '../../content/schedule';
+import { GANTT, MILESTONE_NAME } from '../../content/schedule';
 import { derive } from '../../engine/derive';
 import type { Playthrough } from '../../engine/playthrough';
 import type { Band } from '../../engine/targets';
@@ -74,6 +74,7 @@ function summaryHtml(state: Playthrough): string {
   <figure class="present-gantt">
     <figcaption class="field-label">${PRESENT.gantt}</figcaption>
     ${ganttSvgHtml(ganttView(state))}
+    <p class="gantt-legend">${GANTT.allCritical}</p>
   </figure>`;
 }
 

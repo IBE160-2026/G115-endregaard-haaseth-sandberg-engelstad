@@ -23,6 +23,7 @@ import { exposureText } from '../content/risk';
 import { derive } from '../engine/derive';
 import type { Playthrough } from '../engine/playthrough';
 import type { UiState } from './store';
+import { termSupportHtml } from './terms';
 
 /** The id the skip link points at. */
 export const ADVISER_ID = 'radgiver';
@@ -141,5 +142,5 @@ export function frameHtml(view: FrameView = EMPTY_VIEW): string {
     <aside class="adviser-zone" id="${ADVISER_ID}" data-region="adviser" aria-label="${ZONES.adviser}" tabindex="-1"></aside>
   </main>
 </div>
-<div class="dialog-layer" data-region="dialog" hidden></div>`;
+<div class="dialog-layer" data-region="dialog" hidden></div>${termSupportHtml()}`;
 }

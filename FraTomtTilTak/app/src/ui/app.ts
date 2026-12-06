@@ -4,6 +4,7 @@
 // (decision in story 2.9), and Epic 4 removes it.
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
+import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
 import { fixed, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { derive } from '../engine/derive';
@@ -36,7 +37,6 @@ import {
   consequenceHtml,
 } from './surfaces/concept';
 import { meetingHtml, meetingLineHtml, meetingNextLabel } from './surfaces/meeting';
-import { PRESENT } from '../content/present';
 import { approvalBlockedReason, approvalDialogHtml, presentHtml } from './surfaces/present';
 import {
   reserveCostValue,
@@ -61,6 +61,7 @@ import {
   scheduleReason,
 } from './surfaces/schedule';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
+import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
 
 /** Everything with an effect that the app needs from outside. Grows with the stories. */
 export interface AppDeps {
@@ -93,6 +94,11 @@ export function seedFromUrl(search: string): number | null {
   if (raw === null || !/^\d{1,10}$/.test(raw)) return null;
   const seed = Number(raw);
   return seed <= MAX_SEED ? seed : null;
+}
+
+/** Sets an element's text only when it changed, so a term mark in it is not destroyed and rebuilt. */
+function setText(el: HTMLElement, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
 }
 
 /** Actions that change the plan or move on; after approval they do nothing (stage 1 is read-only). */
@@ -154,6 +160,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   const region = (name: string) => root.querySelector<HTMLElement>(`[data-region="${name}"]`);
   let openStep: Step | null = null;
   let card: CardControl | null = null;
+  // Assigned right after the frame mounts, before the first render.
+  let terms: TermPopover = { show() {}, hide() {}, shownFor: null };
   let shownScene = '';
 
   /** The surface a step mounts into the form region. */
@@ -188,7 +196,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     for (const row of fresh.content.querySelectorAll<HTMLTableRowElement>('tr[data-row]')) {
       const shown = consequence.querySelector<HTMLTableRowElement>(`tr[data-row="${row.dataset.row}"]`);
       if (!shown) continue;
-      if (shown.innerHTML !== row.innerHTML) shown.innerHTML = row.innerHTML;
+      // Compared without the term marks, so a row whose text is unchanged is not rewritten (or re-announced).
+      if (plainHtml(shown) !== row.innerHTML) shown.innerHTML = row.innerHTML;
       if (shown.className !== row.className) shown.className = row.className;
     }
   }
@@ -209,7 +218,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const reason = region('concept-reason');
     const next = form.querySelector<HTMLElement>('[data-action="conceptNext"]');
     if (alert) setHtml(alert, conceptAlertHtml(state));
-    if (reason) reason.textContent = conceptReason(state);
+    if (reason) setText(reason, conceptReason(state));
     if (next) {
       if (blocked(state)) next.setAttribute('aria-disabled', 'true');
       else next.removeAttribute('aria-disabled');
@@ -262,9 +271,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const week = input(SCHEDULE_IDS.milestoneWeek(m.part));
       if (week && !m.edited && document.activeElement !== week) week.value = milestoneValue(m);
       const shownState = region(SCHEDULE_IDS.milestoneState(m.part));
-      if (shownState) shownState.textContent = milestoneState(m);
+      if (shownState) setText(shownState, milestoneState(m));
       const note = region(`milestone-note-${m.part}`);
-      if (note) note.textContent = milestoneNote(m);
+      if (note) setText(note, milestoneNote(m));
     }
     const count = state.draft.milestones.length;
     const add = form.querySelector<HTMLElement>('[data-action="addMilestone"]');
@@ -273,7 +282,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       blockWith(remove, count <= MILESTONE_LIMITS.min);
     }
     const limit = region('milestone-limit');
-    if (limit) limit.textContent = milestoneLimitReason(count);
+    if (limit) setText(limit, milestoneLimitReason(count));
   }
 
   /** Sets or clears aria-disabled, with the limit reason as the description while blocked. */
@@ -293,7 +302,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const state = store.get();
     const reason = region('schedule-reason');
     const next = form.querySelector<HTMLElement>('[data-action="scheduleNext"]');
-    if (reason) reason.textContent = scheduleReason(state);
+    if (reason) setText(reason, scheduleReason(state));
     if (next) {
       if (scheduleIncomplete(state)) next.setAttribute('aria-disabled', 'true');
       else next.removeAttribute('aria-disabled');
@@ -305,7 +314,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const state = store.get();
     const reason = region('risk-reason');
     const next = form.querySelector<HTMLElement>('[data-action="riskNext"]');
-    if (reason) reason.textContent = riskReason(state);
+    if (reason) setText(reason, riskReason(state));
     if (next) {
       if (riskIncomplete(state)) next.setAttribute('aria-disabled', 'true');
       else next.removeAttribute('aria-disabled');
@@ -356,6 +365,20 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     // Last on every path, so no partial render can make a control look active again.
     applyReadOnly(form);
+    markCards();
+  }
+
+  /** Marks the first occurrence of each term on every card (story 2.10, decision 2: a card is a surface). */
+  function markCards(): void {
+    for (const name of ['key-figures', 'form', 'consequence', 'gantt', 'dialog']) {
+      const card = region(name);
+      if (card && !card.hidden) markTerms(card);
+    }
+    // A popover whose term was rewritten away closes; one still shown follows its term.
+    if (terms.shownFor) {
+      if (terms.shownFor.isConnected) terms.show(terms.shownFor);
+      else terms.hide();
+    }
   }
 
   const focus = (selector: string) => region('form')?.querySelector<HTMLElement>(selector)?.focus();
@@ -467,7 +490,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       return;
     }
     if (e.key !== 'Tab') return;
-    const buttons = [...layer.querySelectorAll<HTMLElement>('button')];
+    // The buttons and the term marks in the dialog, in document order.
+    const buttons = [...layer.querySelectorAll<HTMLElement>('button, .term[tabindex]')];
     const at = buttons.indexOf(document.activeElement as HTMLElement);
     const step = e.shiftKey ? -1 : 1;
     e.preventDefault();
@@ -480,6 +504,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (!layer) return;
     setHtml(layer, approvalDialogHtml(store.get()));
     layer.hidden = false;
+    markTerms(layer);
     appFrame()?.setAttribute('inert', '');
     document.addEventListener('keydown', onDialogKey);
     dialogButton('cancelApprove')?.focus();
@@ -493,6 +518,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     setHtml(layer, '');
     appFrame()?.removeAttribute('inert');
     document.removeEventListener('keydown', onDialogKey);
+    terms.hide();
     if (returnFocus) region('form')?.querySelector<HTMLElement>('[data-action="approve"]')?.focus();
   }
 
@@ -512,6 +538,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const form = region('form');
       if (!form || !store.get().approved) return;
       setHtml(form, presentHtml(store.get()));
+      markTerms(form);
       form.querySelector<HTMLElement>('.present-approved-title')?.focus();
     },
     cancelApprove: () => closeDialog(true),
@@ -580,9 +607,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (handler) handlers[action] = el => (store.get().approved ? undefined : handler(el));
   }
   card = mountFrame(root, handlers, deps.view3d);
+  terms = wireTerms(root);
+  // Opening "Vis som tabell" shows text that was skipped while closed.
+  root.addEventListener('toggle', () => markCards(), true);
   // A press on the scrim or the dialog's text keeps focus where it is, inside the dialog.
   region('dialog')?.addEventListener('mousedown', e => {
-    if (!(e.target as Element | null)?.closest('button')) e.preventDefault();
+    if (!(e.target as Element | null)?.closest('button, .term[tabindex]')) e.preventDefault();
   });
   onInput(
     root,
