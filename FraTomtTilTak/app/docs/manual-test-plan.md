@@ -89,3 +89,22 @@ Open `?ramme`, go through Konsept (5 etasjer, plasstøpt) and Tidsplan (12, 13, 
 | 9   | Screen reader on a risk                                 | The group is read with the risk's name and facts, each option with its cost and effect                                                                      |
 | 10  | Top bar before and after the step                       | _Risikoeksponering_ shows "–" until the step opens, then stays on Legg frem and back on Konsept                                                             |
 | 11  | Clear a reserve field, then click Legg frem in the rail | Legg frem does not open while the field is empty                                                                                                            |
+
+## Legg frem and plan approval (story 2.9)
+
+Open `?ramme`, finish Konsept, Tidsplan and Risiko og reserve, then press "Neste: Legg frem".
+
+| #   | Action                                                  | Expected                                                                                                                                                                                        |
+| --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Look at Legg frem                                       | "Byggherren, på brakka", the summary table (concept, budget and finish "plan / mål" with band badges, risk exposure, reserve, milestones), a small Gantt under it, and the 3D card on the right |
+| 2   | Narrow window                                           | The Gantt scrolls sideways inside its box; the table wraps                                                                                                                                      |
+| 3   | Tab to "Godkjenn planen", press Enter                   | The dialog opens over a dark scrim, focus on "Gå tilbake"; open warnings are listed with figures                                                                                                |
+| 4   | Tab and Shift+Tab in the dialog                         | Focus moves only between its two buttons; the page behind cannot be clicked                                                                                                                     |
+| 5   | Esc, then "Gå tilbake" after reopening                  | The dialog closes each time and focus is back on "Godkjenn planen"                                                                                                                              |
+| 6   | Screen reader on the dialog                             | Read as a dialog named "Godkjenn planen?" with "Planen låses som utgangspunkt for byggingen."                                                                                                   |
+| 7   | Confirm with "Godkjenn planen"                          | The dialog closes; "Planen er godkjent" is announced and focused; no approve button left                                                                                                        |
+| 8   | Rail to Konsept, Tidsplan and Risiko og reserve         | Each opens with the plan's values; every field is greyed out and does not respond; "Planen er godkjent og låst …" under the title; Neste and the milestone buttons do nothing                   |
+| 9   | Reload the page after approval                          | The browser asks before leaving                                                                                                                                                                 |
+| 10  | Open the dialog, click the dark scrim, press Esc        | The dialog closes; focus is on "Godkjenn planen"                                                                                                                                                |
+| 11  | After approval, rail to Konsept, then back to Legg frem | Legg frem opens again with "Planen er godkjent"                                                                                                                                                 |
+| 12  | Narrow the window below 1280 px with the dialog open    | Only the desktop notice shows, no dialog over it                                                                                                                                                |

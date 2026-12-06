@@ -1,5 +1,6 @@
 /* Fra tomt til tak: DESIGN.md tokens and the app frame (story 2.2). Light mode only.
-   :root holds tokens only, and every rule is scoped under .app-frame, .start-screen or .desktop-notice,
+   :root holds tokens only, and every rule is scoped under .app-frame, .start-screen, .desktop-notice or
+   .dialog-layer (the plan-approval dialog, outside the frame so the frame can be inert),
    so this file changes nothing on the landing page, which brings its own CSS. */
 :root {
   /* Colours: surfaces */
@@ -48,8 +49,8 @@
   --view-window: #7f97ae;
 
   /* Typography: one family, tabular numerals for figures */
-  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --type-display: 600 28px / 1.2 var(--font-display);
   --type-title: 600 22px / 1.25 var(--font-display);
   --type-card-title: 600 14px / 1.4 var(--font-text);
@@ -115,7 +116,9 @@ body:has(.app-frame) {
 .app-frame *::before,
 .app-frame *::after,
 .desktop-notice,
-.desktop-notice * {
+.desktop-notice *,
+.dialog-layer,
+.dialog-layer * {
   box-sizing: border-box;
 }
 
@@ -125,8 +128,8 @@ body:has(.app-frame) {
   grid-template-columns: var(--nav-width) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
-    "top top"
-    "rail main";
+    'top top'
+    'rail main';
   min-width: var(--frame-min-width);
   max-width: var(--frame-max-width);
   min-height: max(100vh, var(--frame-min-height));
@@ -137,7 +140,8 @@ body:has(.app-frame) {
   font-variant-numeric: tabular-nums;
 }
 
-.app-frame :focus-visible {
+.app-frame :focus-visible,
+.dialog-layer :focus-visible {
   outline: var(--focus-ring-width) solid var(--accent);
   outline-offset: var(--focus-ring-offset);
 }
@@ -252,7 +256,7 @@ body:has(.app-frame) {
   cursor: pointer;
 }
 
-.app-frame .log-button[aria-disabled="true"] {
+.app-frame .log-button[aria-disabled='true'] {
   background: var(--disabled-fill);
   color: var(--ink-disabled);
   cursor: default;
@@ -295,7 +299,7 @@ body:has(.app-frame) {
   background: var(--neutral-subtle);
 }
 
-.app-frame .step[aria-disabled="true"] {
+.app-frame .step[aria-disabled='true'] {
   cursor: default;
 }
 
@@ -311,13 +315,13 @@ body:has(.app-frame) {
   font-variant-numeric: tabular-nums;
 }
 
-.app-frame .step[aria-current="step"] {
+.app-frame .step[aria-current='step'] {
   background: var(--accent-subtle);
   color: var(--accent-strong);
 }
 
-.app-frame .step[aria-current="step"]::before {
-  content: "";
+.app-frame .step[aria-current='step']::before {
+  content: '';
   position: absolute;
   top: var(--space-2);
   bottom: var(--space-2);
@@ -327,7 +331,7 @@ body:has(.app-frame) {
   background: var(--accent);
 }
 
-.app-frame .step[aria-current="step"] .step-number {
+.app-frame .step[aria-current='step'] .step-number {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
@@ -341,8 +345,8 @@ body:has(.app-frame) {
   grid-template-columns: var(--form-column) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
-    "form view"
-    "consequence adviser";
+    'form view'
+    'consequence adviser';
   gap: var(--space-4);
   padding: var(--space-5);
   min-width: 0;
@@ -388,6 +392,10 @@ body:has(.app-frame) {
 
 @media (width < 1280px) {
   .app-frame {
+    display: none;
+  }
+
+  .dialog-layer {
     display: none;
   }
 
@@ -473,7 +481,7 @@ body:has(.app-frame) {
   pointer-events: none;
 }
 
-.view-stage[data-mode="3d"] .view-overlay {
+.view-stage[data-mode='3d'] .view-overlay {
   display: none;
 }
 
@@ -634,7 +642,8 @@ body:has(.start-screen) {
 
 /* Buttons (DESIGN.md button-primary, button-secondary, button-disabled) */
 .start-screen .button,
-.app-frame .button {
+.app-frame .button,
+.dialog-layer .button {
   padding: 7px var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -643,27 +652,30 @@ body:has(.start-screen) {
 }
 
 .start-screen .button-primary,
-.app-frame .button-primary {
+.app-frame .button-primary,
+.dialog-layer .button-primary {
   background: var(--accent);
   color: var(--on-accent);
 }
 
 .start-screen .button-secondary,
-.app-frame .button-secondary {
+.app-frame .button-secondary,
+.dialog-layer .button-secondary {
   background: var(--surface-card);
   color: var(--ink-primary);
   border-color: var(--border-control);
 }
 
-.start-screen .button[aria-disabled="true"],
-.app-frame .button[aria-disabled="true"] {
+.start-screen .button[aria-disabled='true'],
+.app-frame .button[aria-disabled='true'] {
   background: var(--disabled-fill);
   color: var(--ink-disabled);
   border-color: transparent;
   cursor: default;
 }
 
-.app-frame .action-row {
+.app-frame .action-row,
+.dialog-layer .action-row {
   display: flex;
   gap: var(--space-2);
 }
@@ -705,14 +717,14 @@ body:has(.start-screen) {
 }
 
 /* Done steps in the rail: green number with a check (DESIGN.md step-nav-item-done) */
-.app-frame .step[data-status="done"] .step-number {
+.app-frame .step[data-status='done'] .step-number {
   border-color: var(--good);
   background: var(--good);
   color: var(--on-accent);
 }
 
-.app-frame .step[data-status="done"] .step-label::after {
-  content: " ✓" / "";
+.app-frame .step[data-status='done'] .step-label::after {
+  content: ' ✓' / '';
   color: var(--good);
 }
 
@@ -810,7 +822,8 @@ body:has(.start-screen) {
   font-variant-numeric: tabular-nums;
 }
 
-.app-frame .field-label {
+.app-frame .field-label,
+.dialog-layer .field-label {
   display: block;
   margin-bottom: var(--space-2);
   padding: 0;
@@ -827,7 +840,7 @@ body:has(.start-screen) {
   flex: 1;
 }
 
-.app-frame .slider input[type="range"] {
+.app-frame .slider input[type='range'] {
   width: 100%;
   margin: 0;
   accent-color: var(--accent);
@@ -1046,7 +1059,7 @@ body:has(.start-screen) {
   text-align: right;
 }
 
-.app-frame .gantt-table th[scope="row"],
+.app-frame .gantt-table th[scope='row'],
 .app-frame .gantt-table thead th:first-child {
   text-align: left;
 }
@@ -1215,4 +1228,98 @@ body:has(.start-screen) {
 .app-frame .risk-option:has(input:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Legg frem (story 2.9): the plan against the targets, in the meeting's site-office look */
+.app-frame .present .present-summary td {
+  white-space: normal;
+}
+
+.app-frame .present-gantt {
+  margin: 0;
+  overflow-x: auto;
+}
+
+/* Scrolls sideways rather than shrinking the text below a readable size */
+.app-frame .present-gantt svg {
+  min-width: 36rem;
+  max-width: 100%;
+  height: auto;
+}
+
+/* After approval: read-only fields and the note that says why (FR-13) */
+.app-frame [data-region='form'] input:disabled,
+.app-frame [data-region='form'] select:disabled {
+  color: var(--ink-disabled);
+  background: var(--disabled-fill);
+  cursor: default;
+}
+
+.app-frame .locked-note {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.app-frame .present-approved {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.app-frame .present-approved-title {
+  margin: 0;
+  font: var(--type-title);
+}
+
+.app-frame .present-approved-text {
+  margin: var(--space-1) 0 0;
+}
+
+/* The plan-approval dialog: the only modal, over a 40 % scrim (DESIGN.md elevation) */
+.dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+}
+
+.dialog-layer[hidden] {
+  display: none;
+}
+
+/* The page behind the scrim does not scroll */
+body:has(.dialog-layer:not([hidden])) {
+  overflow: hidden;
+}
+
+.dialog-layer .scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+
+.dialog-layer .dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(32rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-float);
+}
+
+.dialog-layer .dialog-title {
+  margin: 0;
+  font: var(--type-title);
+}
+
+.dialog-layer p,
+.dialog-layer h3,
+.dialog-layer .dialog-warnings {
+  margin: 0;
 }

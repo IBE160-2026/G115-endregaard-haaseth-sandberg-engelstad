@@ -33,6 +33,8 @@ export function onAction(root: ClickRoot, handlers: ActionHandlers): void {
     const el = target?.closest?.<HTMLElement>('[data-action]');
     const action = el?.dataset.action;
     if (!el || !action || !Object.hasOwn(handlers, action)) return;
+    // Nothing behind a modal dialog acts, also where the browser does not support `inert`.
+    if (el.closest?.('[inert]')) return;
     handlers[action](el);
   });
 }
