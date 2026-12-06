@@ -85,6 +85,13 @@ export function conceptAlertHtml(state: Playthrough): string {
     .join('');
 }
 
+/**
+ * A yellow, non-blocking InfoBar (story 3.3 part 2): an open warning that does not stop "Neste"
+ * (EXPERIENCE.md State Patterns). Tidsplan and Risiko og reserve use it.
+ */
+export const warningInfobarHtml = ({ lead, text }: { lead: string; text: string }) => `
+    <div class="infobar infobar-warning"><span class="infobar-icon" aria-hidden="true">!</span><p><strong>${lead}</strong> ${text}</p></div>`;
+
 /** The badge class for each R29 band; shared by every consequence table. */
 export const BAND_CLASS = { on: 'badge-ok', slightly: 'badge-warn', clearly: 'badge-bad' } as const;
 

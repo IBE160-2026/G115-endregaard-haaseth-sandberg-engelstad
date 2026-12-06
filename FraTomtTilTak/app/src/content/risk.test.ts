@@ -9,6 +9,7 @@ import {
   RISK_NAME,
   riskFacts,
   riskRows,
+  riskWarningInfo,
 } from './risk';
 
 const NBSP = String.fromCharCode(0xa0);
@@ -67,5 +68,44 @@ describe('risk texts (story 2.8)', () => {
     expect(rows.map(r => r.value)).toEqual([`1,234${NBSP}MNOK`, '0,8 uker', `0,1${NBSP}MNOK`, '–', '–']);
     const done = riskRows({ expectedTotal: 0, delayTenths: 0, upfront: 0, planCost: 171_000_000, planWeek: 62 });
     expect(done.slice(3).map(r => r.value)).toEqual([`171,0${NBSP}MNOK`, 'uke 62']);
+  });
+});
+
+describe('the FR-36 InfoBars (story 3.3 part 2)', () => {
+  const reserve = (weeks: number, cost: number) =>
+    riskWarningInfo({ kind: 'warning', ruleId: 'FR-36', subject: 'reserve', values: { weeks, cost } });
+
+  it('a reserve with neither weeks nor money', () => {
+    expect(reserve(0, 0)).toEqual({
+      lead: 'Tom reserve.',
+      text: `Reserven er 0 uker og 0,0${NBSP}MNOK; planen har ingenting å ta av hvis en risiko inntreffer.`,
+    });
+  });
+
+  it('a reserve with money but no weeks', () => {
+    expect(reserve(0, 2_000_000)).toEqual({
+      lead: 'Ingen uker i reserven.',
+      text: `Reserven er 0 uker og 2,0${NBSP}MNOK; planen har ingen uker å ta av hvis en risiko forsinker byggingen.`,
+    });
+  });
+
+  it('a reserve with weeks but no money', () => {
+    expect(reserve(3, 0)).toEqual({
+      lead: 'Ingen penger i reserven.',
+      text: `Reserven er 3 uker og 0,0${NBSP}MNOK; planen har ingenting å betale med hvis en risiko inntreffer.`,
+    });
+  });
+
+  it('an overpaid response names the risk, the upfront and the expected cost', () => {
+    const info = riskWarningInfo({
+      kind: 'warning',
+      ruleId: 'FR-36',
+      subject: 'E2',
+      values: { response: 'reduce', upfront: 600_000, expectedCost: 400_000 },
+    });
+    expect(info).toEqual({
+      lead: 'Tiltaket koster mer enn den forventede kostnaden.',
+      text: `Vind stopper kranløft: reduser koster 0,6${NBSP}MNOK nå; den forventede kostnaden av risikoen er 0,4${NBSP}MNOK.`,
+    });
   });
 });

@@ -4,8 +4,7 @@
 // has come, the adviser's messages) never feeds a calculation.
 
 import type { Suggestion } from '../engine/adviser/suggest';
-import type { Warning } from '../engine/adviser/warn';
-import type { WarningCode } from '../engine/derive';
+import type { Warning, WarningKey } from '../engine/adviser/warn';
 import { type Command, type Playthrough, reduce, type Step } from '../engine/playthrough';
 import type { Band } from '../engine/targets';
 
@@ -28,8 +27,8 @@ export interface UiState {
   readonly seenLines: number;
   /** The adviser window's messages, oldest first; only ever appended to. */
   readonly messages: readonly AdviserMessage[];
-  /** The warning codes open on the last render, so a Varsel is posted only when a warning opens. */
-  readonly openWarnings: readonly WarningCode[];
+  /** The keys of the warn() records open on the last render, so a Varsel is posted only when a warning opens. */
+  readonly openWarnings: readonly WarningKey[];
 }
 
 /** A new playthrough opens on the first meeting line. */

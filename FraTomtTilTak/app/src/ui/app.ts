@@ -8,8 +8,8 @@ import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
 import { fixed, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
-import { type Warning, warn } from '../engine/adviser/warn';
-import { derive, type WarningCode } from '../engine/derive';
+import { warn, warningKey } from '../engine/adviser/warn';
+import { derive } from '../engine/derive';
 import { PARTS } from '../engine/concept';
 import { knownRisks, responseOutcomes } from '../engine/risks';
 import {
@@ -46,6 +46,7 @@ import {
   reserveWeeksValue,
   riskConsequenceHtml,
   riskIncomplete,
+  riskAlertHtml,
   riskReason,
   riskStepHtml,
 } from './surfaces/risk';
@@ -58,6 +59,7 @@ import {
   milestoneState,
   milestoneValue,
   SCHEDULE_IDS,
+  scheduleAlertHtml,
   scheduleConsequenceHtml,
   scheduleHtml,
   scheduleIncomplete,
@@ -107,14 +109,6 @@ function setText(el: HTMLElement, text: string): void {
 /** Actions that change the plan or move on; after approval they do nothing (stage 1 is read-only). */
 const READ_ONLY_ACTIONS = ['conceptNext', 'scheduleNext', 'riskNext', 'addMilestone', 'removeMilestone'];
 const LOCKED_NOTE_ID = 'locked-note';
-
-/** The warn() record behind each warning code the frame counts: zoning (R4) and missed targets (FR-13). */
-const WARNING_RECORD: Record<WarningCode, (r: Warning) => boolean> = {
-  heightLimit: r => r.ruleId === 'R4' && r.subject === 'height',
-  footprintLimit: r => r.ruleId === 'R4' && r.subject === 'footprint',
-  costTarget: r => r.ruleId === 'FR-13' && r.subject === 'cost',
-  weekTarget: r => r.ruleId === 'FR-13' && r.subject === 'week',
-};
 
 /** The mounted 3D card: `update` shows a new scene state. */
 export interface CardControl {
@@ -309,10 +303,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
   }
 
-  /** Tidsplan's output parts: the primary button's state and its reason, and the milestones. */
+  /** Tidsplan's output parts: the yellow InfoBars, the primary button's state and its reason, and the milestones. */
   function renderSchedule(form: HTMLElement): void {
     renderMilestones(form);
     const state = store.get();
+    const alert = region('schedule-alert');
+    if (alert) setHtml(alert, scheduleAlertHtml(state));
     const reason = region('schedule-reason');
     const next = form.querySelector<HTMLElement>('[data-action="scheduleNext"]');
     if (reason) setText(reason, scheduleReason(state));
@@ -322,9 +318,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
   }
 
-  /** Risiko og reserve's output parts: the primary button's state and its reason. */
+  /** Risiko og reserve's output parts: the yellow InfoBars, the primary button's state and its reason. */
   function renderRisk(form: HTMLElement): void {
     const state = store.get();
+    const alert = region('risk-alert');
+    if (alert) setHtml(alert, riskAlertHtml(state));
     const reason = region('risk-reason');
     const next = form.querySelector<HTMLElement>('[data-action="riskNext"]');
     if (reason) setText(reason, riskReason(state));
@@ -350,7 +348,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const form = region('form');
     if (figures) setHtml(figures, keyFiguresHtml(view));
     if (steps) setHtml(steps, stepsHtml(view));
-    if (warnings) setHtml(warnings, warningCount(derive(state).warnings.length));
+    if (warnings) setHtml(warnings, warningCount(warn(state).length));
     const opened = ui.step !== openStep;
     if (consequence) renderConsequence(consequence, opened);
     renderColumn(ui.step, opened);
@@ -361,6 +359,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       setHtml(form, surface(ui.step, ui.meetingLine));
       // Records the InfoBar region's HTML, so the next input does not rewrite (and re-announce) it.
       if (ui.step === 'konsept') renderConcept(form);
+      else if (ui.step === 'tidsplan') renderSchedule(form);
+      else if (ui.step === 'risiko') renderRisk(form);
     } else if (ui.step === 'konsept') {
       renderConcept(form);
     } else if (ui.step === 'tidsplan') {
@@ -386,21 +386,18 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   }
 
   /**
-   * Compares the open warnings with those of the last render. Returns true when it changed the UI state
-   * (and so rendered again): each newly opened warning gets one Varsel, worded from its warn() record.
+   * Compares the open warn() records with those of the last render, by key (`ruleId:subject`). Returns
+   * true when it changed the UI state (and so rendered again): each newly opened warning gets one Varsel.
    */
   function postOpenedWarnings(): boolean {
     const ui = store.getUi();
-    const state = store.get();
-    const codes = derive(state).warnings;
-    if (codes.length === ui.openWarnings.length && codes.every((c, i) => c === ui.openWarnings[i])) return false;
-    const opened = codes.filter(c => !ui.openWarnings.includes(c));
-    const records = opened.length ? warn(state) : [];
-    const posts = opened.flatMap((code): AdviserMessage[] => {
-      const record = records.find(WARNING_RECORD[code]);
-      return record ? [{ kind: 'varsel', record }] : [];
-    });
-    store.setUi({ openWarnings: codes, messages: posts.length ? [...ui.messages, ...posts] : ui.messages });
+    const records = warn(store.get());
+    const keys = records.map(warningKey);
+    if (keys.length === ui.openWarnings.length && keys.every((k, i) => k === ui.openWarnings[i])) return false;
+    const posts = records
+      .filter(r => !ui.openWarnings.includes(warningKey(r)))
+      .map((record): AdviserMessage => ({ kind: 'varsel', record }));
+    store.setUi({ openWarnings: keys, messages: posts.length ? [...ui.messages, ...posts] : ui.messages });
     return true;
   }
 
@@ -421,8 +418,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     // After approval the plan is locked: nothing to suggest or assess.
     if (state.approved) return [];
     if (step === 'leggFrem') {
-      const { bands, warnings } = derive(state);
-      return bands ? [{ kind: 'vurdering', cost: bands.cost, week: bands.week, openWarnings: warnings.length }] : [];
+      // The same count as the top bar: every open warn() record.
+      const { bands } = derive(state);
+      return bands ? [{ kind: 'vurdering', cost: bands.cost, week: bands.week, openWarnings: warn(state).length }] : [];
     }
     const records = suggest(state, step);
     return records.length ? [{ kind: 'forslag', step, records }] : [];

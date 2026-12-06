@@ -1,8 +1,9 @@
 // Student-facing text for the Tidsplan step and its Gantt chart (AD-16, story 2.6). Norwegian, "du",
 // numbers first, no exclamation marks. Part names as on the landing page; wording from EXPERIENCE.md.
 
+import type { Warning } from '../engine/adviser/warn';
 import type { Part } from '../engine/data/params';
-import { formatNokAsMnok, formatWeek } from './format';
+import { formatNokAsMnok, formatWeek, formatWeeks } from './format';
 
 /** The six main parts as the student reads them, in R6 order. */
 export const PART_NAME: Record<Part, string> = {
@@ -101,3 +102,16 @@ export const GANTT = {
   milestonesHead: ['Milepæl', 'Uke'] as const,
   milestonesCaption: 'Milepæler',
 } as const;
+
+/**
+ * The yellow InfoBar for an estimate far from its reference, saying whether it is shorter or longer (story 3.3 part 2, EXPERIENCE.md
+ * "non-blocking warning"): it warns, and "Neste" stays enabled.
+ */
+export function scheduleWarningInfo(r: Warning): { lead: string; text: string } {
+  const estimate = Number(r.values.estimate);
+  const reference = Number(r.values.reference);
+  return {
+    lead: estimate < reference ? 'Mye kortere enn referansen.' : 'Mye lengre enn referansen.',
+    text: `${PART_NAME[r.subject as Part]}: du har ${formatWeeks(estimate)}, referansen er ${formatWeeks(reference)}.`,
+  };
+}

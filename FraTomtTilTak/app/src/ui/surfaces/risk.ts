@@ -4,12 +4,21 @@
 // primary button's state and reason, and the top bar. Figures come from `derive`; text from content.
 import { BAND_NAME, STEPS } from '../../content/frame';
 import { formatMnokField } from '../../content/format';
-import { missingRiskReason, optionText, RISK, RISK_NAME, riskFacts, riskRows } from '../../content/risk';
+import {
+  missingRiskReason,
+  optionText,
+  RISK,
+  RISK_NAME,
+  riskFacts,
+  riskRows,
+  riskWarningInfo,
+} from '../../content/risk';
 import { PART_NAME } from '../../content/schedule';
+import { warn } from '../../engine/adviser/warn';
 import { derive } from '../../engine/derive';
 import type { Playthrough } from '../../engine/playthrough';
 import { type ConceptRisk, knownRisks, responseOutcomes } from '../../engine/risks';
-import { BAND_CLASS } from './concept';
+import { BAND_CLASS, warningInfobarHtml } from './concept';
 
 /** Ids the form uses for labels and descriptions. */
 export const RISK_IDS = { reason: 'risk-reason', weeks: 'reserve-weeks', cost: 'reserve-cost' } as const;
@@ -73,12 +82,23 @@ const reserveFieldHtml = (
       <span class="duration-unit" id="${id}-unit">${unit}</span>
     </div>`;
 
+/**
+ * The inside of the InfoBar region: one yellow InfoBar per empty reserve or response that costs more
+ * than its risk (FR-36), or nothing.
+ */
+export const riskAlertHtml = (state: Playthrough) =>
+  warn(state)
+    .filter(r => r.ruleId === 'FR-36')
+    .map(r => warningInfobarHtml(riskWarningInfo(r)))
+    .join('');
+
 /** The Risiko og reserve form, mounted once per opening with the draft's current choices. */
 export function riskStepHtml(state: Playthrough): string {
   const blocked = riskIncomplete(state);
   return `
 <div class="risk-step">
   <h2 class="step-title" tabindex="-1">${STEPS.risiko}</h2>
+  <div class="step-alert" data-region="risk-alert" aria-live="polite">${riskAlertHtml(state)}</div>
   <p class="step-intro">${RISK.intro(derive(state).concept.siteOverheadPerWeek)}</p>
   <h3 class="field-label">${RISK.risksLegend}</h3>
   <div class="risk-list">${knownRisks(state.draft.concept).map(riskHtml(state)).join('')}

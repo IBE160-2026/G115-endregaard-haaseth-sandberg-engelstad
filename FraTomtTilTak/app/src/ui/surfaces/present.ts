@@ -4,9 +4,10 @@
 import { SYSTEM_LABEL } from '../../content/concept';
 import { BAND_NAME, STEPS } from '../../content/frame';
 import { formatNokAsMnok, formatWeek } from '../../content/format';
-import { APPROVAL, PRESENT, type WarningFigures, warningText } from '../../content/present';
+import { APPROVAL, PRESENT, warningText } from '../../content/present';
 import { exposureText } from '../../content/risk';
 import { GANTT, MILESTONE_NAME } from '../../content/schedule';
+import { warn } from '../../engine/adviser/warn';
 import { derive } from '../../engine/derive';
 import type { Playthrough } from '../../engine/playthrough';
 import type { Band } from '../../engine/targets';
@@ -31,23 +32,6 @@ const badge = (band: Band | undefined) =>
 export function approvalBlockedReason(state: Playthrough): string {
   if (derive(state).canApprove) return '';
   return conceptReason(state) || PRESENT.incomplete;
-}
-
-/** The figures the warning texts need. */
-export function warningFigures(state: Playthrough): WarningFigures {
-  const d = derive(state);
-  const height = d.breaches.find(b => b.limit === 'height');
-  const footprint = d.breaches.find(b => b.limit === 'footprint');
-  return {
-    height: height?.value ?? d.concept.height,
-    maxHeight: height?.max ?? 0,
-    footprint: footprint?.value ?? d.concept.plotArea,
-    maxFootprint: footprint?.max ?? 0,
-    planCost: d.plan?.cost ?? null,
-    targetCost: d.targets.cost,
-    planWeek: d.plan?.week ?? null,
-    targetWeek: d.targets.week,
-  };
 }
 
 const row = (id: string, label: string, value: string) =>
@@ -105,12 +89,12 @@ export function presentHtml(state: Playthrough): string {
 </div>`;
 }
 
-/** The plan-approval dialog: the open warnings, the lock sentence, and the two buttons. */
+/** The plan-approval dialog: every open warning, the lock sentence, and the two buttons. */
 export function approvalDialogHtml(state: Playthrough): string {
-  const figures = warningFigures(state);
-  const warnings = derive(state).warnings;
+  // One line per open warn() record, in warn() order (story 3.3 part 2).
+  const warnings = warn(state);
   const list = warnings.length
-    ? `<ul class="dialog-warnings">${warnings.map(w => `<li>${warningText(w, figures)}</li>`).join('')}</ul>`
+    ? `<ul class="dialog-warnings">${warnings.map(w => `<li>${warningText(w)}</li>`).join('')}</ul>`
     : `<p class="dialog-none">${APPROVAL.noWarnings}</p>`;
   return `
 <div class="scrim"></div>
