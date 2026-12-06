@@ -39,3 +39,4 @@
 - [ ] 2026-12-06 [story-3-3-radgivervindu](990-2026-12-06-13-42-11-story-3-3-radgivervindu.md) — gruppen ser gjennom [PR #53](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/53) før merge; 3.3 står som `in-progress` til del 2 er gjort
 - [ ] 2026-12-06 [story-3-3-radgivervindu](990-2026-12-06-13-42-11-story-3-3-radgivervindu.md) — gruppen leser ordlyden i de nye R9- og FR-36-tekstene (Varsel, InfoBar, dialog)
 - [ ] 2026-12-06 [story-3-3-radgivervindu](990-2026-12-06-13-42-11-story-3-3-radgivervindu.md) — når PR #53 og PR-en for del 2 er merget, settes 3.3 til `done` (ikke `in-progress` som beskrivelsen til PR #53 sier)
+- [ ] 2026-12-06 [story-3-3-radgivervindu](990-2026-12-06-13-42-11-story-3-3-radgivervindu.md) — opprette PR for 3.3 del 2 mot `feat/3-3-adviser-window` (grenen er pushet); merges etter PR #53
