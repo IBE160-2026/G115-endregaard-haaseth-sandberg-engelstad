@@ -20,8 +20,17 @@ export type AdviserMessage =
   | { readonly kind: 'vurdering'; readonly cost: Band; readonly week: Band; readonly openWarnings: number }
   // Story 3.5: a chip pressed. The question as the student asked it, then the prepared answer's id and the
   // facts it was filled from, captured when pressed, so an old answer never changes.
+  // Story 3.6: free text gets the same pair. Its answer carries `prepared: true` for the "Forberedt svar"
+  // caption, and `answerId` null when no prepared answer fits (the fixed line). An off-topic question gets a
+  // steer back to the step it was asked on.
   | { readonly kind: 'question'; readonly text: string }
-  | { readonly kind: 'svar'; readonly answerId: string; readonly facts: readonly Fact[] };
+  | {
+      readonly kind: 'svar';
+      readonly answerId: string | null;
+      readonly facts: readonly Fact[];
+      readonly prepared?: true;
+    }
+  | { readonly kind: 'steer'; readonly step: Step };
 
 export interface UiState {
   /** The step that is open in stage 1. */

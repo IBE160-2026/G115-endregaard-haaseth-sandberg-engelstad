@@ -2,17 +2,24 @@
 // Pure HTML; all text comes from content. The shell is written once with the frame; after that the app
 // only appends messages to the list, so the polite log announces just the new one and focus stays put.
 // Story 3.5: the chips region after the log, written only when a step opens.
+// Story 3.6: a free-text field and "Send" under the chips, always enabled; the header says "Forberedte svar".
 import {
   ADVISER,
   type AdviserText,
+  ASK,
+  BASIS,
   CHIPS_LABEL,
   QUESTION_PREFIX,
   forslagText,
   greetingText,
   MESSAGE_LABEL,
+  NO_PREPARED_ANSWER,
+  PREPARED_LABEL,
+  steerText,
   varselText,
   vurderingText,
 } from '../content/adviser';
+import { CLIENT_LIMITS } from '../ai/contract';
 import { chipsFor, preparedById } from '../content/prepared';
 import type { Step } from '../engine/playthrough';
 import type { AdviserMessage } from './store';
@@ -21,6 +28,8 @@ import type { AdviserMessage } from './store';
 export const ADVISER_MESSAGES = 'adviser-messages';
 /** The `data-region` of the chips. */
 export const ADVISER_CHIPS = 'adviser-chips';
+/** The id of the free-text field. */
+export const ADVISER_QUESTION_ID = 'adviser-question';
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -30,10 +39,18 @@ export function adviserWindowHtml(): string {
   return `
       <div class="adviser-header">
         <span class="adviser-avatar" aria-hidden="true">${ADVISER.avatar}</span>
-        <h2 class="adviser-title">${ADVISER.header}</h2>
+        <div class="adviser-heading">
+          <h2 class="adviser-title">${ADVISER.header}</h2>
+          <p class="adviser-status">${ADVISER.status}</p>
+        </div>
       </div>
       <ol class="adviser-messages" data-region="${ADVISER_MESSAGES}" role="log" aria-live="polite" aria-label="${ADVISER.messages}"></ol>
-      <div class="adviser-chips" data-region="${ADVISER_CHIPS}" role="group" aria-label="${CHIPS_LABEL}"></div>`;
+      <div class="adviser-chips" data-region="${ADVISER_CHIPS}" role="group" aria-label="${CHIPS_LABEL}"></div>
+      <div class="adviser-ask">
+        <label class="visually-hidden" for="${ADVISER_QUESTION_ID}">${ASK.label}</label>
+        <input class="adviser-input" id="${ADVISER_QUESTION_ID}" type="text" maxlength="${CLIENT_LIMITS.questionChars}" placeholder="${ASK.placeholder}" autocomplete="off" />
+        <button type="button" class="button button-primary adviser-send" data-action="ask">${ASK.send}</button>
+      </div>`;
 }
 
 /** The chips of a step: one button per prepared answer, its question as the label. */
@@ -58,9 +75,12 @@ function textOf(m: AdviserMessage): AdviserText | null {
     case 'vurdering':
       return vurderingText(m.cost, m.week, m.openWarnings);
     case 'svar': {
+      if (m.answerId === null) return { text: NO_PREPARED_ANSWER, basis: BASIS.prepared };
       const answer = preparedById(m.answerId);
       return answer ? { text: answer.render(m.facts), basis: answer.basis } : null;
     }
+    case 'steer':
+      return steerText(m.step);
     case 'question':
       return null;
   }
@@ -77,7 +97,15 @@ export function adviserMessageHtml(m: AdviserMessage): string {
   // A zoning breach blocks Neste; a missed target does not (EXPERIENCE.md State Patterns).
   const severity =
     m.kind === 'varsel' ? ` data-severity="${m.record.ruleId === 'R4' ? 'blocking' : 'non-blocking'}"` : '';
-  const label = m.kind === 'greeting' ? '' : `<p class="adviser-message-label">${MESSAGE_LABEL[m.kind]}</p>`;
+  // Free text without a server (story 3.6): the answer and the steer are both captioned "Forberedt svar".
+  const caption =
+    m.kind === 'steer' || (m.kind === 'svar' && m.prepared)
+      ? PREPARED_LABEL
+      : m.kind === 'greeting'
+        ? ''
+        : MESSAGE_LABEL[m.kind];
+  const label = caption ? `<p class="adviser-message-label">${caption}</p>` : '';
   const text = m.kind === 'svar' ? escapeHtml(said.text) : said.text;
-  return `<li class="adviser-message" data-kind="${m.kind}"${severity}>${label}<p class="adviser-message-text">${text}</p><p class="adviser-message-basis">${said.basis}</p></li>`;
+  const prepared = m.kind === 'steer' || (m.kind === 'svar' && m.prepared) ? ' data-prepared="true"' : '';
+  return `<li class="adviser-message" data-kind="${m.kind}"${prepared}${severity}>${label}<p class="adviser-message-text">${text}</p><p class="adviser-message-basis">${said.basis}</p></li>`;
 }

@@ -112,7 +112,8 @@ export const PREPARED: readonly PreparedAnswer[] = [
     id: 'tidsplan-referanse',
     step: 'tidsplan',
     question: 'Hvor kommer referansevarighetene fra?',
-    keywords: ['referanse', 'referansevarighet', 'varighet', 'forslag', 'uker'],
+    // Story 3.6: 'tid', 'råbygg' and 'råbygget' so "Hvor lang tid tar råbygget?" stays on topic once question words no longer count.
+    keywords: ['referanse', 'referansevarighet', 'varighet', 'forslag', 'uker', 'tid', 'råbygg', 'råbygget'],
     render: f =>
       `Referansevarighetene står i simuleringsreglene for et kontorbygg av denne størrelsen. For konseptet ditt (${factValue(f, 'floors')} etasjer, ${factValue(f, 'system')}) er de: ${list(PARTS.map(p => `${PART_NAME[p]} ${factValue(f, `reference.${p}`)}`))}. Råbygget regnes per etasje og avhenger av bæresystemet; de andre delene er like for alle konsepter.`,
     basis: BASIS.schedule,
