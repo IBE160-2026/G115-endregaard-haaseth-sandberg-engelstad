@@ -30,7 +30,10 @@ export type AdviserMessage =
       readonly facts: readonly Fact[];
       readonly prepared?: true;
     }
-  | { readonly kind: 'steer'; readonly step: Step };
+  | { readonly kind: 'steer'; readonly step: Step }
+  // Story 3.9: a language-model answer to free text that passed the figure check. Like the question, it
+  // holds text, since the model wrote it; `basis` names the facts it rests on.
+  | { readonly kind: 'modelSvar'; readonly text: string; readonly basis: string };
 
 export interface UiState {
   /** The step that is open in stage 1. */

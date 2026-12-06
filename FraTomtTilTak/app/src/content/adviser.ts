@@ -44,6 +44,8 @@ export const ADVISER = {
   messages: 'Meldinger fra Rådgiver',
   /** The header's status caption (EXPERIENCE.md): with no key, Rådgiver answers from prepared answers. */
   status: 'Forberedte svar',
+  /** Story 3.9: shown while the language model is answering (EXPERIENCE.md, adviser thinking). */
+  typing: 'Rådgiver skriver …',
 } as const;
 
 /** The caption above each kind of message; the greeting has none. */
@@ -101,6 +103,14 @@ export const BASIS = {
   // Story 3.6: the fixed line when no prepared answer fits.
   prepared: basis('de forberedte svarene for dette steget'),
 } as const;
+
+/**
+ * Story 3.9: the "Grunnlag: …" line of a language-model answer, from the basis the model gave (the labels of
+ * the facts it used). Its own closing punctuation is dropped, so the line ends with one full stop. An empty basis
+ * names the step's approved facts instead, so the line is never just "Grunnlag: .".
+ */
+export const modelBasis = (source: string) =>
+  basis(source.trim().replace(/[.!?:;,\s]+$/u, '') || 'de godkjente tallene for dette steget');
 
 /**
  * Story 3.6: what each step is about and the chip the off-topic steer points to (EXPERIENCE.md, off-topic

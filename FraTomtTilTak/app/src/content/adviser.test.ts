@@ -11,6 +11,7 @@ import {
   forslagText,
   greetingText,
   MESSAGE_LABEL,
+  modelBasis,
   PREPARED_CAPTION,
   PREPARED_LABEL,
   steerText,
@@ -199,5 +200,19 @@ describe('free text texts (story 3.6)', () => {
     expect(t.text).toContain(STEPS[step]);
     expect(t.text).toMatch(/ – vil du vite [^?]+\?/);
     expect(t.text).not.toMatch(/\d/);
+  });
+});
+
+describe('live adviser texts (story 3.9)', () => {
+  it('the typing line is calm, first person and has no exclamation mark', () => {
+    expect(ADVISER.typing).toBe('Rådgiver skriver …');
+    expect(ADVISER.typing).not.toContain('!');
+  });
+
+  it("modelBasis words the model's basis as one Grunnlag line ending in one full stop", () => {
+    expect(modelBasis('Råbygg, referanse')).toBe('Grunnlag: Råbygg, referanse.');
+    expect(modelBasis(' Råbygg, referanse. ')).toBe('Grunnlag: Råbygg, referanse.');
+    expect(modelBasis('målene!')).toBe('Grunnlag: målene.');
+    expect(modelBasis(' ')).toBe('Grunnlag: de godkjente tallene for dette steget.');
   });
 });

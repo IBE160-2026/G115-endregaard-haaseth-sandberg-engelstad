@@ -27,7 +27,7 @@ import {
   vurderingText,
 } from '../content/adviser';
 import { chipsFor, PREPARED } from '../content/prepared';
-import { preparedAnswer } from '../ai/ask';
+import { createAdviser, preparedAnswer } from '../ai/ask';
 import { CLIENT_LIMITS } from '../ai/contract';
 import { factsFor } from '../ai/facts';
 import { guard } from '../ai/guard';
@@ -2578,7 +2578,10 @@ describe('chips and prepared answers (story 3.5)', () => {
     const region = chipRegion(root);
     expect(region.getAttribute('role')).toBe('group');
     expect(region.getAttribute('aria-label')).toBe(CHIPS_LABEL);
-    expect(q(root, '[data-region="adviser-messages"]').nextElementSibling).toBe(region);
+    // After the log, with only the "Rådgiver skriver …" line (story 3.9) between them.
+    const log = q(root, '[data-region="adviser-messages"]');
+    expect(log.nextElementSibling).toBe(q(root, '[data-region="adviser-typing"]'));
+    expect(log.nextElementSibling?.nextElementSibling).toBe(region);
     const labels = () => chips(root).map(c => c.textContent);
     expect(labels()).toEqual(chipsFor('oppdrag').map(a => a.question));
     skipButton(root).click();
@@ -2925,5 +2928,250 @@ describe('free text without a server (story 3.6)', () => {
     const added = items(root).slice(before);
     expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
     expect(added[1].dataset.prepared).toBe('true');
+  });
+});
+
+describe('live adviser client (story 3.9)', () => {
+  const items = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-region="adviser-messages"] > li')];
+  const field = (root: HTMLElement) => q<HTMLInputElement>(root, '#adviser-question');
+  const text = (li: HTMLElement) => li.querySelector('.adviser-message-text')!.textContent!;
+  const caption = (root: HTMLElement) => q(root, '[data-region="adviser-status"]');
+  const typing = (root: HTMLElement) => q(root, '[data-region="adviser-typing"]');
+
+  function ask(root: HTMLElement, question: string) {
+    field(root).focus();
+    field(root).value = question;
+    q(root, '[data-action="ask"]').click();
+  }
+
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  type Post = (body: { step: string; facts: unknown[]; history: unknown[] }, signal?: AbortSignal) => Promise<Response>;
+
+  /** A fake fetch for createAdviser: the status route says `live`, POST /api/adviser answers with `post`. */
+  function fakeFetch(live: boolean | Promise<boolean>, post: Post) {
+    return vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      if (String(url) === '/api/adviser/status') return json({ live: await live });
+      return post(JSON.parse(String(init?.body)), init?.signal ?? undefined);
+    });
+  }
+
+  /** Starts a playthrough with the real createAdviser over the fake fetch, and lets the status call settle. */
+  async function startedLive(f: ReturnType<typeof fakeFetch>, extra: { timeoutMs?: number; maxCalls?: number } = {}) {
+    setUrl('?ramme');
+    const root = newRoot();
+    const adviser = vi.fn(() =>
+      createAdviser({ fetch: f as unknown as typeof fetch, prepared: PREPARED, playthroughId: 't', ...extra }),
+    );
+    mountApp(root, { ...flowDeps, adviser });
+    startPlaythrough(root);
+    await new Promise(r => setTimeout(r, 0));
+    return { root, adviser };
+  }
+
+  const settle = () => new Promise(r => setTimeout(r, 0));
+
+  /** The reply the window gives without the model (story 3.6), for a question on a step. */
+  function offlineKinds(root: HTMLElement, before: number) {
+    return items(root)
+      .slice(before)
+      .map(li => li.dataset.kind);
+  }
+
+  it('no key: the status route is asked once at Start, questions answer at once, and nothing is posted', async () => {
+    const post = vi.fn<Post>(() => Promise.resolve(json({})));
+    const f = fakeFetch(false, post);
+    const { root } = await startedLive(f);
+    expect(f.mock.calls.map(c => String(c[0]))).toEqual(['/api/adviser/status']);
+    skipButton(root).click();
+    const before = items(root).length;
+    ask(root, 'Hvilket bæresystem er billigst?');
+    // Answered in the same update, no waiting.
+    expect(offlineKinds(root, before)).toHaveLength(2);
+    ask(root, 'hvem vant fotballkampen?');
+    await settle();
+    expect(post).not.toHaveBeenCalled();
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(caption(root).hidden).toBe(false);
+    expect(caption(root).textContent).toBe(ADVISER.status);
+    expect(typing(root).hidden).toBe(true);
+  });
+
+  it('while the status call is still out, a question is answered at once from prepared answers', async () => {
+    let answer: (live: boolean) => void = () => {};
+    const status = new Promise<boolean>(r => {
+      answer = r;
+    });
+    const post = vi.fn<Post>(() => Promise.resolve(json({})));
+    const f = fakeFetch(status, post);
+    const { root } = await startedLive(f);
+    skipButton(root).click();
+    const before = items(root).length;
+    ask(root, 'hvem vant fotballkampen?');
+    expect(offlineKinds(root, before)).toEqual(['question', 'steer']);
+    answer(true);
+    await settle();
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('live 200: Du spurte at once, "Rådgiver skriver …" while waiting, then the Svar with its Grunnlag', async () => {
+    let reply: (r: Response) => void = () => {};
+    const post = vi.fn<Post>(
+      () =>
+        new Promise<Response>(r => {
+          reply = r;
+        }),
+    );
+    const f = fakeFetch(true, post);
+    const { root } = await startedLive(f);
+    expect(caption(root).hidden).toBe(true);
+    skipButton(root).click();
+    const facts = factsFor(current(), 'konsept');
+    const before = items(root).length;
+    ask(root, 'Hvorfor er stål dyrere enn tre?');
+    expect(offlineKinds(root, before)).toEqual(['question']);
+    expect(typing(root).hidden).toBe(false);
+    expect(typing(root).textContent).toBe(ADVISER.typing);
+    expect(typing(root).getAttribute('role')).toBe('status');
+    expect(field(root).disabled).toBe(false);
+    expect(document.activeElement).toBe(field(root));
+    await settle();
+    // The step's facts from derive go with the question, and nothing about the reply is streamed.
+    expect(post.mock.calls[0][0]).toMatchObject({ step: 'konsept', facts, history: [] });
+    reply(json({ answer: `Det handler om ${facts[0].value} <b>her</b>.`, basis: `${facts[0].label}.`, onTopic: true }));
+    await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
+    const added = items(root).slice(before);
+    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'modelSvar']);
+    expect(text(added[1])).toBe(`Det handler om ${facts[0].value} <b>her</b>.`);
+    expect(added[1].querySelector('b')).toBeNull();
+    expect(added[1].querySelector('.adviser-message-label')?.textContent).toBe(MESSAGE_LABEL.svar);
+    expect(added[1].dataset.prepared).toBeUndefined();
+    expect(added[1].lastElementChild!.textContent).toBe(`Grunnlag: ${facts[0].label}.`);
+  });
+
+  it('the next question carries the last exchange as history', async () => {
+    const post = vi.fn<Post>(() =>
+      Promise.resolve(json({ answer: 'Det velger du selv.', basis: 'Konsept', onTopic: true })),
+    );
+    const f = fakeFetch(true, post);
+    const { root } = await startedLive(f);
+    skipButton(root).click();
+    ask(root, 'Hva bør jeg velge?');
+    await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
+    ask(root, 'Hvorfor det?');
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    expect(post.mock.calls[1][0].history).toEqual([
+      { role: 'user', text: 'Hva bør jeg velge?' },
+      { role: 'adviser', text: 'Det velger du selv.' },
+    ]);
+  });
+
+  const fallbacks: [string, Post][] = [
+    ['a guard miss', () => Promise.resolve(json({ answer: 'Det tar 98765 uker.', basis: 'x', onTopic: true }))],
+    ['a 503', () => Promise.resolve(json({ error: 'x' }, 503))],
+    ['a 429', () => Promise.resolve(json({ error: 'x' }, 429))],
+    ['a network error', () => Promise.reject(new TypeError('offline'))],
+    ['a reply that is not JSON', () => Promise.resolve(new Response('<html>', { status: 200 }))],
+  ];
+
+  it.each(fallbacks)('%s: the same prepared answer as without a server, captioned, with no error', async (_, post) => {
+    const f = fakeFetch(true, post);
+    const { root } = await startedLive(f);
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    const question = 'hvor lang tid tar råbygget?';
+    const before = items(root).length;
+    ask(root, question);
+    await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
+    const added = items(root).slice(before);
+    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
+    const facts = factsFor(current(), 'tidsplan');
+    expect(text(added[1])).toBe(preparedAnswer({ step: 'tidsplan', question, facts }, PREPARED, 'offline').text);
+    expect(added[1].querySelector('.adviser-message-label')?.textContent).toBe(PREPARED_LABEL);
+    expect(root.textContent).not.toMatch(/feil|error|svarer ikke/i);
+    expect(typing(root).hidden).toBe(true);
+  });
+
+  it('timeout: no reply within the limit gives the prepared answer and the indicator goes away', async () => {
+    const post: Post = (_, signal) =>
+      new Promise((_resolve, reject) => {
+        signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+      });
+    const f = fakeFetch(true, post);
+    const { root } = await startedLive(f, { timeoutMs: 20 });
+    skipButton(root).click();
+    const before = items(root).length;
+    ask(root, 'hvem vant fotballkampen?');
+    expect(typing(root).hidden).toBe(false);
+    await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
+    expect(offlineKinds(root, before)).toEqual(['question', 'steer']);
+    expect(text(items(root)[before + 1])).toBe(steerText('konsept').text);
+    expect(typing(root).hidden).toBe(true);
+  });
+
+  it('limit: after the calls are used, the next question is prepared at once with no POST, and the header says so', async () => {
+    const post = vi.fn<Post>(() =>
+      Promise.resolve(json({ answer: 'Det velger du selv.', basis: 'Konsept', onTopic: true })),
+    );
+    const f = fakeFetch(true, post);
+    const { root } = await startedLive(f, { maxCalls: 1 });
+    skipButton(root).click();
+    ask(root, 'Hva bør jeg velge?');
+    await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
+    expect(caption(root).hidden).toBe(false);
+    const before = items(root).length;
+    ask(root, 'hvem vant fotballkampen?');
+    expect(offlineKinds(root, before)).toEqual(['question', 'steer']);
+    await settle();
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it('a step change while waiting: the answer uses the step it was asked on and is appended to the log', async () => {
+    let reply: (r: Response) => void = () => {};
+    const post = vi.fn<Post>(
+      () =>
+        new Promise<Response>(r => {
+          reply = r;
+        }),
+    );
+    const f = fakeFetch(true, post);
+    const { root } = await startedLive(f);
+    skipButton(root).click();
+    const konseptFacts = factsFor(current(), 'konsept');
+    const before = items(root).length;
+    ask(root, 'hvem vant fotballkampen?');
+    await settle();
+    q(root, '[data-action="conceptNext"]').click();
+    expect(post.mock.calls[0][0]).toMatchObject({ step: 'konsept', facts: konseptFacts });
+    reply(json({ error: 'x' }, 503));
+    await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
+    const last = items(root).at(-1)!;
+    expect(last.dataset.kind).toBe('steer');
+    expect(text(last)).toBe(steerText('konsept').text);
+    expect(items(root).length).toBeGreaterThan(before + 1);
+  });
+
+  it('a new playthrough gets a new session and its own status call', async () => {
+    const f = fakeFetch(false, () => Promise.resolve(json({})));
+    const first = await startedLive(f);
+    const second = await startedLive(f);
+    expect(first.adviser).toHaveBeenCalledTimes(1);
+    expect(second.adviser).toHaveBeenCalledTimes(1);
+    expect(f.mock.calls.map(c => String(c[0]))).toEqual(['/api/adviser/status', '/api/adviser/status']);
+  });
+
+  it('the playthrough is untouched by a model answer: no command, the same state object', async () => {
+    const post = vi.fn<Post>(() =>
+      Promise.resolve(json({ answer: 'Det velger du selv.', basis: 'Konsept', onTopic: true })),
+    );
+    const { root } = await startedLive(fakeFetch(true, post));
+    skipButton(root).click();
+    const state = current();
+    const reduces = vi.mocked(reduce).mock.calls.length;
+    ask(root, 'Hva bør jeg velge?');
+    await vi.waitFor(() => expect(items(root).at(-1)?.dataset.kind).toBe('modelSvar'));
+    expect(current()).toBe(state);
+    expect(vi.mocked(reduce).mock.calls.length).toBe(reduces);
   });
 });

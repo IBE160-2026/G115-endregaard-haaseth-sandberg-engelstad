@@ -44,7 +44,14 @@ export interface AdviserDeps {
 }
 
 export interface AdviserSession {
+  /**
+   * Whether the server answers with the model. The status route is asked once per session, on the first call
+   * to `status` or `ask`; later calls share that answer (AD-14).
+   */
+  status(): Promise<boolean>;
   ask(q: Question): Promise<Answer>;
+  /** True once this playthrough has used its calls to the model; after that every answer is prepared. */
+  atLimit(): boolean;
   /** Counts for this playthrough. `discards` is the figure-check count (FR-17); no question text is kept. */
   stats(): { calls: number; discards: number };
 }
@@ -128,7 +135,7 @@ export function preparedAnswer(q: Question, answers: readonly PreparedAnswer[], 
   };
 }
 
-/** One adviser per playthrough. It asks the status route once, on the first question. */
+/** One adviser per playthrough. It asks the status route once: at Start (`status`), or else on the first question. */
 export function createAdviser(deps: AdviserDeps): AdviserSession {
   const timeoutMs = deps.timeoutMs ?? CLIENT_LIMITS.timeoutMs;
   const maxCalls = deps.maxCalls ?? CLIENT_LIMITS.callsPerPlaythrough;
@@ -138,9 +145,13 @@ export function createAdviser(deps: AdviserDeps): AdviserSession {
 
   const prepared = (q: Question, reason: FallbackReason): Answer => preparedAnswer(q, deps.prepared, reason);
 
-  async function ask(q: Question): Promise<Answer> {
+  function status(): Promise<boolean> {
     live ??= readLive(deps.fetch, timeoutMs);
-    if (!(await live)) return prepared(q, 'offline');
+    return live;
+  }
+
+  async function ask(q: Question): Promise<Answer> {
+    if (!(await status())) return prepared(q, 'offline');
     if (calls >= maxCalls) return prepared(q, 'limit');
     calls++;
 
@@ -181,5 +192,5 @@ export function createAdviser(deps: AdviserDeps): AdviserSession {
     return { source: 'model', text: reply.answer, basis: reply.basis, onTopic: reply.onTopic };
   }
 
-  return { ask, stats: () => ({ calls, discards }) };
+  return { status, ask, atLimit: () => calls >= maxCalls, stats: () => ({ calls, discards }) };
 }
