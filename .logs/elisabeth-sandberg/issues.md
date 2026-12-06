@@ -62,4 +62,4 @@
 - [ ] 2026-12-06 [story-3-3-forkastet](977-2026-12-06-13-58-00-story-3-3-forkastet.md) — si fra til Hedda om `backup/3-3-elisabeth-ikke-brukt` (del 2-løsning), og slett branchen når 3.3 er ferdig
 - [x] 2026-12-06 [story-3-8-vercel](976-2026-12-06-14-14-54-story-3-8-vercel.md) — sette `FTTT_API_KEY` i Vercel bare for Preview (løst: nøkkelen ble lagt inn i Preview 2026-11-25, se ki-radgiver-claude)
 - [ ] 2026-12-06 [story-3-8-vercel](976-2026-12-06-14-14-54-story-3-8-vercel.md) — kjøre 3.8-radene i `app/docs/manual-test-plan.md` (preview og `vercel dev` nå, rad 1–3 på Production etter merge), og sjekke at `vercel dev` virker fra `FraTomtTilTak/app`
-- [ ] 2026-12-06 [story-3-8-vercel](976-2026-12-06-14-14-54-story-3-8-vercel.md) — sette 3-8 til `done` i sprintstatus når PR-en er flettet
+- [x] 2026-12-06 [story-3-8-vercel](976-2026-12-06-14-14-54-story-3-8-vercel.md) — sette 3-8 til `done` i sprintstatus når PR-en er flettet (løst 2026-12-06: PR #56 flettet, 3-8 `done` i egen chore-PR)
