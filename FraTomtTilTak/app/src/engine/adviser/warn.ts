@@ -12,6 +12,14 @@ import { type AdviserRecord, deepFreeze } from './record';
 /** One warning record: the rule behind it, what it is about (an engine id) and its values. */
 export type Warning = AdviserRecord<'warning', 'R4' | 'R9' | 'FR-36' | 'FR-13'>;
 
+/**
+ * A warning's key, `ruleId:subject` (e.g. `R9:frame`, `FR-36:reserve`, `R4:height`): it names one open
+ * warning across renders, in the decision log and in the UI's diff of opened warnings (story 3.3 part 2).
+ */
+export type WarningKey = `${Warning['ruleId']}:${string}`;
+
+export const warningKey = (r: Warning): WarningKey => `${r.ruleId}:${r.subject}`;
+
 /** R9 (S25): one warning per main part whose filled estimate is too far from its reference, in R6 order. */
 function R9(concept: Concept, estimates: Playthrough['draft']['estimates']): Warning[] {
   const reference = referenceDurations(concept);

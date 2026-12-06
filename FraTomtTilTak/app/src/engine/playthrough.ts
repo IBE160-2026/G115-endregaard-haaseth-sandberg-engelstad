@@ -5,7 +5,8 @@
 
 import { type Concept, checkConcept, PARTS } from './concept';
 import { type Part, params, RESPONSES, type Response, type Risk, risks, type System } from './data/params';
-import { derive, type WarningCode } from './derive';
+import { type WarningKey, warn, warningKey } from './adviser/warn';
+import { derive } from './derive';
 import { type Draws, drawAll } from './draws';
 import { type Choices, knownRisks, responseOutcomes } from './risks';
 import type { Plan } from './targets';
@@ -50,17 +51,17 @@ export type LogEntry =
       readonly step: Step;
       readonly choice: DraftPlan;
       readonly recommendation: null;
-      /** Warnings that fire for the first time in this playthrough. */
-      readonly warnings: readonly WarningCode[];
+      /** Keys of the warn() records that fire for the first time in this playthrough. */
+      readonly warnings: readonly WarningKey[];
     }
   | {
       readonly at: number;
       readonly kind: 'planApproved';
       readonly choice: ApprovedPlan;
       readonly recommendation: null;
-      readonly warnings: readonly WarningCode[];
-      /** Every warning open at approval, also those logged before (FR-13). */
-      readonly openWarnings: readonly WarningCode[];
+      readonly warnings: readonly WarningKey[];
+      /** The key of every warning open at approval, also those logged before (FR-13). */
+      readonly openWarnings: readonly WarningKey[];
     };
 
 export interface Playthrough {
@@ -183,10 +184,13 @@ function withDraft(state: Playthrough, draft: DraftPlan): Playthrough {
   return deepFreeze({ ...state, draft });
 }
 
-/** Codes in `current` that no earlier log entry has listed as new. */
-function firstTime(state: Playthrough, current: readonly WarningCode[]): WarningCode[] {
-  const seen = new Set(state.log.flatMap(entry => entry.warnings));
-  return current.filter(code => !seen.has(code));
+/** The keys of every open warning (`warn()`, story 3.3 part 2), in warn() order. */
+const openKeys = (state: Playthrough): WarningKey[] => warn(state).map(warningKey);
+
+/** Keys in `current` that no earlier log entry has listed as new. */
+function firstTime(state: Playthrough, current: readonly WarningKey[]): WarningKey[] {
+  const seen = new Set<string>(state.log.flatMap(entry => entry.warnings));
+  return current.filter(key => !seen.has(key));
 }
 
 function withEntry(state: Playthrough, changes: Partial<Playthrough>, entry: LogEntry): Playthrough {
@@ -269,7 +273,7 @@ export function reduce(state: Playthrough, command: Command): Playthrough {
     }
     case 'leaveStep': {
       if (!STEP_ORDER.includes(command.step)) throw new Error(`Unknown step: ${command.step}`);
-      const { warnings } = derive(state);
+      const warnings = openKeys(state);
       return withEntry(
         state,
         {},
@@ -284,8 +288,9 @@ export function reduce(state: Playthrough, command: Command): Playthrough {
       );
     }
     case 'approvePlan': {
-      const { plan, canApprove, warnings, milestones } = derive(state);
+      const { plan, canApprove, milestones } = derive(state);
       if (!canApprove || plan === null) return state;
+      const warnings = openKeys(state);
       // A complete plan has every estimate, so every milestone week resolves.
       const approved: ApprovedPlan = {
         ...plan,

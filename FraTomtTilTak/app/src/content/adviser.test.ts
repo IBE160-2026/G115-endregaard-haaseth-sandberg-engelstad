@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { suggest } from '../engine/adviser/suggest';
-import { warn } from '../engine/adviser/warn';
+import { type Warning, warn } from '../engine/adviser/warn';
 import type { System } from '../engine/data/params';
 import { type Playthrough, reduce, type Step, start } from '../engine/playthrough';
+import { formatNokAsMnokFine } from './format';
 import { type AdviserText, ADVISER, forslagText, greetingText, varselText, vurderingText } from './adviser';
 
 const NBSP = String.fromCharCode(0xa0);
@@ -112,13 +113,49 @@ describe('adviser window texts (story 3.3)', () => {
     );
   });
 
-  it('schedule and reserve warnings wait for part 2', () => {
-    expect(
-      varselText({ kind: 'warning', ruleId: 'R9', subject: 'envelope', values: { estimate: 7, reference: 10 } }),
-    ).toBeNull();
-    expect(
-      varselText({ kind: 'warning', ruleId: 'FR-36', subject: 'reserve', values: { weeks: 0, cost: 0 } }),
-    ).toBeNull();
+  it('Varsel for an estimate far from its reference states the estimate and the reference', () => {
+    const s = reduce(at(7, 'steel'), { type: 'setDuration', at: 0, part: 'frame', weeks: 3 });
+    const [record] = warn(s);
+    expect(record).toMatchObject({ ruleId: 'R9', subject: 'frame' });
+    const t = varselText(record);
+    expectHouseRules(t);
+    expect(t.text).toBe(
+      'Råbygg er langt fra referansen: du har 3 uker, referansen er 8 uker. Sjekk estimatet; du kan likevel gå videre.',
+    );
+    expect(t.basis).toBe('Grunnlag: referansevarighetene for kontorbygg i simuleringsreglene.');
+  });
+
+  it('Varsel for a zero reserve states the reserve and which half is 0', () => {
+    const reserveVarsel = (weeks: number, cost: number) => {
+      let s = reduce(at(7, 'steel'), { type: 'setReserveWeeks', at: 0, weeks });
+      s = reduce(s, { type: 'setReserveCost', at: 0, cost });
+      const [record] = warn(s);
+      expect(record).toMatchObject({ ruleId: 'FR-36', subject: 'reserve' });
+      const t = varselText(record);
+      expectHouseRules(t);
+      return t.text;
+    };
+    expect(reserveVarsel(0, 0)).toBe(
+      `Reserven er 0 uker og 0,0${NBSP}MNOK. Uten reserve i tid og penger har planen ingenting å ta av hvis en risiko inntreffer. Du kan likevel gå videre.`,
+    );
+    expect(reserveVarsel(0, 2_000_000)).toBe(
+      `Reserven er 0 uker og 2,0${NBSP}MNOK. Uten reserve i tid har planen ingen uker å ta av hvis en risiko forsinker byggingen. Du kan likevel gå videre.`,
+    );
+    expect(reserveVarsel(3, 0)).toBe(
+      `Reserven er 3 uker og 0,0${NBSP}MNOK. Uten reserve i penger har planen ingenting å betale med hvis en risiko inntreffer. Du kan likevel gå videre.`,
+    );
+  });
+
+  it('Varsel for overpaying names the upfront and the expected cost', () => {
+    const s = reduce(at(3, 'cast'), { type: 'setResponse', at: 0, risk: 'E2', response: 'reduce' });
+    const record = warn(s).find(r => r.ruleId === 'FR-36');
+    expect(record).toBeDefined();
+    const t = varselText(record as Warning);
+    expectHouseRules(t);
+    const v = (record as Warning).values;
+    expect(t.text).toContain('Vind stopper kranløft: reduser koster ');
+    expect(t.text).toContain(formatNokAsMnokFine(Number(v.upfront)));
+    expect(t.text).toContain(formatNokAsMnokFine(Number(v.expectedCost)));
   });
 
   it('Vurdering gives both bands and the open warnings, pointing to the approval', () => {

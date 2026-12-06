@@ -1,8 +1,11 @@
 // Student-facing text for the Legg frem step and the plan-approval dialog (AD-16, story 2.9).
 // Norwegian, "du", numbers first, no exclamation marks or praise. Back in the site office.
 
-import type { WarningCode } from '../engine/derive';
+import type { Warning } from '../engine/adviser/warn';
+import type { Part, Response, Risk } from '../engine/data/params';
 import { formatInt, formatNokAsMnokFine, formatWeek, formatWeeks } from './format';
+import { RESPONSE_NAME, RISK_NAME } from './risk';
+import { PART_NAME } from './schedule';
 
 export const PRESENT = {
   setting: 'Byggherren, på brakka',
@@ -37,29 +40,29 @@ export const APPROVAL = {
   back: 'Gå tilbake',
 } as const;
 
-/** The figures a warning text needs. */
-export interface WarningFigures {
-  readonly height: number;
-  readonly maxHeight: number;
-  readonly footprint: number;
-  readonly maxFootprint: number;
-  readonly planCost: number | null;
-  readonly targetCost: number;
-  readonly planWeek: number | null;
-  readonly targetWeek: number;
-}
-
-/** One open warning as the dialog lists it. */
-export function warningText(code: WarningCode, f: WarningFigures): string {
-  switch (code) {
-    case 'heightLimit':
-      return `Over høydegrensen: ${f.height} m, tomta tillater maks ${f.maxHeight} m.`;
-    case 'footprintLimit':
-      return `Over grensen for bebygd areal: ${formatInt(f.footprint)} m², tomta tillater maks ${formatInt(f.maxFootprint)} m².`;
-    case 'costTarget':
-      // Fine format, so a plan just over the target never reads as equal to it.
-      return `Budsjettet er over målet: ${formatNokAsMnokFine(f.planCost ?? 0)} mot ${formatNokAsMnokFine(f.targetCost)}.`;
-    case 'weekTarget':
-      return `Ferdigstillelsen er etter målet: ${formatWeek(f.planWeek ?? 0)} mot ${formatWeek(f.targetWeek)}.`;
+/** One open warning as the dialog lists it, from its warn() record (story 3.3 part 2). */
+export function warningText(r: Warning): string {
+  const v = r.values;
+  const n = (key: string) => Number(v[key]);
+  if (r.ruleId === 'R4' && r.subject === 'height')
+    return `Over høydegrensen: ${formatInt(n('value'))} m, tomta tillater maks ${formatInt(n('max'))} m.`;
+  if (r.ruleId === 'R4')
+    return `Over grensen for bebygd areal: ${formatInt(n('value'))} m², tomta tillater maks ${formatInt(n('max'))} m².`;
+  if (r.ruleId === 'R9')
+    return `${PART_NAME[r.subject as Part]} er langt fra referansen: ${formatWeeks(n('estimate'))} mot ${formatWeeks(n('reference'))}.`;
+  if (r.ruleId === 'FR-36' && r.subject === 'reserve') {
+    const lead =
+      n('weeks') === 0 && n('cost') === 0
+        ? 'Reserven er tom'
+        : n('weeks') === 0
+          ? 'Reserven har ingen uker'
+          : 'Reserven har ingen penger';
+    return `${lead}: ${formatWeeks(n('weeks'))} og ${formatNokAsMnokFine(n('cost'))}.`;
   }
+  if (r.ruleId === 'FR-36')
+    return `${RISK_NAME[r.subject as Risk['id']]}: ${RESPONSE_NAME[v.response as Response].toLowerCase()} koster ${formatNokAsMnokFine(n('upfront'))} nå, mer enn risikoens forventede kostnad på ${formatNokAsMnokFine(n('expectedCost'))}.`;
+  // Fine format, so a plan just over the target never reads as equal to it.
+  if (r.subject === 'cost')
+    return `Budsjettet er over målet: ${formatNokAsMnokFine(n('plan'))} mot ${formatNokAsMnokFine(n('target'))}.`;
+  return `Ferdigstillelsen er etter målet: ${formatWeek(n('plan'))} mot ${formatWeek(n('target'))}.`;
 }

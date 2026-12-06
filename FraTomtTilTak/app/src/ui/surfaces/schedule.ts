@@ -5,13 +5,22 @@
 // still headings (2.8, 2.9). Below the fields sit the 2–3 milestones (story 2.7): their list is
 // rewritten only when one is added, removed or renamed; a week change updates only its row's texts.
 import { BAND_NAME, STEPS } from '../../content/frame';
-import { MILESTONE_NAME, MILESTONES, missingReason, PART_NAME, SCHEDULE, scheduleRows } from '../../content/schedule';
+import {
+  MILESTONE_NAME,
+  MILESTONES,
+  missingReason,
+  PART_NAME,
+  SCHEDULE,
+  scheduleRows,
+  scheduleWarningInfo,
+} from '../../content/schedule';
+import { warn } from '../../engine/adviser/warn';
 import { PARTS } from '../../engine/concept';
 import type { Part } from '../../engine/data/params';
 import { derive, type MilestoneFigures } from '../../engine/derive';
 import { MILESTONE_LIMITS as LIMITS, type Playthrough } from '../../engine/playthrough';
 import type { GanttView } from '../gantt';
-import { BAND_CLASS } from './concept';
+import { BAND_CLASS, warningInfobarHtml } from './concept';
 
 /** Ids the form uses for labels and descriptions. */
 export const SCHEDULE_IDS = {
@@ -115,12 +124,20 @@ function milestonesHtml(state: Playthrough): string {
   </fieldset>`;
 }
 
+/** The inside of the InfoBar region: one yellow InfoBar per estimate far from its reference (R9), or nothing. */
+export const scheduleAlertHtml = (state: Playthrough) =>
+  warn(state)
+    .filter(r => r.ruleId === 'R9')
+    .map(r => warningInfobarHtml(scheduleWarningInfo(r)))
+    .join('');
+
 /** The Tidsplan form, mounted once per opening with the draft's current estimates. */
 export function scheduleHtml(state: Playthrough): string {
   const blocked = scheduleIncomplete(state);
   return `
 <div class="schedule">
   <h2 class="step-title" tabindex="-1">${STEPS.tidsplan}</h2>
+  <div class="step-alert" data-region="schedule-alert" aria-live="polite">${scheduleAlertHtml(state)}</div>
   <p class="step-intro">${SCHEDULE.intro}</p>
   <fieldset class="duration-fields">
     <legend class="field-label">${SCHEDULE.fieldsLegend}</legend>${PARTS.map(fieldHtml(state)).join('')}

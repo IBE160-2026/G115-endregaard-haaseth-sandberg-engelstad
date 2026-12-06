@@ -846,7 +846,14 @@ body:has(.start-screen) {
   color: var(--ink-secondary);
 }
 
-.app-frame .concept-alert:empty {
+.app-frame .step-alert {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.app-frame .concept-alert:empty,
+.app-frame .step-alert:empty {
   display: none;
 }
 
@@ -867,6 +874,11 @@ body:has(.start-screen) {
   border: 1px solid var(--bad-border);
 }
 
+.app-frame .infobar-warning {
+  background: var(--warning-subtle);
+  border: 1px solid var(--warning);
+}
+
 .app-frame .infobar-icon {
   flex: none;
   display: grid;
@@ -878,6 +890,10 @@ body:has(.start-screen) {
   background: var(--bad);
   color: var(--on-accent);
   font: 700 11px / 1 var(--font-text);
+}
+
+.app-frame .infobar-warning .infobar-icon {
+  background: var(--warning);
 }
 
 .app-frame .plot-card {

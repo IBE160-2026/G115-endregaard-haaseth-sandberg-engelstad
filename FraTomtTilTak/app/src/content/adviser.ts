@@ -65,6 +65,8 @@ const BASIS = {
   schedule: basis('referansevarighetene for kontorbygg i simuleringsreglene'),
   risk: basis('tiltaket med lavest forventet kostnad for hver risiko, og reserveregelen i simuleringsreglene'),
   zoning: basis('reguleringen av tomta'),
+  reserve: basis('reserveregelen i simuleringsreglene'),
+  response: basis('sannsynligheten og konsekvensen for risikoen i simuleringsreglene'),
   targets: basis('målene og båndene i simuleringsreglene'),
 } as const;
 
@@ -123,10 +125,11 @@ export function forslagText(step: Step, records: readonly Suggestion[]): Adviser
 }
 
 /**
- * A Varsel for a zoning breach (R4) or a missed target (FR-13). Schedule and reserve warnings are worded
- * in story 3.3 part 2; until then they give null.
+ * A Varsel for every warn() record (story 3.3 part 2): a zoning breach (R4), an estimate far from its
+ * reference (R9), an empty reserve or a response that costs more than its risk (FR-36), and a missed
+ * target (FR-13). Each says its figures in words and ends with the source.
  */
-export function varselText(r: Warning): AdviserText | null {
+export function varselText(r: Warning): AdviserText {
   const v = r.values;
   if (r.ruleId === 'R4' && r.subject === 'height') {
     return {
@@ -134,25 +137,49 @@ export function varselText(r: Warning): AdviserText | null {
       basis: BASIS.zoning,
     };
   }
-  if (r.ruleId === 'R4' && r.subject === 'footprint') {
+  if (r.ruleId === 'R4') {
     return {
       text: `For stort tomteareal. Konseptet trenger ${formatInt(num(v.value))} m² tomt; tomta har maks ${formatInt(num(v.max))} m². Velg flere etasjer for å gå videre.`,
       basis: BASIS.zoning,
     };
   }
-  if (r.ruleId === 'FR-13' && r.subject === 'cost') {
+  if (r.ruleId === 'R9') {
+    return {
+      text: `${PART_NAME[r.subject as Part]} er langt fra referansen: du har ${formatWeeks(num(v.estimate))}, referansen er ${formatWeeks(num(v.reference))}. Sjekk estimatet; du kan likevel gå videre.`,
+      basis: BASIS.schedule,
+    };
+  }
+  if (r.ruleId === 'FR-36' && r.subject === 'reserve') {
+    // The record fires when the weeks, the money or both are 0; say which.
+    const weeks = num(v.weeks);
+    const cost = num(v.cost);
+    const gap =
+      weeks === 0 && cost === 0
+        ? 'Uten reserve i tid og penger har planen ingenting å ta av hvis en risiko inntreffer.'
+        : weeks === 0
+          ? 'Uten reserve i tid har planen ingen uker å ta av hvis en risiko forsinker byggingen.'
+          : 'Uten reserve i penger har planen ingenting å betale med hvis en risiko inntreffer.';
+    return {
+      text: `Reserven er ${formatWeeks(weeks)} og ${formatNokAsMnokFine(cost)}. ${gap} Du kan likevel gå videre.`,
+      basis: BASIS.reserve,
+    };
+  }
+  if (r.ruleId === 'FR-36') {
+    return {
+      text: `${RISK_NAME[r.subject as Risk['id']]}: ${RESPONSE_NAME[v.response as Response].toLowerCase()} koster ${formatNokAsMnokFine(num(v.upfront))} nå, mer enn den forventede kostnaden av risikoen, ${formatNokAsMnokFine(num(v.expectedCost))}. Du kan likevel gå videre.`,
+      basis: BASIS.response,
+    };
+  }
+  if (r.subject === 'cost') {
     return {
       text: `Budsjettet er over målet: ${formatNokAsMnokFine(num(v.plan))} mot ${formatNokAsMnokFine(num(v.target))}, ${BAND_NAME[v.band as Band]}. Du kan likevel legge frem planen.`,
       basis: BASIS.targets,
     };
   }
-  if (r.ruleId === 'FR-13' && r.subject === 'week') {
-    return {
-      text: `Ferdigstillelsen er etter målet: ${formatWeek(num(v.plan))} mot ${formatWeek(num(v.target))}, ${BAND_NAME[v.band as Band]}. Du kan likevel legge frem planen.`,
-      basis: BASIS.targets,
-    };
-  }
-  return null;
+  return {
+    text: `Ferdigstillelsen er etter målet: ${formatWeek(num(v.plan))} mot ${formatWeek(num(v.target))}, ${BAND_NAME[v.band as Band]}. Du kan likevel legge frem planen.`,
+    basis: BASIS.targets,
+  };
 }
 
 /** The Vurdering at Legg frem: both bands and the open warnings, which the approval dialog lists. */

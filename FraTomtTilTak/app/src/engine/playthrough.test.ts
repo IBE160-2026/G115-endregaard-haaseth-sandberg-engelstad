@@ -175,7 +175,21 @@ describe('the decision log', () => {
       { type: 'leaveStep', at: 1, step: 'konsept' },
       { type: 'leaveStep', at: 2, step: 'tidsplan' },
     ]);
-    expect(s.log.map(e => e.warnings)).toEqual([['heightLimit'], []]);
+    expect(s.log.map(e => e.warnings)).toEqual([['R4:height'], []]);
+  });
+
+  it('logs warn() keys: an R9 schedule warning and an FR-36 reserve warning are logged once each', () => {
+    const s = run(fresh(), [
+      { type: 'setFloors', at, floors: 7 },
+      { type: 'setSystem', at, system: 'steel' },
+      { type: 'setDuration', at, part: 'frame', weeks: 3 },
+      { type: 'leaveStep', at: 1, step: 'tidsplan' },
+      { type: 'setReserveWeeks', at, weeks: 0 },
+      { type: 'setReserveCost', at, cost: 2_000_000 },
+      { type: 'leaveStep', at: 2, step: 'risiko' },
+      { type: 'leaveStep', at: 3, step: 'tidsplan' },
+    ]);
+    expect(s.log.map(e => e.warnings)).toEqual([['R9:frame'], ['FR-36:reserve'], []]);
   });
 
   it('approves a complete plan without a breach: frozen approved plan and one planApproved entry', () => {
@@ -209,13 +223,13 @@ describe('the decision log', () => {
       ...fillCommands({ floors: 5, system: 'cast' }), // 194.617 MNOK, week 68: over both targets
     ]);
     const left = reduce(filled, { type: 'leaveStep', at: 1, step: 'risiko' });
-    expect(left.log[0].warnings).toEqual(['costTarget', 'weekTarget']);
+    expect(left.log[0].warnings).toEqual(['FR-13:cost', 'FR-13:week']);
     const approved = reduce(left, { type: 'approvePlan', at: 2 });
     expect(approved.approved).not.toBeNull();
     expect(approved.log[1]).toMatchObject({
       kind: 'planApproved',
       warnings: [],
-      openWarnings: ['costTarget', 'weekTarget'],
+      openWarnings: ['FR-13:cost', 'FR-13:week'],
     });
   });
 

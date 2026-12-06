@@ -1,6 +1,7 @@
 // Student-facing text for the Risiko og reserve step (AD-16, story 2.8). Norwegian, "du", numbers
 // first, no exclamation marks. Risk names from R10 (as in the UX mockup), responses from R11.
 
+import type { Warning } from '../engine/adviser/warn';
 import type { Response, Risk } from '../engine/data/params';
 import { formatNokAsMnok, formatNokAsMnokFine, formatWeek, formatWeeks, formatWeeksTenths } from './format';
 
@@ -90,4 +91,33 @@ export function riskRows(r: {
     { id: 'planCost', label: 'Plan inkl. reserve', value: r.planCost === null ? dash : formatNokAsMnok(r.planCost) },
     { id: 'planWeek', label: 'Ferdig inkl. reserve', value: r.planWeek === null ? dash : formatWeek(r.planWeek) },
   ];
+}
+
+/**
+ * The yellow InfoBar for an empty reserve or a response that costs more than its risk (story 3.3 part 2,
+ * FR-36): it warns, and "Neste" stays enabled.
+ */
+export function riskWarningInfo(r: Warning): { lead: string; text: string } {
+  const v = r.values;
+  if (r.subject === 'reserve') {
+    // The record fires when the weeks, the money or both are 0; say which.
+    const weeks = Number(v.weeks);
+    const cost = Number(v.cost);
+    const reserve = `Reserven er ${formatWeeks(weeks)} og ${formatNokAsMnokFine(cost)}`;
+    if (weeks === 0 && cost === 0)
+      return { lead: 'Tom reserve.', text: `${reserve}; planen har ingenting å ta av hvis en risiko inntreffer.` };
+    if (weeks === 0)
+      return {
+        lead: 'Ingen uker i reserven.',
+        text: `${reserve}; planen har ingen uker å ta av hvis en risiko forsinker byggingen.`,
+      };
+    return {
+      lead: 'Ingen penger i reserven.',
+      text: `${reserve}; planen har ingenting å betale med hvis en risiko inntreffer.`,
+    };
+  }
+  return {
+    lead: 'Tiltaket koster mer enn den forventede kostnaden.',
+    text: `${RISK_NAME[r.subject as Risk['id']]}: ${RESPONSE_NAME[v.response as Response].toLowerCase()} koster ${formatNokAsMnokFine(Number(v.upfront))} nå; den forventede kostnaden av risikoen er ${formatNokAsMnokFine(Number(v.expectedCost))}.`,
+  };
 }

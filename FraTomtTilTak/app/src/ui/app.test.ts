@@ -13,7 +13,7 @@ vi.mock('../engine/playthrough', async importOriginal => {
 import { ADVISER, type AdviserText, forslagText, greetingText, varselText, vurderingText } from '../content/adviser';
 import { CONCEPT, conceptRows } from '../content/concept';
 import { suggest } from '../engine/adviser/suggest';
-import { warn } from '../engine/adviser/warn';
+import { warn, warningKey } from '../engine/adviser/warn';
 import { formatNokAsMnok, formatNokAsMnokFine } from '../content/format';
 import { exposureText, optionText, RESPONSE_NAME, RISK, RISK_NAME } from '../content/risk';
 import { knownRisks, responseOutcomes } from '../engine/risks';
@@ -39,7 +39,7 @@ import { mountLanding } from '../landing';
 import { type AppDeps, mountApp, mountFrame, seedFromUrl } from './app';
 import { setLeaveGuard } from './leaveGuard';
 import { TERM_SKIP, termPattern } from './terms';
-import { approvalBlockedReason, presentHtml, warningFigures } from './surfaces/present';
+import { approvalBlockedReason, presentHtml } from './surfaces/present';
 
 const deps: AppDeps = { now: () => 0, seed: () => 115 };
 
@@ -1633,7 +1633,7 @@ describe('Legg frem step', () => {
     expect(dialog.textContent).toContain(APPROVAL.lock);
     const state = current();
     const listed = [...root.querySelectorAll('.dialog-warnings li')].map(li => li.textContent);
-    expect(listed).toEqual(derive(state).warnings.map(w => warningText(w, warningFigures(state))));
+    expect(listed).toEqual(warn(state).map(warningText));
     expect(document.activeElement?.textContent).toBe(APPROVAL.back);
     expect(q(root, '.app-frame').hasAttribute('inert')).toBe(true);
   });
@@ -1687,8 +1687,8 @@ describe('Legg frem step', () => {
   it('confirming approves the plan, logs it and says so on Legg frem', () => {
     const root = leggFrem({ ...WEEKS, interior: 30 });
     approve(root).click();
-    const open = derive(current()).warnings;
-    expect(open).toContain('weekTarget');
+    const open = warn(current()).map(warningKey);
+    expect(open).toContain('FR-13:week');
     q(root, '[data-action="confirmApprove"]').click();
     const state = current();
     expect(state.approved).not.toBeNull();
@@ -1727,8 +1727,8 @@ describe('Legg frem step', () => {
   });
 
   it('a plan within every target: the dialog says there are no open warnings', () => {
-    const root = leggFrem(WEEKS, 7);
-    expect(derive(current()).warnings).toEqual([]);
+    const root = leggFrem({ ...WEEKS, frame: 12 }, 7);
+    expect(warn(current())).toEqual([]);
     expect(row(root, 'cost').querySelector('[data-band]')?.getAttribute('data-band')).toBe('on');
     approve(root).click();
     expect(q(root, '.dialog-none').textContent).toBe(APPROVAL.noWarnings);
@@ -2068,13 +2068,13 @@ describe('adviser window', () => {
   it('re-entering a step posts its Forslag again but no warning again', () => {
     const root = started();
     toRisk(root, { ...WEEKS, interior: 30 });
-    expect(derive(current()).warnings).toContain('weekTarget');
-    const opened = ['greeting', 'forslag', 'forslag', 'forslag', 'varsel', 'varsel'];
+    expect(warn(current()).map(warningKey)).toEqual(['R9:interior', 'FR-13:cost', 'FR-13:week']);
+    // The interior estimate warns on Tidsplan; the missed targets once the plan is complete.
+    const opened = ['greeting', 'forslag', 'forslag', 'varsel', 'forslag', 'varsel', 'varsel'];
     expect(kinds(root)).toEqual(opened);
     const records = warn(current());
-    const fr13 = (subject: string) => records.find(r => r.ruleId === 'FR-13' && r.subject === subject)!;
-    expect(texts(root, 'varsel')).toEqual([said(varselText(fr13('cost'))), said(varselText(fr13('week')))]);
-    expect(texts(root, 'varsel')[1]).toContain(BAND_NAME[derive(current()).bands!.week]);
+    expect(texts(root, 'varsel')).toEqual(records.map(r => said(varselText(r))));
+    expect(texts(root, 'varsel')[2]).toContain(BAND_NAME[derive(current()).bands!.week]);
     for (const li of items(root).filter(li => li.dataset.kind === 'varsel'))
       expect(li.dataset.severity).toBe('non-blocking');
     stepButton(root, 'tidsplan').click();
@@ -2088,11 +2088,12 @@ describe('adviser window', () => {
     toRisk(root, { ...WEEKS, interior: 30 });
     q(root, '[data-action="riskNext"]').click();
     const d = derive(current());
+    const open = warn(current()).length;
     expect(kinds(root).filter(k => k === 'vurdering')).toHaveLength(1);
-    expect(texts(root, 'vurdering')).toEqual([said(vurderingText(d.bands!.cost, d.bands!.week, d.warnings.length))]);
-    expect(d.warnings.length).toBe(2);
-    expect(texts(root, 'vurdering')[0]).toContain('Du har 2 åpne varsler');
-    expect(q(root, '[data-region="warnings"]').textContent).toBe(warningCount(d.warnings.length));
+    expect(texts(root, 'vurdering')).toEqual([said(vurderingText(d.bands!.cost, d.bands!.week, open))]);
+    expect(open).toBe(3);
+    expect(texts(root, 'vurdering')[0]).toContain('Du har 3 åpne varsler');
+    expect(q(root, '[data-region="warnings"]').textContent).toBe(warningCount(open));
     expectHouseRules(root);
   });
 
@@ -2125,7 +2126,7 @@ describe('adviser window', () => {
     }
     q(root, '[data-action="riskNext"]').click();
     expect(kinds(root)).not.toContain('varsel');
-    expect(derive(current()).warnings).toEqual([]);
+    expect(warn(current())).toEqual([]);
     expect(texts(root, 'vurdering')[0]).toContain('Du har ingen åpne varsler.');
   });
 
@@ -2143,5 +2144,221 @@ describe('adviser window', () => {
     expect(log.scrollTop).toBe(900);
     expect(document.activeElement).toBe(title);
     expect(log.contains(document.activeElement)).toBe(false);
+  });
+});
+
+describe('warnings from warn() (story 3.3 part 2)', () => {
+  const WEEKS = { permit: 12, ground: 13, frame: 8, envelope: 10, interior: 10, handover: 5 };
+
+  function fire(el: HTMLInputElement, value?: string) {
+    el.focus();
+    if (value !== undefined) el.value = value;
+    else el.checked = true;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function slide(root: HTMLElement, floors: number) {
+    const slider = q<HTMLInputElement>(root, '#floors-slider');
+    slider.value = String(floors);
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  const items = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-region="adviser-messages"] > li')];
+  const varsels = (root: HTMLElement) => items(root).filter(li => li.dataset.kind === 'varsel');
+  const varselTexts = (root: HTMLElement) =>
+    varsels(root).map(li => li.querySelector('.adviser-message-text')!.textContent);
+  const count = (root: HTMLElement) => q(root, '[data-region="warnings"]').textContent;
+  const bars = (root: HTMLElement, region: string) => [
+    ...root.querySelectorAll<HTMLElement>(`[data-region="${region}"] .infobar`),
+  ];
+  const keys = () => warn(current()).map(warningKey);
+
+  /** Every count shown equals warn(): the top bar, and each open record has had its Varsel. */
+  function expectCountFollowsWarn(root: HTMLElement) {
+    expect(count(root)).toBe(warningCount(warn(current()).length));
+  }
+
+  /** Starts, sets the concept, and opens Tidsplan. */
+  function tidsplan(floors?: number, system?: string): HTMLElement {
+    const root = started();
+    skipButton(root).click();
+    if (system) fire(q<HTMLInputElement>(root, `input[data-input="system"][value="${system}"]`));
+    if (floors) slide(root, floors);
+    q(root, '[data-action="conceptNext"]').click();
+    return root;
+  }
+
+  function fillSchedule(root: HTMLElement, weeks: Record<string, number>) {
+    for (const [part, w] of Object.entries(weeks)) fire(q<HTMLInputElement>(root, `#duration-${part}`), String(w));
+  }
+
+  /** From Tidsplan (filled) to Risiko og reserve. */
+  function risiko(floors?: number, system?: string, weeks: Record<string, number> = WEEKS): HTMLElement {
+    const root = tidsplan(floors, system);
+    fillSchedule(root, weeks);
+    q(root, '[data-action="scheduleNext"]').click();
+    return root;
+  }
+
+  it('R9 opens: a yellow InfoBar, a Varsel with the estimate and the reference, the count rises, Neste stays enabled', () => {
+    const root = tidsplan(7, 'steel');
+    expect(bars(root, 'schedule-alert')).toHaveLength(0);
+    expect(count(root)).toBe('');
+    const region = q(root, '[data-region="schedule-alert"]');
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    fillSchedule(root, { ...WEEKS, frame: 3 });
+    expect(keys()).toEqual(['R9:frame']);
+    const [bar] = bars(root, 'schedule-alert');
+    expect(bar.classList.contains('infobar-warning')).toBe(true);
+    expect(bar.textContent).toContain(`${PART_NAME.frame}: du har 3 uker, referansen er 8 uker.`);
+    expect(varselTexts(root)).toEqual([varselText(warn(current())[0]).text]);
+    expect(varselTexts(root)[0]).toContain('3 uker');
+    expect(varselTexts(root)[0]).toContain('8 uker');
+    expect(varsels(root)[0].dataset.severity).toBe('non-blocking');
+    expect(count(root)).toBe('1 varsel');
+    expect(q(root, '[data-action="scheduleNext"]').getAttribute('aria-disabled')).toBeNull();
+    expect(root.textContent).not.toMatch(/\b(R9|FR-36)\b/);
+  });
+
+  it('R9 closes: the InfoBar goes, the count falls, no new message; reopening posts a second Varsel', () => {
+    const root = tidsplan(7, 'steel');
+    fillSchedule(root, { ...WEEKS, frame: 3 });
+    const shown = items(root).length;
+    fire(q<HTMLInputElement>(root, '#duration-frame'), '8');
+    expect(bars(root, 'schedule-alert')).toHaveLength(0);
+    expect(count(root)).toBe('');
+    expect(items(root)).toHaveLength(shown);
+    fire(q<HTMLInputElement>(root, '#duration-frame'), '3');
+    expect(varsels(root)).toHaveLength(2);
+    expectCountFollowsWarn(root);
+  });
+
+  it('a zero reserve: a yellow InfoBar and a Varsel, the count rises, Neste stays enabled', () => {
+    const root = risiko(7, 'steel');
+    for (const input of root.querySelectorAll<HTMLInputElement>('input[data-input="response"][value="accept"]'))
+      fire(input);
+    const before = warn(current()).length;
+    fire(q<HTMLInputElement>(root, '#reserve-weeks'), '0');
+    fire(q<HTMLInputElement>(root, '#reserve-cost'), '2');
+    expect(keys()).toContain('FR-36:reserve');
+    const region = q(root, '[data-region="risk-alert"]');
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    const [bar] = bars(root, 'risk-alert');
+    expect(bar.classList.contains('infobar-warning')).toBe(true);
+    expect(bar.textContent).toContain('Reserven er 0 uker');
+    const record = warn(current()).find(r => warningKey(r) === 'FR-36:reserve')!;
+    expect(varselTexts(root)).toContain(varselText(record).text);
+    expect(warn(current()).length).toBe(before + 1);
+    expectCountFollowsWarn(root);
+    expect(q(root, '[data-action="riskNext"]').getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('overpaying (3 floors, reduce on wind): a yellow InfoBar and a Varsel naming the upfront and the expected cost', () => {
+    const root = risiko(3, undefined, { ...WEEKS, frame: 6 });
+    fire(q<HTMLInputElement>(root, 'input[data-risk="E2"][value="reduce"]'));
+    expect(keys()).toContain('FR-36:E2');
+    const record = warn(current()).find(r => warningKey(r) === 'FR-36:E2')!;
+    const [bar] = bars(root, 'risk-alert');
+    expect(bar.textContent).toContain(RISK_NAME.E2);
+    expect(bar.textContent).toContain(formatNokAsMnokFine(Number(record.values.upfront)));
+    expect(bar.textContent).toContain(formatNokAsMnokFine(Number(record.values.expectedCost)));
+    const text = varselTexts(root).at(-1)!;
+    expect(text).toBe(varselText(record).text);
+    expect(text).toContain(formatNokAsMnokFine(Number(record.values.upfront)));
+    expect(text).toContain(formatNokAsMnokFine(Number(record.values.expectedCost)));
+    expectCountFollowsWarn(root);
+  });
+
+  it('8 floors: the red InfoBar as before, one blocking Varsel, "1 varsel", no yellow InfoBar', () => {
+    const root = started();
+    skipButton(root).click();
+    slide(root, 8);
+    expect(bars(root, 'concept-alert')).toHaveLength(1);
+    expect(bars(root, 'concept-alert')[0].classList.contains('infobar-error')).toBe(true);
+    expect(root.querySelector('.infobar-warning')).toBeNull();
+    expect(varsels(root)).toHaveLength(1);
+    expect(varsels(root)[0].dataset.severity).toBe('blocking');
+    expect(count(root)).toBe('1 varsel');
+    expect(q(root, '[data-action="conceptNext"]').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('leaving Tidsplan with R9 open logs R9:frame once; leaving again does not log it again', () => {
+    const root = tidsplan(7, 'steel');
+    fillSchedule(root, { ...WEEKS, frame: 3 });
+    q(root, '[data-action="scheduleNext"]').click();
+    const left = current().log.filter(e => e.kind === 'stepLeft' && e.step === 'tidsplan');
+    expect(left).toHaveLength(1);
+    expect(left[0].warnings).toEqual(['R9:frame']);
+    stepButton(root, 'tidsplan').click();
+    q(root, '[data-action="scheduleNext"]').click();
+    const again = current().log.filter(e => e.kind === 'stepLeft' && e.step === 'tidsplan');
+    expect(again).toHaveLength(2);
+    expect(again[1].warnings).toEqual([]);
+    expect(
+      current()
+        .log.flatMap(e => e.warnings)
+        .filter(k => k === 'R9:frame'),
+    ).toHaveLength(1);
+  });
+
+  it('Legg frem with exactly R9 and FR-13 open: Vurdering count 2 = top bar, the dialog lists both, approval logs both', () => {
+    // 7 floors steel, reference durations but frame 12 (reference 8) and a 6-week reserve: the plan
+    // finishes after the week target and stays within the cost target.
+    const root = risiko(7, 'steel', { ...WEEKS, frame: 12 });
+    for (const input of root.querySelectorAll<HTMLInputElement>('input[data-input="response"][value="accept"]'))
+      fire(input);
+    fire(q<HTMLInputElement>(root, '#reserve-weeks'), '6');
+    fire(q<HTMLInputElement>(root, '#reserve-cost'), '1');
+    q(root, '[data-action="riskNext"]').click();
+    expect(keys()).toEqual(['R9:frame', 'FR-13:week']);
+    const vurdering = items(root).filter(li => li.dataset.kind === 'vurdering');
+    expect(vurdering).toHaveLength(1);
+    const d = derive(current());
+    const said = vurdering[0].querySelector('.adviser-message-text')!.textContent;
+    expect(said).toBe(vurderingText(d.bands!.cost, d.bands!.week, 2).text);
+    expect(said).toContain('Du har 2 åpne varsler');
+    expect(count(root)).toBe('2 varsler');
+    q(root, '[data-action="approve"]').click();
+    const listed = [...root.querySelectorAll('.dialog-warnings li')].map(li => li.textContent);
+    const [r9, fr13] = warn(current());
+    expect(listed).toEqual([warningText(r9), warningText(fr13)]);
+    expect(listed[0]).toBe('Råbygg er langt fra referansen: 12 uker mot 8 uker.');
+    expect(listed[1]).toMatch(/^Ferdigstillelsen er etter målet: uke \d+ mot uke \d+\.$/);
+    q(root, '[data-action="confirmApprove"]').click();
+    const entry = current().log.at(-1);
+    expect(entry?.kind === 'planApproved' && entry.openWarnings).toEqual(['R9:frame', 'FR-13:week']);
+  });
+
+  it('two R9 records open: two yellow InfoBars, in warn() order', () => {
+    const root = tidsplan(7, 'steel');
+    fillSchedule(root, { ...WEEKS, frame: 3, interior: 30 });
+    expect(keys()).toEqual(['R9:frame', 'R9:interior']);
+    const shown = bars(root, 'schedule-alert');
+    expect(shown).toHaveLength(2);
+    expect(shown[0].textContent).toContain(`${PART_NAME.frame}: du har 3 uker`);
+    expect(shown[1].textContent).toContain(`${PART_NAME.interior}: du har 30 uker`);
+  });
+
+  it('reopening Tidsplan with R9 open does not rewrite its InfoBar on an unrelated input', () => {
+    const root = tidsplan(7, 'steel');
+    fillSchedule(root, { ...WEEKS, frame: 3 });
+    stepButton(root, 'konsept').click();
+    stepButton(root, 'tidsplan').click();
+    const bar = q(root, '[data-region="schedule-alert"] .infobar-warning');
+    fire(q<HTMLInputElement>(root, '#duration-permit'), '11');
+    expect(keys()).toEqual(['R9:frame']);
+    expect(q(root, '[data-region="schedule-alert"] .infobar-warning')).toBe(bar);
+  });
+
+  it('reopening Risiko og reserve with a zero reserve does not rewrite its InfoBar on an unrelated input', () => {
+    const root = risiko(7, 'steel');
+    fire(q<HTMLInputElement>(root, '#reserve-weeks'), '0');
+    fire(q<HTMLInputElement>(root, '#reserve-cost'), '2');
+    stepButton(root, 'tidsplan').click();
+    stepButton(root, 'risiko').click();
+    const bar = q(root, '[data-region="risk-alert"] .infobar-warning');
+    fire(q<HTMLInputElement>(root, 'input[data-risk="E2"][value="accept"]'));
+    expect(keys()).toContain('FR-36:reserve');
+    expect(q(root, '[data-region="risk-alert"] .infobar-warning')).toBe(bar);
   });
 });

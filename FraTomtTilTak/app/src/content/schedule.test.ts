@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { GANTT, MILESTONE_NAME, MILESTONES, missingReason, PART_NAME, scheduleRows } from './schedule';
+import {
+  GANTT,
+  MILESTONE_NAME,
+  MILESTONES,
+  missingReason,
+  PART_NAME,
+  scheduleRows,
+  scheduleWarningInfo,
+} from './schedule';
 
 const NBSP = '\u00a0';
 
@@ -59,5 +67,30 @@ describe('milestone texts (story 2.7)', () => {
     expect(GANTT.milestone(33)).toBe('uke 33');
     expect(MILESTONES.weekLabel('Tett bygg')).toBe('Uke for Tett bygg');
     expect(MILESTONES.removeLabel('Tett bygg')).toBe('Fjern Tett bygg');
+  });
+});
+
+describe('the R9 InfoBar (story 3.3 part 2)', () => {
+  it('names the part, the estimate and the reference, with no rule id', () => {
+    const info = scheduleWarningInfo({
+      kind: 'warning',
+      ruleId: 'R9',
+      subject: 'frame',
+      values: { estimate: 3, reference: 8 },
+    });
+    expect(info).toEqual({ lead: 'Mye kortere enn referansen.', text: 'Råbygg: du har 3 uker, referansen er 8 uker.' });
+  });
+
+  it('an estimate far above the reference says it is longer', () => {
+    const info = scheduleWarningInfo({
+      kind: 'warning',
+      ruleId: 'R9',
+      subject: 'interior',
+      values: { estimate: 30, reference: 10 },
+    });
+    expect(info).toEqual({
+      lead: 'Mye lengre enn referansen.',
+      text: 'Teknikk og innredning: du har 30 uker, referansen er 10 uker.',
+    });
   });
 });
