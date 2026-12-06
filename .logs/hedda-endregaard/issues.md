@@ -35,3 +35,4 @@
 - [ ] 2026-12-06 [story-3-3-radgivervindu](990-2026-12-06-13-42-11-story-3-3-radgivervindu.md) — manuell sjekk av rådgivervinduet i `npm run dev` og med skjermleser
 - [ ] 2026-12-06 [story-3-3-radgivervindu](990-2026-12-06-13-42-11-story-3-3-radgivervindu.md) — gruppen vurderer om hilsenen skal unntas fra «Grunnlag»-regelen
 - [ ] 2026-12-06 [story-3-3-radgivervindu](990-2026-12-06-13-42-11-story-3-3-radgivervindu.md) — story 3.4 venter på 3.3
+- [ ] 2026-12-06 [story-3-3-radgivervindu](990-2026-12-06-13-42-11-story-3-3-radgivervindu.md) — opprette PR for 3.3 del 1 mot `main` (grenen er pushet)
