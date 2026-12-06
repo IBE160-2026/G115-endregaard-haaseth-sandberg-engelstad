@@ -44,3 +44,4 @@
 - [x] 2026-12-06 [story-3-4-bruk-forslaget](989-2026-12-06-18-08-41-story-3-4-bruk-forslaget.md) — opprette PR for 3.4 mot `main` (grenen er pushet); etter merge settes 3.4 til `done` (løst 2026-12-06: PR #59 merget, 3.4 er `done`)
 - [ ] 2026-12-06 [story-3-6-fritekst](988-2026-12-06-18-48-53-story-3-6-fritekst.md) — Elisabeth ser nøkkelordendringen i `content/prepared.ts` (3.5-innhold) i PR-en for 3.6
 - [ ] 2026-12-06 [story-3-6-fritekst](988-2026-12-06-18-48-53-story-3-6-fritekst.md) — manuell sjekk av fritekst i `npm run dev` (på og utenfor tema, Enter og Send, ingen nettverkskall)
+- [ ] 2026-12-06 [story-3-6-fritekst](988-2026-12-06-18-48-53-story-3-6-fritekst.md) — opprette PR for 3.6 mot `main` (grenen er pushet); etter merge settes 3.6 til `done`
