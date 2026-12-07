@@ -250,6 +250,8 @@ export const eventRules = {
   maxEvents: param(4, 'events', 'R33', 'design'),
   /** R20: heavy overtime (overtime chosen a second time on a part) is this many times S31's hours. */
   heavyOvertimeMultiple: param(2, '× S31', 'R20', 'design'),
+  /** R22: an alternative that halves the delay gives ⌊delay ÷ this⌋ weeks. */
+  halvedDivisor: param(2, '÷', 'R22', 'design'),
   /** R23: the change request fires at the start of part 5. */
   changeRequestPart: param<Part>('interior', 'part', 'R23', 'design'),
   /** R33: the opportunities in the order `floor(u × 2)` picks them, with the part each fires at. */
