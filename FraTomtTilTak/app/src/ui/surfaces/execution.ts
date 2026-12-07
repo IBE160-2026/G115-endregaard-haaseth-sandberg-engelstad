@@ -2,9 +2,10 @@
 // the progress panel in the form column, and the stage 3 placeholder. Pure HTML builders from `deriveRun`;
 // all text comes from content. The app's clock moves the cursor; nothing here keeps time.
 import { formatNokAsMnok, formatWeek } from '../../content/format';
-import { withTarget } from '../../content/frame';
+import { BAND_NAME, withTarget } from '../../content/frame';
 import {
   FINISHED,
+  PATHS,
   RESERVE_USED_UP,
   RUN,
   RUN_FIGURES,
@@ -15,8 +16,9 @@ import { CARD, eventText, OPTION_NAME } from '../../content/events';
 import { PART_NAME } from '../../content/schedule';
 import { PARTS } from '../../engine/concept';
 import { params } from '../../engine/data/params';
-import type { CardFigures, CardRow, RunFigures } from '../../engine/derive';
+import type { CardFigures, CardRow, PathFigures, PathsFigures, RunFigures } from '../../engine/derive';
 import { maxHire, type OptionId } from '../../engine/options';
+import { BAND_CLASS } from './concept';
 
 /**
  * How long one week of playback takes, in ms. The one place to change stage 2's speed (story 6.5): about 70
@@ -186,5 +188,37 @@ export function eventCardHtml(card: CardFigures, estimate: number, h: number, ch
     <button type="button" class="button button-primary" data-action="confirmChoice"${disabled}>${CARD.confirm}</button>
   </div>
   <p class="blocked-reason" id="${CARD_IDS.confirmNote}"${chosen === null ? '' : ' hidden'}>${CARD.chooseFirst}</p>
+</div>`;
+}
+
+// Story 4.8: the path comparison (UX-DR16).
+
+function pathCardHtml(id: 'mine' | 'ai', path: PathFigures, targets: PathsFigures['targets'], note: string): string {
+  const badge = (band: PathFigures['costBand']) =>
+    ` <span class="badge ${BAND_CLASS[band]}" data-band="${band}">${BAND_NAME[band]}</span>`;
+  return `
+    <section class="path-card" data-path="${id}">
+      <h3 class="path-title">${PATHS[id]}</h3>
+      <dl class="path-figures">
+        <dt>${PATHS.week}</dt><dd data-cell="week">${withTarget(formatWeek(path.week), formatWeek(targets.week))}${badge(path.weekBand)}</dd>
+        <dt>${PATHS.cost}</dt><dd data-cell="cost">${withTarget(formatNokAsMnok(path.cost), formatNokAsMnok(targets.cost))}${badge(path.costBand)}</dd>
+      </dl>
+      <p class="path-note">${note}</p>
+    </section>`;
+}
+
+/** "Din vei" and "AI-veien" side by side, then "Fortsett byggingen". */
+export function pathsHtml(paths: PathsFigures, chosen: OptionId): string {
+  const aiName = OPTION_NAME[paths.aiOption as OptionId];
+  const mineNote = chosen === paths.aiOption ? PATHS.same : PATHS.youChose(OPTION_NAME[chosen]);
+  return `
+<div class="paths-panel">
+  <h2 class="step-title" tabindex="-1">${PATHS.title}</h2>
+  <p>${PATHS.intro}</p>
+  <div class="path-cards">${pathCardHtml('mine', paths.student, paths.targets, mineNote)}${pathCardHtml('ai', paths.ai, paths.targets, PATHS.aiChose(aiName))}
+  </div>
+  <div class="action-row">
+    <button type="button" class="button button-primary" data-action="continueRun">${PATHS.continue}</button>
+  </div>
 </div>`;
 }
