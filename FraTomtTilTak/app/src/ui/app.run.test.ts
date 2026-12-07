@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Stories 4.6 and 4.7: the execution surface, playback and the event card, through the app with a fake
+// Stage 2, gjennomføring (stories 4.6, 4.7): the execution surface, playback and the event card, through the app with a fake
 // clock (one test per I/O row; the command rows are in engine/run.test.ts).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
