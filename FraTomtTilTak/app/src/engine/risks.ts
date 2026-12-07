@@ -172,6 +172,13 @@ export interface Reserve {
   readonly cost: number;
 }
 
+/** R12: the share of the reference construction weeks held as reserve, the mean of S24, in percent. */
+export function reserveSharePercent(): number {
+  const list: readonly number[] = params.S24.value;
+  if (list.length === 0) throw new Error('S24 has no deviations');
+  return list.reduce((total, x) => total + x, 0) / list.length;
+}
+
 /**
  * R12: suggested reserve. weeks = round(mean of S24 × reference construction weeks + expected delay),
  * with the mean taken exactly (Σ S24 ÷ its length) so the formula rounds once; cost = S14 × weeks +
