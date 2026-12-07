@@ -202,7 +202,9 @@ it, and previews run without it. Row 4 needs the key put in `.env.local` by hand
 ## Live adviser (story 3.9)
 
 **Status: partly run, 2026-12-07 (retro item B7).** Rows 1–4 pass, and the guard part of row 6 passes; row 5 is read (0,0017 USD,
-credit 5 USD). Only the two judges in row 6 are open. The record, with all 20 answers for the judges:
+credit 5 USD). Only the two judges in row 6 are open. **Rerun after story 3.11:** rows 1–4 still pass (slowest 6,2 s),
+but the guard now discards 3 to 4 of 20 replies, so the student sees a prepared answer for them (F-6, F-7 in the
+record); the judges judge that rerun (round B). The record, with all 20 answers for the judges:
 `FraTomtTilTak/implementering/b7-sm5-live-round-2026-12-07.md`. It ran on **Production**: today the key is set for
 Production only, as a Secret, so Preview and `vercel dev` do not run live (follow-up F-3 in the record). Story 3.9
 merged on the fake-`fetch` tests. Elisabeth owns the key; the cost cap is the prepaid credit. Open `<url>/?ramme`
