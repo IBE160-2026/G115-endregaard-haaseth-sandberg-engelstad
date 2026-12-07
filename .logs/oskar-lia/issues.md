@@ -101,4 +101,4 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 4.10 og 4.11 venter (Oskar); sjekk prototypen av 4.12 (utkast-PR fra `-26`) før de startes
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — presentere story 3.11 for gruppa (ny Rådgiver-layout, lærings-mønster i svarene, 150 ord)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — live-runden (B7): sjekk om modellen nevner kilder som ikke finnes (guard sjekker bare tall)
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — se gjennom draft-PR #101 (prototype 4.12, `/byggeplass.html`) og skjermbildene (https://claude.ai/artifact/4iju5Pbs9rNdWV6NUmTVYi), og avgjør om gåmodus skal inn i spillet (krever ny beslutning ved siden av AD-15)
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — se gjennom draft-PR #101 (prototype 4.12, `/byggeplass.html`) og skjermbildene (https://claude.ai/artifact/4iju5Pbs9rNdWV6NUmTVYi), og AD-15 som er endret for gåmodus (2026-12-07)
