@@ -114,7 +114,7 @@ From the architecture spine (status final). There is no starter template: this i
 
 ### UX Design Requirements
 
-UX-DR1: Implement the `DESIGN.md` colour, type, radius and spacing tokens as CSS custom properties, replacing `styles.css` and the glass HUD. Light mode only.
+UX-DR1: Implement the `DESIGN.md` colour, type, radius and spacing tokens as CSS custom properties, replacing `styles.css` and the glass HUD. One fixed scheme, no light/dark switch: since 2026-12-07 the "Filmisk" direction (dark frame, cream cards; story 2.11), before that light mode only.
 UX-DR2: Persistent frame: top bar, step rail (220 px), main two-column grid (form 420 px + 3D card), adviser window (330 px) in a reserved bottom-right zone.
 UX-DR3: Key-figure cards per stage, with target, 4 px meter, band badge and a brief highlight on change.
 UX-DR4: Step rail per stage with done, current and upcoming states and rough time; upcoming steps clickable only when earlier steps are valid.
@@ -835,6 +835,49 @@ So that I never have to guess what BTA or rigg og drift means.
 **Given** student-facing strings
 **When** the test scans them
 **Then** no listed abbreviation appears without its term markup on the first occurrence of each surface
+
+### Story 2.11: Restyle the app to the "Filmisk" direction
+
+As a student,
+I want the game to look like the landing page I came from,
+So that the site office feels like one product, while forms and tables stay easy to read.
+
+**Traces:** NFR-6, NFR-7, AD-16, UX-DR1, UX-DR2, UX-DR3, UX-DR4. **Depends on:** Story 2.2 and `DESIGN.md` revision 2026-12-07 (PR #67).
+
+**Scope:** colours, type, shapes and component styling only. The layout, the behaviour, the texts and the landing page stay as they are. The photoreal 3D scene (DESIGN.md section "3D scene") and the time of day in 3D are separate stories.
+
+**Acceptance Criteria:**
+
+**Given** `DESIGN.md`
+**When** `styles.css` is updated
+**Then** every colour, type, radius and spacing token has the value `DESIGN.md` gives it, and `styles.test.ts` checks the values and not only the names
+**And** the "light mode only" wording in `styles.css` and `styles.test.ts` is replaced; there is still no `prefers-color-scheme` rule and no glass or HUD
+
+**Given** the game in a browser
+**When** a step is shown
+**Then** the top bar, step rail, page background and 3D card use the dark frame tokens, and the form, consequence, event, path, Gantt, bridge and adviser cards are cream with dark text
+**And** light gold (`gold`) appears only on the frame, and the darker `accent` is used on cream
+
+**Given** the type tokens
+**When** the frame renders
+**Then** the step title, project name, adviser name, rail numbers and key-figure values use Instrument Serif, and forms, tables and messages use Inter, with tabular numerals for every figure
+**And** both fonts are served from the app with their SIL Open Font License files beside them, and the game makes no request to fonts.googleapis.com
+
+**Given** the components
+**When** they render
+**Then** primary buttons are pills (dark on cream, gold on the frame), "Tilbake" is an underlined text link, badges and chips are outlined pills, and card headers use the eyebrow style
+
+**Given** every text and background pair named in `DESIGN.md`
+**When** a test computes their contrast from the tokens
+**Then** text is at least 4.5:1 and controls and focus rings at least 3:1, on both the frame and the cream cards
+
+**Given** a warning (for example 8 floors over the height limit) and a disabled "Neste"
+**When** the screen renders
+**Then** the cream status colours are used in the form and the on-frame status colours in the top bar and the 3D card, and every status still has its text label
+
+**Given** the existing tests and the manual test plan
+**When** the restyle is done
+**Then** all tests pass, the click flows and keyboard order are unchanged, and the manual test plan rows for the frame are rerun with screenshots of Konsept, the warning state and Legg frem
 
 ## Epic 3: Plan with Rådgiver
 

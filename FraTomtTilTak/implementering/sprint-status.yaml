@@ -54,7 +54,7 @@ development_status:
   1-13-risks-responses-suggested-reserve-targets-and-bands: done
   epic-1-retrospective: done
 
-  epic-2: done
+  epic-2: in-progress
   2-1-playthrough-state-commands-and-decision-log: done
   2-2-frame-design-tokens-and-app-shell: done
   2-3-start-screen-and-site-office-meeting: done
@@ -65,6 +65,7 @@ development_status:
   2-8-risiko-og-reserve-step: done
   2-9-legg-frem-approve-the-plan: done
   2-10-term-explanations-in-plain-norwegian: done
+  2-11-restyle-the-app-to-the-filmisk-direction: backlog
   epic-2-retrospective: optional
 
   epic-3: done
