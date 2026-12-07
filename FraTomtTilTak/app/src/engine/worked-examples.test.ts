@@ -30,6 +30,8 @@ import {
 import { closeness } from './adviser/closeness';
 import { recommend } from './adviser/recommend';
 import { bridge } from './debrief/bridge';
+import { type Goal, goals } from './debrief/goals';
+import { type StudentChoice, trust } from './debrief/trust';
 import type { Part, System } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
 import { type EventPlan, type Selection, selectEvents } from './events';
@@ -234,6 +236,15 @@ const bridgeG = () =>
     [stateD[0], stateD[1], opportunityOptions('O1')[0].effect, { cost: mnok('3.000'), idle: 0 }],
     exampleTargets,
   );
+/** R27, R28: the student's choices in (d), as option ids in event order (E1, E5, E8). */
+const choicesD: StudentChoice[] = [{ option: 'delay' }, { option: 'impact' }, { option: 'later' }];
+const trustD = () => trust(replayPlanC, tableCD(), 'easy', choicesD);
+/** [recommendations, followed, right] of one stage of a trust count. */
+const trustStage = (t: ReturnType<typeof trust>, stage: 1 | 2) => {
+  const r = t.records.filter(x => x.stage === stage);
+  return [r.length, r.filter(x => x.followed).length, r.filter(x => x.right).length];
+};
+const goalOf = (gs: readonly Goal[], id: Goal['id']) => gs.find(g => g.id === id);
 const runOf = ({ cost, week }: { cost: number; week: number }) => [cost, week];
 /** R26: causes 1 and 2 and the sum of all four, as (d) and (g) state them. */
 const causesOf = (b: ReturnType<typeof bridge>) => {
@@ -492,7 +503,21 @@ const examples: Example[] = [
         actual: () =>
           recommend(replayPlanC, tableCD(), 'easy', [], 0, overrunOptions('ground', 16, null), 12).record.values.option,
       },
-      { rule: 'R28', what: 'taking the delay misses "time costs money" (0.546 < 0.600)', value: true },
+      {
+        rule: 'R28',
+        what: 'taking the delay misses "time costs money" (0.546 < 0.600)',
+        value: true,
+        // The playthrough of (d) with E5's alternative, so only the overrun decides the goal.
+        actual: () =>
+          goalOf(
+            goals(replayPlanC, tableCD(), 'easy', [
+              { option: 'delay' },
+              { option: 'alternative' },
+              { option: 'later' },
+            ]),
+            'time',
+          )?.missed,
+      },
     ],
   },
   {
@@ -583,13 +608,31 @@ const examples: Example[] = [
         rule: 'R27',
         what: 'stage 2: 3 recommendations, 0 followed, 3 right',
         value: [3, 0, 3],
+        actual: () => trustStage(trustD(), 2),
       },
-      { rule: 'R27', what: 'stage 1: 6 suggestions, 1 followed, 4 right', value: [6, 1, 4] },
-      { rule: 'R27', what: 'totals: 9, 1 followed, 7 right, 6 right not followed', value: [9, 1, 7, 6] },
+      {
+        rule: 'R27',
+        what: 'stage 1: 6 suggestions, 1 followed, 4 right',
+        value: [6, 1, 4],
+        actual: () => trustStage(trustD(), 1),
+      },
+      {
+        rule: 'R27',
+        what: 'totals: 9, 1 followed, 7 right, 6 right not followed',
+        value: [9, 1, 7, 6],
+        actual: () => {
+          const t = trustD();
+          return [t.recommendations, t.followed, t.right, t.rightNotFollowed];
+        },
+      },
       {
         rule: 'R28',
         what: 'missed: time costs money, risk is managed, AI advice; not missed: resources have limits',
         value: ['time', 'risk', 'ai'],
+        actual: () =>
+          goals(replayPlanC, tableCD(), 'easy', choicesD)
+            .filter(g => g.missed)
+            .map(g => g.id),
       },
     ],
   },
@@ -649,7 +692,23 @@ const examples: Example[] = [
         value: 16,
         actual: () => (isRefused(hireOption('ground', 16, 20, null)) ? maxHire() : 'h = 20 allowed'),
       },
-      { rule: 'R28', what: 'hiring 4 or 8 misses "resources have limits"', value: [4, 8] },
+      {
+        rule: 'R28',
+        what: 'hiring 4 or 8 misses "resources have limits"',
+        value: [4, 8],
+        actual: () =>
+          [4, 8, 12, 16].filter(
+            h =>
+              goalOf(
+                goals(replayPlanC, tableCD(), 'easy', [
+                  { option: 'hire', h },
+                  { option: 'alternative' },
+                  { option: 'later' },
+                ]),
+                'resources',
+              )?.missed,
+          ),
+      },
     ],
   },
   {
@@ -1030,6 +1089,8 @@ const built = [
   'R23',
   'R24',
   'R25',
+  'R27',
+  'R28',
   'R29',
   'R32',
   'R33',
@@ -1074,6 +1135,13 @@ describe('R24 and R34 worked examples: replay and the visible forecast (stories 
 describe('R25 worked examples: the AI recommendation (story 4.5)', () => {
   it('R25 examples (c), (g), (i): overtime, taking O1, and the ranks on medium and hard for seed 115', () =>
     checkRule('R25'));
+});
+
+describe('R27 and R28 worked examples: AI trust and learning goals (story 5.2)', () => {
+  it('R27 example (d): stage 2 3, 0, 3; stage 1 6, 1, 4; totals 9, 1 followed, 7 right, 6 right not followed', () =>
+    checkRule('R27'));
+  it('R28 examples (c), (d), (f): the delay misses time; (d) misses time, risk and AI advice; hiring 4 or 8 misses resources', () =>
+    checkRule('R28'));
 });
 
 describe('R22 and R23 worked examples: risk and change-request options (story 4.4)', () => {
