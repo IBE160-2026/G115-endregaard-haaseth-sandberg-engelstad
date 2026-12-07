@@ -72,6 +72,18 @@ Open `?ramme`, press Start, "Hopp over", then "Neste: Tidsplan".
 | 12  | Window at 1280 px wide                | Gantt labels readable; the chart scrolls in its card rather than shrinking                               |
 | 13  | Long estimates (e.g. 40 weeks Råbygg) | The "mål uke 67" label and the last axis label are not cut off                                           |
 
+## Duration reasons (story 3.10)
+
+Open `?ramme`, Start, "Hopp over", choose 7 floors and steel, then "Neste: Tidsplan".
+
+| #   | Action                                                | Expected                                                                                                                                                                                                                                                      |
+| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Read Rådgiver's Forslag                               | The six weeks, then why: 12 weeks is the statutory processing time for a building permit (plan- og bygningsloven § 21-7); the frame is 7 × 1,2 weeks with its source and "anslag"; the four shares of 52 weeks from Elvebredden, "anslag"; "Grunnlag: …" last |
+| 2   | Back to Konsept, choose CLT, then Tidsplan            | The frame reason says 1,0 weeks per floor and mentions Valle Wood in Oslo                                                                                                                                                                                     |
+| 3   | "Bruk forslaget" on Råbygg                            | The note under the row: "Fra Rådgivers forslag (referanse … uker): … per etasje, anslag"                                                                                                                                                                      |
+| 4   | Chip "Hvor kommer referansevarighetene fra?" (no key) | The six weeks, the three reasons, the construction time in weeks and months, and Statens hus and Youngs gate to compare                                                                                                                                       |
+| 5   | With a key: "Hvorfor 12 uker for prosjektering?"      | The answer gives the reason; no figure outside the facts (otherwise a prepared answer replaces it)                                                                                                                                                            |
+
 ## Tidsplan milestones (story 2.7)
 
 Open `?ramme`, go to Tidsplan and fill the six estimates (12, 13, 8, 10, 10, 5).

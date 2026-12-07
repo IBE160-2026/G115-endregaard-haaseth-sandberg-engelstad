@@ -173,9 +173,8 @@ export const PREPARED: readonly PreparedAnswer[] = [
     keywords: ['referanse', 'referansevarighet', 'varighet', 'forslag', 'uker', 'tid', 'råbygg', 'råbygget'],
     render: f =>
       [
-        'Et anslag blir best når det bygger på hva lignende prosjekter faktisk tok, fordi egne anslag ofte blir for optimistiske. I prosjektteori kalles det «planning fallacy», og motmiddelet er å starte fra sammenlignbare prosjekter, det Flyvbjerg kaller referanseklasseprognoser (reference class forecasting).',
-        `Referansevarighetene står i simuleringsreglene for et kontorbygg av denne størrelsen. For konseptet ditt (${factValue(f, 'floors')} etasjer, ${factValue(f, 'system')}) er de: ${list(PARTS.map(p => `${PART_NAME[p]} ${factValue(f, `reference.${p}`)}`))}.`,
-        'Råbygget regnes per etasje og avhenger av bæresystemet; de andre delene er like for alle konsepter.',
+        'Et anslag blir best når det bygger på hva lignende prosjekter faktisk tok, fordi egne anslag ofte blir for optimistiske. I prosjektteori kalles det «planning fallacy», og motmiddelet er å starte fra sammenlignbare prosjekter.',
+        `For konseptet ditt (${factValue(f, 'floors')} etasjer, ${factValue(f, 'system')}) er referansevarighetene: ${list(PARTS.map(p => `${PART_NAME[p]} ${factValue(f, `reference.${p}`)}`))}. ${factValue(f, 'reason.permit')} ${factValue(f, 'reason.frame')} ${factValue(f, 'reason.shares')} ${factValue(f, 'reason.sharesSource')} Byggetiden blir ${factValue(f, 'referenceConstruction')}, ${factValue(f, 'referenceMonths')}. Til sammenligning: ${factValue(f, 'project.statensHus')}. ${factValue(f, 'project.youngsGate')}.`,
         'Det du bør veie, er om du har en god grunn til å avvike fra referansen for en del, og hvilken grunn det er.',
       ].join(' '),
     basis: BASIS.schedule,

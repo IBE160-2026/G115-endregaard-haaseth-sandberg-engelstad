@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 12-07-2026 17:07
+last_updated: 12-07-2026 19:30
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -68,6 +68,7 @@ development_status:
   2-11-restyle-the-app-to-the-filmisk-direction: done
   2-12-a-real-looking-building-and-city-block-in-the-3d-card: done
   2-13-floor-calculation-with-height-premium: done
+  2-14-the-building-takes-shape-step-by-step: backlog
   epic-2-retrospective: optional
 
   epic-3: in-progress
@@ -80,7 +81,6 @@ development_status:
   3-7-adviser-server-function: done
   3-8-vercel-services-and-local-proxy: done
   3-9-live-adviser-client: done
-  3-10-radgiver-argues-for-each-duration: backlog
   3-11-radgiver-teaches-in-a-larger-window: done
   epic-3-retrospective: done
 
@@ -93,9 +93,10 @@ development_status:
   4-6-execution-surface-and-playback: done
   4-7-event-card-and-decision: done
   4-8-path-comparison: done
-  4-9-milestone-status-during-the-run: backlog
+  4-9-milestone-status-during-the-run: done
   4-10-construction-progress-in-3d: backlog
   4-11-a-working-construction-site-in-3d: backlog
+  4-12-walk-around-the-site: backlog
   epic-4-retrospective: optional
 
   epic-5: in-progress

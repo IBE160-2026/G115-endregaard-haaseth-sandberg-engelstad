@@ -17,6 +17,7 @@ Rådgiver, the adviser, suggests, warns and answers in stage 1, and it works the
 - Story 3.7: Adviser server function
 - Story 3.8: Vercel services and local proxy
 - Story 3.9: Live adviser client
+- Story 3.10: Rådgiver argues for each duration (Oskar, 2026-12-07)
 
 ## Requirements & Constraints
 

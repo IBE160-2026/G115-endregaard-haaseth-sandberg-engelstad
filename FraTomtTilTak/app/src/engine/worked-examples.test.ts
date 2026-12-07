@@ -34,6 +34,7 @@ import { type Goal, goals } from './debrief/goals';
 import { impact } from './debrief/impact';
 import { type StudentChoice, trust } from './debrief/trust';
 import type { Part, System } from './data/params';
+import { type MilestoneState, milestoneState, plannedFinishes } from './derive';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
 import { type EventPlan, type Selection, selectEvents } from './events';
 import {
@@ -237,6 +238,24 @@ const bridgeG = () =>
     [stateD[0], stateD[1], opportunityOptions('O1')[0].effect, { cost: mnok('3.000'), idle: 0 }],
     exampleTargets,
   );
+/** R31, example (e): the (c) playthrough with E1 and E5 decided as in (d), visible at a week (R34). */
+const decidedE = { E1: { cost: 0, idle: 0 }, E5: { cost: mnok('2.000'), idle: wk(4) } };
+const runE = (effects: Partial<Record<string, Effect>>, visibleAt: number) =>
+  replay(replayPlanC, tableCD(), decide(effects), { visibleAt });
+const STATE_NAME: Record<MilestoneState, string> = {
+  planned: 'Planlagt',
+  atRisk: 'I fare',
+  reached: 'Nådd',
+  missed: 'Ikke nådd',
+};
+/** The states of Råbygg ferdig (29) and Tett bygg (37) at playback week `now`. */
+const statesE = (effects: Partial<Record<string, Effect>>, now: number) => {
+  const { frame, envelope } = runE(effects, now).parts;
+  return [
+    STATE_NAME[milestoneState(wk(29), frame.finish, now)],
+    STATE_NAME[milestoneState(wk(37), envelope.finish, now)],
+  ];
+};
 /** R27, R28: the student's choices in (d), as option ids in event order (E1, E5, E8). */
 const choicesD: StudentChoice[] = [{ option: 'delay' }, { option: 'impact' }, { option: 'later' }];
 const trustD = () => trust(replayPlanC, tableCD(), 'easy', choicesD);
@@ -649,17 +668,55 @@ const examples: Example[] = [
     rules: ['R31', 'R34'],
     inputs: { ...planC, actual: actualC, milestones: { frame: wk(29), envelope: wk(37) } },
     answers: [
-      { rule: 'R31', what: 'pre-filled weeks: Råbygg ferdig 29, Tett bygg 37', value: [wk(29), wk(37)] },
-      { rule: 'R31', what: 'week 0: both Planlagt', value: ['Planlagt', 'Planlagt'] },
-      { rule: 'R31', what: 'week 12: visible 39 and 47, both I fare', value: [wk(39), wk(47), 'I fare', 'I fare'] },
-      { rule: 'R31', what: 'week 30: Råbygg ferdig Ikke nådd, Tett bygg I fare', value: ['Ikke nådd', 'I fare'] },
+      {
+        rule: 'R31',
+        what: 'pre-filled weeks: Råbygg ferdig 29, Tett bygg 37',
+        value: [wk(29), wk(37)],
+        actual: () => {
+          const finish = plannedFinishes(estimatesC);
+          return [finish.frame, finish.envelope];
+        },
+      },
+      { rule: 'R31', what: 'week 0: both Planlagt', value: ['Planlagt', 'Planlagt'], actual: () => statesE({}, 0) },
+      {
+        rule: 'R31',
+        what: 'week 12: visible 39 and 47, both I fare',
+        value: [wk(39), wk(47), 'I fare', 'I fare'],
+        actual: () => {
+          const run = runE(decidedE, 12);
+          return [run.parts.frame.finish, run.parts.envelope.finish, ...statesE(decidedE, 12)];
+        },
+      },
+      {
+        rule: 'R31',
+        what: 'week 30: Råbygg ferdig Ikke nådd, Tett bygg I fare',
+        value: ['Ikke nådd', 'I fare'],
+        actual: () => statesE(decidedE, 30),
+      },
       {
         rule: 'R31',
         what: 'debrief: actual 41 and 51, Ikke nådd, 12 and 14 weeks late',
         value: [wk(41), wk(51), wk(12), wk(14)],
+        actual: () => {
+          const { frame, envelope } = replay(replayPlanC, tableCD(), studentD).parts;
+          return [frame.finish, envelope.finish, frame.finish - wk(29), envelope.finish - wk(37)];
+        },
       },
-      { rule: 'R31', what: 'edited week 41 for Råbygg ferdig ends Nådd', value: 'Nådd' },
-      { rule: 'R31', what: 'milestones change nothing: 174.354, week 69', value: [mnok('174.354'), wk(69)] },
+      {
+        rule: 'R31',
+        what: 'edited week 41 for Råbygg ferdig ends Nådd',
+        value: 'Nådd',
+        actual: () => {
+          const run = replay(replayPlanC, tableCD(), studentD);
+          return STATE_NAME[milestoneState(wk(41), run.parts.frame.finish, run.week)];
+        },
+      },
+      {
+        rule: 'R31',
+        what: 'milestones change nothing: 174.354, week 69',
+        value: [mnok('174.354'), wk(69)],
+        actual: () => runOf(replay(replayPlanC, tableCD(), studentD)),
+      },
     ],
   },
   {
@@ -1124,6 +1181,7 @@ const built = [
   'R28',
   'R29',
   'R30',
+  'R31',
   'R32',
   'R33',
   'R34',
@@ -1194,6 +1252,8 @@ describe('R16–R19 and R33 worked examples: event selection (story 4.1)', () =>
   it('R17 example (i): only E5 occurs, and E2 occurs instead when E5 is avoided', () => checkRule('R17'));
   it('R18 examples (c), (i): the overrun hits groundworks, and the envelope', () => checkRule('R18'));
   it('R19 example (d): E1 and E5 at groundworks, then E8 at technical and interior', () => checkRule('R19'));
+  it('R31 example (e): milestone weeks and states at weeks 0, 12 and 30, the debrief, the edited week', () =>
+    checkRule('R31'));
   it('R33 examples (g), (i): O1 occurs with slot 15 at 0.20, none at 0.5104', () => checkRule('R33'));
 });
 

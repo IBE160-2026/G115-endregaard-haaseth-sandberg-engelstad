@@ -1706,6 +1706,41 @@ body:has(.dialog-layer:not([hidden])) {
   background: var(--accent);
 }
 
+/* Story 4.9: the milestones under the parts, name and week over the state badge */
+.app-frame .run-milestones-title {
+  margin: var(--space-5) var(--space-3) var(--space-2);
+  font: var(--type-card-title);
+  color: var(--ink-secondary);
+}
+
+.app-frame .run-milestones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-3);
+  list-style: none;
+}
+
+.app-frame .run-milestone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-2);
+}
+
+.app-frame .run-milestone-name {
+  flex-basis: 100%;
+  font: var(--type-body);
+  color: var(--ink-primary);
+}
+
+.app-frame .run-milestone-week {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 .app-frame .run-panel {
   display: flex;
   flex-direction: column;

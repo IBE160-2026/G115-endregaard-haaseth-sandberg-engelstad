@@ -67,10 +67,23 @@ function konsept(concept: Concept): Suggestion[] {
   ];
 }
 
-/** Tidsplan (R12, FR-9): the R6 reference duration of each main part, in R6 order. */
+/**
+ * Tidsplan (R12, FR-9): the R6 reference duration of each main part, in R6 order. The frame also carries
+ * the floors and the system, so its reason can say floors × weeks per floor (story 3.10).
+ */
 function tidsplan(concept: Concept): Suggestion[] {
   const durations = referenceDurations(concept);
-  return PARTS.map(part => ({ kind: 'suggestion', ruleId: 'R12', subject: part, values: { weeks: durations[part] } }));
+  return PARTS.map(
+    (part): Suggestion => ({
+      kind: 'suggestion',
+      ruleId: 'R12',
+      subject: part,
+      values:
+        part === 'frame'
+          ? { weeks: durations[part], floors: concept.floors, system: concept.system }
+          : { weeks: durations[part] },
+    }),
+  );
 }
 
 /** Risiko og reserve (R12): the suggested response to each known risk in R10 order, then the reserve. */

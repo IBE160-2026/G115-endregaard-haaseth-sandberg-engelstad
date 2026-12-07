@@ -9,13 +9,10 @@ import { describe, expect, it } from 'vitest';
 import rules from '../../../planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/simulation-rules.md?raw';
 
 /** Rules without a real test yet, by the story or epic that builds them. */
-const pending = [
-  // Epic 4: milestones in the run (4.9)
-  'R31',
-];
+const pending: string[] = [];
 
 /** The size of `pending` when it was last changed. Lower it when a rule leaves; it never grows. */
-const PENDING_CEILING = 1;
+const PENDING_CEILING = 0;
 
 // This file is left out: its planted snippets are not tests.
 const srcTests = import.meta.glob(['../**/*.test.ts', '!./rule-coverage.test.ts'], {

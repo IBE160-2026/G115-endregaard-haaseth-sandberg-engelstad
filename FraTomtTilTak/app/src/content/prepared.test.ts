@@ -123,10 +123,12 @@ describe('every non-term answer teaches (story 3.11)', () => {
     expect(last).toMatch(/\?$|\bveie\b/);
   });
 
-  // konsept-lonner, the model, walks through a full calculation and is longer. The open warnings' own texts
-  // are quoted into leggFrem-varsler and do not count.
+  // Two answers are longer: konsept-lonner, the model, walks through a full calculation, and tidsplan-referanse
+  // carries story 3.10's reason for each duration and two reference projects. The open warnings' own texts are
+  // quoted into leggFrem-varsler and do not count.
+  const long: Record<string, number> = { 'konsept-lonner': 190, 'tidsplan-referanse': 230 };
   const quoted = factsFor(warned, 'leggFrem').filter(f => f.id.startsWith('warning.'));
-  it.each(texts.filter(([id]) => id !== 'konsept-lonner'))(
+  it.each(texts.filter(([id]) => !(id in long)))(
     '%s is a short lesson: about sixty to a hundred and thirty words',
     (_id, text) => {
       const own = quoted.reduce((t, f) => t.replace(f.value, ''), text).trim();
@@ -136,21 +138,19 @@ describe('every non-term answer teaches (story 3.11)', () => {
     },
   );
 
-  it.each(texts.filter(([id]) => id === 'konsept-lonner'))(
-    '%s stays at at most a hundred and ninety words (its story 2.13 text runs to about a hundred and eighty at the limit)',
-    (_id, text) => {
-      expect(text.split(/\s+/).length).toBeLessThanOrEqual(190);
-    },
-  );
+  it.each(texts.filter(([id]) => id in long))('%s stays within its longer ceiling', (id, text) => {
+    expect(text.split(/\s+/).length).toBeLessThanOrEqual(long[id]);
+  });
 
   it('runs konsept-lonner through both branches: below and at the height limit', () => {
     expect(texts.filter(([id]) => id === 'konsept-lonner')).toHaveLength(2);
   });
 
-  it('names laws in words and never by section number', () => {
-    const law = texts.map(([, t]) => t).join(' ');
-    expect(law).toContain('plan- og bygningsloven');
-    expect(law).not.toMatch(/§/);
+  // The templates name laws in words. A section number may only come from a fact (story 3.10's permit reason).
+  it('names laws in words and never by section number in a template', () => {
+    const templates = taught.map(a => a.render.toString()).join(' ');
+    expect(templates).toContain('plan- og bygningsloven');
+    expect(templates).not.toMatch(/§/);
   });
 });
 
