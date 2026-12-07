@@ -66,6 +66,7 @@ development_status:
   2-9-legg-frem-approve-the-plan: done
   2-10-term-explanations-in-plain-norwegian: done
   2-11-restyle-the-app-to-the-filmisk-direction: backlog
+  2-12-a-real-looking-building-and-city-block-in-the-3d-card: backlog
   epic-2-retrospective: optional
 
   epic-3: done
@@ -91,6 +92,7 @@ development_status:
   4-8-path-comparison: backlog
   4-9-milestone-status-during-the-run: backlog
   4-10-construction-progress-in-3d: backlog
+  4-11-a-working-construction-site-in-3d: backlog
   epic-4-retrospective: optional
 
   epic-5: backlog

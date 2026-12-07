@@ -72,7 +72,7 @@
   summary: Clean up and un-park the v0.5 scene files `src/ui/scene/world.ts`, `props.ts` and `cast.ts` (remove imports from removed v0.5 modules) as their own story, before 2.3 (meeting people) and 4.10 (site props) need them.
   evidence: Split from story 2.4 on 2026-11-30 (Oskar chose to split; the spec was about 2,800 tokens against the 1,600 limit). 2.4 builds its own plot and ground and imports none of them.
   owner: Oskar (retro A9)
-  target: a new story before 4.10 (site props); story 2.3 was built without them
+  target: story 4.11 (a working construction site in 3D); story 2.3 was built without them
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: The un-park story for `world.ts` and `props.ts` must also replace `./visuals`, which story 2.4 deleted: they import `PIT`, `SPOTS`, `FLOOR_H`, `FLOORS`, `TOWER` and the v0.5 `SceneState` from it.
   evidence: Review of story 2.4. The constants can be restored from git tag `v0.5` (`ByggAPP/src/ui/scene/visuals.ts`), but the v0.5 `SceneState` has a different shape from `ui/scene/sceneState.ts`; map to the new one rather than bring the old one back.
@@ -82,7 +82,7 @@
   summary: Add `src/ui/scene/building.test.ts` for the 3D rules once story 2.5 feeds a concept: the red tint of height floorsOverLimit × floor height, the limit line's colour (bad vs warning), and the window counts.
   evidence: Review of story 2.4; today they are checked only by the manual test plan, because `buildScene` needs the texture loader (a DOM) for its materials.
   owner: Oskar (retro A9)
-  target: story 4.10 (construction progress in 3D), which changes `building.ts`
+  target: story 4.11 (a working construction site in 3D), whose acceptance criteria include it
 - source_spec: `FraTomtTilTak/implementering/spec-3-3-adviser-window.md`
   summary: Story 3.3 part 2: make `warn()` the one source for the top-bar warning count, yellow InfoBars (R9 in Tidsplan, FR-36 in Risiko og reserve), the approval dialog and the decision log (`warnings`/`openWarnings` as `warn()` keys, logged once), and post a *Varsel* for R9 and FR-36.
   evidence: Split from story 3.3 by Hedda (2026-12-06) because the full spec was about 2,400 tokens. Today the count, dialog and log use `derive().warnings` (four codes), so R9 and FR-36 warnings from story 3.2 are neither shown, counted nor logged; `app.test.ts:1623` and `:1683` and the playthrough log tests change with it. Epic AC left for this part: "non-blocking warning: yellow InfoBar, count rises, Neste enabled, logged once" and "the dialog lists every open warning".
