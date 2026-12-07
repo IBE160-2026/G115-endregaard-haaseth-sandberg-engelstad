@@ -1647,7 +1647,7 @@ As a student,
 I want to see the site at work while the weeks pass,
 So that I can tell what phase the project is in by looking at it.
 
-**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24; `DESIGN.md` section "3D scene" (2026-12-07). **Depends on:** Stories 2.12, 4.10. Takes over the deferred un-parking of `scene/world`, `props` and `cast` (`deferred-work.md`, from story 2.4).
+**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24; `DESIGN.md` section "3D scene" (2026-12-07). **Depends on:** Stories 2.12, 4.7, 4.10. Takes over the deferred un-parking of `scene/world`, `props` and `cast` (`deferred-work.md`, from story 2.4).
 
 **Acceptance Criteria:**
 
@@ -1662,6 +1662,24 @@ So that I can tell what phase the project is in by looking at it.
 **Given** a running week
 **When** the card is visible
 **Then** workers in hard hats and hi-vis move on the site and the scaffolding, and they never stand where they hide the floor being built
+
+The workers show the crew the student has on site, and they call out what goes wrong (Oskar, 2026-12-07: «ser antall arbeidere på området, som det man faktisk har satt inn, bestiller man 10 fler, kommer det 10 fler inn fra sidelinjen»):
+
+**Given** the crew on the current part (`S27`) and any hired workers (`h`, story 4.3)
+**When** the site renders
+**Then** the number of workers on the plot equals `S27 + h`, and `describeScene` names the count, e.g. "28 arbeidere på plassen". On the lowest quality step one figure may stand for several workers, but the count in the text stays exact
+
+**Given** the student confirms "Leie inn arbeidere" with `h` workers on the event card (story 4.7)
+**When** the run continues
+**Then** `h` new workers walk in from the site gate to the part being built, and they walk out again when that part is done; with `prefers-reduced-motion` they appear and disappear without walking
+
+**Given** an event during the run
+**When** the run stops
+**Then** the person it concerns calls it out in a speech bubble in the scene before the event card opens: a worker near the spot for site risks (e.g. «Her er det forurenset masse!» in the excavation for E5, «Vinden er for sterk, vi stopper kranen» for E2), the client for change requests. The line is also read out in the live region, the card opens within 1.5 s (at once with `prefers-reduced-motion`), and the bubble never hides the floor being built
+
+**Given** each event id (E1–E10, O1, O2)
+**When** a test runs without a DOM
+**Then** every event has one call-out line and a speaker, and the lines follow the content rules (Norwegian, "du" where the student is addressed, no figures that differ from the card)
 
 **Given** `world.ts`, `props.ts` and `cast.ts`
 **When** they are un-parked
@@ -1678,6 +1696,34 @@ So that I can tell what phase the project is in by looking at it.
 **Given** a `SceneState` for a week
 **When** a test runs without a DOM
 **Then** it checks which site objects are present for each part, and `building.test.ts` covers the red floors over the limit, the limit line colour and the window counts (deferred from story 2.4)
+
+### Story 4.12: Walk around the site
+
+As a student,
+I want to walk around the construction site and look at it from the ground,
+So that the project feels like a real place where I lead the work.
+
+**Traces:** FR-18, NFR-4, NFR-5, UX-DR22. **Depends on:** Stories 4.10, 4.11. [ASSUMPTION: after the MVP; planned so the scene and the call-outs from 4.11 are built in a way that allows it]
+
+Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og ser seg rundt, når feks de starter graving vil en mann rope ut en av risikoen de treffer, feks forurensede masser, og du er nødt til å ta et valg for videre prosess.»
+
+**Acceptance Criteria:**
+
+**Given** the 3D card in stage 2
+**When** the student chooses "Gå rundt på plassen"
+**Then** the camera moves to eye height at the site gate, and the student walks with the arrow keys or WASD and looks around with the mouse or touch; "Tilbake til oversikt" returns to the overview camera
+
+**Given** walking mode
+**When** an event stops the run
+**Then** the camera turns towards the worker who calls it out (story 4.11) and the event card opens as usual, so the student never misses an event by looking the wrong way
+
+**Given** keyboard-only use or `prefers-reduced-motion`
+**When** the student walks
+**Then** every move has a key, focus never gets trapped in the canvas, and camera moves cut instead of glide
+
+**Given** a slower machine
+**When** walking mode runs
+**Then** it stays at 30 fps or more on the quality steps from story 2.12, or the button is hidden on the lowest step
 
 ## Epic 5: Understand the result
 
