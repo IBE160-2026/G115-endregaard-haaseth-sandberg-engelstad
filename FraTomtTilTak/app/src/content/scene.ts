@@ -34,6 +34,9 @@ export const FALLBACK_NOTE = 'Tegning: 3D-visning er ikke tilgjengelig på denne
 
 const floorsWord = (n: number) => (n === 1 ? '1 etasje' : `${n} etasjer`);
 
+/** Where the site lies (story 2.12): one short clause, so the text stays about the building. */
+export const SETTING = 'i et bykvartal ved en gate';
+
 /** The card header, e.g. "7 etasjer · stål · fotavtrykk 329 m²". */
 export function sceneHeader(s: SceneText): string {
   if (s.kind === 'empty') return EMPTY_HEADER;
@@ -48,10 +51,10 @@ export function sceneFooter(s: SceneText): string {
 
 /** The text alternative: the whole picture in one or two sentences. */
 export function describeScene(s: SceneText): string {
-  if (s.kind === 'empty') return `Tom tomt på ${formatInt(s.plotM2)} m². Høydegrense ${s.heightLimitM} m.`;
+  if (s.kind === 'empty') return `Tom tomt på ${formatInt(s.plotM2)} m² ${SETTING}. Høydegrense ${s.heightLimitM} m.`;
   const base =
     `${floorsWord(s.floors)} ${SYSTEM_WORD[s.system].inSentence}, ${s.heightM} m høyt, ` +
-    `fotavtrykk ${formatInt(s.footprintM2)} m² på en tomt på ${formatInt(s.plotM2)} m². ` +
+    `fotavtrykk ${formatInt(s.footprintM2)} m² på en tomt på ${formatInt(s.plotM2)} m² ${SETTING}. ` +
     `Høydegrense ${s.heightLimitM} m.`;
   return s.floorsOverLimit > 0 ? `${base} ${floorsWord(s.floorsOverLimit)} over grensen.` : base;
 }

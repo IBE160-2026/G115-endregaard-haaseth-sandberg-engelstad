@@ -90,7 +90,9 @@ describe('3D card (story 2.4)', () => {
     mountViewCard(el, sceneState(null), undefined, false);
     expect(el.querySelector('.view-title')?.textContent).toBe('Tom tomt');
     // Decision 5's text, with nb-NO's no-break space as the thousands separator.
-    expect(el.querySelector('.view-text')?.textContent).toBe('Tom tomt på 2 000 m². Høydegrense 28 m.');
+    expect(el.querySelector('.view-text')?.textContent).toBe(
+      'Tom tomt på 2 000 m² i et bykvartal ved en gate. Høydegrense 28 m.',
+    );
   });
 });
 
