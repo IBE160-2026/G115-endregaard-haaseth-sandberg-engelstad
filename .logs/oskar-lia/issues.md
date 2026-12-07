@@ -92,3 +92,4 @@
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — appen må virke under 1280 px CSS-bredde (bærbar PC med skalering)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — stadium 2: se byggeplassen og bygget vokse, og at problemer oppstår (story 4.10/4.11)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — presentere revisjon 12 (høydepremie, story 2.13) for gruppa; vurder oppføring i `G115_Dilemmas.md`
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 3.10: kjør seksjonen «Duration reasons» i testplanen, også rad 5 med nøkkel (live-svar)

@@ -14,6 +14,7 @@ vi.mock('../engine/playthrough', async importOriginal => {
 import { referenceDurations } from '../engine/concept';
 import { warn } from '../engine/adviser/warn';
 import { RISK } from '../content/risk';
+import { shortReason } from '../content/durations';
 import { GANTT, MILESTONE_NAME, MILESTONES, PART_NAME, USE_SUGGESTION } from '../content/schedule';
 import { BAND_NAME, warningCount, STEPS } from '../content/frame';
 import { derive } from '../engine/derive';
@@ -311,7 +312,7 @@ describe('Bruk forslaget', () => {
     expect(el.value).toBe('8');
     expect(field(root, 'frame')).toBe(el);
     expect(current().draft.estimates.frame).toBe(8);
-    expect(note(root, 'frame')).toBe(USE_SUGGESTION.basis(8));
+    expect(note(root, 'frame')).toBe(USE_SUGGESTION.basis(8, shortReason('frame', 'steel')));
     expect(note(root, 'permit')).toBe('');
     expect(followed()).toHaveLength(1);
     expect(followed()[0]).toMatchObject({
@@ -363,7 +364,7 @@ describe('Bruk forslaget', () => {
   it('a concept change after the suggestion changes the reference, so the note goes', () => {
     const root = tidsplan();
     useOne(root, 'frame').click();
-    expect(note(root, 'frame')).toBe(USE_SUGGESTION.basis(8));
+    expect(note(root, 'frame')).toBe(USE_SUGGESTION.basis(8, shortReason('frame', 'steel')));
     stepButton(root, 'konsept').click();
     const slider = q<HTMLInputElement>(root, '#floors-slider');
     slider.value = '5';

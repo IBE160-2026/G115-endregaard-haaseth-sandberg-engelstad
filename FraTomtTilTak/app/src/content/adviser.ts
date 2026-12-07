@@ -13,6 +13,7 @@ import { formatInt, formatNokAsMnok, formatNokAsMnokFine, formatWeek, formatWeek
 import { CARD, OPTION_NAME } from './events';
 import { BAND_NAME, STEPS } from './frame';
 import { RESPONSE_NAME, RISK_NAME } from './risk';
+import { durationReasons } from './durations';
 import { PART_NAME } from './schedule';
 
 /** Why a prepared answer was shown. Lives here, not in ai/, because content may not import ai (spine arrows). */
@@ -203,10 +204,15 @@ function list(items: readonly string[]): string {
   return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} og ${items.at(-1)}`;
 }
 
-/** Tidsplan: the six reference durations. */
+/** Tidsplan: the six reference durations, then why (story 3.10): the permit, the frame and the four shares. */
 function scheduleText(records: readonly Suggestion[]): AdviserText {
   const parts = records.map(r => `${PART_NAME[r.subject as Part]} ${formatWeeks(num(r.values.weeks))}`);
-  return { text: `Jeg foreslår disse varighetene: ${list(parts)}.`, basis: BASIS.schedule };
+  const weeks = Object.fromEntries(records.map(r => [r.subject, num(r.values.weeks)])) as Record<Part, number>;
+  const frame = records.find(r => r.subject === 'frame');
+  const why = frame
+    ? ` ${Object.values(durationReasons(num(frame.values.floors), frame.values.system as System, weeks)).join(' ')}`
+    : '';
+  return { text: `Jeg foreslår disse varighetene: ${list(parts)}.${why}`, basis: BASIS.schedule };
 }
 
 /** Risiko og reserve: one response per known risk, then the reserve. */
