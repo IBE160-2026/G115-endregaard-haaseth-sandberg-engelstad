@@ -88,22 +88,44 @@ export interface BuildingCost {
   readonly total: number;
 }
 
-/** R5: building cost in NOK: work cost (S12 × BTA × S13), lifts (S16, S17) and fire class (S18, S19). */
+/**
+ * R5 (S44): the height weight of n floors, 200n + X(n − 1)(n − 2). Floor k ≥ 3 costs X·(k − 2) % more per m²,
+ * so the average premium over n floors is X(n − 1)(n − 2) ÷ 2n %, and weight ÷ 2n = 100 + that premium.
+ */
+function heightWeight(floors: number): number {
+  return 200 * floors + params.S44.value * (floors - 1) * (floors - 2);
+}
+
+/**
+ * R5 (S44): the work-cost factor for the height premium, as an exact fraction. It is calibrated to the
+ * reference plan's floors (R14), whose cost S12 stays: (1 + P(n)) ÷ (1 + P(ref)) = weight(n)·ref ÷ (weight(ref)·n).
+ */
+export function heightFactor(floors: number): { readonly num: number; readonly den: number } {
+  const ref = fixed.referenceConcept.value.floors;
+  return { num: heightWeight(floors) * ref, den: heightWeight(ref) * floors };
+}
+
+/**
+ * R5: building cost in NOK: work cost (S12 × BTA × S13 × the S44 height factor), lifts (S16, S17) and
+ * fire class (S18, S19).
+ */
 export function buildingCost(concept: Concept): BuildingCost {
   checkConcept(concept);
   const { floors, system } = concept;
-  // Work cost × 100, exact: S13 is a percentage, so nothing is rounded until the end of the rule.
-  const work100 = params.S12.value * grossArea() * params.S13.value[system];
+  // Work cost × 100 × den, exact: S13 is a percentage and the height factor a fraction, so nothing is
+  // rounded until the end of the rule.
+  const { num, den } = heightFactor(floors);
+  const workScaled = params.S12.value * grossArea() * params.S13.value[system] * num;
   const lifts = floors <= params.S16.value.fewFloorsUpTo ? params.S16.value.few : params.S16.value.many;
   const liftCost = lifts * params.S17.value * floors;
   const fire = floors >= params.S18.value.bkl3From ? params.S19.value[system] : 0;
-  const toThousand100 = (nok100: number) => roundDiv(nok100, 100 * NOK_STEP) * NOK_STEP;
+  const toThousandScaled = (nokScaled: number) => roundDiv(nokScaled, 100 * den * NOK_STEP) * NOK_STEP;
   return {
-    work: toThousand100(work100),
+    work: toThousandScaled(workScaled),
     lifts,
     liftCost: toThousandNok(liftCost),
     fire: toThousandNok(fire),
-    total: toThousand100(work100 + 100 * (liftCost + fire)),
+    total: toThousandScaled(workScaled + 100 * den * (liftCost + fire)),
   };
 }
 
