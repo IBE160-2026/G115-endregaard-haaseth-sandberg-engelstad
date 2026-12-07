@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { params } from '../../engine/data/params';
 import {
   CONCEPT,
+  core,
+  levelY,
+  type Mover,
+  route,
+  stepMover,
   floorAt,
   GROUND_SLAB,
   inside,
@@ -137,5 +142,67 @@ describe('the walk-around site (story 4.12 prototype)', () => {
     const p = walk(state, well.x0 + 1, well.z0 - 2, 2 * l.fh, 0, 0.1, 60);
     expect(p.z).toBeLessThan(well.z0);
     expect(p.y).toBe(2 * l.fh);
+  });
+
+  describe('workers take the stairs', () => {
+    /** Follows a route in 5 cm steps; checks at every step that the worker stands on something real. */
+    function follow(state: ReturnType<typeof siteAt>, m: Mover) {
+      const list = surfaces(l, state);
+      const well = stairwell(l);
+      const c = core(l);
+      let steps = 0;
+      while (m.path.length > 0 && steps < 20_000) {
+        stepMover(l, state, list, m, 0.05);
+        steps++;
+        if (inside(well, m.x, m.z)) continue;
+        // Off the stairs: on its level's height, never inside the core, and inside the building above the ground.
+        expect(m.y).toBeCloseTo(levelY(l, state, m.level, m.x, m.z), 5);
+        // (the strip in front of the flights is the way in, so it is allowed)
+        const entrance = m.x < well.x0 && m.z > well.z0 && m.z < well.z1;
+        if (!entrance) expect(inside(c, m.x, m.z, -0.05)).toBe(false);
+        if (m.level > 0) expect(inside(l.building, m.x, m.z)).toBe(true);
+      }
+      expect(m.path).toEqual([]);
+      return m;
+    }
+
+    it('walks from the yard up to the top slab and down again, flight by flight', () => {
+      const state = siteAt(t, t.phases[1].to, CONCEPT.floors);
+      const yard = { x: (l.building.x0 + l.building.x1) / 2, z: l.building.z1 + 4, level: 0 };
+      const top = { x: l.building.x1 - 2, z: l.building.z0 + 2, level: 5 };
+      const m: Mover = { ...yard, y: 0, path: route(l, state, yard, top) };
+      const ys: number[] = [];
+      const list = surfaces(l, state);
+      while (m.path.length) {
+        stepMover(l, state, list, m, 0.05);
+        ys.push(m.y);
+      }
+      expect(m.y).toBeCloseTo(5 * l.fh, 5);
+      // It climbs: no jump between two steps is more than a stair step.
+      for (let i = 1; i < ys.length; i++) expect(Math.abs(ys[i] - ys[i - 1])).toBeLessThan(0.3);
+      follow(state, Object.assign(m, { path: route(l, state, m, yard) }));
+      expect(m.y).toBeCloseTo(0, 5);
+    });
+
+    it('goes in and out through the front door once the ground floor is closed', () => {
+      const state = siteAt(t, t.phases[2].to, CONCEPT.floors);
+      const yard = { x: l.building.x0 + 3, z: l.building.z1 + 4, level: 0 };
+      const third = { x: l.building.x0 + 3, z: l.building.z1 - 3, level: 2 };
+      const path = route(l, state, yard, third);
+      const cx = (l.building.x0 + l.building.x1) / 2;
+      expect(path[0]).toEqual({ x: cx, z: l.building.z1 + 1.2, level: 0 });
+      expect(path[1]).toEqual({ x: cx, z: l.building.z1 - 1.2, level: 0 });
+      follow(state, { ...yard, y: 0, path });
+    });
+
+    it('goes round the core on a slab instead of across the stairwell', () => {
+      const state = siteAt(t, t.phases[1].to, CONCEPT.floors);
+      const c = core(l);
+      const mid = (c.z0 + c.z1) / 2;
+      const a = { x: c.x0 - 3, z: mid, level: 3 };
+      const b = { x: c.x1 + 3, z: mid, level: 3 };
+      const m = follow(state, { ...a, y: 3 * l.fh, path: route(l, state, a, b) });
+      expect(m.x).toBeCloseTo(b.x, 5);
+    });
   });
 });

@@ -7,7 +7,7 @@ paradigm: 'Functional core, imperative shell, with ports and adapters at the AI 
 scope: 'The whole simulator: engine, adviser, view, server function, deployment'
 status: final
 created: '2026-11-05'
-updated: '2026-11-25'
+updated: '2026-12-07'
 binds: ['FR-1..FR-38', 'NFR-1..NFR-10']
 sources:
   - ../../prds/prd-fra-tomt-til-tak-2026-10-31/prd.md
@@ -156,7 +156,8 @@ interface AdviserReply { answer: string; basis: string; onTopic: boolean } // 20
 
 - **Binds:** FR-6, FR-18, NFR-4, NFR-5
 - **Prevents:** Game logic in the scene, and a playthrough that fails without WebGL.
-- **Rule:** `SceneState` is computed by a pure `sceneState(view)` and is the view's only input. `View3d` is `update(SceneState)`, `setActive(on)`, `dispose()`; it has no callbacks to the shell and imports no engine types beyond what `SceneState` names. Everything animated is presentation time. `three` is loaded lazily, so a failed load or missing WebGL gives the static illustration and the run continues. `describeScene` in `src/content` gives the text alternative from the same `SceneState`. The v0.5 automatic quality drop stays. No walking, no camera needed to play.
+- **Rule:** `SceneState` is computed by a pure `sceneState(view)` and is the view's only input. `View3d` is `update(SceneState)`, `setActive(on)`, `dispose()`; it has no callbacks to the shell and imports no engine types beyond what `SceneState` names. Everything animated is presentation time. `three` is loaded lazily, so a failed load or missing WebGL gives the static illustration and the run continues. `describeScene` in `src/content` gives the text alternative from the same `SceneState`. The v0.5 automatic quality drop stays. No camera input is needed to play.
+- **Walking mode (amended 2026-12-07, story 4.12):** The student may choose to walk around the site in first person. Walking is presentation: the keys, the pointer and where the student stands live in the view and never reach the engine or the playthrough log. The building, the crew and the events still come from the shell's state, and the event card and its options are the same as without walking. Walking is opt-in and the run never waits for it, so a student who does not walk, and a machine without WebGL, play the same game. Source: Oskar, 2026-12-07; prototype on `/byggeplass.html` (draft PR #101).
 
 ### AD-16 — UI strings are Norwegian and live in one place
 

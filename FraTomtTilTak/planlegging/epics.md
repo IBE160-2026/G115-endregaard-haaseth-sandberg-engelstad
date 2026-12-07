@@ -102,7 +102,7 @@ From the architecture spine (status final). There is no starter template: this i
 - AD-12: prepared answers are the floor; `ask.ts` is the one entry point; `guard` checks every number; no streaming to the browser.
 - AD-13: the server function lives in `FraTomtTilTak/app/api` as plain JavaScript; `api/_lib/adviser.js` is the only reader of `FTTT_API_KEY` and the only importer of the SDK; `api/_lib/contract.js` is the source of the contract, mirrored in `src/ai/contract.ts`; the model is `claude-haiku-5-5`.
 - AD-14: 20 calls per playthrough, client abort at 8 s, server timeout 7 s with no retries, 32 KB body limit, in-memory rate limit, no question logging.
-- AD-15: 3D reads `SceneState` only; `three` loads lazily; missing WebGL gives a static illustration; `describeScene` gives the text alternative.
+- AD-15: 3D reads `SceneState` only; `three` loads lazily; missing WebGL gives a static illustration; `describeScene` gives the text alternative. Amended 2026-12-07: walking mode (story 4.12) is allowed as opt-in presentation that never reaches the engine.
 - AD-16: student-facing text lives only in `src/content`; ids never show in the UI.
 - AD-17: vanilla TypeScript renderers, one mounted form per step, `mountApp(root, deps)`, delegated `data-action`.
 - AD-18: every worked example is a test; rule functions and test titles start with the rule id; a test fails if an R id has no test.
@@ -1703,7 +1703,7 @@ As a student,
 I want to walk around the construction site and look at it from the ground,
 So that the project feels like a real place where I lead the work.
 
-**Traces:** FR-18, NFR-4, NFR-5, UX-DR22. **Depends on:** Stories 4.10, 4.11. [ASSUMPTION: after the MVP; planned so the scene and the call-outs from 4.11 are built in a way that allows it]
+**Traces:** FR-18, NFR-4, NFR-5, UX-DR22, AD-15 (amended 2026-12-07 for walking mode). **Depends on:** Stories 4.10, 4.11. [ASSUMPTION: after the MVP; planned so the scene and the call-outs from 4.11 are built in a way that allows it]
 
 Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og ser seg rundt, når feks de starter graving vil en mann rope ut en av risikoen de treffer, feks forurensede masser, og du er nødt til å ta et valg for videre prosess.»
 

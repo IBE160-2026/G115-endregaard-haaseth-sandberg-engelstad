@@ -6,8 +6,8 @@
 // closing meeting. The numbers on the cards come from the engine (riskOptions, overrunOptions,
 // changeRequestOptions); the event times are fixed for the prototype.
 //
-// Note: the game's AD-15 says the 3D card is look-only, with no player and no camera control. This page is
-// a prototype for story 4.12 (after the MVP), so it is outside the game and does not change AD-15.
+// AD-15 (amended 2026-12-07): walking is presentation. Where the student stands and what the keys do stay
+// here and never reach the engine; the events and their options are the same as in the game.
 
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/inter/latin-400.css';
@@ -24,20 +24,25 @@ import { Materials, SURFACE } from '../scene/materials';
 import { createSun, loadSky } from '../scene/sky';
 import {
   CONCEPT,
+  core,
   EYE,
   floorAt,
-  GROUND_SLAB,
   inside,
+  levelY,
+  type Mover,
   move,
   obstacles,
   planDurations,
+  route,
   type SiteState,
   siteAt,
   siteLayout,
   slabs,
   startPose,
+  stepMover,
   surfaces,
   timeline,
+  type Waypoint,
   whereIs,
 } from './site';
 import {
@@ -254,16 +259,9 @@ function lookAt(x: number, y: number, z: number): void {
 
 // ── The crew ────────────────────────────────────────────────────────────────────────────────────────
 
-interface Walker {
+/** A worker: a Mover (site.ts) with a figure. Workers walk their routes, stairs included. */
+interface Walker extends Mover {
   readonly fig: Figure;
-  x: number;
-  z: number;
-  y: number;
-  /** The level the walker works on; its feet follow the surface there. */
-  level: number;
-  tx: number;
-  tz: number;
-  tLevel: number;
   wait: number;
   hired: boolean;
   leaving: boolean;
@@ -278,63 +276,77 @@ const random = () => {
   return rng / 2_147_483_648;
 };
 const between = (a: number, b: number) => a + random() * (b - a);
+const WORKER_SPEED = 1.3;
 
 function addWalker(kind: 'worker' | 'lead' | 'client', x: number, z: number, hired: boolean): Walker {
   const fig = createFigure(pal, kind);
   scene.add(fig.group);
-  const w: Walker = { fig, x, z, y: 0, level: 0, tx: x, tz: z, tLevel: 0, wait: 0, hired, leaving: false, hold: false };
+  const w: Walker = { fig, x, z, y: 0, level: 0, path: [], wait: 0, hired, leaving: false, hold: false };
   walkers.push(w);
   return w;
 }
 
 /** A spot to work at for the current part: in or beside the pit, on the slab being built, by the facade, inside. */
-function spot(): { x: number; z: number; level: number } {
+function spot(): Waypoint {
   const b = layout.building;
   const p = layout.pit;
-  const inBuilding = (level: number) => ({ x: between(b.x0 + 1, b.x1 - 1), z: between(b.z0 + 1, b.z1 - 1), level });
+  const keepOut = core(layout);
+  const inBuilding = (level: number): Waypoint => {
+    for (;;) {
+      const x = between(b.x0 + 1, b.x1 - 1);
+      const z = between(b.z0 + 1, b.z1 - 1);
+      if (!inside(keepOut, x, z, 0.5)) return { x, z, level };
+    }
+  };
+  const n = slabs(state);
   switch (state.part) {
     case 'ground':
       if (state.pitDepth > 0) {
-        if (random() < 0.6)
-          return { x: between(p.x0 + 2, p.x1 - 2), z: between(p.z0 + 2, p.z1 - 2), level: -state.pitDepth };
+        if (random() < 0.6) return { x: between(p.x0 + 2, p.x1 - 2), z: between(p.z0 + 2, p.z1 - 2), level: -1 };
         return { x: between(p.x0, p.x1), z: p.z1 + between(1.5, 4), level: 0 };
       }
-      return inBuilding(GROUND_SLAB);
-    case 'frame': {
-      const n = slabs(state);
+      return inBuilding(0);
+    case 'frame':
       if (random() < 0.25) return { x: between(b.x0, b.x1), z: b.z1 + between(1.5, 5), level: 0 };
-      return inBuilding(n === 0 ? GROUND_SLAB : n * layout.fh);
-    }
+      return inBuilding(n);
     case 'envelope':
       if (random() < 0.5) return { x: between(b.x0, b.x1), z: b.z1 + between(1, 3), level: 0 };
-      return inBuilding(Math.floor(between(0, slabs(state))) * layout.fh || GROUND_SLAB);
+      return inBuilding(Math.min(n, Math.floor(between(0, n + 1))));
     case 'interior':
-      return inBuilding(Math.floor(between(0, layout.floors)) * layout.fh || GROUND_SLAB);
+      return inBuilding(Math.floor(between(0, layout.floors)));
     default:
       return { x: between(cx - 6, cx + 6), z: layout.building.z1 + between(2, 6), level: 0 };
   }
 }
 
+/** Puts a worker straight on a point (at the start, and down or up the pit ladder). */
+function place(w: Walker, s: Waypoint): void {
+  w.x = s.x;
+  w.z = s.z;
+  w.level = s.level;
+  w.path = [];
+  w.y = levelY(layout, state, s.level, s.x, s.z);
+}
+
+/** Sends a worker to a new spot: along a route with the stairs, or by ladder into or out of the pit. */
 function assign(w: Walker): void {
   const s = spot();
-  w.tx = s.x;
-  w.tz = s.z;
-  w.tLevel = s.level;
-  w.wait = between(1, 4);
+  w.wait = between(2, 6);
+  if (w.level < 0 !== s.level < 0) place(w, s);
+  else w.path = route(layout, state, w, s);
+}
+
+function leave(w: Walker): void {
+  w.leaving = true;
+  if (w.level < 0) place(w, { x: layout.pit.x0 - 2, z: layout.pit.z1 + 2, level: 0 });
+  w.path = route(layout, state, w, { x: layout.gate.x, z: layout.gate.z + 2, level: 0 });
 }
 
 const crewSize = params.S27.value;
 for (let i = 0; i < crewSize; i++) {
-  const w = addWalker(
-    i === 0 ? 'lead' : 'worker',
-    between(layout.building.x0, layout.building.x1),
-    layout.building.z1 + between(2, 8),
-    false,
-  );
-  assign(w);
-  w.x = w.tx;
-  w.z = w.tz;
-  w.level = w.tLevel;
+  const w = addWalker(i === 0 ? 'lead' : 'worker', 0, 0, false);
+  place(w, spot());
+  w.wait = between(0, 4);
 }
 let lastPart = state.part;
 
@@ -342,46 +354,34 @@ function updateWalkers(dt: number, running: boolean): void {
   if (state.part !== lastPart) {
     lastPart = state.part;
     for (const w of walkers) {
-      if (w.hired && state.part !== 'frame') {
-        w.leaving = true;
-        w.tx = layout.gate.x;
-        w.tz = layout.gate.z + 2;
-        w.tLevel = 0;
-      } else if (!w.leaving) assign(w);
+      if (w.hired && state.part !== 'frame') leave(w);
+      else if (!w.leaving && !w.hold) assign(w);
     }
   }
   for (let i = walkers.length - 1; i >= 0; i--) {
     const w = walkers[i];
     let speedNow = 0;
-    if (!w.hold) {
-      // A new level (another floor, into the pit): the walker takes the stairs off screen.
-      if (Math.abs(w.tLevel - w.level) > 0.3 && Math.hypot(w.tx - w.x, w.tz - w.z) < 30) {
-        w.level = w.tLevel;
-        w.x = w.tx + between(-1, 1);
-        w.z = w.tz + between(-1, 1);
+    const x0 = w.x;
+    const z0 = w.z;
+    if (!w.hold && w.path.length > 0) {
+      stepMover(layout, state, ground, w, WORKER_SPEED * dt);
+      if (Math.hypot(w.x - x0, w.z - z0) > 1e-4) {
+        w.fig.group.rotation.y = Math.atan2(w.x - x0, w.z - z0);
+        speedNow = WORKER_SPEED;
       }
-      const dx = w.tx - w.x;
-      const dz = w.tz - w.z;
-      const d = Math.hypot(dx, dz);
-      if (d > 0.2) {
-        const v = Math.min(d, 1.3 * dt);
-        w.x += (dx / d) * v;
-        w.z += (dz / d) * v;
-        w.fig.group.rotation.y = Math.atan2(dx, dz);
-        speedNow = 1.3;
-      } else if (w.leaving) {
+    } else {
+      stepMover(layout, state, ground, w, 0);
+      if (!w.hold && w.leaving) {
         scene.remove(w.fig.group);
         disposeGeometry(w.fig.group);
         walkers.splice(i, 1);
         continue;
-      } else if (running) {
+      }
+      if (!w.hold && running) {
         w.wait -= dt;
         if (w.wait < 0) assign(w);
       }
     }
-    const level = w.level < 0 ? -state.pitDepth : w.level;
-    const feet = floorAt(ground, w.x, w.z, level + 0.1);
-    w.y = Number.isFinite(feet) ? feet : level;
     w.fig.group.position.set(w.x, w.y, w.z);
     w.fig.animate(dt, speedNow, !w.hold && speedNow === 0 && running);
   }
@@ -432,16 +432,19 @@ function fire(id: 'E5' | 'E1' | 'E8'): void {
     // The nearest worker in the pit to the front edge, so the student can see him over the barrier.
     const inPit = walkers.filter(w => w.level < 0 && !w.hired);
     speaker = inPit.sort((a, b) => b.z - a.z)[0] ?? walkers[1];
-    speaker.level = -state.pitDepth;
-    speaker.x = Math.min(Math.max(speaker.x, layout.pit.x0 + 2), layout.pit.x1 - 2);
-    speaker.z = layout.pit.z1 - 2;
+    place(speaker, {
+      x: Math.min(Math.max(speaker.x, layout.pit.x0 + 2), layout.pit.x1 - 2),
+      z: layout.pit.z1 - 2,
+      level: -1,
+    });
     event = { id: 'E5', part: 'ground' };
     options = riskOptions(CONCEPT, { E5: 'accept' }, 'E5', 'ground', durations.ground, null);
   } else if (id === 'E1') {
-    speaker = walkers[0]; // the site manager, on the top slab by the front edge
-    speaker.level = slabs(state) * layout.fh || GROUND_SLAB;
-    speaker.x = cx;
-    speaker.z = layout.building.z1 - 1.2;
+    // Someone already up on the slab being built calls it; the front-most, so the student can see them.
+    const top = slabs(state);
+    const up = walkers.filter(w => w.level === top && w.path.length === 0 && !w.hired && !w.leaving);
+    speaker = up.sort((a, b) => b.z - a.z)[0] ?? walkers[0];
+    if (speaker.level !== top) place(speaker, { x: cx, z: layout.building.z1 - 1.2, level: top });
     estimate = durations.frame;
     actual = estimate + Math.max(2, Math.round(estimate * 0.3));
     event = { id: 'E1', part: 'frame', size: actual - estimate };
@@ -452,17 +455,13 @@ function fire(id: 'E5' | 'E1' | 'E8'): void {
     client.x = Math.min(Math.max(me.x, layout.plot.x0 + 3), layout.plot.x1 - 3);
     client.z = Math.min(me.z + 4, layout.plot.z1 - 1.5);
     if (inside(layout.building, client.x, client.z)) client.z = layout.building.z1 + 3;
-    client.level = me.y > 1 ? me.y : 0;
-    client.tx = client.x;
-    client.tz = client.z;
+    place(client, { x: client.x, z: client.z, level: me.y > 1 ? Math.round(me.y / layout.fh) : 0 });
     speaker = client;
     event = { id: 'E8', part: 'interior' };
     options = changeRequestOptions();
   }
   speaker.hold = true;
-  speaker.tx = speaker.x;
-  speaker.tz = speaker.z;
-  speaker.tLevel = speaker.level;
+  speaker.path = [];
   speaker.fig.group.rotation.y = Math.atan2(me.x - speaker.x, me.z - speaker.z);
   raiseArm(speaker.fig);
   pending = { event, speaker, estimate, actual, options, h };
@@ -472,7 +471,7 @@ function fire(id: 'E5' | 'E1' | 'E8'): void {
   bubble.hidden = false;
   announce(`${call.who}: ${call.line}`);
   cardAt = performance.now() + (reducedMotion ? 0 : 1_500);
-  lookAt(speaker.x, (speaker.level < 0 ? -state.pitDepth : speaker.level) + 1.6, speaker.z);
+  lookAt(speaker.x, levelY(layout, state, speaker.level, speaker.x, speaker.z) + 1.6, speaker.z);
 }
 
 /** The value line of an option, as on the game's event card. */
@@ -540,17 +539,18 @@ function confirm(p: Pending): void {
   lowerArm(p.speaker.fig);
   p.speaker.hold = false;
   if (p.speaker === client) {
-    client.leaving = true;
-    client.tx = layout.gate.x;
-    client.tz = layout.gate.z + 2;
-    client.level = 0;
-    client.tLevel = 0;
+    leave(client);
   }
   if (o.id === 'hire' && o.h) {
     for (let i = 0; i < o.h; i++) {
       const w = addWalker('worker', layout.gate.x + between(-2.5, 2.5), layout.gate.z + 3 + i * 0.8, true);
-      w.tx = between(layout.building.x0 + 2, layout.building.x1 - 2);
-      w.tz = layout.building.z1 + between(1.5, 4);
+      w.path = [
+        {
+          x: between(layout.building.x0 + 2, layout.building.x1 - 2),
+          z: layout.building.z1 + between(1.5, 4),
+          level: 0,
+        },
+      ];
       w.wait = between(4, 8);
     }
     announce(HIRE.arriving(o.h));
@@ -736,13 +736,22 @@ function fromUrl(): void {
     state = siteAt(tl, week, CONCEPT.floors);
     lastPart = state.part;
     for (const w of walkers) {
-      assign(w);
-      w.x = w.tx;
-      w.z = w.tz;
-      w.level = w.tLevel;
+      place(w, spot());
     }
   }
-  if (q.has('debug')) Object.assign(globalThis, { walkDebug: { me, layout, fire, setMode: (m: Mode) => (mode = m) } });
+  if (q.has('debug'))
+    Object.assign(globalThis, {
+      walkDebug: {
+        me,
+        layout,
+        fire,
+        walkers,
+        send: (i: number, to: Waypoint) => {
+          walkers[i].path = route(layout, state, walkers[i], to);
+        },
+        place: (i: number, at: Waypoint) => place(walkers[i], at),
+      },
+    });
 }
 
 fromUrl();

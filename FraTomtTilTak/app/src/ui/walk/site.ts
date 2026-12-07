@@ -386,4 +386,180 @@ export function startPose(l: Layout): { x: number; z: number; yaw: number } {
   return { x: l.hut.x1 - 0.6, z: l.hut.doorZ + 1.4, yaw: Math.atan2(l.hut.x1 - 0.6 - (l.hut.x0 + 0.1), 1.4) };
 }
 
+// ── Workers on the move: routes that take the stairs ────────────────────────────────────────────────
+
+/** A point a worker heads for, and the floor it is on once there: −1 the pit, 0 the ground, k the k-th slab. */
+export interface Waypoint {
+  readonly x: number;
+  readonly z: number;
+  readonly level: number;
+}
+
+/** The stair core with the lift: the part of a slab no route may cut across. */
+export function core(l: Layout): Rect {
+  const well = stairwell(l);
+  return rect(well.x0 - 0.3, l.lift.x1 + 0.3, well.z0 - 0.3, well.z1 + 0.3);
+}
+
+/** The height of a level at (x, z): the pit floor, the yard or the ground slab, or a slab above. */
+export function levelY(l: Layout, state: SiteState, level: number, x: number, z: number): number {
+  if (level < 0) return -state.pitDepth;
+  if (level === 0) return state.foundation && inside(l.building, x, z) ? GROUND_SLAB : 0;
+  return level * l.fh;
+}
+
+const stairPoints = (l: Layout) => {
+  const s = l.stair;
+  return {
+    /** Just off the slab at the foot of flight A, and at the top of flight B. */
+    x: s.x - 0.8,
+    laneA: s.z + s.lane / 2,
+    laneB: s.z + s.lane + 0.2 + s.lane / 2,
+    landing: s.x + s.run + s.landing / 2,
+  };
+};
+
+/** True when the straight line from a to b passes over the core (sampled every 0.25 m). */
+function crossesCore(l: Layout, a: { x: number; z: number }, b: { x: number; z: number }): boolean {
+  const c = core(l);
+  const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.25));
+  for (let i = 0; i <= n; i++) {
+    if (inside(c, a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return true;
+  }
+  return false;
+}
+
+/** From a to b on one slab, going round the core along its long sides (and its −x end) when the straight line would cut it. */
+function around(l: Layout, a: { x: number; z: number }, b: Waypoint): Waypoint[] {
+  if (!crossesCore(l, a, b)) return [b];
+  const c = core(l);
+  const mid = (c.z0 + c.z1) / 2;
+  const sideOf = (p: { z: number }) => (p.z <= mid ? c.z0 - 0.8 : c.z1 + 0.8);
+  const sa = sideOf(a);
+  const sb = sideOf(b);
+  const end = c.x0 - 0.8;
+  const via: Waypoint[] =
+    sa === sb
+      ? [
+          { x: a.x, z: sa, level: b.level },
+          { x: b.x, z: sa, level: b.level },
+        ]
+      : [
+          { x: a.x, z: sa, level: b.level },
+          { x: end, z: sa, level: b.level },
+          { x: end, z: sb, level: b.level },
+          { x: b.x, z: sb, level: b.level },
+        ];
+  return [...via, b];
+}
+
+/** The ground floor's front door, outside and inside, when the facade is closed. */
+function door(l: Layout): [Waypoint, Waypoint] {
+  const cx = (l.building.x0 + l.building.x1) / 2;
+  return [
+    { x: cx, z: l.building.z1 + 1.2, level: 0 },
+    { x: cx, z: l.building.z1 - 1.2, level: 0 },
+  ];
+}
+
+/**
+ * A worker's way from `from` to `to`: across a slab round the core, in and out through the front door when
+ * the ground floor is closed, and up or down the stairs one flight pair at a time. The pit is reached by
+ * ladder, so a route into or out of it is just the end point.
+ */
+export function route(l: Layout, state: SiteState, from: Waypoint, to: Waypoint): Waypoint[] {
+  if (from.level < 0 || to.level < 0) return [to];
+  const p = stairPoints(l);
+  const doorClosed = state.closedFloors > 0;
+  const out: Waypoint[] = [];
+  let here: { x: number; z: number } = from;
+  const go = (points: Waypoint[]) => {
+    for (const w of points) {
+      out.push(w);
+      here = w;
+    }
+  };
+  /** On the ground: through the door if the facade is closed and the move crosses it. */
+  const groundTo = (target: Waypoint) => {
+    const inA = inside(l.building, here.x, here.z);
+    const inB = inside(l.building, target.x, target.z);
+    if (doorClosed && inA !== inB) {
+      const [outside, inner] = door(l);
+      if (inA) go([...around(l, here, inner), outside]);
+      else go([outside, inner]);
+    }
+    go(around(l, here, target));
+  };
+  const onLevel = (level: number, target: Waypoint) => (level === 0 ? groundTo(target) : go(around(l, here, target)));
+  let level = from.level;
+  if (level !== to.level && from.level >= 0) {
+    const up = to.level > level;
+    onLevel(level, { x: p.x, z: up ? p.laneA : p.laneB, level });
+    while (level !== to.level) {
+      if (up) {
+        go([
+          { x: p.landing, z: p.laneA, level },
+          { x: p.landing, z: p.laneB, level },
+          { x: p.x, z: p.laneB, level: level + 1 },
+        ]);
+        level++;
+        if (level !== to.level) go([{ x: p.x, z: p.laneA, level }]);
+      } else {
+        go([
+          { x: p.landing, z: p.laneB, level },
+          { x: p.landing, z: p.laneA, level },
+          { x: p.x, z: p.laneA, level: level - 1 },
+        ]);
+        level--;
+        if (level !== to.level) go([{ x: p.x, z: p.laneB, level }]);
+      }
+    }
+  }
+  onLevel(level, to);
+  return out;
+}
+
+/** A worker in motion: where it is, which level it stands on, and the waypoints still ahead. */
+export interface Mover {
+  x: number;
+  z: number;
+  y: number;
+  level: number;
+  path: Waypoint[];
+}
+
+/**
+ * Moves a worker `dist` metres along its path. Its feet follow the stairs inside the stairwell and its
+ * level's height elsewhere, so it climbs and descends flight by flight. Returns whether it moved.
+ */
+export function stepMover(l: Layout, state: SiteState, list: readonly Surface[], m: Mover, dist: number): boolean {
+  let left = dist;
+  let moved = false;
+  while (left > 1e-6 && m.path.length > 0) {
+    const next = m.path[0];
+    const d = Math.hypot(next.x - m.x, next.z - m.z);
+    if (d <= left) {
+      m.x = next.x;
+      m.z = next.z;
+      m.level = next.level;
+      m.path.shift();
+      left -= d;
+    } else {
+      m.x += ((next.x - m.x) / d) * left;
+      m.z += ((next.z - m.z) / d) * left;
+      left = 0;
+    }
+    moved = true;
+  }
+  if (state.foundation && inside(stairwell(l), m.x, m.z) && m.level >= 0) {
+    const y = floorAt(list, m.x, m.z, m.y);
+    if (Number.isFinite(y)) m.y = y;
+  } else {
+    // Just off a flight, the worker is on the floor the stairs brought it to.
+    if (m.level >= 0 && state.foundation && inside(l.building, m.x, m.z)) m.level = Math.round(m.y / l.fh);
+    m.y = levelY(l, state, m.level, m.x, m.z);
+  }
+  return moved;
+}
+
 export type { Durations };
