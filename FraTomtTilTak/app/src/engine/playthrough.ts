@@ -194,6 +194,8 @@ export interface PendingEvent {
   /** The part's uncompressed work weeks (`selectEvents` actual). */
   readonly W: number;
   readonly mode: WorkMode | null;
+  /** The part's work and idle weeks with the decisions before this event (not this one). */
+  readonly part: { readonly work: number; readonly idle: number };
   /** The effects of the events before it. */
   readonly decisions: readonly Effect[];
 }
@@ -214,6 +216,7 @@ export function pendingEvent(state: Playthrough): PendingEvent | null {
     week: run.events[index].week,
     W: actual[event.part],
     mode: modeAt(run, event.part),
+    part: { work: run.parts[event.part].work, idle: run.parts[event.part].idle },
     decisions: all.slice(0, index) as Effect[],
   };
 }

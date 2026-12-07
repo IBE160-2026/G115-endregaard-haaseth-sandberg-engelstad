@@ -388,3 +388,15 @@ describe('story 4.7 the event card', () => {
     }
   });
 });
+
+describe('R34 the rail shows the visible run', () => {
+  it("at week 3 every part that has not started shows the student's estimate", () => {
+    const { root, clock } = running(0);
+    clock.tick(3);
+    for (const part of ['ground', 'frame', 'envelope', 'interior', 'handover'] as const) {
+      expect(q(root, `[data-part="${part}"] .run-part-progress`).textContent).toBe(
+        `${RUN.partProgress(0, estimatesC[part])}, ${RUN.partState.waiting}`,
+      );
+    }
+  });
+});
