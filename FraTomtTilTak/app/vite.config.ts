@@ -33,6 +33,9 @@ export default defineConfig({
   test: {
     // api/ holds the server function (plain JS, see api/_lib/contract.js).
     include: ['src/**/*.test.ts', 'api/**/*.test.js'],
+    // The app tests drive the whole UI in jsdom. Split by surface (epic 3 retro B3) they run side by side,
+    // and one test can then take longer than vitest's default 5 s on a busy machine.
+    testTimeout: 20_000,
     exclude: [...configDefaults.exclude, ...parked],
   },
 });
