@@ -2,7 +2,7 @@
 title: "Simulation rules: Fra tomt til tak"
 status: draft
 created: 2026-10-31
-updated: 2026-11-25
+updated: 2026-12-07
 ---
 
 # Simulation rules: Fra tomt til tak
@@ -32,6 +32,8 @@ Simplicity beats precision (PRD SM-C3). Every value is either sourced or marked 
 **Revision 7 (opportunities confirmed by the group, 2026-11-18, epics story 1.3):** positive events get a rule, R33, with two opportunities from v0.5 (O1, O2) that save money at the cost of an idle week (S38–S40). At most one occurs, and only when the playthrough has fewer than four other events. R15 gets two new draws (slots 15 and 16), and R17 and R18 point to R33. Worked example (g) is added.
 
 **Revision 8 (visible forecast confirmed by the group, 2026-11-18, epics story 1.4):** the forecast gets two views of one replay. R24 is unchanged and is the full forecast. The new R34 is the visible forecast, where a part that has not started counts at the student's estimate, so the top bar does not show the overrun at week 0. R13 says which forecast it uses. Worked example (h) is added; no parameter changes. Revisions 5–7 belong to epics stories 1.1–1.3.
+
+**Revision 9 (R19 order, decided by Oskar 2026-12-07, story 4.1; to be presented to the group):** two external risks at the same part come in R10's table order. This happens in about 1 in 8 playthroughs. It changes no final cost or week, only which card comes first and which reliability draw each event uses (R25). No example changes.
 
 Sources:
 
@@ -360,6 +362,7 @@ One pseudo-random stream gives numbers u in [0, 1); the architecture picks the g
 
 - Every event fires at the **start** of the main part it concerns. The change request fires at the start of part 5.
 - Within one part the order is: estimate overrun, then external risks, then the change request, then the opportunity (R33).
+- Two external risks at the same part come in R10's table order: E4 before E5 at groundworks, E2 before the system's risk at the frame. [Decided by Oskar 2026-12-07 in story 4.1, to be presented to the group.]
 - A part's duration = work weeks + idle weeks. Overtime and hiring compress only work weeks. Risk delays, the change request's weeks and an opportunity's week are idle weeks.
 
 **R20. Overtime** (FR-20)
