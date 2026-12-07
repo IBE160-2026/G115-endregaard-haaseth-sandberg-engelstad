@@ -2,98 +2,126 @@
 title: "DESIGN: Fra tomt til tak"
 status: draft
 created: 2026-10-31
-updated: 2026-10-31
+updated: 2026-12-07
 sources:
   - ../../prds/prd-fra-tomt-til-tak-2026-10-31/prd.md
   - ../../briefs/brief-G115-tre-stadier-2026-10-29/brief.md
   - ../../briefs/brief-G115-tre-stadier-2026-10-29/addendum.md
   - ../../../G115_FinalPrompt.md
-  - .working/direction-verktoy.html
+  - ../../../app/src/landing.ts
+  - .working/directions-filmisk.html
 name: Fra tomt til tak
-description: Desktop web simulator where a newcomer plans and runs an office-building project. Visual direction "Prosjektverktøy" - light, calm Fluent-style project software with a framed 3D view and a named adviser.
+description: Desktop web simulator where a newcomer plans and runs an office-building project. Visual direction "Filmisk" - a dark, warm frame with gold and a serif display face (from the landing page), cream content cards, and a photoreal 3D construction site in a framed card.
 colors:
-  # Surfaces
-  surface-app: '#f3f3f3'        # Mica-light app background
-  surface-bar: '#fbfbfb'        # top bar (targets)
-  surface-nav: '#f7f7f7'        # step navigation rail
-  surface-card: '#ffffff'
-  surface-sunken: '#f3f3f3'     # adviser message bubble, neutral fills
-  border-subtle: '#e5e5e5'      # card borders, dividers
-  border-row: '#f0f0f0'         # table row rules
-  border-control: '#d1d1d1'     # inputs, secondary buttons, chips
-  track: '#8a8a8a'              # slider track, radio ring, input underline
-  # Ink
-  ink-primary: '#1b1b1b'        # 16:1 on white
-  ink-secondary: '#5f5f5f'      # 6.4:1 on white
-  ink-body-muted: '#3d3d3d'
-  ink-disabled: '#6e6e6e'
-  # Accent (Fluent light accent, carried over from v0.5)
-  accent: '#005fb8'
-  accent-strong: '#003e7a'      # text on accent-subtle, current step, chip text
-  accent-subtle: '#e8f1fb'      # current step fill, hover fills
+  # Frame (dark): page background, top bar, step rail, 3D card
+  surface-app: '#0f0e0c'        # page background behind the frame and cards
+  surface-bar: '#17150f'        # top bar (targets)
+  surface-nav: '#17150f'        # step rail
+  frame-raised: '#1f1c16'       # key-figure cards in the top bar
+  frame-line: '#2e2a22'         # hairlines on the frame
+  frame-line-strong: '#5a5246'  # outlined pills and links on the frame
+  ink-frame: '#e9e2d6'          # text on the frame, 14:1 on surface-bar
+  ink-frame-secondary: '#a7a197' # labels on the frame, 7:1 on surface-bar
+  ink-frame-muted: '#8c857a'    # upcoming steps, footnotes, 5:1 on surface-bar
+  gold: '#c8a96a'               # accent on the frame: current step, meters, primary button on the frame, focus ring on the frame
+  gold-hover: '#d8bd84'
+  on-gold: '#14120e'
+  # Content cards (cream)
+  surface-card: '#ede6da'       # form, consequence, event, adviser and path cards
+  surface-sunken: '#f6f1e8'     # adviser message bubble, number fields
+  border-subtle: '#d6cdbd'      # card borders, dividers on cream
+  border-row: '#e2dacb'         # table row rules
+  border-control: '#b9ae9b'     # inputs, chips
+  track: '#c9bfae'              # slider track
+  # Ink on cream
+  ink-primary: '#14120e'        # 15:1 on surface-card
+  ink-secondary: '#6b6458'      # 4.7:1 on surface-card
+  ink-body-muted: '#3d3830'
+  ink-disabled: '#7d776c'
+  # Accent on cream (gold darkened for contrast)
+  accent: '#8a6a2f'             # controls on cream: slider fill, selected radio, field underline, focus ring; 4:1 (non-text UI)
+  accent-strong: '#6e5424'      # gold text on cream, 5.7:1
+  accent-subtle: '#e4d6b8'      # planned Gantt bars, hover fills on cream
   on-accent: '#ffffff'
-  # Status
-  good: '#0f7b0f'
-  good-subtle: '#dff6dd'
+  # Status on cream
+  good: '#2f6b26'
+  good-subtle: '#dfe9d2'
   warning: '#9d5d00'
-  warning-text: '#7a4800'
-  warning-subtle: '#fff4ce'
-  bad: '#c42b1c'
+  warning-text: '#7a4f00'
+  warning-subtle: '#f6e7c1'
+  bad: '#b3261a'
   bad-text: '#a52317'
-  bad-subtle: '#fde7e9'
-  bad-border: '#f4bfc4'
-  neutral-subtle: '#ebebeb'
-  disabled-fill: '#e0e0e0'
-  # 3D view palette
-  view-sky: '#eaf2fa'
-  view-plot: '#dfe8d8'
-  view-plot-edge: '#7c9a72'
-  view-building-front: '#c9d6e3'
-  view-building-side: '#9fb2c6'
-  view-building-roof: '#e6edf4'
-  view-window: '#7f97ae'
+  bad-subtle: '#f6dcd6'
+  bad-border: '#e6b3aa'
+  neutral-subtle: '#e2dacb'
+  disabled-fill: '#d6cdbd'
+  # Status on the frame (top bar, step rail, 3D card), all 7:1 or more on surface-bar
+  good-on-frame: '#7fcf72'
+  warning-on-frame: '#e9b949'
+  bad-on-frame: '#ff8a7a'
+  # 3D card background and the static drawing shown without WebGL [ASSUMPTION: values from the dusk sketch]
+  view-sky: '#1d2433'
+  view-plot: '#26231d'
+  view-plot-edge: '#5a5246'
+  view-building-front: '#4a4036'
+  view-building-side: '#3a322a'
+  view-building-roof: '#5a5246'
+  view-window: '#f2c779'
 typography:
   display:
-    fontFamily: 'Segoe UI Variable Display, Segoe UI, system-ui, sans-serif'
-    fontSize: 28px
-    fontWeight: '600'
-    lineHeight: '1.2'
+    fontFamily: 'Instrument Serif, Georgia, serif'
+    fontSize: 52px
+    fontWeight: '400'
+    lineHeight: '1'
   title:
-    fontFamily: 'Segoe UI Variable Display, Segoe UI, system-ui, sans-serif'
+    fontFamily: 'Instrument Serif, Georgia, serif'
+    fontSize: 40px
+    fontWeight: '400'
+    lineHeight: '1'
+    note: 'italic, in gold on the frame'
+  brand:
+    fontFamily: 'Instrument Serif, Georgia, serif'
     fontSize: 22px
+    fontWeight: '400'
+    lineHeight: '1.1'
+    note: 'italic; project name in the top bar, adviser name, step numbers'
+  eyebrow:
+    fontFamily: 'Inter, Segoe UI, system-ui, sans-serif'
+    fontSize: 11px
     fontWeight: '600'
-    lineHeight: '1.25'
+    lineHeight: '1.4'
+    note: 'uppercase, letter-spacing .16em; card headers, key-figure labels, table headers'
   card-title:
-    fontFamily: 'Segoe UI Variable Text, Segoe UI, system-ui, sans-serif'
+    fontFamily: 'Inter, Segoe UI, system-ui, sans-serif'
     fontSize: 14px
     fontWeight: '600'
     lineHeight: '1.4'
   body:
-    fontFamily: 'Segoe UI Variable Text, Segoe UI, system-ui, sans-serif'
+    fontFamily: 'Inter, Segoe UI, system-ui, sans-serif'
     fontSize: 14px
     fontWeight: '400'
-    lineHeight: '1.45'
+    lineHeight: '1.5'
   caption:
-    fontFamily: 'Segoe UI Variable Text, Segoe UI, system-ui, sans-serif'
+    fontFamily: 'Inter, Segoe UI, system-ui, sans-serif'
     fontSize: 12px
     fontWeight: '400'
     lineHeight: '1.4'
   key-figure:
-    fontFamily: 'Segoe UI Variable Display, Segoe UI, system-ui, sans-serif'
-    fontSize: 20px
-    fontWeight: '600'
-    lineHeight: '1.2'
+    fontFamily: 'Instrument Serif, Georgia, serif'
+    fontSize: 28px
+    fontWeight: '400'
+    lineHeight: '1.05'
     note: 'font-variant-numeric: tabular-nums'
   number:
-    fontFamily: 'Segoe UI Variable Text, Segoe UI, system-ui, sans-serif'
+    fontFamily: 'Inter, Segoe UI, system-ui, sans-serif'
     fontSize: 14px
     fontWeight: '600'
     note: 'font-variant-numeric: tabular-nums; used in tables and number fields'
 rounded:
-  sm: 4px       # buttons, inputs, badges, chips, InfoBar
-  md: 6px       # adviser message bubbles
-  lg: 8px       # cards, key-figure cards, adviser window
-  full: 9999px  # avatar, step numbers, slider thumb
+  sm: 4px       # cards, inputs, InfoBar, the 3D card, the adviser window
+  md: 4px       # adviser message bubbles
+  lg: 4px       # key-figure cards and path cards; same as sm in this direction
+  full: 9999px  # buttons, chips, badges, avatar, slider thumb
 spacing:
   '1': 4px
   '2': 8px
@@ -109,84 +137,86 @@ spacing:
   key-figure-min: 210px
 components:
   button-primary:
-    background: '{colors.accent}'
-    foreground: '{colors.on-accent}'
-    radius: '{rounded.sm}'
-    padding: '7px 16px'
+    background: '{colors.ink-primary}'
+    foreground: '{colors.surface-card}'
+    radius: '{rounded.full}'
+    padding: '9px 20px'
     typography: '{typography.card-title}'
+    note: 'on cream cards; on the frame the primary button is {colors.gold} with {colors.on-gold} text'
   button-secondary:
-    background: '{colors.surface-card}'
+    background: 'transparent'
     foreground: '{colors.ink-primary}'
-    border: '1px solid {colors.border-control}'
-    radius: '{rounded.sm}'
+    border-bottom: '1px solid {colors.ink-primary}'
+    note: 'a text link with an underline, as "Se hvordan det virker" on the landing page'
   button-disabled:
     background: '{colors.disabled-fill}'
-    foreground: '{colors.ink-disabled}'
-    radius: '{rounded.sm}'
+    foreground: '{colors.ink-secondary}'
+    radius: '{rounded.full}'
   top-bar:
     background: '{colors.surface-bar}'
-    border-bottom: '1px solid {colors.border-subtle}'
+    border-bottom: '1px solid {colors.frame-line}'
+    foreground: '{colors.ink-frame}'
   key-figure-card:
-    background: '{colors.surface-card}'
-    border: '1px solid {colors.border-subtle}'
+    background: '{colors.frame-raised}'
+    border: '1px solid {colors.frame-line}'
     radius: '{rounded.lg}'
     min-width: '{spacing.key-figure-min}'
-    label: '{typography.caption}'
-    value: '{typography.key-figure}'
-    meter-track: '{colors.neutral-subtle}'
-    meter-fill: '{colors.accent}'
+    label: '{typography.eyebrow} {colors.ink-frame-secondary}'
+    value: '{typography.key-figure} {colors.ink-frame}'
+    meter-track: '{colors.frame-line}'
+    meter-fill: '{colors.gold}'
   step-nav-item-current:
-    background: '{colors.accent-subtle}'
-    foreground: '{colors.accent-strong}'
-    indicator: '3px bar {colors.accent}'
-    number-fill: '{colors.accent}'
+    foreground: '{colors.ink-frame}'
+    indicator: '1px top rule {colors.gold}'
+    number: '{typography.brand} italic {colors.gold}'
   step-nav-item-done:
-    number-fill: '{colors.good}'
-    number-foreground: '{colors.on-accent}'
+    foreground: '{colors.ink-frame-secondary}'
+    number: '{colors.good-on-frame} check'
   step-nav-item-upcoming:
-    number-border: '1px solid {colors.ink-disabled}'
-    foreground: '{colors.ink-body-muted}'
+    foreground: '{colors.ink-frame-muted}'
+    rule: '1px solid {colors.frame-line}'
   card:
     background: '{colors.surface-card}'
     border: '1px solid {colors.border-subtle}'
-    radius: '{rounded.lg}'
+    radius: '{rounded.sm}'
     padding: '16px 18px'
-    shadow: '0 1px 2px rgba(0,0,0,.04)'
+    header: '{typography.eyebrow} {colors.ink-secondary}'
   number-field:
+    background: '{colors.surface-sunken}'
     border: '1px solid {colors.border-control}'
     underline: '2px solid {colors.accent}'
     underline-error: '2px solid {colors.bad}'
     radius: '{rounded.sm}'
     typography: '{typography.number}'
   slider:
-    track: '{colors.track}'
+    track: '2px {colors.track}'
     fill: '{colors.accent}'
     fill-error: '{colors.bad}'
-    thumb: '20px {colors.surface-card} ring, 12px {colors.accent} core'
+    thumb: '18px {colors.accent} disc with a 4px halo'
   radio:
-    ring: '{colors.track}'
+    ring: '{colors.ink-secondary}'
     selected: '5px {colors.accent} ring'
   consequence-table:
-    header: '{typography.caption} {colors.ink-secondary}'
+    header: '{typography.eyebrow} {colors.ink-secondary}, 1px {colors.ink-primary} rule'
     row-rule: '1px solid {colors.border-row}'
     value: '{typography.number}'
     row-error-foreground: '{colors.bad-text}'
   badge-ok:
-    background: '{colors.good-subtle}'
     foreground: '{colors.good}'
-    radius: '{rounded.sm}'
+    border: '1px solid currentColor'
+    radius: '{rounded.full}'
   badge-warn:
-    background: '{colors.warning-subtle}'
     foreground: '{colors.warning-text}'
-    radius: '{rounded.sm}'
+    border: '1px solid currentColor'
+    radius: '{rounded.full}'
   badge-bad:
-    background: '{colors.bad-subtle}'
     foreground: '{colors.bad-text}'
-    radius: '{rounded.sm}'
+    border: '1px solid currentColor'
+    radius: '{rounded.full}'
   badge-neutral:
-    background: '{colors.neutral-subtle}'
-    foreground: '{colors.ink-body-muted}'
-    radius: '{rounded.sm}'
+    foreground: '{colors.ink-secondary}'
+    border: '1px solid currentColor'
+    radius: '{rounded.full}'
   infobar-error:
     background: '{colors.bad-subtle}'
     border: '1px solid {colors.bad-border}'
@@ -198,24 +228,27 @@ components:
     icon: '{colors.warning}'
     radius: '{rounded.sm}'
   view-3d-card:
-    background: 'gradient {colors.view-sky} to {colors.view-plot}'
-    header: '{typography.card-title}'
-    footer: '{typography.caption}'
-    radius: '{rounded.lg}'
-    limit-line: '1px dashed {colors.warning}'
-    limit-line-breached: '1.5px dashed {colors.bad}'
+    background: '{colors.surface-bar}'
+    border: '1px solid {colors.frame-line}'
+    header: '{typography.eyebrow} {colors.ink-frame}'
+    footer: '{typography.caption} {colors.ink-frame-secondary}'
+    radius: '{rounded.sm}'
+    limit-line: '1px dashed {colors.warning-on-frame}'
+    limit-line-breached: '1.5px dashed {colors.bad-on-frame}'
   adviser-window:
     background: '{colors.surface-card}'
     border: '1px solid {colors.border-subtle}'
-    radius: '{rounded.lg}'
+    radius: '{rounded.sm}'
     width: '{spacing.adviser-width}'
-    shadow: '0 8px 24px rgba(0,0,0,.16)'
+    shadow: '0 18px 48px rgba(0,0,0,.55)'
   adviser-avatar:
     size: '34px'
     radius: '{rounded.full}'
-    fallback-background: '{colors.accent}'
+    fallback-background: '{colors.ink-primary}'
+    fallback-foreground: '{colors.gold}'
   adviser-message:
     background: '{colors.surface-sunken}'
+    border: '1px solid {colors.border-subtle}'
     radius: '{rounded.md}'
     basis-line: '{typography.caption} {colors.ink-secondary}'
   adviser-message-warning:
@@ -223,10 +256,10 @@ components:
     border-left: '3px solid {colors.bad}'
     radius: '{rounded.md}'
   chip:
-    background: '{colors.surface-bar}'
-    foreground: '{colors.accent-strong}'
+    background: 'transparent'
+    foreground: '{colors.ink-primary}'
     border: '1px solid {colors.border-control}'
-    radius: '{rounded.sm}'
+    radius: '{rounded.full}'
     typography: '{typography.caption}'
   path-card:
     background: '{colors.surface-card}'
@@ -240,7 +273,7 @@ components:
   gantt-bar-late:
     fill: '{colors.bad}'
   gantt-critical:
-    marker: '2px {colors.accent-strong} outline'
+    marker: '2px {colors.ink-primary} outline'
   bridge-bar-increase:
     fill: '{colors.bad}'
   bridge-bar-decrease:
@@ -251,87 +284,111 @@ components:
 
 ## Brand & Style
 
-*Fra tomt til tak* looks like a piece of calm, professional project software that happens to contain a living building. The student is cast as a project manager, so the surface borrows the posture of the tools a project manager would trust: a light background, a fixed grid, key-figure cards with tabular numbers, forms and consequence tables. Seriousness and credibility come from that restraint.
+*Fra tomt til tak* looks like a film about a building rising, seen from a site office in the evening. The frame is dark and warm, with gold for what matters now and a serif display face for names and numbers. The game screen continues the landing page, so the student moves from the landing page into the game without a change of style.
 
-The game feel does not come from decoration. It comes from three things: the 3D view, which answers every choice at once; the adviser, "Rådgiver", who has a face and talks to the student; and numbers that move the moment a choice is made. Everything else stays quiet so those three can carry the energy.
+The content the student works with sits on cream cards with dark text. Forms, tables and the adviser stay as easy to read as in a project tool, and the cards keep the posture of serious software: a fixed grid, key figures and consequence tables. The 3D card stays dark, so the photoreal construction site reads as a lit window onto the city.
 
-The style is Fluent-sober and continues v0.5's Fluent colours (accent, good, bad) while dropping v0.5's glass panels over a full-screen 3D scene. [ASSUMPTION: the memlog's earlier "keep the glass panels" decision is superseded by the later choice of direction 2, which places the 3D view in its own framed card; glass had a contrast risk over the scene.]
+The game feel comes from three things: the 3D site, which answers every choice at once and looks as real as the hardware allows; the adviser, "Rådgiver", who has a face and talks to the student; and numbers that move the moment a choice is made.
 
-Light mode only. [ASSUMPTION: no dark mode in v1; v0.5's dark accent `#60cdff` is not used.]
+This direction ("Filmisk", variant B: dark frame with cream cards) replaces direction 2 "Prosjektverktøy" (Oskar, 2026-12-07; mockup `.working/directions-filmisk.html`). It is one fixed scheme: the frame is always dark and the cards always cream. There is no light/dark switch and no `prefers-color-scheme` rule.
 
 ## Colors
 
-- **Surfaces.** `{colors.surface-app}` is the canvas; cards sit on it in `{colors.surface-card}` with a `{colors.border-subtle}` hairline. The top bar (`{colors.surface-bar}`) and the step rail (`{colors.surface-nav}`) are one shade off the canvas so the frame reads as frame and the cards read as content.
-- **Ink.** `{colors.ink-primary}` for all text and figures; `{colors.ink-secondary}` for labels, units, captions and the adviser's "Grunnlag" line. Both pass AA on white and on `{colors.surface-app}`.
-- **Accent (`{colors.accent}`).** Means "this is interactive or current": primary buttons, the current step, slider fill, selected radio, number-field underline, meter fill, focus ring. `{colors.accent-strong}` is the text colour on accent-tinted fills. Never used for status.
-- **Status colours** carry the result bands and nothing else:
-  - `good` / `good-subtle` — on target (*På mål*), completed step, cost reductions in the budget bridge, met milestones.
-  - `warning` / `warning-subtle` — slightly over (*Litt over*), non-blocking warnings, the zoning limit line in the 3D view before it is breached.
-  - `bad` / `bad-subtle` — clearly over (*Klart over*), blocking warnings, breached limits, late portions in the Gantt chart, cost increases in the budget bridge.
-- **3D palette.** The 3D view is realistic daylight (story 2.4, Oskar 2026-11-30): photo-scanned CC0 materials per structural system (render, precast concrete, glass curtain wall, timber cladding), gravel, grass and asphalt, under a real sky (HDRI) with soft shadows. The `view-*` tokens remain for the card background and the static drawing shown when 3D is unavailable. Status colours are painted onto the model only to show a problem (for example the floor above the height limit in `{colors.bad}`, the limit line in `{colors.warning}`).
+- **Frame.** `{colors.surface-app}` behind everything; the top bar and step rail in `{colors.surface-bar}` / `{colors.surface-nav}` with `{colors.frame-line}` hairlines. Text on the frame is `{colors.ink-frame}`, labels `{colors.ink-frame-secondary}`, upcoming steps and footnotes `{colors.ink-frame-muted}`. Key-figure cards in the top bar are `{colors.frame-raised}`.
+- **Gold (`{colors.gold}`)** is the accent on the frame: the current step's number and rule, key-figure meters, the adviser avatar's initial, primary buttons placed on the frame, and the focus ring on the frame. It is never used for status.
+- **Cream cards.** `{colors.surface-card}` with a `{colors.border-subtle}` border; text `{colors.ink-primary}`, labels `{colors.ink-secondary}`. Fields and message bubbles use `{colors.surface-sunken}`.
+- **Accent on cream (`{colors.accent}`)** is a darker gold: slider fill, selected radio, number-field underline, focus ring on cream, Gantt bars. Gold text on cream uses `{colors.accent-strong}`. The light `{colors.gold}` is never used on cream, because it has too little contrast there.
+- **Status colours** carry bands, warnings and limits and nothing else, always with a text label. There are two sets, one per surface:
+  - On cream: `good`, `warning` / `warning-text`, `bad` / `bad-text` with their `-subtle` fills.
+  - On the frame and in the 3D card: `good-on-frame`, `warning-on-frame`, `bad-on-frame`.
+  - `good` means on target (*På mål*), completed step, cost reductions in the budget bridge, met milestones. `warning` means slightly over (*Litt over*), non-blocking warnings, the height limit before it is breached. `bad` means clearly over (*Klart over*), blocking warnings, breached limits, late Gantt portions, cost increases.
+- **3D.** The scene's colours come from photo-scanned materials and the sky, not from tokens (see *3D scene*). The `view-*` tokens are only for the card background and the static drawing shown when WebGL is unavailable. Status colours are painted onto the model only to show a problem (the floor above the height limit in `{colors.bad-on-frame}`, the limit line in `{colors.warning-on-frame}`).
 
-Avoid: gradients outside the 3D card, decorative use of status colours, more than one accent, colour as the only carrier of meaning (every status colour is paired with a text label).
+Avoid: gradients outside the 3D card and the frame background, decorative use of status colours, light gold on cream, colour as the only carrier of meaning.
 
 ## Typography
 
-One family: Segoe UI Variable, falling back to Segoe UI and system-ui, matching Fluent and v0.5.
+Two families, as on the landing page:
 
-- `{typography.display}` (28 px) — only for the site-office meeting heading and the debrief result headline. [ASSUMPTION]
-- `{typography.title}` (22 px) — the current step or surface name ("Konsept", "Uke 34", "Oppsummering").
-- `{typography.card-title}` (14 px semibold) — card headers, button labels.
-- `{typography.body}` (14 px) — forms, tables, adviser messages.
-- `{typography.caption}` (12 px) — labels, units, the adviser's basis line, 3D footer figures. Never smaller than 12 px.
-- `{typography.key-figure}` (20 px semibold, tabular) — values in the key-figure cards.
+- **Instrument Serif** (display face, regular and italic) for what has a name or is a headline figure:
+  - `{typography.display}` (52 px): only the site-office meeting heading and the debrief result headline.
+  - `{typography.title}` (40 px, italic, gold on the frame): the current step or surface name ("Konsept", "Uke 34", "Oppsummering").
+  - `{typography.brand}` (22 px italic): the project name in the top bar, the adviser's name, step numbers in the rail.
+  - `{typography.key-figure}` (28 px, tabular): values in the key-figure cards.
+- **Inter** (falling back to Segoe UI and system-ui) for everything you read or type:
+  - `{typography.eyebrow}` (11 px, uppercase, wide tracking): card headers, key-figure labels, table headers.
+  - `{typography.card-title}` (14 px semibold): button labels, emphasised rows.
+  - `{typography.body}` (14 px): forms, tables, adviser messages.
+  - `{typography.caption}` (12 px): units, the adviser's basis line, 3D footer figures. Nothing is smaller than 11 px, and only eyebrows are that small.
+  - `{typography.number}` (14 px semibold, tabular): figures in tables and number fields.
 
-All figures use tabular numerals so columns line up and moving numbers do not jitter. Norwegian number formatting throughout (decimal comma, space as thousands separator, "MNOK", "uke 67").
+All figures use tabular numerals. Norwegian number formatting throughout (decimal comma, space as thousands separator, "MNOK", "uke 67").
+
+Both fonts are served from the app itself (both are under the SIL Open Font License), not from Google Fonts. [ASSUMPTION: the landing page loads them from fonts.googleapis.com today; the game should not depend on a third-party request.]
 
 ## Layout & Spacing
 
-4-based scale (`{spacing.1}` to `{spacing.8}`). Card padding 16–18 px; gaps between cards `{spacing.4}`.
+Unchanged from direction 2. 4-based scale (`{spacing.1}` to `{spacing.8}`). Card padding 16–18 px; gaps between cards `{spacing.4}`.
 
 The frame is fixed across all stages:
 
-1. **Top bar** (full width) — project name and stage on the left, then key-figure cards for the targets, then warning count and decision log on the right. Always visible.
-2. **Step rail** (`{spacing.nav-width}`, left) — where the student is. In stage 1 it lists the steps; in stages 2 and 3 its content changes (see EXPERIENCE.md).
-3. **Main area** — a two-column grid: a form/decision column of `{spacing.form-column}` and a flexible column holding the 3D card. The consequence card sits under the form.
-4. **Adviser window** (`{spacing.adviser-width}`) — anchored to the bottom-right corner, `{spacing.adviser-inset}` from the edges.
+1. **Top bar** (full width, dark): project name and stage on the left, then key-figure cards for the targets, then warning count and decision log on the right. Always visible.
+2. **Step rail** (`{spacing.nav-width}`, left, dark): where the student is. Steps are rows between hairlines, with serif numbers. In stage 1 it lists the steps; in stages 2 and 3 its content changes (see EXPERIENCE.md).
+3. **Main area** (dark background): the step title in `{typography.title}`, then a two-column grid: a cream form/decision column of `{spacing.form-column}` and a flexible column holding the dark 3D card. The cream consequence card sits under the form.
+4. **Adviser window** (`{spacing.adviser-width}`, cream): anchored to the bottom-right corner, `{spacing.adviser-inset}` from the edges.
 
-The main grid reserves the adviser's footprint in the bottom-right so the adviser never covers the consequence table, a primary button or the targets. [ASSUMPTION: in the direction mock the adviser overlapped the 3D card; the spine requires a reserved zone instead.]
+The main grid reserves the adviser's footprint in the bottom-right, so the adviser never covers the consequence table, a primary button or the targets.
 
 Minimum supported viewport 1280 × 720; content max width 1440 px, centred above that. [ASSUMPTION]
 
 ## Elevation & Depth
 
-Flat by default. Cards carry only a near-invisible shadow (`0 1px 2px rgba(0,0,0,.04)`) plus their border. The adviser window is the single floating element and has the only real shadow (`0 8px 24px rgba(0,0,0,.16)`), which tells the student it lives above the page and stays there. Dialogs (plan approval) use the same shadow over a 40 % black scrim. [ASSUMPTION]
+Depth comes from light against dark, not from shadows. Cream cards lie flat on the dark background with only their border. The adviser window is the single floating element and has the only shadow (`0 18px 48px rgba(0,0,0,.55)`). Dialogs (plan approval) use the same shadow over a 60 % black scrim. [ASSUMPTION]
 
 ## Shapes
 
-Small, tool-like corners: `{rounded.sm}` (4 px) for anything you press or type into, `{rounded.lg}` (8 px) for containers. `{rounded.full}` only for the adviser's face, step numbers and the slider thumb. No pills for buttons.
+Containers have small corners; things you press are round. `{rounded.sm}` (4 px) for cards, inputs, the 3D card and the adviser window. `{rounded.full}` for buttons, chips, badges, the adviser's face and the slider thumb, as on the landing page.
 
 ## Components
 
-- **Key-figure card** — label (caption, secondary), value in `{typography.key-figure}` with the target in smaller secondary text ("150,4 / 171 MNOK"), a 4 px meter, and a band badge when a result exists. The meter fill takes the band colour when the value is past the target.
-- **Step-rail item** — numbered circle + label + optional caption ("Pågår · ca. 3 min"). Current: `{colors.accent-subtle}` fill, 3 px accent bar on the left, filled accent number. Done: green number with a check. Upcoming: outlined number.
-- **Form controls** — Fluent-style slider with tick labels under it (current tick bold in `{colors.accent-strong}`), number field with an accent underline (red underline in error), radio list with row rules and an optional right-aligned note.
-- **Consequence table** — two columns (post, value), right-aligned tabular values, an inline band badge after a value that is compared with a target. An offending row turns `{colors.bad-text}`.
-- **Primary action row** — primary button ("Neste: Tidsplan") left of a secondary "Tilbake". Disabled primary uses `button-disabled` and is always accompanied by a visible reason.
-- **InfoBar** — Fluent InfoBar at the top of the form card: icon, bold lead ("Over høydegrensen."), one sentence. `infobar-error` for blocking problems, `infobar-warning` for advice the student may override. [ASSUMPTION: the memlog names the Fluent error banner for warnings; the yellow variant for non-blocking warnings is inferred so that a red banner always means "cannot continue".]
-- **3D card** — header (title + live description, e.g. "7 etasjer · stål · fotavtrykk 329 m²", or a band badge), the canvas, and a footer of 2–3 key measures. The zoning height limit is drawn as a dashed line labelled "grense"; a dimension line in `{colors.accent}` shows the building height.
-- **Adviser window** — header with face, name "Rådgiver" and a status caption ("Forslag", "Varsel", "Forberedte svar"); a message list; 3–5 chips with suggested questions; a free-text input with a primary "Send" button. No minimise or close controls. Warning messages use `adviser-message-warning`. Every message ends in a caption-sized "Grunnlag: …" line. The face is a simple illustrated portrait, with the initial "R" on accent as fallback. [ASSUMPTION: illustration style is not yet chosen.]
-- **Event card (stage 2)** — a card in the form column: what happened (title + 1–2 sentences), then 2–4 option rows. Each option shows "nå", "senere" and a one-line delta ("+2 uker · +1,7 MNOK", tabular). The option Rådgiver recommends carries a small `badge-neutral` "Rådgiver anbefaler". [ASSUMPTION]
-- **Path comparison** — two `path-card`s side by side, "Din vei" and "AI-veien", each with completion week and final cost against the targets and a band badge.
-- **Gantt chart** — six main-part rows; planned bars as accent-outlined light bars, actual bars in accent, the late portion in `{colors.bad}`, the critical path marked with an `{colors.accent-strong}` outline and the label "kritisk linje". Target week as a vertical dashed line; milestones as diamonds.
-- **Budget bridge** — waterfall from target cost to final cost: four cause bars in the fixed FR-24 order, increases in `{colors.bad}`, decreases in `{colors.good}`, start and end totals in `{colors.ink-secondary}`, each labelled with its MNOK value. The reserve is a separate line below the chart, not a bar.
-- **Chip** — 12 px, accent-strong text on a near-white fill, `{rounded.sm}`. Used only for suggested questions.
+- **Key-figure card** (frame): eyebrow label, value in `{typography.key-figure}` with the target in smaller secondary text ("150,4 / 171 MNOK"), a 3 px gold meter, and an outlined band badge when a result exists. The meter fill takes the on-frame band colour when the value is past the target.
+- **Step-rail item** (frame): serif number + label + optional caption ("Pågår · ca. 3 min"), between hairlines. Current: ink-frame text, gold rule above, gold italic number. Done: secondary text with a green check. Upcoming: muted text.
+- **Form controls** (cream): slider with a thin track and an accent disc thumb, tick labels under it (current tick bold in `{colors.accent-strong}`); number field on `{colors.surface-sunken}` with an accent underline (red in error); radio list with row rules and an optional right-aligned note.
+- **Consequence table** (cream): eyebrow header over a dark rule, right-aligned tabular values, an inline outlined band badge after a value compared with a target. An offending row turns `{colors.bad-text}`.
+- **Primary action row**: a dark pill primary button ("Neste: Tidsplan") followed by an underlined text link ("Tilbake"). A disabled primary uses `button-disabled` and always has a visible reason next to it.
+- **InfoBar** (cream): icon, bold lead ("Over høydegrensen."), one sentence. `infobar-error` for blocking problems, `infobar-warning` for advice the student may override.
+- **3D card** (frame): eyebrow header ("Byggeplassen" + a live description such as "7 etasjer · stål · fotavtrykk 329 m²", or a band badge), the canvas, and a footer of 2–3 key measures. The height limit is a dashed line labelled "grense 28 m".
+- **Adviser window** (cream): header with face, name "Rådgiver" in `{typography.brand}` and a status caption ("Forslag", "Varsel", "Forberedte svar"); a message list; 3–5 pill chips with suggested questions; a free-text input with a dark pill "Send" button. No minimise or close controls. Warning messages use `adviser-message-warning`. Every message ends in a caption "Grunnlag: …" line. The fallback face is a gold serif "R" on dark.
+- **Event card (stage 2)** (cream): what happened (title + 1–2 sentences), then 2–4 option rows. Each option shows "nå", "senere" and a one-line delta ("+2 uker · +1,7 MNOK", tabular). The option Rådgiver recommends carries a small `badge-neutral` "Rådgiver anbefaler". [ASSUMPTION]
+- **Path comparison**: two cream `path-card`s side by side, "Din vei" and "AI-veien", each with completion week and final cost against the targets and a band badge.
+- **Gantt chart** (cream): six main-part rows; planned bars `{colors.accent-subtle}` with an accent border, actual bars in `{colors.accent}`, the late portion in `{colors.bad}`, the critical path outlined in `{colors.ink-primary}` and labelled "kritisk linje". Target week as a vertical dashed line; milestones as diamonds.
+- **Budget bridge** (cream): waterfall from target cost to final cost: four cause bars in the fixed FR-24 order, increases in `{colors.bad}`, decreases in `{colors.good}`, start and end totals in `{colors.ink-secondary}`, each labelled with its MNOK value. The reserve is a separate line below the chart, not a bar.
+- **Chip**: 12 px pill, dark text, `{colors.border-control}` outline. Used only for suggested questions.
+
+## 3D scene
+
+The 3D card shows a real-looking construction site in a city block, as realistic as the student's hardware allows (Oskar, 2026-12-07). Open-world city games such as GTA are the reference for *how real* it should feel; no assets, characters or style are taken from any game.
+
+- **The building**: real-resolution facade materials per structural system: brick, render, precast concrete, glass curtain wall and timber cladding. Windows have frames and depth; rooms behind them can be lit or dark.
+- **Neighbourhood**: neighbouring buildings around the plot, streets, pavement, street lights and trees.
+- **A working site**: a tower crane that lifts, scaffolding, a site fence, containers and machines that move as the work progresses.
+- **People and traffic**: workers on the site, pedestrians and cars in the street.
+- **Quality**: aim for the best possible look; a gaming PC is fine. Slower machines automatically get a simpler scene (fewer people and cars, lower texture resolution, simpler shadows), and without WebGL the static drawing in the `view-*` colours is shown.
+- **Assets**: CC0 only (for example ambientCG materials, Poly Haven HDRIs and models), each listed in `assets/textures/SOURCES.md` or its equivalent, as in story 2.4. Never photos from project websites.
+- **Time of day**: open question. Story 2.4 uses realistic daylight; the landing page and the mockup show evening sun with lit windows, which fits the dark frame. [ASSUMPTION: the group decides; until then story 2.4's daylight stays.]
 
 ## Do's and Don'ts
 
 | Do | Don't |
 |---|---|
 | Keep the targets visible in the top bar on every screen | Hide targets behind a tab or tooltip |
-| Use status colours only for bands, warnings and limits, always with a text label | Use red or green decoratively or as the only signal |
+| Put forms, tables and the adviser on cream cards | Put long text or tables directly on the dark frame |
+| Use `{colors.gold}` on the frame and `{colors.accent}` on cream | Use the light gold on cream, or a second accent colour |
+| Use status colours only for bands, warnings and limits, always with a text label, from the set for the surface they sit on | Use red or green decoratively or as the only signal |
+| Use the serif face for titles, names and key figures | Set forms, tables or adviser messages in the serif |
 | Use tabular numerals and Norwegian formatting for every figure | Mix decimal points and commas, or show unformatted raw numbers |
 | Keep the 3D view inside its framed card | Lay UI panels over the 3D scene (the v0.5 glass HUD) |
+| Use CC0 assets and list their sources | Use game assets or photos from project websites |
 | Show a reason next to every disabled primary button | Disable "Neste" silently |
 | Keep the adviser window open and unobstructed in its corner | Add minimise/close controls, or let it cover figures or buttons |
-| Reserve `display` type for the meeting and the debrief headline | Use large type for ordinary step titles |
+| Reserve `display` type for the meeting and the debrief headline | Use type larger than `title` for ordinary step titles |
