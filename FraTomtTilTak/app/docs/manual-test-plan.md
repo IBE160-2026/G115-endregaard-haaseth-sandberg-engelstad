@@ -142,6 +142,14 @@ Open `?ramme` in Chrome or Edge at 1440 × 900. Compare with variant B in `planl
 | 7   | DevTools Network, filter "font"                 | Only `/node_modules/@fontsource/…` or `/assets/*.woff2` from the app; nothing from fonts.googleapis.com or fonts.gstatic.com                               |
 | 8   | The landing page without `?ramme`               | Looks exactly as before                                                                                                                                    |
 
+Round 1: 2026-12-07, Claude for Oskar Lia, build `9f21ff4` (`npm run dev`), headless Chrome at 1440 × 900 through the DevTools protocol, seed 42.
+All eight rows pass. Rows 1–4: screenshots of the start screen, the meeting, Konsept and 8 floors. Row 5: Tab reaches the
+rail, top bar, key figures, form, consequence card, chips and adviser; the ring is 2 px gold (#c8a96a) on the frame and
+dark gold (#8a6a2f) on the cream cards. Row 6: Konsept, Tidsplan ("Bruk alle forslag"), Risiko (one response per risk and a
+reserve), Legg frem; the dialog is cream over the dark scrim, its title in Instrument Serif italic, focus on "Gå tilbake".
+Row 7: eight font requests, all to `/node_modules/@fontsource/…`, none to Google. Row 8: the landing page renders as
+before (title in Instrument Serif, dark page, no frame). Not covered: a screen reader, and a real (non-headless) GPU.
+
 ## Deploy and local adviser (story 3.8)
 
 Rows 1–3 need a deploy without `FTTT_API_KEY`. That is Production, which runs the story 3.8 code only after the
