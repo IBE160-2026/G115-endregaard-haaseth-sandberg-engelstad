@@ -45,4 +45,4 @@
 - [ ] 2026-12-06 [story-3-6-fritekst](988-2026-12-06-18-48-53-story-3-6-fritekst.md) — Elisabeth ser nøkkelordendringen i `content/prepared.ts` (3.5-innhold) i PR-en for 3.6
 - [ ] 2026-12-06 [story-3-6-fritekst](988-2026-12-06-18-48-53-story-3-6-fritekst.md) — manuell sjekk av fritekst i `npm run dev` (på og utenfor tema, Enter og Send, ingen nettverkskall)
 - [x] 2026-12-06 [story-3-6-fritekst](988-2026-12-06-18-48-53-story-3-6-fritekst.md) — opprette PR for 3.6 mot `main` (grenen er pushet); etter merge settes 3.6 til `done` (løst 2026-12-06: PR #60 opprettet)
-- [ ] 2026-12-06 [story-3-6-fritekst](988-2026-12-06-18-48-53-story-3-6-fritekst.md) — gruppen ser gjennom [PR #60](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/60) før merge; etter merge settes 3.6 til `done`
+- [x] 2026-12-06 [story-3-6-fritekst](988-2026-12-06-18-48-53-story-3-6-fritekst.md) — gruppen ser gjennom [PR #60](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/60) før merge; etter merge settes 3.6 til `done` (løst 2026-12-07: PR #60 merget 06.12, 3.6 er `done`)
