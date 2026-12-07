@@ -2,7 +2,7 @@
 title: "Reflection: answers to Bård's PRD feedback, §7"
 status: draft
 created: 2026-11-18
-updated: 2026-11-24
+updated: 2026-12-07
 answers: tilbakemelding-prd.md §7 (2026-11-12)
 ---
 
@@ -15,7 +15,7 @@ answers: tilbakemelding-prd.md §7 (2026-11-12)
 | Member | Input added (section "Input from the group") | Read and approved the final answers |
 |---|---|---|
 | Trond Engelstad | [ ] | [ ] |
-| Oskar Lia | [ ] | [ ] |
+| Oskar Lia | [x] | [ ] |
 | Hedda Endregaard | [x] | [ ] |
 | Elisabeth Sandberg | [ ] | [ ] |
 
@@ -64,13 +64,17 @@ Facts for both answers. Check that your own row is right.
 
 **Bård's question:** *FR-32 to FR-37 were added after a review against the assignment text. What in them came from you and what from the AI, and how did you check that they serve the thesis and do not just cover the assignment?*
 
-> Honestly, mostly from the AI. Oskar asked Claude Code to check the PRD against the assignment text, and it found gaps: milestones, resource capacity, a cost forecast during stage 2, and resource allocation as a guaranteed decision (`reconcile-research-and-course.md`, A1–A5). It drafted FR-32 to FR-37 and NFR-10 as proposals, and Oskar approved all of them in one decision. What came from us was the decision to keep the whole assignment in scope instead of cutting it, and much of the content: overtime, hiring with crowding, opportunities and the forecast come from Trond's v0.5 game, revised over three test rounds.
+> Honestly, a lot came from the AI, simply because we had no input values for the project. We had to make a great many choices long before we knew what the work involved, so in the beginning the AI made many of them. Oskar asked Claude Code to check the PRD against the assignment text, and it found gaps: milestones, resource capacity, a cost forecast during stage 2, and resource allocation as a guaranteed decision (`reconcile-research-and-course.md`, A1–A5). It drafted FR-32 to FR-37 and NFR-10 as proposals, and Oskar approved all of them in one decision.
 >
-> At first we did not check them against the thesis, and your feedback showed it: one sentence each, no testable consequences. Since then:
-> - each has rules and worked examples (R31–R34), which the group confirmed point by point on 18 Nov, for example at most 40 workers on site;
+> Later we got a clear line on what we wanted and how it should be done, and changed large parts of the thinking behind the game, but we still had to keep within some of the frames set early. What came from us was the decision to keep the whole assignment in scope instead of cutting it, and much of the content: overtime, hiring with crowding, opportunities and the forecast come from Trond's v0.5 game, revised over three test rounds.
+>
+> We judged the requirements by what we want a player to be left with, and by what the game is meant to make clearer. At first we did not do this, and your feedback showed it: one sentence each, no testable consequences. Since then:
 > - each ties back to a learning goal: capacity to "resources have limits", the forecast to "time costs money";
+> - FR-32 to FR-35 have rules and worked examples (R31–R34), which the group confirmed together with three other points from PR #3 on 18 Nov; FR-36 became adviser warning rules with tests (story 3.2), and FR-37 is the coverage table in §13;
 > - they are prioritised as *should* or *could* (§8.2), so they can never push out the core of the game;
 > - while working the forecast we found it gave away the overrun from week 0 and changed it (R34), and while working the ranking we found estimates counted as zero and fixed R30.
+>
+> We have probably not hit everything we first pictured. Oskar first pictured a general tool to use on real projects: fetch material prices, set up proposals, have the AI point out known pitfalls and help find solutions when problems occur. The assignment asked for a game, so we built a simulator with fixed rules instead, and kept the AI as an adviser within approved facts.
 >
 > Our lesson: the AI is good at finding gaps against a checklist, but the group has to ask whether each addition serves the thesis before approving it, not after.
 
@@ -86,13 +90,16 @@ Write a few lines under your name: what you did, what you think of the AI's role
 
 ### Oskar
 
-*Added 2026-11-22, word for word from a Claude Code session. Question 3 (FR-32 to FR-37) is still open: Oskar wants to see the requirements listed before he comments.*
+*Added 2026-11-22 and 2026-12-07, word for word from Claude Code sessions. Text outside quotation marks is context added by Claude Code.*
 
 - **On his row in "Who did what":** "Nei vi gjorde det gjennom møter og jeg utførte bare."
 - **Why free text became must-have (answer 1):** "For å ha klar linje, hele hensikten med KI er jo å bruke det, derfor er det et must å kunne bruke det i spillet. Grunnen til vi rotet med dette i starten, var for det var dårøig beskrevet i oppgaven og vi trodde det var negativt, fremofor positivt."
 - **Who took part in the decisions:** "ja alle er med i øtene ukentlig og tar beslutninger ssmmen."
 - **The AI's role overall:** "Fordeler og ulemper, i starten visste vi ikke noen ting om faget eller hvordan det skulle gjøres før vi bestemte oppgave og startet arbeidet. Det skapte derfor mye kløning for oss og kommunikasjon med KI. Det positive med ki-rns rolle er at den utypder valg og vurdering, som gjør at man får en fortåelse og kan ta valg sammen."
 - **Why hiring costs what it does (added 2026-12-07, rules revision 11):** "behold det som idg, i refleksjonen begrunner vi det med hoteller og overnattinger, verktøy og utstyr osv, du ser tegningen". The AI had proposed raising the cost for hired workers, as Oskar asked on 2026-11-25. Oskar kept the figure and gave the reason above. The prompt and reply are in `G115_Dilemmas.md`.
+- **FR-32 to FR-37, what came from the AI (answer 2, added 2026-12-07):** "ja mye kom fra Ki, enkelt på grunn av at vi ikke hadde inngangsverdier til prosjektet. Jeg følte at vi måtte gjøre en hel masse valg, lenge før vi visste hva det gikk ut på. Det gjorde at KI sto for mange valg i starten. Senere fikk vi en klar linje hva vi tenker, og hvordan det skal gjøres. Derav endret vi store deler av tanken bak spillet, men måtte likevell holde oss til noen av rammene."
+- **How we checked them against the thesis (answer 2):** "Vi vurderte de ut fra hvilke læring vi ønsker at man sitter igjen med, hva som er tanken at \"spillet\" skal gjøre tydeligere. Likevel har vi nok ikke truffet 100% av hva jeg kanskje så for meg, men det har med at vi måtte lage et spill, kontra min tanke på å lage en universell side som kan brukes til å holde i ulike prosjekter. Feks hente inn priser på materialer, sette opp forslag,at ai forteller om kjente fallgruver, ai kan hjelpe oss til løsninger, når problemer skjer osv."
+- **The draft of answer 2:** "tilpass svaret ette hva jeg har skrevet over." Claude Code rewrote answer 2 from the two points above.
 
 ### Hedda
 
