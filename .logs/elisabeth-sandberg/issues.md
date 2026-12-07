@@ -67,6 +67,12 @@
 - [ ] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — utsatt fra review: `reserveShare` i `ai/facts.ts` skal leses fra motoren (står i `deferred-work.md`)
 - [x] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — få PR #58 (story 3.5) gjennomgått og flettet, og sette 3.5 til `done` i sprintstatus (løst 2026-12-06: PR #58 flettet, 3.5 `done`)
 - [x] 2026-12-06 [story-3-5-chips](975-2026-12-06-15-26-32-story-3-5-chips.md) — si fra til gruppa at 3.4 bør startes fra `main` etter at #58 er flettet (begge endrer `ui/app.ts` og `styles.css`) (løst 2026-12-06: 3.4 flettet i PR #59)
-- [ ] 2026-12-06 [story-3-9-live-radgiver](974-2026-12-06-23-33-58-story-3-9-live-radgiver.md) — kjøre live-runden for 3.9 (svartid mot 7 s, kostnad, kreditt, 20 spørsmål med to vurderere, SM-5) og føre resultatet i `docs/manual-test-plan.md`
+- [ ] 2026-12-06 [story-3-9-live-radgiver](974-2026-12-06-23-33-58-story-3-9-live-radgiver.md) — kjøre live-runden for 3.9 (svartid mot 7 s, kostnad, kreditt, 20 spørsmål med to vurderere, SM-5) og føre resultatet i `docs/manual-test-plan.md` (delvis 2026-12-07: svartid og tallsjekk ført, se [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md); kostnad og vurderere gjenstår)
 - [ ] 2026-12-06 [story-3-9-live-radgiver](974-2026-12-06-23-33-58-story-3-9-live-radgiver.md) — manuell sjekk av 3.9 med `npm run dev` (uten nøkkel) og `vercel dev`/preview (med nøkkel)
-- [ ] 2026-12-06 [story-3-9-live-radgiver](974-2026-12-06-23-33-58-story-3-9-live-radgiver.md) — få 3.9 gjennomgått og flettet, og sette 3.9 til `done` i sprintstatus
+- [x] 2026-12-06 [story-3-9-live-radgiver](974-2026-12-06-23-33-58-story-3-9-live-radgiver.md) — få 3.9 gjennomgått og flettet, og sette 3.9 til `done` i sprintstatus (løst: 3-9 står `done` på main 2026-12-07)
+- [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — få to i gruppa til å vurdere de 20 svarene i `implementering/b7-sm5-live-round-2026-12-07.md` (SM-5, minst 16 av 20)
+- [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — lese kostnad per spillrunde og gjenstående kreditt i Claude Console (rad 5)
+- [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-1: rette faktumet «Høyde med én etasje til» i `src/ai/facts.ts:91` (maks + 1, ikke konseptet + 1)
+- [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-2: vurdere begrepsforklaringene fra story 2.10 som fakta til rådgiveren
+- [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-3: avgjøre om nøkkelen skal ligge i Preview eller Production, og rette README
+- [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-4: skrive i README at `vercel dev` på Windows trenger utviklermodus
