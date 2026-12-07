@@ -198,7 +198,7 @@ action_items:
     action: "B3: Split ui/app.test.ts by surface and move the adviser wiring out of
       ui/app.ts, between two epic 4 stories so it does not collide with work in progress"
     owner: "Oskar (the epic agent)"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-13-b5-claim-a-story-before-building-it-push"
     epic: 3
