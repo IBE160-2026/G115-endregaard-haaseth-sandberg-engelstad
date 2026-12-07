@@ -68,3 +68,5 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: den filmiske retningen (PR #67, flettet av Oskar alene) og spørsmålet om dagslys eller kveldssol i 3D
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — sjekke stadium 2 (story 4.6) i nettleseren med `?ramme&seed=115`
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere 4.6-valgene for gruppa (start med knapp, 2 s per uke, reservevarsel ved 0) og rette uke 0-tallet i story 4.6 i `epics.md` (161,6 → 163,4 MNOK)
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU: kontrast på forsiden (dempede steg 2,1–2,6:1, bunntekst 4,34:1; krav 4,5) — fjern `color-contrast` fra `known` i `e2e/smoke.spec.ts` når rettet
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU: `<li>` utenfor liste i rammen etter Start (axe `listitem`) — fjern fra `known` i `e2e/smoke.spec.ts` når rettet
