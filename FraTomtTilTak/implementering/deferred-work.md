@@ -123,3 +123,7 @@
 - source_spec: `FraTomtTilTak/implementering/spec-5-3-decision-impact.md`
   summary: Story 5.3's readings of R30 are proposals for the group — ties: a response sorts with its risk's part, decisions without a part first; responses and reserve are compared with the R12 suggestion for the student's own concept; a floors/system swap keeps the student's estimates and carries responses (R12 for a new risk); an event survives a stage 1 swap only with the same id and part.
   evidence: Listed in the spec's Implementation Notes and the PR. Owner: the group. Target: before story 5.4.
+
+- source_spec: `FraTomtTilTak/implementering/spec-2-12-a-real-looking-building-and-city-block-in-the-3d-card.md`
+  summary: Replace `THREE.PCFSoftShadowMap` in `ui/scene/view3d.ts` (deprecated in three 0.186, which falls back to `PCFShadowMap` with a console warning).
+  evidence: Seen in the e2e web-server log during story 2.12; the setting dates from story 2.4. Check the soft shadows still look right after the change.

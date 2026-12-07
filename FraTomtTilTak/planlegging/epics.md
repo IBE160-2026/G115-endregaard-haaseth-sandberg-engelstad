@@ -1255,6 +1255,34 @@ So that I can discuss and push back, without ever waiting long or seeing an erro
 **When** this story is reviewed
 **Then** it merges on the fake-`fetch` tests, and the live check stays open as a line in the manual test plan
 
+### Story 3.10: Rådgiver argues for each duration
+
+As a student,
+I want to know why the adviser suggests, for example, 12 weeks for design and permit,
+So that I learn how a schedule is estimated and not just copy a number.
+
+**Traces:** FR-9, FR-15, FR-16, NFR-1, NFR-2, AD-12, AD-16. **Depends on:** Stories 3.1, 3.5, 3.9. Asked for by Oskar on 2026-12-07.
+
+**Scope:** the six durations in Tidsplan. Each reason comes from the source column of `simulation-rules.md` (S20–S23) and the listed reference projects (`engine/data/references.ts`), and says plainly where a figure is an estimate. No new figures, rules or projects.
+
+**Acceptance Criteria:**
+
+**Given** the Tidsplan suggestion for a part
+**When** it shows
+**Then** it gives the number and a one- or two-sentence reason: for design and permit, the municipality's statutory 12-week processing time for a building permit; for the frame, floors × weeks per floor for the chosen system and where that rate comes from; for the other parts, their share of a 52-week reference period, from Elvebredden, said to be an estimate from one project
+
+**Given** the prepared question "Hvor kommer referansevarighetene fra?"
+**When** it is answered with no key and no network
+**Then** it gives the reason for each of the six parts and compares the total with at least two listed reference projects (their name, place and construction time)
+
+**Given** any reason text
+**When** tested
+**Then** every figure is filled from engine facts or `references.ts`, no project outside the list is named, and each message still ends in "Grunnlag: …"
+
+**Given** a free-text question about a duration with a key
+**When** the language model answers
+**Then** it receives the same reasons and reference projects as facts, and the answer check (story 3.9) still rejects figures that are not among them
+
 ## Epic 4: Run the plan
 
 The approved plan runs, events force decisions, and the student sees their path next to the AI's.
