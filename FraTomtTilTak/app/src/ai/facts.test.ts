@@ -145,6 +145,25 @@ describe('factsFor: Legg frem wording (story 3.5)', () => {
   });
 });
 
+describe('Tidsplan reasons (story 3.10)', () => {
+  it('the facts give the reasons and two listed projects, and the prepared answer uses them, for every system', () => {
+    for (const system of SYSTEMS) {
+      const facts = factsFor(fresh(7, system), 'tidsplan');
+      const value = (id: string) => facts.find(f => f.id === id)?.value ?? '';
+      expect(value('reason.permit')).toMatch(/plan- og bygningsloven § 21-7/);
+      expect(value('reason.frame')).toMatch(/^Råbygg tar 7 etasjer × /);
+      expect(value('reason.sharesSource')).toMatch(/Elvebredden.*anslag/);
+      expect(value('project.statensHus')).toMatch(/^Statens hus Nordfjordeid: .*bygget på 11 måneder$/);
+      expect(value('project.youngsGate')).toMatch(/planlagt til 21 måneder$/);
+      for (const f of facts) expect(f.value.length, f.id).toBeLessThanOrEqual(200);
+      const answer = PREPARED.find(a => a.id === 'tidsplan-referanse')!.render(facts);
+      for (const id of ['reason.permit', 'reason.frame', 'reason.shares', 'project.statensHus', 'project.youngsGate'])
+        expect(answer).toContain(value(id));
+      expect(guard([answer], facts)).toBe(true);
+    }
+  });
+});
+
 describe('story 2.13 the floor calculation in Konsept (R2–R8, S44)', () => {
   const nb = '\u00a0';
   const calc = (floors: number, system: System) => {

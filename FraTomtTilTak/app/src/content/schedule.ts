@@ -59,8 +59,8 @@ export const USE_SUGGESTION = {
   oneLabel: (part: Part, weeks: number) => `Bruk forslaget for ${PART_NAME[part]}: ${formatWeeks(weeks)}`,
   all: 'Bruk alle forslag',
   allLabel: 'Bruk alle forslag: referansevarigheten for alle seks hoveddelene',
-  /** The note on a row whose value is the suggestion it took; the basis in words, no rule id. */
-  basis: (weeks: number) => `Fra Rådgivers forslag (referanse ${formatWeeks(weeks)})`,
+  /** The note on a row whose value is the suggestion it took: the weeks and why (story 3.10), no rule id. */
+  basis: (weeks: number, reason: string) => `Fra Rådgivers forslag (referanse ${formatWeeks(weeks)}): ${reason}`,
 } as const;
 
 /** The reason under a blocked "Neste" while parts lack an estimate; '' when none are missing. */
