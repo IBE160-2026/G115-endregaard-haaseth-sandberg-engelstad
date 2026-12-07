@@ -13,7 +13,9 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: `http://localhost:${port}`,
-    trace: 'retain-on-failure',
+    // Only on a retry: tracing snapshots every step, and with the software-rendered 3D card that makes the
+    // stage 2 test (axe at the event) time out.
+    trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
   projects: [

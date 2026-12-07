@@ -55,7 +55,7 @@ export function adviserWindowHtml(): string {
           <p class="adviser-status" data-region="${ADVISER_STATUS}">${ADVISER.status}</p>
         </div>
       </div>
-      <div class="adviser-log" role="log" aria-live="polite" aria-label="${ADVISER.messages}"><ol class="adviser-messages" data-region="${ADVISER_MESSAGES}"></ol></div>
+      <div class="adviser-log" role="log" aria-live="polite" aria-label="${ADVISER.messages}"><ol class="adviser-messages" data-region="${ADVISER_MESSAGES}" tabindex="0"></ol></div>
       <p class="adviser-typing" data-region="${ADVISER_TYPING}" role="status" hidden>${ADVISER.typing}</p>
       <div class="adviser-chips" data-region="${ADVISER_CHIPS}" role="group" aria-label="${CHIPS_LABEL}"></div>
       <div class="adviser-ask">
