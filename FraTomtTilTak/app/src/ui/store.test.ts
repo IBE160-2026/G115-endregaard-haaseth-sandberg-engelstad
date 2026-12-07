@@ -75,6 +75,7 @@ describe('createStore', () => {
       chosen: null,
       hire: 12,
       cardNotes: [],
+      comparing: null,
     });
     expect(store.getUi()).toBe(INITIAL_UI);
   });

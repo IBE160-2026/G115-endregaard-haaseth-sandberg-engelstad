@@ -252,7 +252,7 @@ describe('Konsept step', () => {
     expect(shown).toEqual([
       ['Tomteareal', '767 m²'],
       ['Tomtekostnad', `107,4${nb}MNOK`],
-      ['Byggekostnad', `68,5${nb}MNOK`],
+      ['Byggekostnad', `67,4${nb}MNOK`],
       ['Høyde', '20 m'],
       ['Ferdig', 'uke 60 På mål'],
       ['Rigg og drift', `0,3${nb}MNOK per uke`],

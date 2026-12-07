@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { PARTS } from './concept';
 import type { Part } from './data/params';
-import { deriveCard, deriveRun } from './derive';
+import { deriveCard, derivePaths, deriveRun } from './derive';
 import { selectEvents } from './events';
 import { type Command, decisionsOf, type Playthrough, pendingEvent, reduce, start } from './playthrough';
 import { eventOptions } from './options';
@@ -199,5 +199,12 @@ describe('R34 fixes after the stage 2 screenshots', () => {
       return;
     }
     throw new Error('no seed with two events at one part');
+  });
+});
+
+describe('story 4.8 derivePaths', () => {
+  it('throws for an event with no decision', () => {
+    const state = reduce(approvedC(), { type: 'startRun', at: 1 });
+    expect(() => derivePaths(state, 0)).toThrow(RangeError);
   });
 });

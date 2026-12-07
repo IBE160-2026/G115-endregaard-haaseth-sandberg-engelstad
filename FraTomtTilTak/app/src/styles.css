@@ -1706,7 +1706,8 @@ body:has(.dialog-layer:not([hidden])) {
 
 /* Stage 2, the event card (story 4.7): radio rows with now, later and the change, the hire stepper */
 .badge-neutral {
-  color: var(--ink-secondary);
+  /* ink-secondary is 4.2:1 on neutral-subtle, below AA; body-muted is well above it. */
+  color: var(--ink-body-muted);
   background: var(--neutral-subtle);
 }
 
@@ -1807,6 +1808,58 @@ body:has(.dialog-layer:not([hidden])) {
 }
 
 .app-frame .stepper-note {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+/* Stage 2, the path comparison (story 4.8, DESIGN.md path-card) */
+.app-frame .paths-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.app-frame .paths-panel p {
+  margin: 0;
+}
+
+.app-frame .path-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.app-frame .path-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.app-frame .path-title {
+  margin: 0;
+  font: var(--type-card-title);
+}
+
+.app-frame .path-figures {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .path-figures dt {
+  color: var(--ink-secondary);
+}
+
+.app-frame .path-figures dd {
+  margin: 0 0 var(--space-1);
+}
+
+.app-frame .path-note {
   font: var(--type-caption);
   color: var(--ink-secondary);
 }

@@ -11,9 +11,9 @@ const CHIPS = {
   konsept: [
     'Hvorfor maks 7 etasjer?',
     'Hva skiller bæresystemene?',
+    'Lønner det seg med én etasje til?',
     'Hva betyr %BYA?',
     'Hva er CLT?',
-    'Hva betyr BRA?',
   ],
   tidsplan: [
     'Hvor kommer referansevarighetene fra?',
@@ -32,7 +32,7 @@ const CHIPS = {
 
 const TERM_CHIPS = {
   oppdrag: ['mnok'],
-  konsept: ['bya', 'clt', 'bra'],
+  konsept: ['bya', 'clt'],
   tidsplan: ['kritiskLinje'],
   risiko: ['reserve', 'riggOgDrift'],
   leggFrem: [],
