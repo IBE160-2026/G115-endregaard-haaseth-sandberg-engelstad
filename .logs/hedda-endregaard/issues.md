@@ -48,3 +48,4 @@
 - [x] 2026-12-06 [story-3-6-fritekst](988-2026-12-06-18-48-53-story-3-6-fritekst.md) — gruppen ser gjennom [PR #60](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/60) før merge; etter merge settes 3.6 til `done` (løst 2026-12-07: PR #60 merget 06.12, 3.6 er `done`)
 - [ ] 2026-12-07 [story-5-1-budsjettbro](987-2026-12-07-13-31-57-story-5-1-budsjettbro.md) — gruppen bekrefter at kjøring 3 følger R26 slik den står, og eksemplene (d) og (g) i `simulation-rules.md` rettes i en dokument-PR, før 5.4 viser broen
 - [ ] 2026-12-07 [story-5-1-budsjettbro](987-2026-12-07-13-31-57-story-5-1-budsjettbro.md) — når 4.7 logger stadium 2-valg, bør `bridge` lese dem fra loggen i stedet for som parameter (AD-8)
+- [ ] 2026-12-07 [story-5-1-budsjettbro](987-2026-12-07-13-31-57-story-5-1-budsjettbro.md) — opprette PR for 5.1 mot `main` (grenen er pushet); etter merge settes 5.1 til `done`
