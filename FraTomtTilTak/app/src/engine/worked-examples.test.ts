@@ -31,6 +31,7 @@ import { closeness } from './adviser/closeness';
 import type { Part, System } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
 import { type EventPlan, type Selection, selectEvents } from './events';
+import { type Effect, type Policy, type ReplayPlan, replay, reserveUse } from './replay';
 import { exposure, knownRisks, responseOutcomes, suggestedReserve, suggestedResponses } from './risks';
 import { type Band, bandLimits, costBand, suggestedPlan, targets, weekBand } from './targets';
 import { drawTable } from '../../test/draws';
@@ -141,6 +142,27 @@ const planI = (avoidE5 = false): EventPlan => {
   const plan = suggestedPlan(steel(7));
   return avoidE5 ? { ...plan, choices: { ...plan.choices, E5: 'avoid' } } : plan;
 };
+/** The plan of (c) as the replay reads it: upfront 0, reserve 4 weeks and 3.000 (R8). */
+const replayPlanC: ReplayPlan = {
+  ...eventPlanC,
+  reserve: planC.reserve,
+  upfront: 0,
+  costExclReserve: baseCost(steel(7), constructionWeeks(estimatesC)),
+};
+/** A policy from effects by event id; ids not listed are undecided. */
+const decide =
+  (effects: Partial<Record<string, Effect>>): Policy =>
+  event =>
+    effects[event.id] ?? null;
+/**
+ * Example (d), the student's choices as effects. The impacts are the ones (d) states (E5 accepted: 4 weeks
+ * and 2.000; E8 later: 3.000); story 4.4 builds them as options.
+ */
+const studentD = decide({
+  E1: { cost: 0, idle: 0 },
+  E5: { cost: mnok('2.000'), idle: wk(4) },
+  E8: { cost: mnok('3.000'), idle: 0 },
+});
 const knownIds = new Set<string>(knownRisks(steel(7)).map(r => r.risk.id));
 const risksOf = (s: Selection) => s.events.filter(e => knownIds.has(e.id)).map(e => e.id);
 const overrunOf = (s: Selection) => s.events.find(e => e.id === 'E1')?.part;
@@ -353,7 +375,15 @@ const examples: Example[] = [
         value: 'ground',
         actual: () => overrunOf(selectEvents(eventPlanC, tableCD())),
       },
-      { rule: 'R24', what: 'take the delay: 168.154, week 65', value: [mnok('168.154'), wk(65)] },
+      {
+        rule: 'R24',
+        what: 'take the delay: 168.154, week 65',
+        value: [mnok('168.154'), wk(65)],
+        actual: () => {
+          const run = replay(replayPlanC, tableCD(), decide({ E1: { cost: 0, idle: 0 } }));
+          return [run.cost, run.week];
+        },
+      },
       { rule: 'R20', what: 'overtime: 14 weeks for 0.546', value: [wk(14), mnok('0.546')] },
       { rule: 'R24', what: 'overtime: 168.100, week 63', value: [mnok('168.100'), wk(63)] },
       { rule: 'R21', what: 'hire 12: 13 weeks for 1.901', value: [wk(13), mnok('1.901')] },
@@ -398,7 +428,15 @@ const examples: Example[] = [
         what: 'bridge −7.646, +4.800, +5.646, +0.554, sum +3.354',
         value: [mnok('-7.646'), mnok('4.800'), mnok('5.646'), mnok('0.554'), mnok('3.354')],
       },
-      { rule: 'R13', what: 'reserve: all 3.000 used, the reserve ran out', value: [mnok('3.000'), true] },
+      {
+        rule: 'R13',
+        what: 'reserve: all 3.000 used, the reserve ran out',
+        value: [mnok('3.000'), true],
+        actual: () => {
+          const use = reserveUse(replayPlanC, replay(replayPlanC, tableCD(), studentD));
+          return [use.cost, use.ranOut];
+        },
+      },
       {
         rule: 'R29',
         what: 'student: slightly over on week and cost',
@@ -511,11 +549,20 @@ const examples: Example[] = [
         rule: 'R34',
         what: 'week 0: visible 163.354, week 49; full 168.154, week 65',
         value: [mnok('163.354'), wk(49), mnok('168.154'), wk(65)],
+        actual: () => {
+          const visible = replay(replayPlanC, tableCD(), decide({}), { visibleAt: 0 });
+          const full = replay(replayPlanC, tableCD(), decide({}));
+          return [visible.cost, visible.week, full.cost, full.week];
+        },
       },
       {
         rule: 'R34',
         what: 'week 12, take the delay: visible 165.154, week 55',
         value: [mnok('165.154'), wk(55)],
+        actual: () => {
+          const run = replay(replayPlanC, tableCD(), decide({ E1: { cost: 0, idle: 0 } }), { visibleAt: 12 });
+          return [run.cost, run.week];
+        },
       },
       { rule: 'R34', what: 'week 12, overtime: visible 165.100, week 53', value: [mnok('165.100'), wk(53)] },
       { rule: 'R34', what: 'week 12, hire 12: visible 166.155, week 52', value: [mnok('166.155'), wk(52)] },
@@ -768,6 +815,7 @@ const built = [
   'R9',
   'R11',
   'R12',
+  'R13',
   'R14',
   'R16',
   'R17',
@@ -799,6 +847,18 @@ describe('R2–R14 and R29 worked examples: the building-block model, risks, tar
     checkRule('R12'));
   it('R14 example (a): plan week 67 and cost 170.229, targets week 67 and 171 MNOK', () => checkRule('R14'));
   it('R29 examples (d), (g), (j): limits 179.550 and week 71, and every band', () => checkRule('R29'));
+});
+
+describe('R13 example (d): the reserve (story 4.2)', () => {
+  it('R13 example (d): all 3.000 of the cost reserve is used, and the reserve ran out', () => checkRule('R13'));
+});
+
+// R24 and R34 are only partly built in story 4.2: the answers that need options (overtime, hiring,
+// opportunities: stories 4.3–4.5) stay todos, so the rules are not in `built`.
+describe('R24 and R34 worked examples: replay and the visible forecast (story 4.2)', () => {
+  it('R24 example (c): taking the delay gives 168.154 and week 65', () => checkRule('R24'));
+  it('R34 example (h): week 0 shows 163.354 and week 49, week 12 after the delay 165.154 and week 55', () =>
+    checkRule('R34'));
 });
 
 describe('R16–R19 and R33 worked examples: event selection (story 4.1)', () => {
