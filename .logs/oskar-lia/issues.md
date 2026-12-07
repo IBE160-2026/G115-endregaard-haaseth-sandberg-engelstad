@@ -78,3 +78,4 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `api/_lib/deploy.test.js` feilet én gang i en full kjøring og besto alene; følg med om den er ustabil
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: PR #81 (Playwright/axe) og PR #85 (nye farger på forsiden, log-rollen flyttet i rådgiveren)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere 4.7-valgene for gruppa (ingen forhåndsvalg, endringen måles mot prognosen i toppen) og la gruppa lese hendelses- og valgtekstene i `content/events.ts`
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — stadium 2, mindre ting fra skjermbildene (4.8/4.9): Rådgiver viser spørsmålene fra stadium 1, det står et tomt felt nede til venstre, og «Pause»/«Hopp til neste hendelse» ser ut som lenker
