@@ -12,14 +12,16 @@ import { meetingLines } from '../content/meeting';
 import { PREPARED, preparedById } from '../content/prepared';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
+import { RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
-import { derive } from '../engine/derive';
+import { derive, deriveRun, type RunFigures } from '../engine/derive';
 import { PARTS } from '../engine/concept';
 import { knownRisks, responseOutcomes } from '../engine/risks';
 import {
   type Difficulty,
+  type Playthrough,
   MILESTONE_LIMITS,
   parseMnok,
   parseWeeks,
@@ -81,6 +83,17 @@ import {
   scheduleIncomplete,
   scheduleReason,
 } from './surfaces/schedule';
+import {
+  finishedHtml,
+  isFinished,
+  isWaiting,
+  progressPanelHtml,
+  reserveUsedUp,
+  runFiguresHtml,
+  runRailHtml,
+  runStatus,
+  WEEK_MS,
+} from './surfaces/execution';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
 import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
 
@@ -101,6 +114,11 @@ export interface AppDeps {
    * from prepared answers at once, as in story 3.6.
    */
   adviser?: () => AdviserSession;
+  /**
+   * Story 4.6: the stage 2 playback clock. `every(ms, fn)` calls fn every ms until the returned function is
+   * called. main.ts passes setInterval; without it (tests) the run moves only by "Hopp til neste hendelse".
+   */
+  clock?: { every(ms: number, fn: () => void): () => void };
 }
 
 /** The largest seed mulberry32 takes, 2^32 − 1. */
@@ -199,6 +217,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   let shownScene = '';
   // How many of the adviser's messages are in the window; the list is only ever appended to.
   let shownMessages = 0;
+  // Story 4.6: the stage whose surface is in the form column, and the running clock (null while stopped).
+  let shownStage: Playthrough['stage'] = 'plan';
+  let stopClock: (() => void) | null = null;
   // Story 3.9: this playthrough's adviser session, whether the model answers, the questions on their way to
   // it, and the recent free-text turns sent as history. None of it feeds a calculation.
   const session = deps.adviser?.() ?? null;
@@ -379,6 +400,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     // so this render stops here and the nested one draws everything.
     if (postOpenedWarnings()) return;
     renderAdviser();
+    if (state.stage !== 'plan') {
+      renderRun();
+      return;
+    }
     const view = frameView(state, ui);
     const figures = region('key-figures');
     const steps = region('steps');
@@ -425,6 +450,91 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     // Last on every path, so no partial render can make a control look active again.
     applyReadOnly(form);
     markCards();
+  }
+
+  /** Stage 2's figures at the cursor (story 4.6). */
+  const runFigures = (): RunFigures => deriveRun(store.get(), store.getUi().week);
+
+  /**
+   * Stages 2 and 3 (story 4.6): the top bar, the rail and the form column. The panel is written when the
+   * stage opens; after that only its status and the play button change, so the status line announces
+   * just the change. The clock runs only while playing, not waiting and not finished.
+   */
+  function renderRun(): void {
+    const state = store.get();
+    const ui = store.getUi();
+    const f = runFigures();
+    // The reserve note, once per playthrough. Storing it renders again, so this render stops here.
+    if (state.stage === 'run' && reserveUsedUp(f) && !ui.reserveNoted) {
+      store.setUi({ reserveNoted: true, messages: [...ui.messages, { kind: 'reserveUsedUp' }] });
+      return;
+    }
+    const opened = shownStage !== state.stage;
+    shownStage = state.stage;
+    const stageLabel = root.querySelector<HTMLElement>('.project-stage');
+    if (stageLabel) setText(stageLabel, STAGE_LABELS[state.stage === 'run' ? 'run' : 'debrief']);
+    const figures = region('key-figures');
+    if (figures) setHtml(figures, runFiguresHtml(f));
+    const rail = region('step-rail');
+    if (rail) {
+      rail.setAttribute('aria-label', RUN.railLabel);
+      setHtml(rail, runRailHtml(f));
+    }
+    const form = region('form');
+    if (opened) {
+      for (const name of ['consequence', 'gantt']) {
+        const card = region(name);
+        if (card) card.hidden = true;
+      }
+      const view = region('view3d');
+      if (view) view.hidden = false;
+      if (form) setHtml(form, state.stage === 'run' ? progressPanelHtml(f, ui.playing) : finishedHtml(f));
+      focus('.step-title');
+    } else if (form && state.stage === 'run') {
+      const status = region('run-status');
+      if (status) setText(status, runStatus(f, ui.playing));
+      const toggle = form.querySelector<HTMLElement>('[data-action="togglePlay"]');
+      if (toggle) setText(toggle, ui.playing ? RUN.pause : RUN.resume);
+    }
+    if (form && state.stage === 'run') {
+      const waiting = isWaiting(f);
+      for (const action of ['togglePlay', 'skipToEvent']) {
+        const button = form.querySelector<HTMLElement>(`[data-action="${action}"]`);
+        if (waiting) button?.setAttribute('aria-disabled', 'true');
+        else button?.removeAttribute('aria-disabled');
+      }
+    }
+    // Terms on the new cards (Reserve, MNOK) are marked as on stage 1's (story 2.10).
+    markCards();
+    const shouldRun = state.stage === 'run' && ui.playing && !isWaiting(f) && !isFinished(f);
+    if (shouldRun && !stopClock && deps.clock) stopClock = deps.clock.every(WEEK_MS, tick);
+    if (!shouldRun && stopClock) {
+      stopClock();
+      stopClock = null;
+    }
+  }
+
+  /** Moves the cursor to `week` (clamped by the run), and opens stage 3 once the run is over. */
+  function moveTo(week: number): void {
+    if (store.get().stage !== 'run') return;
+    store.setUi({ week: deriveRun(store.get(), week).timeline.week });
+    if (isFinished(runFigures())) store.dispatch({ type: 'finishRun', at: deps.now() });
+  }
+
+  /** One week of playback (AD-6): the clock's only job. */
+  function tick(): void {
+    if (!root.isConnected) {
+      stopClock?.();
+      stopClock = null;
+      return;
+    }
+    if (store.get().stage === 'run' && store.getUi().playing) moveTo(store.getUi().week + 1);
+  }
+
+  /** Pause or resume; nothing while the run waits for a decision. */
+  function togglePlay(): void {
+    if (store.get().stage !== 'run' || isWaiting(runFigures())) return;
+    store.setUi({ playing: !store.getUi().playing });
   }
 
   /**
@@ -725,6 +835,20 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       form.querySelector<HTMLElement>('.present-approved-title')?.focus();
     },
     cancelApprove: () => closeDialog(true),
+    // Story 4.6: "Start byggingen" on the approved Legg frem opens stage 2, playing from week 0.
+    startRun: () => {
+      if (!store.get().approved || store.get().stage !== 'plan') return;
+      store.setUi({ week: 0, playing: true });
+      store.dispatch({ type: 'startRun', at: deps.now() });
+    },
+    togglePlay: () => togglePlay(),
+    // "Hopp til neste hendelse": straight to the next stop, the next undecided event or the end.
+    skipToEvent: () => {
+      if (store.get().stage !== 'run') return;
+      const f = runFigures();
+      if (isWaiting(f)) return;
+      moveTo(f.run.week);
+    },
     // A chip (story 3.5): the question and its prepared answer, filled from the facts as they are now. No
     // network and no command; it works after approval too, and focus stays on the chip.
     chip: el => {
@@ -916,6 +1040,20 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (el.dataset.input === 'reserveWeeks') commitReserveWeeks(el);
     if (el.dataset.input === 'reserveCost') commitReserveCost(el);
   });
+  // Story 4.6 (UX-DR23): Space pauses and resumes stage 2 when focus is not on a field or a control, which
+  // Space would operate. On the document, so it works with focus on the page itself.
+  const onSpace = (e: KeyboardEvent) => {
+    if (!root.isConnected) {
+      document.removeEventListener('keydown', onSpace);
+      return;
+    }
+    if (e.key !== ' ' || store.get().stage !== 'run') return;
+    const target = e.target as Element | null;
+    if (target?.closest?.('input, select, textarea, button, [contenteditable], .term')) return;
+    e.preventDefault();
+    togglePlay();
+  };
+  document.addEventListener('keydown', onSpace);
   // The greeting, once, when the site office opens.
   store.setUi({ messages: [...store.getUi().messages, { kind: 'greeting' }] });
   store.subscribe(render);

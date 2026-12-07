@@ -8,6 +8,8 @@ import { type Part, params, RESPONSES, type Response, type Risk, risks, type Sys
 import { type WarningKey, warn, warningKey } from './adviser/warn';
 import { derive } from './derive';
 import { type Draws, drawAll } from './draws';
+import { selectEvents } from './events';
+import type { Effect } from './replay';
 import { type Choices, knownRisks, responseOutcomes } from './risks';
 import type { Plan } from './targets';
 import { NOK_STEP } from './units';
@@ -19,7 +21,7 @@ export type Difficulty = keyof typeof params.S35.value;
 export type Step = 'oppdrag' | 'konsept' | 'tidsplan' | 'risiko' | 'leggFrem';
 export const STEP_ORDER: readonly Step[] = Object.freeze(['oppdrag', 'konsept', 'tidsplan', 'risiko', 'leggFrem']);
 
-/** Stays 'plan' after approval; Epic 4 moves it on. */
+/** 'plan' until "Start byggingen" (`startRun`), 'run' in stage 2, 'debrief' once the run is finished (`finishRun`). */
 export type Stage = 'plan' | 'run' | 'debrief';
 
 /**
@@ -104,7 +106,11 @@ export type Command =
   | { readonly type: 'setReserveWeeks'; readonly at: number; readonly weeks: number | null }
   | { readonly type: 'setReserveCost'; readonly at: number; readonly cost: number | null }
   | { readonly type: 'leaveStep'; readonly at: number; readonly step: Step }
-  | { readonly type: 'approvePlan'; readonly at: number };
+  | { readonly type: 'approvePlan'; readonly at: number }
+  /** Story 4.6: "Start byggingen" after approval opens stage 2. */
+  | { readonly type: 'startRun'; readonly at: number }
+  /** Story 4.6: the playback reached the last week with every event decided; stage 3 opens. */
+  | { readonly type: 'finishRun'; readonly at: number };
 
 /** The floors a student can choose. */
 const FLOORS = { min: 3, max: 8 } as const;
@@ -139,6 +145,16 @@ export function parseMnok(text: string): number | null | undefined {
   if (!match || (match[1] === '' && match[2] === undefined)) return undefined;
   const nok = Number(match[1]) * 1_000_000 + Number((match[2] ?? '').padEnd(3, '0')) * NOK_STEP;
   return nok <= MAX_RESERVE_COST ? nok : undefined;
+}
+
+/**
+ * The decided effect of each event of the approved plan, in firing order, or null while undecided (AD-8:
+ * decisions exist only in the log). Story 4.7 logs them; until then every event is undecided. Empty
+ * before approval.
+ */
+export function decisionsOf(state: Playthrough): readonly (Effect | null)[] {
+  if (!state.approved) return [];
+  return selectEvents(state.approved, state.draws).events.map(() => null);
 }
 
 /** A new draft: a neutral middle concept, nothing estimated, chosen or reserved. */
@@ -218,6 +234,15 @@ function withEntry(state: Playthrough, changes: Partial<Playthrough>, entry: Log
  * throw: an unknown system, part, risk, response or step, a risk the concept lacks, or an unoffered response.
  */
 export function reduce(state: Playthrough, command: Command): Playthrough {
+  // Stage moves (story 4.6) come after approval and log nothing.
+  if (command.type === 'startRun') {
+    return state.approved && state.stage === 'plan' ? deepFreeze({ ...state, stage: 'run' }) : state;
+  }
+  if (command.type === 'finishRun') {
+    return state.stage === 'run' && decisionsOf(state).every(d => d !== null)
+      ? deepFreeze({ ...state, stage: 'debrief' })
+      : state;
+  }
   if (state.approved !== null) return state;
   const { draft } = state;
   switch (command.type) {

@@ -1567,3 +1567,92 @@ body:has(.dialog-layer:not([hidden])) {
 .term-popover[hidden] {
   display: none;
 }
+
+/* Stage 2, the execution (story 4.6): the forecast cards, the progress rail and the progress panel */
+.app-frame .key-figure[data-state="warning"] {
+  background: var(--warning-subtle);
+  border-color: var(--warning);
+}
+
+.app-frame .key-figure[data-state="warning"] .key-figure-value {
+  color: var(--warning-text);
+}
+
+.app-frame .run-week {
+  margin: 0 var(--space-3) var(--space-3);
+  font: var(--type-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .run-parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-3);
+  list-style: none;
+}
+
+.app-frame .run-part {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-frame .run-part-name {
+  font: var(--type-body);
+  color: var(--ink-primary);
+}
+
+.app-frame .run-part[data-state="waiting"] .run-part-name {
+  color: var(--ink-body-muted);
+}
+
+.app-frame .run-part-progress {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .run-part-meter {
+  display: block;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--neutral-subtle);
+  overflow: hidden;
+}
+
+.app-frame .run-part-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.app-frame .run-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.app-frame .run-status {
+  margin: 0;
+}
+
+.app-frame .run-final {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .run-final dd {
+  margin: 0;
+  font: var(--type-key-figure);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-frame .run-part-meter-fill {
+    transition: none;
+  }
+}
