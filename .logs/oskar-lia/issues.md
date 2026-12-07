@@ -76,3 +76,4 @@
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — A6: finne admin i IBE160-2026 som slår på branch protection med krav om CI og automatisk sletting av brancher
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.11: kjør seksjonen «Filmisk look» i testplanen i en vanlig nettleser (tastaturfokus, Legg frem og dialogen, Network uten Google Fonts) (løst 2026-12-07: runde 1, alle åtte rader bestått i headless Chrome)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `api/_lib/deploy.test.js` feilet én gang i en full kjøring og besto alene; følg med om den er ustabil
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.12: kjør seksjonen «City block» i testplanen i en vanlig nettleser med GPU (`?ramme&kvalitet=hoy`): bevegelse, ytelse og automatisk nedtrapping
