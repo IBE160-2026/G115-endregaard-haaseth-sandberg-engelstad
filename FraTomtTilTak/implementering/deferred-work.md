@@ -59,15 +59,22 @@
 - source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
   summary: Confirm or change the R30 stage 1 closeness pair (retro action A8). Story 3.1 builds option A as a proposal (Hedda, 2026-12-01): at the student's floors, the best system by suggested plan against the second best.
   evidence: `app/src/engine/adviser/suggest.ts` ranks the four systems by week band, plan cost, plan week and R10 order, and compares the first two. The code comment marks it as a proposal; `simulation-rules.md` and example (k) are unchanged.
+  owner: the group (decide, retro A8)
+  target: the next group meeting; the Konsept advice in stage 1 shows option A until then (epic 3 retro B2)
 - source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
   summary: The AC in `epics.md` story 3.1, "7 floors, steel and CLT → recommends one firmly", contradicts example (k) (0.981 → both work).
   evidence: The rules win (epic 1 context); `suggest.test.ts` and `worked-examples.test.ts` follow example (k). The AC needs an edit in `epics.md` through its own change.
+  status: resolved 2026-12-07 (epic 3 retro: the AC now says both work at 7 floors, and a 5-floor precast vs CLT AC recommends firmly, as in example (k))
 - source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
   summary: S42 = 2 % (3.420 MNOK) is larger than the gap between the two best systems at every allowed height, so under option A the Konsept adviser never recommends a system firmly.
   evidence: Option A gives 3 floors cast vs precast 2.228, 4 cast vs precast 1.928, 5 precast vs steel 2.534, 6 steel vs CLT 0.981, 7 steel vs CLT 0.981, all in the same week band (`suggest.test.ts`). Lower S42, a different pair, or accepting "both work" everywhere are the group's options.
+  owner: the group (decide with A8 above)
+  target: the same decision as A8
 - source_spec: `FraTomtTilTak/implementering/spec-3-2-warning-rules.md`
   summary: Citations for the R9 schedule warning are split out of story 3.2 (Hedda, 2026-12-01). The group must decide which project and figure each main part cites per system, including precast (not named in the rules), add TU 2015 to `references.ts` as the generic cast-in-place source, and give Elvebredden its floor size (~1,400 m²) and whether `areaM2` is BRA or gross.
   evidence: `app/src/engine/adviser/warn.ts` returns R9 records with `estimate` and `reference` only, no citation field. The two epic AC "steel or CLT cites a project" and "cast-in-place: generic reference with its source" are not met until this follow-up adds a `citation` to the shared record in `adviser/record.ts`.
+  owner: the group (decide which project each part cites), Hedda (build)
+  target: before story 5.5 resurfaces past warnings in the debrief (epic 3 retro B1)
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: Clean up and un-park the v0.5 scene files `src/ui/scene/world.ts`, `props.ts` and `cast.ts` (remove imports from removed v0.5 modules) as their own story, before 2.3 (meeting people) and 4.10 (site props) need them.
   evidence: Split from story 2.4 on 2026-11-30 (Oskar chose to split; the spec was about 2,800 tokens against the 1,600 limit). 2.4 builds its own plot and ground and imports none of them.
@@ -86,14 +93,18 @@
 - source_spec: `FraTomtTilTak/implementering/spec-3-3-adviser-window.md`
   summary: Story 3.3 part 2: make `warn()` the one source for the top-bar warning count, yellow InfoBars (R9 in Tidsplan, FR-36 in Risiko og reserve), the approval dialog and the decision log (`warnings`/`openWarnings` as `warn()` keys, logged once), and post a *Varsel* for R9 and FR-36.
   evidence: Split from story 3.3 by Hedda (2026-12-06) because the full spec was about 2,400 tokens. Today the count, dialog and log use `derive().warnings` (four codes), so R9 and FR-36 warnings from story 3.2 are neither shown, counted nor logged; `app.test.ts:1623` and `:1683` and the playthrough log tests change with it. Epic AC left for this part: "non-blocking warning: yellow InfoBar, count rises, Neste enabled, logged once" and "the dialog lists every open warning".
+  status: resolved 2026-12-06 (story 3.3 part 2, PR #54)
 
 - source_spec: `FraTomtTilTak/implementering/spec-3-8-vercel-services-and-local-proxy.md`
   summary: Check that `npx vercel link` and `npx vercel dev` work when run from `FraTomtTilTak/app` while the Vercel project's Root Directory is `FraTomtTilTak/app`, and fix the README's "Kjøre lokalt" folder if not.
   evidence: Review finding (maybe-false): the CLI may append the Root Directory to the current path and fail with "path does not exist". Settled by the manual 3.8 row for `vercel dev`.
+  owner: Elisabeth (holds the key)
+  target: story 6.3, first manual test round (epic 3 retro B7)
 
 - source_spec: `FraTomtTilTak/implementering/spec-3-5-suggested-questions-and-prepared-answers.md`
   summary: Read the reserve share in `ai/facts.ts` (`reserveShare`) from an engine export instead of recomputing the average of S24, so the prepared answer follows `suggestedReserve` if the rule changes.
   evidence: Review finding: `facts.ts` repeats `suggestedReserve`'s average in `engine/risks.ts`; a rule change would leave the answer on the old share, and guard cannot see it.
+  status: resolved 2026-12-07 (epic 3 retro: `facts.ts` reads `reserveSharePercent()` from `engine/risks.ts`)
 
 - source_spec: `FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md`
   summary: When an Epic 4 story removes the `?ramme` switch, delete `app/assets/spill/` and the three `spill/` links in `app/src/landing.ts` in the same change.

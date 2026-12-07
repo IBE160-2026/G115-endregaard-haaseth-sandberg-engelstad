@@ -30,6 +30,7 @@ import {
 import { fixed, params, type System } from '../engine/data/params';
 import { derive } from '../engine/derive';
 import type { Playthrough, Step } from '../engine/playthrough';
+import { reserveSharePercent } from '../engine/risks';
 import { bandLimits } from '../engine/targets';
 import { NOK_PER_MNOK } from '../engine/units';
 import type { Fact } from './contract';
@@ -124,15 +125,13 @@ function risiko(state: Playthrough): Fact[] {
   const d = derive(state);
   const reserve = suggest(state, 'risiko').find(r => r.subject === 'reserve');
   if (!reserve) throw new Error('No suggested reserve');
-  const deviations: readonly number[] = params.S24.value;
-  const share = deviations.reduce((sum, x) => sum + x, 0) / deviations.length;
   return [
     fact('overheadPerWeek', 'Rigg og drift per byggeuke', formatNokAsMnokFine(d.concept.siteOverheadPerWeek)),
     fact('expectedTotal', 'Forventet kostnad med valgte tiltak', formatNokAsMnokFine(d.exposure.expectedTotal)),
     fact('expectedDelay', 'Forventet forsinkelse med valgte tiltak', formatWeeksTenths(d.exposure.expectedDelayTenths)),
     fact('reserveWeeks', 'Foreslått reserve i tid', formatWeeks(Number(reserve.values.weeks))),
     fact('reserveCost', 'Foreslått reserve i penger', formatNokAsMnokFine(Number(reserve.values.cost))),
-    fact('reserveShare', 'Andel av byggetiden i reserve', percent(share)),
+    fact('reserveShare', 'Andel av byggetiden i reserve', percent(reserveSharePercent())),
     fact(
       'referenceConstruction',
       'Byggetid etter referansen',
