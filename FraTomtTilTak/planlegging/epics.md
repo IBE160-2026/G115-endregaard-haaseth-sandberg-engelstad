@@ -879,6 +879,51 @@ So that the site office feels like one product, while forms and tables stay easy
 **When** the restyle is done
 **Then** all tests pass, the click flows and keyboard order are unchanged, and the manual test plan rows for the frame are rerun with screenshots of Konsept, the warning state and Legg frem
 
+### Story 2.12: A real-looking building and city block in the 3D card
+
+As a student,
+I want my building to stand in a real-looking street,
+So that the plot feels like a real site in a real city and not a model on a table.
+
+**Traces:** FR-6, NFR-4, NFR-5, AD-15, UX-DR22; `DESIGN.md` section "3D scene" (2026-12-07). **Depends on:** Story 2.4.
+
+**Scope:** the building and the neighbourhood in stage 1. The working site (crane, scaffolding, machines, workers) is story 4.11. Open-world city games are a reference for how real it should look; no assets or style are taken from any game.
+
+**Acceptance Criteria:**
+
+**Given** each structural system
+**When** the building renders
+**Then** its facade uses a photo-scanned CC0 material at real resolution (render, precast concrete, glass curtain wall, timber cladding, brick where a system uses it), and windows have frames and depth, with some rooms lit and some dark
+
+**Given** the plot
+**When** the card renders
+**Then** it stands in a city block: neighbouring buildings of different heights and facades, streets with pavement and kerbs, street lights and trees, all placed so the student's building and the dashed height limit stay in clear view
+
+**Given** the street
+**When** the card is visible
+**Then** a few pedestrians walk and cars drive along fixed paths, and they never enter the plot or hide the building
+
+**Given** an ordinary student laptop and a gaming PC
+**When** the scene runs
+**Then** quality is chosen by itself in at least three steps (people and cars, texture resolution, shadows and reflections), the laptop stays at 30 fps or more (NFR-4), and the gaming PC gets the highest step
+
+**Given** the first visit
+**When** the game starts
+**Then** the scene's assets load after the frame is usable, the plain building from story 2.4 shows until they are ready, and `npm run check:bundle` still passes
+
+**Given** every texture, HDRI and model added
+**When** `assets/textures/SOURCES.md` (or a sibling `SOURCES.md`) is read
+**Then** each has its CC0 source, author and link, and no photo from a project website is used
+
+**Given** `prefers-reduced-motion`, a hidden card or no WebGL
+**When** the card renders
+**Then** people and cars stand still, the scene pauses when hidden as in story 2.4, and without WebGL the static drawing and the text alternative show
+**And** `describeScene` mentions the street only in one short clause, so the text alternative stays about the student's building
+
+**Given** the time of day
+**When** the group has decided between daylight and evening sun
+**Then** the lighting follows that decision; until then story 2.4's daylight stays
+
 ## Epic 3: Plan with Rådgiver
 
 The adviser suggests, warns and answers, always, with or without a key. A key adds the language model and nothing else. Stories 3.6 and earlier need no server.
@@ -1481,6 +1526,44 @@ So that the project feels real and events can be seen.
 **Given** a removed `scene/challenge`
 **When** events show
 **Then** nothing depends on it [ASSUMPTION: a re-keyed version to E1–E10 is optional and not in scope]
+
+### Story 4.11: A working construction site in 3D
+
+As a student,
+I want to see the site at work while the weeks pass,
+So that I can tell what phase the project is in by looking at it.
+
+**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24; `DESIGN.md` section "3D scene" (2026-12-07). **Depends on:** Stories 2.12, 4.10. Takes over the deferred un-parking of `scene/world`, `props` and `cast` (`deferred-work.md`, from story 2.4).
+
+**Acceptance Criteria:**
+
+**Given** `timelineAt` for a week in stage 2
+**When** the site renders
+**Then** what stands on the plot follows the current part: a site fence, containers and site huts from groundworks, excavators in groundworks, a tower crane and scaffolding during the frame and envelope, and none of them after handover
+
+**Given** the tower crane
+**When** the frame part runs
+**Then** it turns and lifts loads to the floor being built, and it is taken down before handover
+
+**Given** a running week
+**When** the card is visible
+**Then** workers in hard hats and hi-vis move on the site and the scaffolding, and they never stand where they hide the floor being built
+
+**Given** `world.ts`, `props.ts` and `cast.ts`
+**When** they are un-parked
+**Then** they are off the parked list in `vite.config.ts`, `tsconfig.json` and `biome.jsonc`, they import nothing from removed v0.5 modules (`visuals` is replaced, mapped to the new `SceneState`), and they pass lint and tests
+
+**Given** the quality steps from story 2.12
+**When** a slower machine runs the site
+**Then** workers, machines and crane animation are reduced first, and the laptop stays at 30 fps or more
+
+**Given** `prefers-reduced-motion` or a stopped run
+**When** the site renders
+**Then** the crane, machines and workers stand still, and the site still shows the current phase
+
+**Given** a `SceneState` for a week
+**When** a test runs without a DOM
+**Then** it checks which site objects are present for each part, and `building.test.ts` covers the red floors over the limit, the limit line colour and the window counts (deferred from story 2.4)
 
 ## Epic 5: Understand the result
 
