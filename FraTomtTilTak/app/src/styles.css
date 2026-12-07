@@ -1755,7 +1755,7 @@ body:has(.dialog-layer:not([hidden])) {
   cursor: pointer;
 }
 
-.app-frame .option-name {
+.app-frame .event-option-name {
   font: var(--type-card-title);
 }
 

@@ -159,7 +159,7 @@ function rowHtml(card: CardFigures, row: CardRow, h: number, chosen: OptionId | 
     <div class="option-row" data-option="${id}">
       <label class="option-choice">
         <input type="radio" name="${CARD_IDS.input}" value="${id}" data-input="${CARD_IDS.input}"${chosen === id ? ' checked' : ''}>
-        <span class="option-name">${OPTION_NAME[id]}</span>${tag}
+        <span class="event-option-name">${OPTION_NAME[id]}</span>${tag}
       </label>
       <dl class="option-figures">
         <dt>${CARD.now}</dt><dd data-cell="now">${cells.now}</dd>
