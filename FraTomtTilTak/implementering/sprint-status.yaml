@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 12-07-2026 15:25
+last_updated: 12-07-2026 17:07
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -66,10 +66,10 @@ development_status:
   2-9-legg-frem-approve-the-plan: done
   2-10-term-explanations-in-plain-norwegian: done
   2-11-restyle-the-app-to-the-filmisk-direction: done
-  2-12-a-real-looking-building-and-city-block-in-the-3d-card: backlog
+  2-12-a-real-looking-building-and-city-block-in-the-3d-card: done
   epic-2-retrospective: optional
 
-  epic-3: done
+  epic-3: in-progress
   3-1-suggestion-rules: done
   3-2-warning-rules-with-reference-values: done
   3-3-adviser-window-with-suggestions-and-warnings: done
@@ -79,6 +79,7 @@ development_status:
   3-7-adviser-server-function: done
   3-8-vercel-services-and-local-proxy: done
   3-9-live-adviser-client: done
+  3-10-radgiver-argues-for-each-duration: backlog
   epic-3-retrospective: done
 
   epic-4: in-progress
@@ -196,7 +197,7 @@ action_items:
     action: "B3: Split ui/app.test.ts by surface and move the adviser wiring out of
       ui/app.ts, between two epic 4 stories so it does not collide with work in progress"
     owner: "Oskar (the epic agent)"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-13-b5-claim-a-story-before-building-it-push"
     epic: 3

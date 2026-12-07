@@ -1,6 +1,8 @@
 // Photo-scanned CC0 materials for the 3D card (story 2.4, decision 1). Sources and licences are in
 // assets/textures/SOURCES.md. Each material is loaded once and shared; geometry carries UVs in
 // metres (metricBox), so a texture tile always has its real size whatever the building's size.
+// Story 2.12: the city's pavement, bark and leaves, and 2K colour and normal maps for the four facades
+// on the high quality step (assets/textures/2k).
 
 import * as THREE from 'three';
 import type { System } from '../../engine/data/params';
@@ -32,7 +34,18 @@ export const SURFACE = {
   street: { folder: 'asphalt031', widthM: 6, heightM: 6 },
   brick: { folder: 'facade018a', widthM: 16, heightM: 26, metal: true },
   glassBlock: { folder: 'facade001', widthM: 16, heightM: 28, metal: true },
+  // Story 2.12: grey concrete paving stones on the pavements.
+  pavement: { folder: 'pavingstones138', widthM: 2, heightM: 2 },
 } as const satisfies Record<string, Tile>;
+
+/** The tiles the plain scene of story 2.4 needs; the pavement comes with the city (story 2.12). */
+const PLAIN: readonly Tile[] = [
+  ...Object.values(FACADE),
+  ...Object.values(SURFACE).filter(t => t !== SURFACE.pavement),
+];
+
+/** Facade folders that have 2K colour and normal maps for the high quality step (story 2.12). */
+const HIGH_RES = new Set(Object.values(FACADE).map(t => t.folder));
 
 /** Loads and caches the materials. One instance per view; `dispose` frees the GPU memory. */
 export class Materials {
@@ -40,6 +53,9 @@ export class Materials {
   private readonly cache = new Map<string, THREE.MeshStandardMaterial>();
   private readonly loaded = new Map<string, THREE.Texture>();
   private readonly base = `${import.meta.env.BASE_URL}textures/`;
+  /** 2K maps by their 1K url, once loaded; used while `high` is on. */
+  private readonly highMaps = new Map<string, THREE.Texture>();
+  private high = false;
 
   constructor(private readonly anisotropy: number) {}
 
@@ -49,16 +65,60 @@ export class Materials {
   }
 
   /**
-   * Loads every map of every material the card can show; rejects if one file is missing or broken,
+   * Loads every map of the plain scene's materials; rejects if one file is missing or broken,
    * so the view can fail as a whole and the card shows its drawing instead (story 2.4).
    */
-  async preloadAll(): Promise<void> {
-    const tiles = [...Object.values(FACADE), ...Object.values(SURFACE)];
+  preloadAll(): Promise<void> {
+    return this.preload(PLAIN);
+  }
+
+  /** Loads every map of `tiles` (story 2.12 loads the city's this way, after the plain scene). */
+  async preload(tiles: readonly Tile[]): Promise<void> {
     const urls = [...new Set(tiles.flatMap(t => Materials.maps(t).map(m => `${this.base}${t.folder}/${m}.jpg`)))];
     const textures = await Promise.all(urls.map(url => this.loader.loadAsync(url)));
     urls.forEach((url, i) => {
       this.loaded.set(url, textures[i]);
     });
+  }
+
+  /** A single texture under assets/textures (bark, leaves), loaded once and freed with the rest. */
+  async texture(path: string, srgb = false): Promise<THREE.Texture> {
+    const url = `${this.base}${path}`;
+    const cached = this.loaded.get(url);
+    if (cached) return cached;
+    const t = await this.loader.loadAsync(url);
+    t.anisotropy = this.anisotropy;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    this.loaded.set(url, t);
+    return t;
+  }
+
+  /** Loads the 2K colour and normal maps of the four facades (story 2.12, high step only). */
+  async preloadHigh(): Promise<void> {
+    const urls = [...HIGH_RES].flatMap(folder => ['color', 'normal'].map(m => `${folder}/${m}.jpg`));
+    const textures = await Promise.all(urls.map(u => this.loader.loadAsync(`${this.base}2k/${u}`)));
+    urls.forEach((u, i) => {
+      const t = textures[i];
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = this.anisotropy;
+      if (u.endsWith('color.jpg')) t.colorSpace = THREE.SRGBColorSpace;
+      this.highMaps.set(`${this.base}${u}`, t);
+    });
+  }
+
+  /** Switches the facades between their 2K maps (when loaded) and the 1K ones. */
+  useHigh(on: boolean): void {
+    this.high = on;
+    for (const [folder, m] of this.cache) {
+      if (!HIGH_RES.has(folder)) continue;
+      const pick = (name: string) => {
+        const url = `${this.base}${folder}/${name}.jpg`;
+        return (on && this.highMaps.get(url)) || this.loaded.get(url) || null;
+      };
+      m.map = pick('color');
+      m.normalMap = pick('normal');
+      m.needsUpdate = true;
+    }
   }
 
   /** The material of a tile; textures repeat across geometry whose UVs are in tiles (metricBox). */
@@ -67,7 +127,7 @@ export class Materials {
     if (cached) return cached;
     const map = (name: string, srgb = false) => {
       const url = `${this.base}${tile.folder}/${name}.jpg`;
-      const t = this.loaded.get(url) ?? this.loader.load(url);
+      const t = (this.high && this.highMaps.get(url)) || this.loaded.get(url) || this.loader.load(url);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = this.anisotropy;
       if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -94,8 +154,10 @@ export class Materials {
       m.dispose();
     }
     for (const t of this.loaded.values()) t.dispose();
+    for (const t of this.highMaps.values()) t.dispose();
     this.cache.clear();
     this.loaded.clear();
+    this.highMaps.clear();
   }
 }
 
