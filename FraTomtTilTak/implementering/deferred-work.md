@@ -33,18 +33,26 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: On Windows, `npm run lint` reports about 47 format errors and `src/lint.test.ts` fails 4 tests, because git checks files out with CRLF (core.autocrlf=true) while Biome expects LF.
   evidence: Found on 2026-11-30 on `main` (fdc5021) without story 1.9's changes; an LF checkout of the same commit lints clean. A root `.gitattributes` with `* text=auto eol=lf` would fix it for every Windows member. CI on Linux is not affected.
+  status: resolved 2026-11-30 (PR #23: root `.gitattributes` with `* text=auto eol=lf`; checked again 2026-12-07, retro A9)
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: `src/lint.test.ts` expects `src/quotes.ts` and `src/indent.ts` in Biome's output, but on Windows Biome prints `src\quotes.ts`, so two tests fail there even with LF files.
   evidence: Seen in an LF checkout on Windows on 2026-11-30; normalising `\` to `/` in the test's output check would make it pass on both systems.
+  status: resolved 2026-11-30 (PR #23: `lint.test.ts` turns `\` into `/` in the output; retro A9)
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: Free-text S-values in rules §2.1 (e.g. S20, S23, S28) are not compared with `params.ts` by value; only R10 is.
   evidence: Review of story 1.9 showed a wrong unit conversion would pass; the §2.1 Value column is prose, so story 1.11's worked-example tests should pin each value they use.
+  owner: Oskar (retro A9)
+  target: story 6.3, or an own PR before it: a value check in `params.test.ts` for each free-text S-value
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: `references.ts` lacks citation metadata the adviser needs: the floor size behind Elvebredden's 3 weeks per floor (~1,400 m²), and whether `areaM2` is BRA or gross.
   evidence: Research [R2] §D rule 3 says per-floor figures must be scaled when sizes differ; settle it in the adviser citation story.
+  status: partly resolved: `areaM2` now says BRA for Statens hus and gross for the rest (`references.ts:15`). Open: the floor size behind Elvebredden's 3 weeks per floor.
+  owner: Oskar (retro A9)
+  target: the first story whose adviser text cites Elvebredden's frame time; none does today
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: Story 1.10's purity and import scan over `src/engine` must skip `*.test.ts`, because the data tests import `simulation-rules.md` and the addendum with `?raw`.
   evidence: `src/engine/data/params.test.ts` and `references.test.ts` import `../../../../planlegging/...md?raw` by design.
+  status: resolved 2026-11-30 (story 1.10: `engine/purity.test.ts` skips `*.test.*`; retro A9)
 - source_spec: `FraTomtTilTak/implementering/spec-1-11-worked-examples-as-tests.md`
   summary: When a story turns the `it.todo` answers in `worked-examples.test.ts` into tests, it must give each rule a literal title (`it('R3 example (a): …')`); a template title like `${a.rule} …` is not seen by `rule-coverage.test.ts`.
   evidence: The coverage scan reads test source text, and a title starting with `${` cannot be matched to a rule id.
@@ -63,12 +71,18 @@
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: Clean up and un-park the v0.5 scene files `src/ui/scene/world.ts`, `props.ts` and `cast.ts` (remove imports from removed v0.5 modules) as their own story, before 2.3 (meeting people) and 4.10 (site props) need them.
   evidence: Split from story 2.4 on 2026-11-30 (Oskar chose to split; the spec was about 2,800 tokens against the 1,600 limit). 2.4 builds its own plot and ground and imports none of them.
+  owner: Oskar (retro A9)
+  target: a new story before 4.10 (site props); story 2.3 was built without them
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: The un-park story for `world.ts` and `props.ts` must also replace `./visuals`, which story 2.4 deleted: they import `PIT`, `SPOTS`, `FLOOR_H`, `FLOORS`, `TOWER` and the v0.5 `SceneState` from it.
   evidence: Review of story 2.4. The constants can be restored from git tag `v0.5` (`ByggAPP/src/ui/scene/visuals.ts`), but the v0.5 `SceneState` has a different shape from `ui/scene/sceneState.ts`; map to the new one rather than bring the old one back.
+  owner: Oskar (retro A9)
+  target: the same un-park story as the item above
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: Add `src/ui/scene/building.test.ts` for the 3D rules once story 2.5 feeds a concept: the red tint of height floorsOverLimit × floor height, the limit line's colour (bad vs warning), and the window counts.
   evidence: Review of story 2.4; today they are checked only by the manual test plan, because `buildScene` needs the texture loader (a DOM) for its materials.
+  owner: Oskar (retro A9)
+  target: story 4.10 (construction progress in 3D), which changes `building.ts`
 - source_spec: `FraTomtTilTak/implementering/spec-3-3-adviser-window.md`
   summary: Story 3.3 part 2: make `warn()` the one source for the top-bar warning count, yellow InfoBars (R9 in Tidsplan, FR-36 in Risiko og reserve), the approval dialog and the decision log (`warnings`/`openWarnings` as `warn()` keys, logged once), and post a *Varsel* for R9 and FR-36.
   evidence: Split from story 3.3 by Hedda (2026-12-06) because the full spec was about 2,400 tokens. Today the count, dialog and log use `derive().warnings` (four codes), so R9 and FR-36 warnings from story 3.2 are neither shown, counted nor logged; `app.test.ts:1623` and `:1683` and the playthrough log tests change with it. Epic AC left for this part: "non-blocking warning: yellow InfoBar, count rises, Neste enabled, logged once" and "the dialog lists every open warning".
@@ -84,3 +98,5 @@
 - source_spec: `FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md`
   summary: When an Epic 4 story removes the `?ramme` switch, delete `app/assets/spill/` and the three `spill/` links in `app/src/landing.ts` in the same change.
   evidence: Retro A5 (decided by Oskar 2026-12-07): keep the /spill prototype, labelled not authoritative, only while the real game is behind `?ramme`. The comment at the top of `assets/spill/index.html` and in `src/ui/app.ts` says the same.
+  owner: whoever builds the story that removes `?ramme` (retro A9)
+  target: story 4.6 (execution surface and playback)
