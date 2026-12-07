@@ -24,7 +24,9 @@ import {
   constructionWeeks,
   estimateWarning,
   PARTS,
+  plotCost,
   referenceDurations,
+  siteOverhead,
   zoningBreaches,
 } from '../engine/concept';
 import { fixed, params, type System } from '../engine/data/params';
@@ -95,6 +97,41 @@ function konsept(state: Playthrough): Fact[] {
         fact(`frame.${system}`, `Råbygg, ${SYSTEM_LABEL[system]}`, formatWeeks(referenceDurations(c).frame)),
       ];
     }),
+    ...floorCalculation(concept, most),
+  ];
+}
+
+/**
+ * Story 2.13: what one more floor does to the base cost (R2–R8, S44), for the student's system. Below the
+ * height limit it compares the student's floors with one more; at or above it, the last allowed floor.
+ * The area is fixed (R1), so the gain is less plot; the costs are the height premium, lifts and fire
+ * class, and site overhead for the longer frame.
+ */
+function floorCalculation(concept: Concept, most: number): Fact[] {
+  const lower = Math.min(concept.floors, most - 1);
+  const from = { ...concept, floors: lower };
+  const to = { ...concept, floors: lower + 1 };
+  const [b0, b1] = [buildingCost(from), buildingCost(to)];
+  const extraWeeks = constructionWeeks(referenceDurations(to)) - constructionWeeks(referenceDurations(from));
+  // The parts as shown, so the net the student reads is their sum to the krone.
+  const plotSaved = plotCost(from) - plotCost(to);
+  const workExtra = b1.work - b0.work;
+  const liftsFireExtra = b1.liftCost + b1.fire - b0.liftCost - b0.fire;
+  const timeCost = siteOverhead(extraWeeks);
+  const net = plotSaved - workExtra - liftsFireExtra - timeCost;
+  return [
+    fact('workplaces', 'Arbeidsplasser', formatInt(fixed.workplaces.value)),
+    fact('floorCalc.from', 'Etasjer i regnestykket', formatInt(from.floors)),
+    fact('floorCalc.to', 'Med én etasje til', formatInt(to.floors)),
+    fact('floorCalc.premium', 'Økning i pris per m² for hver etasje oppover fra 3. etasje', percent(params.S44.value)),
+    fact('floorCalc.plotSaved', 'Tomt spart med én etasje til', formatNokAsMnokFine(plotSaved)),
+    fact('floorCalc.workExtra', 'Mer i byggekostnad av høydepremien', formatNokAsMnokFine(workExtra)),
+    fact('floorCalc.liftsFireExtra', 'Mer til heis og brannkrav', formatNokAsMnokFine(liftsFireExtra)),
+    fact('floorCalc.extraWeeks', 'Lengre byggetid for råbygget', formatWeeks(extraWeeks)),
+    fact('floorCalc.timeCost', 'Rigg og drift for den lengre byggetiden', formatNokAsMnokFine(timeCost)),
+    fact('floorCalc.longer', 'Tar råbygget lengre tid', extraWeeks > 0 ? 'ja' : 'nei'),
+    fact('floorCalc.net', 'Netto spart med én etasje til', formatNokAsMnokFine(Math.abs(net))),
+    fact('floorCalc.pays', 'Lønner én etasje til seg', net > 0 ? 'ja' : 'nei'),
   ];
 }
 

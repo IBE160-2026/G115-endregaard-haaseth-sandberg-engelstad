@@ -67,7 +67,7 @@
   status: resolved 2026-12-07 (epic 3 retro: the AC now says both work at 7 floors, and a 5-floor precast vs CLT AC recommends firmly, as in example (k))
 - source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
   summary: S42 = 2 % (3.420 MNOK) is larger than the gap between the two best systems at every allowed height, so under option A the Konsept adviser never recommends a system firmly.
-  evidence: Option A gives 3 floors cast vs precast 2.228, 4 cast vs precast 1.928, 5 precast vs steel 2.534, 6 steel vs CLT 0.981, 7 steel vs CLT 0.981, all in the same week band (`suggest.test.ts`). Lower S42, a different pair, or accepting "both work" everywhere are the group's options.
+  evidence: Option A gives 3 floors cast vs precast 2.228, 4 cast vs precast 1.928, 5 precast vs steel 2.534, 6 steel vs CLT 0.981, 7 steel vs CLT 0.981, all in the same week band (`suggest.test.ts`). Figures before revision 12 (height premium, story 2.13); after it they are 2.135, 1.856, 2.510, 0.962 and 0.981, still all close. Lower S42, a different pair, or accepting "both work" everywhere are the group's options.
   owner: the group (decide with A8 above)
   target: the same decision as A8
 - source_spec: `FraTomtTilTak/implementering/spec-3-2-warning-rules.md`

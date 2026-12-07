@@ -773,7 +773,7 @@ describe('Konsept step', () => {
     expect(shown).toEqual([
       ['Tomteareal', '767 m²'],
       ['Tomtekostnad', `107,4${nb}MNOK`],
-      ['Byggekostnad', `68,5${nb}MNOK`],
+      ['Byggekostnad', `67,4${nb}MNOK`],
       ['Høyde', '20 m'],
       ['Ferdig', 'uke 60 På mål'],
       ['Rigg og drift', `0,3${nb}MNOK per uke`],
@@ -2668,7 +2668,7 @@ describe('chips and prepared answers (story 3.5)', () => {
     pressAll('risiko');
     q(root, '[data-action="riskNext"]').click();
     pressAll('leggFrem');
-    expect(svars(root)).toHaveLength(PREPARED.length);
+    expect(svars(root)).toHaveLength(PREPARED.filter(a => a.chip !== false).length);
   });
 
   it('an old answer never changes: ask, change floors, ask again', () => {

@@ -125,7 +125,7 @@ describe('R30 decision impact', () => {
     expect(swapped).toEqual(['E1 frame', 'E2 frame', 'E8 interior']);
     const choices: StudentChoice[] = [{ option: 'overtime' }, { option: 'impact' }, { option: 'now' }];
     const floors = bySubject(impact(plan, draws, 'easy', choices), 'floors', 'floors');
-    expect(floors).toMatchObject({ student: 4, compared: 7, cost: -50_146_000, weeks: 5 });
+    expect(floors).toMatchObject({ student: 4, compared: 7, cost: -48_329_000, weeks: 5 });
   });
 
   it('R30 a floors swap keeps a hire at the student’s h on a surviving event (seed 1, 3 floors, E1 at groundworks)', () => {
@@ -148,7 +148,7 @@ describe('R30 decision impact', () => {
     expect(finalOf(hiring(8))).not.toBe(finalOf(hiring(12)));
     for (const h of [8, 12]) {
       const floors = bySubject(impact(plan, draws, 'easy', hiring(h)), 'floors', 'floors');
-      expect(floors).toMatchObject({ student: 3, compared: 7, cost: -94_700_000, weeks: 3 });
+      expect(floors).toMatchObject({ student: 3, compared: 7, cost: -92_339_000, weeks: 3 });
     }
   });
 
@@ -170,7 +170,7 @@ describe('R30 decision impact', () => {
       { option: 'now' },
     ];
     const floors = bySubject(impact(plan, draws, 'hard', choices), 'floors', 'floors');
-    expect(floors).toMatchObject({ student: 3, compared: 7, cost: -93_761_000, weeks: 6 });
+    expect(floors).toMatchObject({ student: 3, compared: 7, cost: -91_400_000, weeks: 6 });
   });
 
   it('R30 a floors swap falls back to the first option when a kept choice is no longer offered (seed 29)', () => {
@@ -191,7 +191,7 @@ describe('R30 decision impact', () => {
       { option: 'now' },
     ];
     const floors = bySubject(impact(plan, draws, 'easy', choices), 'floors', 'floors');
-    expect(floors).toMatchObject({ student: 3, compared: 7, cost: -99_056_000, weeks: -5 });
+    expect(floors).toMatchObject({ student: 3, compared: 7, cost: -96_695_000, weeks: -5 });
   });
 
   it('R30 a system swap (CLT → steel) carries the responses and suggests R12 for the new system risk', () => {

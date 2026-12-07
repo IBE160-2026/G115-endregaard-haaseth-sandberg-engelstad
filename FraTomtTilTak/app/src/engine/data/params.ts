@@ -39,7 +39,7 @@ export const fixed = {
   referenceConcept: param({ floors: 7, system: 'steel' as System }, 'concept', 'R14', 'design'),
 } as const;
 
-/** S1–S43, simulation rules §2.1. */
+/** S1–S44, simulation rules §2.1. */
 export const params = {
   S1: param(23, 'm² per workplace', 'P1', 'sourced'),
   S2: param(2_300, 'm² BTA', 'P1; S1 × workplaces (R1)', 'sourced'),
@@ -113,6 +113,12 @@ export const params = {
     'cost under overheadWeeks × S14, and delay under weeks×10',
     'Group decision 2026-11-18',
     'design',
+  ),
+  S44: param(
+    2,
+    '% more per m² for each floor up from the 3rd (floor k: S44 × (k − 2))',
+    'Currie & Brown 2006; RBA RDP 2020-04; SteelConstruction.info 2025; Picken & Ilozor 2003',
+    'estimate',
   ),
 } as const;
 
