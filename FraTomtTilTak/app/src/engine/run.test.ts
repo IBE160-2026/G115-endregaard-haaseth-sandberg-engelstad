@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { PARTS } from './concept';
 import type { Part } from './data/params';
-import { deriveRun } from './derive';
+import { deriveCard, deriveRun } from './derive';
 import { selectEvents } from './events';
 import { type Command, decisionsOf, type Playthrough, pendingEvent, reduce, start } from './playthrough';
 import { eventOptions } from './options';
@@ -168,5 +168,36 @@ describe('story 4.7 decideEvent', () => {
       expect(decisionsOf(state).every(d => d !== null)).toBe(true);
       expect(reduce(state, { type: 'finishRun', at: 9 }).stage).toBe('debrief');
     }
+  });
+});
+
+describe('R34 fixes after the stage 2 screenshots', () => {
+  const runningC = (seed: number) => reduce(approvedC(seed), { type: 'startRun', at: 1 });
+
+  it('R34 the visible timeline counts a part that has not started at its estimate, never its actual weeks', () => {
+    for (const seed of [0, 1, 115]) {
+      const f = deriveRun(runningC(seed), 3);
+      expect(f.visibleTimeline.parts.permit).toEqual({ done: 3, of: 12 });
+      for (const part of ['ground', 'frame', 'envelope', 'interior', 'handover'] as const)
+        expect(f.visibleTimeline.parts[part].of).toBe(estimatesC[part]);
+    }
+  });
+
+  it('R19 "now" builds on earlier decisions at the same part: overtime first, then a risk adds its idle weeks', () => {
+    for (let seed = 0; seed < 300; seed++) {
+      let state = runningC(seed);
+      const first = pendingEvent(state)!;
+      if (first.event.id !== 'E1') continue;
+      state = reduce(state, { type: 'decideEvent', at: 2, index: first.index, option: 'overtime' });
+      const next = pendingEvent(state);
+      if (!next || next.event.part !== first.event.part) continue;
+      const card = deriveCard(state, 12)!;
+      const compressed = decisionsOf(state)[first.index]!.work!;
+      expect(next.part).toEqual({ work: compressed, idle: 0 });
+      for (const row of card.rows)
+        expect(row.now.weeks).toBe((row.option.effect.work ?? compressed) + row.option.effect.idle);
+      return;
+    }
+    throw new Error('no seed with two events at one part');
   });
 });

@@ -194,6 +194,9 @@ export interface RunFigures {
   readonly timeline: Timeline;
   /** The visible forecast at the cursor's week (R34): everything the student sees. */
   readonly visible: { readonly cost: number; readonly week: number };
+  /** The visible run (R34) and its timeline: parts not started yet count at the student's estimate. The rail shows these. */
+  readonly visibleRun: Run;
+  readonly visibleTimeline: Timeline;
   /** The plan reserve minus what the visible forecast uses (R13), in NOK and weeks. */
   readonly reserveLeft: { readonly cost: number; readonly weeks: number };
   readonly targets: Targets;
@@ -213,6 +216,8 @@ export function deriveRun(state: Playthrough, week: number): RunFigures {
     run,
     timeline,
     visible: { cost: shown.cost, week: shown.week },
+    visibleRun: shown,
+    visibleTimeline: timelineAt(shown, timeline.week),
     reserveLeft: { cost: plan.reserve.cost - used.cost, weeks: plan.reserve.weeks - used.weeks },
     targets: targets(),
   };
@@ -249,7 +254,11 @@ export function deriveCard(state: Playthrough, h: number): CardFigures | null {
   const before = deriveRun(state, pending.week).visible;
   const rows = forecasts.map(({ option, visible }) => ({
     option,
-    now: { weeks: (option.effect.work ?? pending.W) + option.effect.idle, cost: option.effect.cost },
+    // The part as decided so far (an earlier overtime or hire, earlier idle weeks), then this option on top.
+    now: {
+      weeks: (option.effect.work ?? pending.part.work) + pending.part.idle + option.effect.idle,
+      cost: option.effect.cost,
+    },
     later: visible,
     delta: { cost: visible.cost - before.cost, weeks: visible.week - before.week },
   }));
