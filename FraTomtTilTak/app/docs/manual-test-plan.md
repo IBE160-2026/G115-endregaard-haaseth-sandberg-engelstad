@@ -174,6 +174,10 @@ merge, so run rows 1–3 on Production after the merge. Run row 4 with `vercel d
 and row 6 on the pull request's preview deploy. `<url>` is the deploy's address or `http://localhost:3000` for
 `vercel dev`. Never paste the key into a command, an issue or a log.
 
+**Note, 2026-12-07 (B7):** the key is now set for Production only, as a Secret, so `vercel env pull` no longer gives
+it, and previews run without it. Row 4 needs the key put in `.env.local` by hand (see "Kjøre lokalt"). Without a key,
+`vercel dev` gave `{"live":false}` on the status route, 503 on `POST /api/adviser` with `{}` and 405 on `GET`.
+
 | #   | Action                                                                                               | Expected                                                                                           |
 | --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | 1   | Open the no-key deploy and play to Legg frem; open `<url>/api/adviser/status`                        | The game runs and questions get _Forberedt svar_; the status route gives `{"live":false}`          |
