@@ -9,12 +9,13 @@ vi.mock('../engine/playthrough', async importOriginal => {
   return { ...actual, reduce: vi.fn(actual.reduce) };
 });
 
-import { RESERVE_USED_UP, RUN, RUN_FIGURES, reserveLeftText, STAGE_LABELS } from '../content/execution';
+import { PATHS, RESERVE_USED_UP, RUN, RUN_FIGURES, reserveLeftText, STAGE_LABELS } from '../content/execution';
 import { CARD } from '../content/events';
-import { formatNokAsMnok } from '../content/format';
+import { formatNokAsMnok, formatWeek } from '../content/format';
+import { BAND_NAME, withTarget } from '../content/frame';
 import { PARTS } from '../engine/concept';
 import type { Part } from '../engine/data/params';
-import { deriveCard, deriveRun } from '../engine/derive';
+import { deriveCard, derivePaths, deriveRun, type PathFigures } from '../engine/derive';
 import { eventOptions, forecastOptions, maxHire, type Option } from '../engine/options';
 import { type Command, type Playthrough, pendingEvent, reduce, start } from '../engine/playthrough';
 import { knownRisks } from '../engine/risks';
@@ -117,6 +118,8 @@ function choose(root: HTMLElement, id: string) {
 function decide(root: HTMLElement, id: string) {
   choose(root, id);
   q(root, '[data-action="confirmChoice"]').click();
+  // Story 4.8: the path comparison shows after each commit.
+  root.querySelector<HTMLElement>('[data-action="continueRun"]')?.click();
 }
 
 /** Skips to the next stop, unless a card is already open there. */
@@ -398,5 +401,80 @@ describe('R34 the rail shows the visible run', () => {
         `${RUN.partProgress(0, estimatesC[part])}, ${RUN.partState.waiting}`,
       );
     }
+  });
+});
+
+describe('story 4.8 path comparison', () => {
+  /** Opens the first card, chooses `pick` from its rows, and presses "Bekreft valg" (no Fortsett). */
+  function commit(root: HTMLElement, pick: (ids: string[], recommended: string) => string) {
+    advance(root);
+    const card = deriveCard(current(), 12)!;
+    const id = pick(
+      card.rows.map(r => r.option.id),
+      String(card.recommendation.values.option),
+    );
+    choose(root, id);
+    q(root, '[data-action="confirmChoice"]').click();
+    return { card, id };
+  }
+  const cell = (root: HTMLElement, path: string, name: string) =>
+    q(root, `[data-path="${path}"] [data-cell="${name}"]`).textContent;
+  const shows = (root: HTMLElement, path: string, p: PathFigures) => {
+    expect(cell(root, path, 'week')).toBe(`${withTarget(formatWeek(p.week), 'uke 67')} ${BAND_NAME[p.weekBand]}`);
+    expect(cell(root, path, 'cost')).toBe(
+      `${withTarget(formatNokAsMnok(p.cost), formatNokAsMnok(171_000_000))} ${BAND_NAME[p.costBand]}`,
+    );
+  };
+
+  it('R34 after a commit: two cards from the same state, focus on the title, the clock stopped, nothing logged', () => {
+    const { root, clock } = running();
+    const { card, id } = commit(root, ids => ids[0]);
+    const entries = current().log.length;
+    expect(document.activeElement).toBe(q(root, '.paths-panel .step-title'));
+    expect(clock.running).toBe(false);
+    const paths = derivePaths(current(), card.pending.index);
+    shows(root, 'mine', paths.student);
+    shows(root, 'ai', paths.ai);
+    // Din vei is the card's "Senere" for the committed option; AI-veien is the R25 record.
+    const row = card.rows.find(r => r.option.id === id)!;
+    expect([paths.student.cost, paths.student.week]).toEqual([row.later.cost, row.later.week]);
+    expect([paths.ai.cost, paths.ai.week]).toEqual([
+      card.recommendation.values.visibleCost,
+      card.recommendation.values.visibleWeek,
+    ]);
+    expect(current().log).toHaveLength(entries);
+  });
+
+  it('R25 when the student chooses as the AI did, both cards show the same figures', () => {
+    const { root } = running();
+    commit(root, (_ids, recommended) => recommended);
+    expect(cell(root, 'mine', 'week')).toBe(cell(root, 'ai', 'week'));
+    expect(cell(root, 'mine', 'cost')).toBe(cell(root, 'ai', 'cost'));
+    expect(q(root, '[data-path="mine"] .path-note').textContent).toBe(PATHS.same);
+  });
+
+  it('Space does nothing while comparing; "Fortsett byggingen" resumes playback', () => {
+    const { root, clock } = running();
+    commit(root, ids => ids[0]);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    expect(clock.running).toBe(false);
+    expect(root.querySelector('.paths-panel')).not.toBeNull();
+    q(root, '[data-action="continueRun"]').click();
+    expect(root.querySelector('.paths-panel')).toBeNull();
+    expect(clock.running || root.querySelector('.event-card') !== null).toBe(true);
+  });
+
+  it('a whole run: every comparison matches derivePaths at its index, and the run reaches stage 3', () => {
+    const { root } = running(1);
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      const { card } = commit(root, ids => ids[0]);
+      const paths = derivePaths(current(), card.pending.index);
+      shows(root, 'mine', paths.student);
+      shows(root, 'ai', paths.ai);
+      q(root, '[data-action="continueRun"]').click();
+    }
+    expect(current().stage).toBe('debrief');
   });
 });

@@ -274,3 +274,50 @@ export function deriveCard(state: Playthrough, h: number): CardFigures | null {
   const over = hireOption(pending.event.part, pending.W, maxHire() + params.S37.value, null);
   return { pending, rows, recommendation: record, capacity: isRefused(over) ? over.refused : null };
 }
+
+/** One path after a decision (story 4.8, FR-22): the visible forecast (R34) against the targets, with R29 bands. */
+export interface PathFigures {
+  readonly cost: number;
+  readonly week: number;
+  readonly costBand: Band;
+  readonly weekBand: Band;
+}
+
+export interface PathsFigures {
+  readonly student: PathFigures;
+  readonly ai: PathFigures;
+  /** The AI's option id (R25), for the AI card's wording. */
+  readonly aiOption: string;
+  readonly targets: Targets;
+}
+
+/**
+ * Story 4.8: "Din vei" and "AI-veien" after the decision on event `index`, from the same state. The student's
+ * path is the replay with the decisions before it, the student's effect and no later events, visible at the
+ * event's week; the AI's is the R25 record's visible forecast, computed at commit. Read from the log only.
+ */
+export function derivePaths(state: Playthrough, index: number): PathsFigures {
+  const plan = state.approved;
+  const entry = state.log.find(e => e.kind === 'eventDecided' && e.index === index);
+  if (!plan || !entry || entry.kind !== 'eventDecided') throw new RangeError(`Event ${index} has no decision`);
+  const before = decisionsOf(state).slice(0, index);
+  const earlier = replay(plan, state.draws, (_e, i) => (i < index ? (before[i] ?? null) : null));
+  const visibleAt = earlier.events[index].week;
+  const policy = (_e: unknown, i: number) =>
+    i < index ? (before[i] ?? null) : i === index ? entry.choice.effect : null;
+  const mine = replay(plan, state.draws, policy, { visibleAt });
+  const target = targets();
+  const path = (cost: number, week: number): PathFigures => ({
+    cost,
+    week,
+    costBand: costBand(cost, target),
+    weekBand: weekBand(week, target),
+  });
+  const { values } = entry.recommendation;
+  return {
+    student: path(mine.cost, mine.week),
+    ai: path(Number(values.visibleCost), Number(values.visibleWeek)),
+    aiOption: String(values.option),
+    targets: target,
+  };
+}

@@ -69,6 +69,8 @@ export interface UiState {
   readonly hire: number;
   /** Story 4.7: the card notes posted for the open event ('capacity', 'overtimeCap'). */
   readonly cardNotes: readonly string[];
+  /** Story 4.8: the event index whose path comparison is shown, or null. */
+  readonly comparing: number | null;
 }
 
 /** A new playthrough opens on the first meeting line. */
@@ -85,6 +87,7 @@ export const INITIAL_UI: UiState = Object.freeze({
   chosen: null,
   hire: params.S32.value.start,
   cardNotes: Object.freeze([]),
+  comparing: null,
 });
 
 export interface Store {
