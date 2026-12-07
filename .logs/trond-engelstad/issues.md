@@ -40,8 +40,10 @@
 - [ ] 2026-11-18 [prd-tilbakemelding-bard](988-2026-11-18-20-07-14-prd-tilbakemelding-bard.md) — Answer from Bård/Istvan: is technology.md a template, principles, or a required stack? Log the reply in G115_Dilemmas.md
 - [x] 2026-11-22 [sync-package-lock](987-2026-11-18-21-48-55-sync-package-lock.md) — Find out what Vercel needs to publish *Fra tomt til tak* v1.6 (root directory/build, `vercel.json`, version, server env vars) (løst 2026-11-22: nothing is missing; every push to main deploys, see 986)
 - [ ] 2026-11-22 [story-1-6-remove-v0-5-code](985-2026-11-22-22-55-00-story-1-6-remove-v0-5-code.md) — Story 1.6: run `npm run dev` and check that the landing page and `/spill/` look as before
-- [ ] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Fix the stale bridge figures in epics.md story 5.1 and example (g) (+2,654 → +2,454) via PR; simulation-rules.md is the source of truth
+- [x] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Fix the stale bridge figures in epics.md story 5.1 and example (g) (+2,654 → +2,454) via PR; simulation-rules.md is the source of truth (løst 2026-12-07: Oskar fixed them on main, retro A3)
 - [ ] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Align the provisional event option names in content/debrief.ts (EVENT_ALTERNATIVE) with Oskar's event card (4.3/4.4)
 - [ ] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Reconcile EventId/EventOption in engine/debrief/types.ts with Oskar's EventId from story 4.1
 - [ ] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Add the adviser zone to the debrief (UX: the adviser stays open)
 - [ ] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Remove the ?ramme&debrief switch when stage 2 hands real data to the debrief
+- [ ] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Bring feat/5-4-debrief up to date with main and replace the fixture with the real bridge and ranking from stories 5.1 and 5.3 (Hedda); reconcile engine/debrief/types.ts with the code there
+- [ ] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Re-read answer 2 in refleksjon-prd.md (rewritten 7 Dec) and tick "Read and approved" again
