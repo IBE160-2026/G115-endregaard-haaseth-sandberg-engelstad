@@ -31,6 +31,7 @@ import { closeness } from './adviser/closeness';
 import type { Part, System } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
 import { type EventPlan, type Selection, selectEvents } from './events';
+import { hireOption, isRefused, maxHire, type Option, overrunOptions, overtimeOption } from './options';
 import { type Effect, type Policy, type ReplayPlan, replay, reserveUse } from './replay';
 import { exposure, knownRisks, responseOutcomes, suggestedReserve, suggestedResponses } from './risks';
 import { type Band, bandLimits, costBand, suggestedPlan, targets, weekBand } from './targets';
@@ -163,6 +164,24 @@ const studentD = decide({
   E5: { cost: mnok('2.000'), idle: wk(4) },
   E8: { cost: mnok('3.000'), idle: 0 },
 });
+/** The overrun in (c), (f), (h): groundworks, W = 16 work weeks, no work mode yet (R20, R21). */
+const overtimeC = () => overtimeOption('ground', 16, null) as Option;
+const hireC = (h: number) => {
+  const result = hireOption('ground', 16, h, null);
+  if (!result || isRefused(result)) throw new Error(`h = ${h} gave no option`);
+  return result;
+};
+/** [cost, week] of the (c) playthrough with E1 decided as `effect`, full (R24) or visible at a week (R34). */
+const forecastC = (effect: Effect, visibleAt?: number) => {
+  const run = replay(replayPlanC, tableCD(), decide({ E1: effect }), visibleAt === undefined ? {} : { visibleAt });
+  return [run.cost, run.week];
+};
+/** The overrun's options ordered by forecast cost, then week (as R25 ranks), in one view. */
+const rankC = (visibleAt?: number) =>
+  overrunOptions('ground', 16, null)
+    .map(o => ({ id: o.id, f: forecastC(o.effect, visibleAt) }))
+    .sort((a, b) => a.f[0] - b.f[0] || a.f[1] - b.f[1])
+    .map(o => o.id);
 const knownIds = new Set<string>(knownRisks(steel(7)).map(r => r.risk.id));
 const risksOf = (s: Selection) => s.events.filter(e => knownIds.has(e.id)).map(e => e.id);
 const overrunOf = (s: Selection) => s.events.find(e => e.id === 'E1')?.part;
@@ -384,10 +403,30 @@ const examples: Example[] = [
           return [run.cost, run.week];
         },
       },
-      { rule: 'R20', what: 'overtime: 14 weeks for 0.546', value: [wk(14), mnok('0.546')] },
-      { rule: 'R24', what: 'overtime: 168.100, week 63', value: [mnok('168.100'), wk(63)] },
-      { rule: 'R21', what: 'hire 12: 13 weeks for 1.901', value: [wk(13), mnok('1.901')] },
-      { rule: 'R24', what: 'hire 12: 169.155, week 62', value: [mnok('169.155'), wk(62)] },
+      {
+        rule: 'R20',
+        what: 'overtime: 14 weeks for 0.546',
+        value: [wk(14), mnok('0.546')],
+        actual: () => [overtimeC().effect.work, overtimeC().effect.cost],
+      },
+      {
+        rule: 'R24',
+        what: 'overtime: 168.100, week 63',
+        value: [mnok('168.100'), wk(63)],
+        actual: () => forecastC(overtimeC().effect),
+      },
+      {
+        rule: 'R21',
+        what: 'hire 12: 13 weeks for 1.901',
+        value: [wk(13), mnok('1.901')],
+        actual: () => [hireC(12).effect.work, hireC(12).effect.cost],
+      },
+      {
+        rule: 'R24',
+        what: 'hire 12: 169.155, week 62',
+        value: [mnok('169.155'), wk(62)],
+        actual: () => forecastC(hireC(12).effect),
+      },
       { rule: 'R25', what: 'the AI recommends overtime', value: 'overtime' },
       { rule: 'R28', what: 'taking the delay misses "time costs money" (0.546 < 0.600)', value: true },
     ],
@@ -490,23 +529,35 @@ const examples: Example[] = [
         rule: 'R21',
         what: 'D for h = 4, 8, 12, 16: 15, 14, 13, 12',
         value: [wk(15), wk(14), wk(13), wk(12)],
+        actual: () => [4, 8, 12, 16].map(h => hireC(h).effect.work),
       },
       {
         rule: 'R21',
         what: 'extra cost 0.731, 1.365, 1.901, 2.340',
         value: [mnok('0.731'), mnok('1.365'), mnok('1.901'), mnok('2.340')],
+        actual: () => [4, 8, 12, 16].map(h => hireC(h).effect.cost),
       },
       {
         rule: 'R21',
         what: 'forecast 168.585, 168.919, 169.155, 169.294; weeks 64, 63, 62, 61',
         value: [mnok('168.585'), mnok('168.919'), mnok('169.155'), mnok('169.294'), wk(64), wk(63), wk(62), wk(61)],
+        actual: () => {
+          const f = [4, 8, 12, 16].map(h => forecastC(hireC(h).effect));
+          return [...f.map(x => x[0]), ...f.map(x => x[1])];
+        },
       },
       {
         rule: 'R21',
         what: 'against taking the delay +0.431, +0.765, +1.001, +1.140',
         value: [mnok('0.431'), mnok('0.765'), mnok('1.001'), mnok('1.140')],
+        actual: () => [4, 8, 12, 16].map(h => forecastC(hireC(h).effect)[0] - forecastC({ cost: 0, idle: 0 })[0]),
       },
-      { rule: 'R32', what: 'h = 20 is not possible (44 > 40); the plus stops at 16', value: 16 },
+      {
+        rule: 'R32',
+        what: 'h = 20 is not possible (44 > 40); the plus stops at 16',
+        value: 16,
+        actual: () => (isRefused(hireOption('ground', 16, 20, null)) ? maxHire() : 'h = 20 allowed'),
+      },
       { rule: 'R28', what: 'hiring 4 or 8 misses "resources have limits"', value: [4, 8] },
     ],
   },
@@ -564,13 +615,36 @@ const examples: Example[] = [
           return [run.cost, run.week];
         },
       },
-      { rule: 'R34', what: 'week 12, overtime: visible 165.100, week 53', value: [mnok('165.100'), wk(53)] },
-      { rule: 'R34', what: 'week 12, hire 12: visible 166.155, week 52', value: [mnok('166.155'), wk(52)] },
-      { rule: 'R34', what: 'each option is 3.000 and 10 weeks below R24', value: [mnok('3.000'), wk(10)] },
+      {
+        rule: 'R34',
+        what: 'week 12, overtime: visible 165.100, week 53',
+        value: [mnok('165.100'), wk(53)],
+        actual: () => forecastC(overtimeC().effect, 12),
+      },
+      {
+        rule: 'R34',
+        what: 'week 12, hire 12: visible 166.155, week 52',
+        value: [mnok('166.155'), wk(52)],
+        actual: () => forecastC(hireC(12).effect, 12),
+      },
+      {
+        rule: 'R34',
+        what: 'each option is 3.000 and 10 weeks below R24',
+        value: [mnok('3.000'), wk(10)],
+        actual: () => {
+          const gaps = overrunOptions('ground', 16, null).map(o => {
+            const [full, visible] = [forecastC(o.effect), forecastC(o.effect, 12)];
+            return `${full[0] - visible[0]}/${full[1] - visible[1]}`;
+          });
+          const [cost, weeks] = gaps[0].split('/').map(Number);
+          return gaps.every(g => g === gaps[0]) ? [cost, weeks] : gaps;
+        },
+      },
       {
         rule: 'R34',
         what: 'the ranking is the same as R24: overtime, delay, hire 12',
         value: ['overtime', 'delay', 'hire'],
+        actual: () => (rankC(12).join() === rankC().join() ? rankC(12) : ['differs', ...rankC()]),
       },
     ],
   },
@@ -821,8 +895,12 @@ const built = [
   'R17',
   'R18',
   'R19',
+  'R20',
+  'R21',
   'R29',
+  'R32',
   'R33',
+  'R34',
 ];
 
 describe('R2–R14 and R29 worked examples: the building-block model, risks, targets and bands', () => {
@@ -853,12 +931,20 @@ describe('R13 example (d): the reserve (story 4.2)', () => {
   it('R13 example (d): all 3.000 of the cost reserve is used, and the reserve ran out', () => checkRule('R13'));
 });
 
-// R24 and R34 are only partly built in story 4.2: the answers that need options (overtime, hiring,
-// opportunities: stories 4.3–4.5) stay todos, so the rules are not in `built`.
-describe('R24 and R34 worked examples: replay and the visible forecast (story 4.2)', () => {
-  it('R24 example (c): taking the delay gives 168.154 and week 65', () => checkRule('R24'));
-  it('R34 example (h): week 0 shows 163.354 and week 49, week 12 after the delay 165.154 and week 55', () =>
+// R24 is only partly built: example (g)'s opportunity forecasts need its options (story 4.4), so R24 is
+// not in `built`. R34 has every answer computed since story 4.3.
+describe('R24 and R34 worked examples: replay and the visible forecast (stories 4.2, 4.3)', () => {
+  it('R24 example (c): take the delay 168.154 (week 65), overtime 168.100 (63), hire 12 169.155 (62)', () =>
+    checkRule('R24'));
+  it('R34 example (h): week 0, and at week 12 every overrun option 3.000 and 10 weeks below R24, same order', () =>
     checkRule('R34'));
+});
+
+describe('R20, R21 and R32 worked examples: overtime and hiring (story 4.3)', () => {
+  it('R20 example (c): overtime gives 14 weeks for 0.546', () => checkRule('R20'));
+  it('R21 examples (c), (f): hiring 4, 8, 12, 16 gives 15, 14, 13, 12 weeks and every row of (f)', () =>
+    checkRule('R21'));
+  it('R32 example (f): h = 20 is refused, and the stepper stops at 16', () => checkRule('R32'));
 });
 
 describe('R16–R19 and R33 worked examples: event selection (story 4.1)', () => {

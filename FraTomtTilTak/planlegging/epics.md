@@ -14,7 +14,7 @@ inputDocuments:
 
 ## Overview
 
-> **Figures in stories 1.1–1.5.** The worked examples in these stories were written before the fire rule changed on 2026-11-05 (targets are now week 67 and 171 MNOK). `simulation-rules.md` holds the current figures. Story 1.5 recomputes these examples.
+> **Figures in stories 1.1–1.5.** The worked examples in these stories were written before the fire rule changed on 2026-11-05 (targets are now week 67 and 171 MNOK). `simulation-rules.md` holds the current figures. Story 1.5 recomputes these examples. Example (g) in story 1.3 and the acceptance criteria of stories 1.13 and 5.1 now use the current figures (retro A3, 2026-12-07); the example (j) and (k) text in story 1.5 keeps the old figures as history. **Where a figure here differs from `simulation-rules.md`, the rules document wins.**
 
 This document breaks the PRD, the UX contract and the architecture spine for *Fra tomt til tak* into epics and stories. Each story is meant to fit one branch and one pull request.
 
@@ -286,7 +286,7 @@ So that not every event is bad news and the event count stays within FR-19.
 
 **A consequence accepted [CONFIRMED by the group 2026-11-18].** A student who avoids every risk and has no overrun gets two events (change request and opportunity), one short of FR-19's 3–4. Lifting the limit of one opportunity would conflict with FR-35, so this edge case stays.
 
-**Worked example (g), example (d) with slot 15 = 0.20 and slot 16 = 0.20:** n = 3 and 0.20 < 0.30, so an opportunity occurs; floor(0.40) = 0 gives O1. Taking it is 172.554 − 1.200 + 0.300 = **171.654**, week 70. Declining stays 172.554, week 69. The AI recommends taking it, so run 3 is 172.000 − 0.900 = **171.100**, week 68. The bridge is −7.446 + 4.800 + 4.746 + 0.554 = **+2.654** = 171.654 − 169.000 ✓.
+**Worked example (g), example (d) with slot 15 = 0.20 and slot 16 = 0.20:** n = 3 and 0.20 < 0.30, so an opportunity occurs; floor(0.40) = 0 gives O1. Taking it is 174.354 − 1.200 + 0.300 = **173.454**, week 70. Declining stays 174.354, week 69. The AI recommends taking it, so run 3 is 173.800 − 0.900 = **172.900**, week 68. The bridge is −7.646 + 4.800 + 4.746 + 0.554 = **+2.454** = 173.454 − 171.000 ✓. (Re-based to the 171 MNOK target as in `simulation-rules.md` example (g); retro A3.)
 
 **Acceptance Criteria:**
 
@@ -564,7 +564,7 @@ So that the order and the risk step rest on the same rules.
 
 **Given** the reference plan
 **When** targets are derived
-**Then** step 7 passes: week 67 and 169 MNOK, derived and not stored
+**Then** step 7 passes: week 67 and 171 MNOK, derived and not stored
 
 **Given** R14's table
 **When** all 20 concepts run with suggested responses and reserve
@@ -576,7 +576,7 @@ So that the order and the risk step rest on the same rules.
 
 **Given** example (j)
 **When** bands run
-**Then** every row matches, including 177.451 and week 72 as *Klart over*
+**Then** every row matches, including 179.551 and week 72 as *Klart over*
 
 ## Epic 2: Plan the project
 
@@ -1455,11 +1455,11 @@ So that I can see what came from my plan, the events and my own decisions.
 
 **Given** example (d)
 **When** the bridge runs
-**Then** causes are −7.446, +4.800, +5.646, +0.554, summing to +3.554, with run 3 at 172.000 and week 67
+**Then** causes are −7.646, +4.800, +5.646, +0.554, summing to +3.354, with run 3 at 173.800 and week 67
 
 **Given** example (g)
 **When** the bridge runs
-**Then** the causes sum to +2.654
+**Then** the causes sum to +2.454
 
 **Given** many seeds and plans
 **When** the bridge runs

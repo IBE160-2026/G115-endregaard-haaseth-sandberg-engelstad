@@ -167,7 +167,7 @@ describe('R14 the reference plan', () => {
 });
 
 describe('event selection constants', () => {
-  it('the event rule constants match the text of R17, R23 and R33', () => {
+  it('the event rule constants match the text of R17, R20, R23 and R33', () => {
     expect(section('**R17. External risk events**', '**R18.')).toContain('At most two occur');
     expect(section('**R23. Change request (E8)**', '**R33.')).toContain('at the start of part 5');
     const r33 = section('**R33. Opportunities**', '**R24.');
@@ -176,6 +176,10 @@ describe('event selection constants', () => {
     expect(r33).toContain('| O1 | *Gjenbruk av steinmasser* | Part 2, groundworks |');
     expect(r33).toContain('| O2 | *Rabatt mot senere fasadeleveranse* | Part 4, envelope |');
     expect(eventRules.maxExternal.value).toBe(2);
+    expect(eventRules.heavyOvertimeMultiple.value).toBe(2);
+    expect(section('**R20. Overtime**', '**R21.')).toContain(
+      'choosing overtime a second time for the same part makes it 12.5 h a week',
+    );
     expect(eventRules.maxEvents.value).toBe(4);
     expect(eventRules.changeRequestPart.value).toBe('interior');
     expect(eventRules.opportunities.value).toEqual([

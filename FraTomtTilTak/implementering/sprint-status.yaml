@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 12-07-2026 14:00
+last_updated: 12-07-2026 15:30
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -82,7 +82,7 @@ development_status:
   epic-4: in-progress
   4-1-event-selection: done
   4-2-replay-and-forecasts: done
-  4-3-overtime-and-hiring: backlog
+  4-3-overtime-and-hiring: done
   4-4-risk-change-request-and-opportunity-options: backlog
   4-5-ai-recommendation-and-ai-path: backlog
   4-6-execution-surface-and-playback: backlog
@@ -130,7 +130,7 @@ action_items:
     action: "A3: Bring epics.md story 1.13 and example (g) to 171 MNOK and 179.550/179.551,
       or note that the rules document wins on figures"
     owner: "group"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-1-retro-item-4-a4-settle-story-3-7-in-sprint-status-pr"
     epic: 1
@@ -144,7 +144,7 @@ action_items:
     action: "A5: Decide the fate of the /spill prototype and do the open story 1.6
       render check of the landing page and /spill/"
     owner: "Oskar"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-1-retro-item-6-a6-turn-on-branch-protection-requiring-c"
     epic: 1

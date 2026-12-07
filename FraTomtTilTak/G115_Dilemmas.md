@@ -2,6 +2,20 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## Stage 2 rules, stories 4.1 and 4.2 – 2026-12-07
+
+Oskar worked alone this day and decided these himself. They are to be presented to the group.
+
+1. **Two risks at the same part (R19).** Prompt: R19 did not say which of two risks at one part comes first. The AI offered a) R10 table order, b) the lowest draw first and c) the largest impact first. It recommended a, after a simulation showed the case in about 1 in 8 playthroughs and no effect on the final result.
+   Reply: "a"
+   Result: rules revision 9, and `selectEvents` (story 4.1) orders them by the R10 table.
+2. **When "the reserve ran out" is judged (R13).** Prompt: the question left open on 2026-11-24 (reply "1C" above). The AI showed with example (c) that the visible forecast passes the time reserve at week 12, before any choice. It offered a) on the final result, b) after each decision and c) at once, and recommended a.
+   Reply: "a"
+   Result: rules revision 10. `reserveUse` (story 4.2) is judged on the final result.
+3. **Hiring cost, following a hire, and the card (R21, R27).** Prompt: should hiring cost more, as Oskar asked on 2026-11-25 (a) keep, b) +25 % agency premium, c) a fixed start-up cost)? Does a student who hires a number other than 12 follow an AI hire recommendation? Does the card follow the stepper's h?
+   Reply: "1. behold det som idg, i refleksjonen begrunner vi det med hoteller og overnattinger, verktøy og utstyr osv, du ser tegningen . 2 a ja innleie, de kan velge antall arbeidere inntil en maks og får et regnestykket av ki. 3. usikker hva som menes"
+   Result: rules revision 11. R21 is unchanged, with the rationale added. R27 counts any hire as following. The card follows the stepper's h. Question 3 was read from reply 2 ("får et regnestykke av KI"), which the epics story 4.7 criteria already say.
+
 ## R34 visible forecast, story 1.4 – 2026-11-24
 
 1. **When "the reserve ran out" is judged.** Prompt: with R34 the overrun can pass the reserve during stage 2 and drop back, and R28 does not say when it counts. The AI offered A (at the end), B (once run out, always run out) and C (leave it out of the rule and note it in the pull request), and recommended C.
