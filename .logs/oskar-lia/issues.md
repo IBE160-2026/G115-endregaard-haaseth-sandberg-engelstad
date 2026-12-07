@@ -85,7 +85,7 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — rådgiverens chips i stadium 2 er fortsatt fra stadium 1; sjekk om en story dekker det
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 3D steg for steg (Oskars innspill): omriss av etasjer ved første valg, så utseende etter system (tre/mur/stål), så reises bygget i stadium 2 — avgjør om det skal inn i story 4.10/2.12 i `epics.md` (løst 2026-12-07: story 2.14 og 4.10 i PR #94)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.12: kjør seksjonen «City block» i testplanen i en vanlig nettleser med GPU (`?ramme&kvalitet=hoy`): bevegelse, ytelse og automatisk nedtrapping
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — PR #94 (3D steg for steg: ny story 2.14, skjelett i 4.10, arbeidere og utrop i 4.11, gåmodus 4.12) presenteres for gruppa og flettes
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — PR #94 (3D steg for steg: ny story 2.14, skjelett i 4.10, arbeidere og utrop i 4.11, gåmodus 4.12) presenteres for gruppa og flettes (løst 2026-12-07: flettet ff40fdc; presenteres for gruppa)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `DESIGN.md` «3D scene»: linje om omriss (2.14) og skjelett (4.10) når de bygges
 - [x] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver-vinduet større og tydeligere på skjermen (ikke i hjørnet nederst) (løst 2026-12-07: story 3.11, PR #99)
 - [x] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver skal lære bort og begrunne, ikke svare regelstyrt (forberedte svar og modellinstruksen) (løst 2026-12-07: story 3.11, PR #99)
@@ -101,3 +101,4 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 4.10 og 4.11 venter (Oskar); sjekk prototypen av 4.12 (utkast-PR fra `-26`) før de startes
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — presentere story 3.11 for gruppa (ny Rådgiver-layout, lærings-mønster i svarene, 150 ord)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — live-runden (B7): sjekk om modellen nevner kilder som ikke finnes (guard sjekker bare tall)
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — se gjennom draft-PR #101 (prototype 4.12, `/byggeplass.html`) og skjermbildene (https://claude.ai/artifact/4iju5Pbs9rNdWV6NUmTVYi), og avgjør om gåmodus skal inn i spillet (krever ny beslutning ved siden av AD-15)
