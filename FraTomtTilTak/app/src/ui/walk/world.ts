@@ -34,6 +34,9 @@ export class Palette {
   readonly machine = new THREE.MeshStandardMaterial({ color: 0xf2b632, roughness: 0.5 });
   readonly dark = new THREE.MeshStandardMaterial({ color: 0x2b2b2a, roughness: 0.8 });
   readonly cable = new THREE.LineBasicMaterial({ color: 0x222222 });
+  readonly rust = new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: 0.8, metalness: 0.4 });
+  readonly toiletBlue = new THREE.MeshStandardMaterial({ color: 0x2f6fb0, roughness: 0.6 });
+  readonly toiletGreen = new THREE.MeshStandardMaterial({ color: 0x3f8a4a, roughness: 0.6 });
   // People.
   readonly skin = new THREE.MeshStandardMaterial({ color: 0xe0b48a, roughness: 0.8 });
   readonly vest = new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.7 });
@@ -540,7 +543,13 @@ export function createCrane(l: Layout, pal: Palette): Crane {
   top.add(block(pal.crane, -c.jib, 0, 0, 1.2, -0.5, 0.5));
   top.add(block(pal.crane, 0, 9, 0, 1.2, -0.5, 0.5));
   top.add(block(pal.dark, 5, 9, -1.4, 0, -0.9, 0.9));
-  top.add(block(pal.white, -0.8, 0.8, -2.4, 0, 0.6, 2.2));
+  top.add(block(pal.white, -0.8, 0.8, -2.4, -1.9, 0.6, 2.2));
+  top.add(block(pal.glass, -0.8, 0.8, -1.9, 0, 0.6, 2.2, false));
+  const craneDriver = createFigure(pal, 'worker');
+  craneDriver.sit();
+  craneDriver.group.position.set(0, -1.9, 1.4);
+  craneDriver.group.rotation.y = -Math.PI / 2;
+  top.add(craneDriver.group);
   top.add(block(pal.crane, -0.4, 0.4, 1.2, 5, -0.4, 0.4));
   const trolley = new THREE.Group();
   trolley.position.x = -c.jib * 0.6;
@@ -564,6 +573,7 @@ export function createCrane(l: Layout, pal: Palette): Crane {
     group,
     update(dt) {
       time += dt;
+      craneDriver.animate(dt, 0, false);
       top.rotation.y = rest + Math.sin(time * 0.12) * 0.55;
       trolley.position.x = -c.jib * (0.45 + 0.25 * Math.sin(time * 0.21));
     },
@@ -584,6 +594,12 @@ export function createExcavator(pal: Palette): Excavator {
   house.position.y = 0.7;
   house.add(block(pal.machine, -1.3, 1.3, 0, 1.0, -1.1, 1.1));
   house.add(block(pal.machine, -0.2, 1.0, 1.0, 2.4, 0.1, 1.1));
+  const operator = createFigure(pal, 'worker');
+  operator.sit();
+  operator.group.position.set(0.35, 0.95, 0.6);
+  operator.group.rotation.y = Math.PI / 2;
+  operator.group.scale.setScalar(0.9);
+  house.add(operator.group);
   house.add(block(pal.glass, 0.98, 1.02, 1.3, 2.2, 0.2, 1.0, false));
   const boom = new THREE.Group();
   boom.position.set(1.0, 1.0, -0.4);
@@ -600,6 +616,7 @@ export function createExcavator(pal: Palette): Excavator {
     group,
     update(dt) {
       time += dt;
+      operator.animate(dt, 0, false);
       const cycle = (Math.sin(time * 0.9) + 1) / 2;
       boom.rotation.z = 0.15 + cycle * 0.45;
       stick.rotation.z = -0.2 - cycle * 0.6;
@@ -614,70 +631,457 @@ export interface Figure {
   readonly group: THREE.Group;
   /** Head height above the feet, for the speech bubble. */
   readonly headY: number;
-  /** speed in m/s; working swings the arms in place. */
+  /** speed in m/s; working swings a hammer or a trowel in place. */
   animate(dt: number, speed: number, working: boolean): void;
+  /** Raises the right arm to call out, or lowers it again. */
+  callOut(on: boolean): void;
+  /** Sits the figure down, hands forward (a driver or operator). */
+  sit(): void;
 }
 
-const HEAD = new THREE.SphereGeometry(0.13, 12, 10);
-const HAT = new THREE.SphereGeometry(0.155, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
+// Shared geometry for people: capsules for limbs and body, a sphere head, a shell helmet with a brim.
+const LIMB = new THREE.CapsuleGeometry(0.06, 0.32, 4, 10).translate(0, -0.22, 0);
+const SHIN = new THREE.CapsuleGeometry(0.055, 0.34, 4, 10).translate(0, -0.22, 0);
+const UPPER_ARM = new THREE.CapsuleGeometry(0.048, 0.22, 4, 8).translate(0, -0.16, 0);
+const FOREARM = new THREE.CapsuleGeometry(0.042, 0.2, 4, 8).translate(0, -0.15, 0);
+const TORSO = new THREE.CapsuleGeometry(0.16, 0.3, 6, 14);
+const VEST = new THREE.CapsuleGeometry(0.172, 0.26, 6, 14);
+const HEAD = new THREE.SphereGeometry(0.105, 16, 12);
+const NOSE = new THREE.SphereGeometry(0.022, 6, 5);
+const HAND = new THREE.SphereGeometry(0.045, 8, 6);
+const BOOT = new THREE.BoxGeometry(0.12, 0.1, 0.27).translate(0, 0, 0.04);
+const SHELL = new THREE.SphereGeometry(0.128, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.5);
+const BRIM = new THREE.CylinderGeometry(0.15, 0.15, 0.015, 18).translate(0, 0, 0.02);
+const HAIR = new THREE.SphereGeometry(0.11, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
+const BAND = new THREE.CylinderGeometry(0.175, 0.175, 0.035, 18, 1, true);
+const TOOL = new THREE.BoxGeometry(0.03, 0.03, 0.28).translate(0, 0, 0.1);
+const TOOL_HEAD = new THREE.BoxGeometry(0.05, 0.08, 0.06).translate(0, 0, 0.24);
 
-/** A person: hi-vis vest and hard hat for workers (white hat for the site manager), a dark coat for the client. */
+const SKIN = [0xf1c8a4, 0xe0ac84, 0xc68a62, 0x9a6544, 0x6e4630];
+const SHIRT = [0x2f4a68, 0x3a3f45, 0x5b6b3a, 0x7a2f2f, 0x2b2b2b];
+const PANTS = [0x2f3a4a, 0x3b3a36, 0x22262c, 0x4a4033];
+const HAIR_COLOURS = [0x2a1d14, 0x5a3a22, 0x8a6a3a, 0x1c1c1c, 0xb9b2a5];
+const MATS = new Map<number, THREE.MeshStandardMaterial>();
+const mat = (c: number, roughness = 0.75) => {
+  const key = c * 10 + Math.round(roughness * 9);
+  let m = MATS.get(key);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ color: c, roughness });
+    MATS.set(key, m);
+  }
+  return m;
+};
+
+let figureCount = 0;
+
+/**
+ * A person built from capsules, with hips, knees, shoulders and elbows that bend: hi-vis vest with
+ * reflective bands, hard hat with a brim, gloves and boots for workers (white hat for the site manager),
+ * a dark coat for the client. Skin, shirt, trousers and height vary from figure to figure.
+ */
 export function createFigure(pal: Palette, kind: FigureKind): Figure {
+  const n = figureCount++;
+  const pick = <T>(list: readonly T[], salt: number) => list[(n * 7 + salt * 3) % list.length];
+  const height = 0.94 + ((n * 37) % 11) / 100;
   const group = new THREE.Group();
-  const top = kind === 'client' ? pal.coat : pal.vest;
-  const limb = (m: THREE.Material, x: number, y: number, len: number, w: number) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, y, 0);
-    pivot.add(block(m, -w / 2, w / 2, -len, 0, -w / 2, w / 2, false));
-    group.add(pivot);
-    return pivot;
+  const body = new THREE.Group();
+  body.scale.setScalar(height);
+  group.add(body);
+  const skin = mat(pick(SKIN, 1), 0.6);
+  const shirt = kind === 'client' ? pal.coat : mat(pick(SHIRT, 2));
+  const pants = kind === 'client' ? mat(0x23262d) : mat(pick(PANTS, 3), 0.85);
+  const glove = kind === 'client' ? skin : mat(0x6b5a3a, 0.9);
+  const boots = mat(kind === 'client' ? 0x1a1a1a : 0x4a3524, 0.7);
+  const mesh = (g: THREE.BufferGeometry, m: THREE.Material, parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
+    const o = new THREE.Mesh(g, m);
+    o.position.set(x, y, z);
+    o.castShadow = true;
+    parent.add(o);
+    return o;
   };
-  const legL = limb(pal.pants, -0.1, 0.9, 0.9, 0.15);
-  const legR = limb(pal.pants, 0.1, 0.9, 0.9, 0.15);
-  group.add(block(top, -0.22, 0.22, 0.88, 1.48, -0.13, 0.13));
-  if (kind !== 'client') {
-    group.add(block(pal.stripe, -0.225, 0.225, 1.05, 1.1, -0.135, 0.135, false));
-    group.add(block(pal.stripe, -0.225, 0.225, 1.25, 1.3, -0.135, 0.135, false));
-  }
-  const armL = limb(top, -0.29, 1.44, 0.62, 0.11);
-  const armR = limb(top, 0.29, 1.44, 0.62, 0.11);
-  const head = new THREE.Mesh(HEAD, pal.skin);
-  head.position.y = 1.62;
-  group.add(head);
-  if (kind !== 'client') {
-    const hat = new THREE.Mesh(HAT, kind === 'lead' ? pal.hatWhite : pal.hatYellow);
-    hat.position.y = 1.65;
-    group.add(hat);
-  }
-  group.traverse(o => {
-    if (o instanceof THREE.Mesh) o.castShadow = true;
+  const joint = (parent: THREE.Object3D, x: number, y: number, z = 0) => {
+    const j = new THREE.Group();
+    j.position.set(x, y, z);
+    parent.add(j);
+    return j;
+  };
+  // Legs: hip, knee, boot.
+  const legs = [-1, 1].map(side => {
+    const hip = joint(body, side * 0.09, 0.92);
+    mesh(LIMB, pants, hip);
+    const knee = joint(hip, 0, -0.45);
+    mesh(SHIN, pants, knee);
+    mesh(BOOT, boots, knee, 0, -0.43, 0);
+    return { hip, knee };
   });
-  let phase = Math.random() * 10;
+  // Body: shirt, vest (or coat), neck and head.
+  const chest = joint(body, 0, 1.2);
+  mesh(TORSO, shirt, chest).scale.set(1, 1, 0.78);
+  if (kind !== 'client') {
+    const vest = mesh(VEST, pal.vest, chest, 0, -0.02, 0);
+    vest.scale.set(1.02, 1, 0.86);
+    for (const y of [-0.12, 0.02]) {
+      const band = mesh(BAND, pal.stripe, chest, 0, y, 0);
+      band.scale.set(1.03, 1, 0.88);
+    }
+  } else {
+    const coat = mesh(VEST, pal.coat, chest, 0, -0.1, 0);
+    coat.scale.set(1.04, 1.35, 0.86);
+  }
+  const neck = joint(chest, 0, 0.27);
+  const head = mesh(HEAD, skin, neck, 0, 0.1, 0);
+  mesh(NOSE, skin, head, 0, -0.01, 0.1);
+  if (kind === 'client') mesh(HAIR, mat(pick(HAIR_COLOURS, 4), 0.9), head, 0, 0.012, -0.005);
+  else {
+    const hat = kind === 'lead' ? pal.hatWhite : pal.hatYellow;
+    mesh(SHELL, hat, head, 0, 0.025, 0);
+    mesh(BRIM, hat, head, 0, 0.03, 0);
+  }
+  // Arms: shoulder, elbow, glove; the right hand holds a tool when working.
+  const arms = [-1, 1].map(side => {
+    const shoulder = joint(chest, side * 0.22, 0.14);
+    mesh(UPPER_ARM, shirt, shoulder);
+    const elbow = joint(shoulder, 0, -0.3);
+    mesh(FOREARM, shirt, elbow);
+    const hand = mesh(HAND, glove, elbow, 0, -0.28, 0);
+    return { shoulder, elbow, hand };
+  });
+  // About a third of the workers carry something when they walk: a plank on the shoulder or a toolbox.
+  const carryKind = kind === 'worker' ? (n % 3 === 1 ? 'plank' : n % 5 === 2 ? 'box' : null) : null;
+  const carried = new THREE.Group();
+  if (carryKind === 'plank') {
+    carried.add(block(pal.wood, -0.06, 0.06, -0.025, 0.025, -1.6, 1.4, false));
+    carried.position.set(0.17, 0.2, 0);
+    chest.add(carried);
+  } else if (carryKind === 'box') {
+    carried.add(block(pal.red, -0.09, 0.09, -0.07, 0.07, -0.2, 0.2, false));
+    carried.add(block(pal.dark, -0.015, 0.015, 0.07, 0.13, -0.08, 0.08, false));
+    carried.position.set(0, -0.3, 0);
+    arms[0].elbow.add(carried);
+  }
+  carried.visible = false;
+  let seated = false;
+  let tool: THREE.Group | null = null;
+  if (kind === 'worker') {
+    tool = joint(arms[1].hand, 0, 0, 0);
+    mesh(TOOL, pal.wood, tool);
+    mesh(TOOL_HEAD, pal.dark, tool);
+    tool.rotation.x = -1.3;
+    tool.visible = false;
+  }
+  let phase = (n * 1.7) % 6.28;
+  let calling = false;
+  const headLook = ((n * 13) % 7) / 7;
   return {
     group,
-    headY: 1.85,
+    headY: 1.8 * height,
     animate(dt, speed, working) {
-      phase += dt * (speed > 0.05 ? speed * 4.2 : working ? 3 : 0);
-      const swing = speed > 0.05 ? Math.sin(phase) * 0.6 : 0;
-      legL.rotation.x = swing;
-      legR.rotation.x = -swing;
-      armL.rotation.x = speed > 0.05 ? -swing * 0.8 : working ? -0.9 + Math.sin(phase) * 0.5 : 0;
-      armR.rotation.x = speed > 0.05 ? swing * 0.8 : working ? -0.9 - Math.sin(phase) * 0.5 : 0;
+      const walking = speed > 0.05;
+      phase += dt * (walking ? speed * 5.4 : working ? 5 : 1.2);
+      const s = Math.sin(phase);
+      // Legs: the swinging leg bends at the knee on its way forward.
+      legs[0].hip.rotation.x = walking ? s * 0.55 : 0;
+      legs[1].hip.rotation.x = walking ? -s * 0.55 : 0;
+      legs[0].knee.rotation.x = walking ? Math.max(0, -Math.cos(phase)) * 0.9 : working ? 0.25 : 0;
+      legs[1].knee.rotation.x = walking ? Math.max(0, Math.cos(phase)) * 0.9 : working ? 0.25 : 0;
+      body.position.y = walking ? Math.abs(Math.cos(phase)) * 0.035 : working ? -0.04 : 0;
+      chest.rotation.x = working ? 0.35 : walking ? 0.06 : 0;
+      chest.rotation.y = walking ? s * 0.08 : 0;
+      neck.rotation.y = !walking && !working ? Math.sin(phase * 0.35 + headLook * 6) * 0.5 : 0;
+      neck.rotation.x = working ? 0.3 : 0;
+      // Arms swing against the legs; working, the right arm strikes and the left holds the piece.
+      carried.visible = walking && carryKind !== null && !calling;
+      if (seated) {
+        legs[0].hip.rotation.x = legs[1].hip.rotation.x = -1.45;
+        legs[0].knee.rotation.x = legs[1].knee.rotation.x = 1.45;
+        body.position.y = 0;
+        chest.rotation.x = 0;
+        for (const a of arms) {
+          a.shoulder.rotation.set(-0.9, 0, 0);
+          a.elbow.rotation.set(-0.5, 0, 0);
+        }
+        neck.rotation.y = Math.sin(phase * 0.3) * 0.4;
+      } else if (calling) {
+        arms[1].shoulder.rotation.set(0, 0, 2.7);
+        arms[1].elbow.rotation.set(0, 0, 0.3);
+        arms[0].shoulder.rotation.set(0, 0, -0.1);
+        arms[0].elbow.rotation.set(-0.4, 0, 0);
+      } else if (walking && carryKind === 'plank') {
+        // The right hand steadies the plank on the shoulder.
+        arms[1].shoulder.rotation.set(-0.2, 0, 2.3);
+        arms[1].elbow.rotation.set(0, 0, 1.4);
+        arms[0].shoulder.rotation.set(-s * 0.5, 0, -0.08);
+        arms[0].elbow.rotation.set(-0.3, 0, 0);
+      } else if (walking && carryKind === 'box') {
+        arms[0].shoulder.rotation.set(0, 0, -0.12);
+        arms[0].elbow.rotation.set(0, 0, 0);
+        arms[1].shoulder.rotation.set(s * 0.5, 0, 0.08);
+        arms[1].elbow.rotation.set(-0.3, 0, 0);
+      } else if (walking) {
+        arms[0].shoulder.rotation.set(-s * 0.5, 0, -0.08);
+        arms[1].shoulder.rotation.set(s * 0.5, 0, 0.08);
+        arms[0].elbow.rotation.set(-0.25 - Math.max(0, s) * 0.3, 0, 0);
+        arms[1].elbow.rotation.set(-0.25 - Math.max(0, -s) * 0.3, 0, 0);
+      } else if (working) {
+        const strike = Math.max(0, Math.sin(phase));
+        arms[1].shoulder.rotation.set(-1.2 - strike * 0.9, 0, 0.1);
+        arms[1].elbow.rotation.set(-0.8 + strike * 0.6, 0, 0);
+        arms[0].shoulder.rotation.set(-0.9, 0, -0.15);
+        arms[0].elbow.rotation.set(-0.7, 0, 0);
+      } else {
+        const breathe = Math.sin(phase) * 0.03;
+        arms[0].shoulder.rotation.set(breathe, 0, -0.1);
+        arms[1].shoulder.rotation.set(breathe, 0, 0.1);
+        arms[0].elbow.rotation.set(-0.15, 0, 0);
+        arms[1].elbow.rotation.set(-0.15, 0, 0);
+      }
+      if (tool) tool.visible = working && !walking && !calling;
+    },
+    callOut(on) {
+      calling = on;
+    },
+    sit() {
+      seated = true;
     },
   };
 }
 
 /** Raises one arm, for the person calling out (the bubble shows what they say). */
 export function raiseArm(f: Figure): void {
-  const arm = f.group.children.find(
-    (c, i) => i > 0 && c instanceof THREE.Group && c.position.x > 0.25 && c.position.y > 1.4,
-  );
-  if (arm) arm.rotation.z = 2.6;
+  f.callOut(true);
 }
 
 export function lowerArm(f: Figure): void {
-  const arm = f.group.children.find(
-    (c, i) => i > 0 && c instanceof THREE.Group && c.position.x > 0.25 && c.position.y > 1.4,
+  f.callOut(false);
+}
+
+// ── Site life: trucks, stores and scaffolding ───────────────────────────────────────────────────────
+
+export type TruckKind = 'dump' | 'mixer' | 'flatbed';
+
+export interface Truck {
+  readonly group: THREE.Group;
+  /** Drives the loop: in through the gate, to `stop`, waits, and out again. */
+  update(dt: number): void;
+}
+
+const WHEEL = new THREE.CylinderGeometry(0.5, 0.5, 0.4, 16).rotateZ(Math.PI / 2);
+
+/** A truck with its driver in the cab: a tipper, a concrete mixer whose drum turns, or a flatbed with pallets. */
+export function createTruck(
+  l: Layout,
+  pal: Palette,
+  kind: TruckKind,
+  stop: { x: number; z: number },
+  offset: number,
+): Truck {
+  const group = new THREE.Group();
+  const body = new THREE.Group();
+  group.add(body);
+  const paint = kind === 'mixer' ? pal.white : kind === 'dump' ? pal.machine : pal.container;
+  // Chassis and cab (the truck faces +z in its own frame; the cab is at the front).
+  body.add(block(pal.dark, -1.1, 1.1, 0.5, 0.9, -3.4, 3.2));
+  body.add(block(paint, -1.2, 1.2, 0.9, 3.0, 1.6, 3.3));
+  body.add(block(pal.glass, -1.1, 1.1, 2.0, 2.8, 3.3, 3.32, false));
+  for (const side of [-1, 1])
+    body.add(block(pal.glass, side * 1.2 - 0.01, side * 1.2 + 0.01, 2.0, 2.7, 1.9, 3.1, false));
+  const driver = createFigure(pal, 'worker');
+  driver.sit();
+  driver.group.position.set(-0.5, 1.05, 2.4);
+  driver.group.scale.setScalar(0.95);
+  body.add(driver.group);
+  let drum: THREE.Mesh | null = null;
+  if (kind === 'dump') {
+    body.add(block(pal.machine, -1.2, 1.2, 0.9, 2.4, -3.4, 1.4));
+    body.add(block(pal.earth, -1.05, 1.05, 2.0, 2.45, -3.2, 1.2, false));
+  } else if (kind === 'mixer') {
+    drum = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.15, 3.8, 16, 1).rotateX(Math.PI / 2 - 0.18), pal.fresh);
+    drum.position.set(0, 2.1, -1.0);
+    drum.castShadow = true;
+    body.add(drum);
+    for (let i = 0; i < 6; i++) {
+      const fin = block(pal.crane, -0.05, 0.05, 1.12, 1.2, -0.2, 0.2, false);
+      fin.rotation.z = (i * Math.PI) / 3;
+      drum.add(fin);
+    }
+  } else {
+    body.add(block(pal.wood, -1.2, 1.2, 0.9, 1.05, -3.4, 1.4));
+    for (const [x, z] of [
+      [-0.6, -2.4],
+      [0.6, -2.4],
+      [-0.6, -0.9],
+      [0.6, -0.9],
+      [0, 0.5],
+    ]) {
+      body.add(block(pal.wood, x - 0.55, x + 0.55, 1.05, 1.2, z - 0.55, z + 0.55));
+      body.add(block(pal.inner, x - 0.5, x + 0.5, 1.2, 1.9, z - 0.5, z + 0.5));
+    }
+  }
+  const wheels: THREE.Mesh[] = [];
+  for (const z of [-2.6, -1.4, 2.3]) {
+    for (const x of [-1.05, 1.05]) {
+      const w = new THREE.Mesh(WHEEL, pal.dark);
+      w.position.set(x, 0.5, z);
+      w.castShadow = true;
+      body.add(w);
+      wheels.push(w);
+    }
+  }
+  // The loop: from the street through the gate to the stop, wait, back out and along the street.
+  const street = l.plot.z1 + 9;
+  const path = [
+    { x: l.plot.x0 - 30, z: street },
+    { x: l.gate.x, z: street },
+    { x: l.gate.x, z: l.plot.z1 - 4 },
+    { x: stop.x, z: stop.z },
+  ];
+  const legs: number[] = [];
+  for (let i = 1; i < path.length; i++) legs.push(Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z));
+  const length = legs.reduce((a, b) => a + b, 0);
+  const SPEED = 4;
+  const WAIT = 14;
+  const cycle = (2 * length) / SPEED + WAIT + 10;
+  let time = offset * cycle;
+  const at = (d: number) => {
+    let left = d;
+    for (let i = 0; i < legs.length; i++) {
+      if (left <= legs[i]) {
+        const a = path[i];
+        const b = path[i + 1];
+        const t = left / legs[i];
+        return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, heading: Math.atan2(b.x - a.x, b.z - a.z) };
+      }
+      left -= legs[i];
+    }
+    const a = path[path.length - 2];
+    const b = path[path.length - 1];
+    return { x: b.x, z: b.z, heading: Math.atan2(b.x - a.x, b.z - a.z) };
+  };
+  return {
+    group,
+    update(dt) {
+      time = (time + dt) % cycle;
+      const inT = length / SPEED;
+      let d: number;
+      let reverse = false;
+      if (time < inT) d = time * SPEED;
+      else if (time < inT + WAIT) d = length;
+      else if (time < 2 * inT + WAIT) {
+        d = length - (time - inT - WAIT) * SPEED;
+        reverse = true;
+      } else d = -1;
+      group.visible = d >= 0;
+      if (d < 0) return;
+      const p = at(d);
+      group.position.set(p.x, 0, p.z);
+      group.rotation.y = p.heading;
+      const moving = d > 0 && d < length;
+      for (const w of wheels) w.rotation.x += (moving ? (reverse ? -1 : 1) : 0) * dt * SPEED * 2;
+      if (drum) drum.rotation.z += dt * 1.5;
+      driver.animate(dt, 0, false);
+    },
+  };
+}
+
+/** The yard's fixed kit: material stores, toilets, a skip, a sign at the gate and floodlight masts. */
+export function buildYard(l: Layout, pal: Palette): THREE.Group {
+  const g = new THREE.Group();
+  const p = l.plot;
+  const b = l.building;
+  // Pallets of blocks and stacks of formwork and rebar along the west side of the yard.
+  const sx = p.x0 + 9;
+  for (let i = 0; i < 4; i++) {
+    const z = p.z1 - 3 - i * 2.2;
+    g.add(block(pal.wood, sx, sx + 1.2, 0, 0.15, z - 0.5, z + 0.5));
+    g.add(block(pal.fresh, sx + 0.05, sx + 1.15, 0.15, 0.95 + (i % 2) * 0.3, z - 0.45, z + 0.45));
+    for (let k = 0; k < 3; k++)
+      g.add(block(pal.dark, sx + 0.04, sx + 1.16, 0.4 + k * 0.22, 0.41 + k * 0.22, z - 0.46, z + 0.46, false));
+  }
+  for (let i = 0; i < 5; i++)
+    g.add(block(pal.crane, sx + 2, sx + 4.4, i * 0.06, i * 0.06 + 0.05, p.z1 - 12, p.z1 - 10.8, false));
+  for (let i = 0; i < 12; i++) {
+    const rebar = block(pal.rust, -3, 3, -0.02, 0.02, -0.02, 0.02, false);
+    rebar.position.set(sx + 3.3, 0.1 + (i % 3) * 0.05, p.z1 - 7 + i * 0.08);
+    rebar.rotation.y = Math.PI / 2;
+    g.add(rebar);
+  }
+  // Two site toilets and a skip by the fence at the back of the yard.
+  for (const [i, x] of [p.x0 + 14, p.x0 + 15.3].entries()) {
+    g.add(block(i ? pal.toiletBlue : pal.toiletGreen, x - 0.6, x + 0.6, 0, 2.3, p.z1 - 1.8, p.z1 - 0.6));
+  }
+  g.add(block(pal.machine, b.x1 - 6, b.x1 - 1.5, 0, 1.4, p.z1 - 3.2, p.z1 - 1.0));
+  g.add(block(pal.dark, b.x1 - 5.8, b.x1 - 1.7, 1.2, 1.45, p.z1 - 3.0, p.z1 - 1.2, false));
+  // The site sign by the gate, and floodlight masts at two corners.
+  const sign = block(
+    pal.white,
+    l.gate.x - l.gate.width / 2 - 3.2,
+    l.gate.x - l.gate.width / 2 - 0.4,
+    1.0,
+    2.6,
+    p.z1 + 0.05,
+    p.z1 + 0.12,
   );
-  if (arm) arm.rotation.z = 0;
+  g.add(sign);
+  g.add(
+    block(
+      pal.vest,
+      l.gate.x - l.gate.width / 2 - 3.2,
+      l.gate.x - l.gate.width / 2 - 0.4,
+      2.3,
+      2.6,
+      p.z1 + 0.12,
+      p.z1 + 0.14,
+      false,
+    ),
+  );
+  for (const [x, z] of [
+    [p.x0 + 1, p.z0 + 1],
+    [p.x1 - 1, p.z1 - 1],
+  ]) {
+    g.add(block(pal.post, x - 0.08, x + 0.08, 0, 9, z - 0.08, z + 0.08));
+    g.add(block(pal.inner, x - 0.5, x + 0.5, 8.6, 9.2, z - 0.2, z + 0.2, false));
+  }
+  return g;
+}
+
+/** Scaffolding on the facades while the envelope goes on: standards, ledgers and planks at each floor. */
+export function buildScaffold(l: Layout, s: SiteState, pal: Palette): THREE.Group {
+  const g = new THREE.Group();
+  if (s.part !== 'envelope' && !(s.part === 'frame' && s.progress > 0.7)) return g;
+  const b = l.building;
+  const top = Math.max(1, slabs(s)) * l.fh + 1;
+  const off = 1.1;
+  const sides: [number, number, number, number][] = [
+    [b.x0 - 1, b.z1 + off, b.x1 + 1, b.z1 + off],
+    [b.x1 + off, b.z0 - 1, b.x1 + off, b.z1 + 1],
+    [b.x0 - off, b.z0 - 1, b.x0 - off, b.z1 + 1],
+  ];
+  for (const [x0, z0, x1, z1] of sides) {
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    const n = Math.round(len / 2.5);
+    const nx = (z1 - z0) / len;
+    const nz = -(x1 - x0) / len;
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + ((x1 - x0) * i) / n;
+      const z = z0 + ((z1 - z0) * i) / n;
+      for (const k of [0, 0.75]) {
+        const px = x + nx * k;
+        const pz = z + nz * k;
+        g.add(block(pal.post, px - 0.03, px + 0.03, 0, top, pz - 0.03, pz + 0.03, false));
+      }
+    }
+    for (let y = 2; y <= top; y += 2) {
+      for (const k of [0, 0.75]) {
+        const ledger = block(pal.post, -len / 2, len / 2, -0.025, 0.025, -0.025, 0.025, false);
+        ledger.position.set((x0 + x1) / 2 + nx * k, y, (z0 + z1) / 2 + nz * k);
+        ledger.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+        g.add(ledger);
+      }
+      const plank = block(pal.wood, -len / 2, len / 2, -0.03, 0.03, -0.35, 0.35, false);
+      plank.position.set((x0 + x1) / 2 + nx * 0.375, y - 0.03, (z0 + z1) / 2 + nz * 0.375);
+      plank.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+      g.add(plank);
+    }
+  }
+  return g;
 }

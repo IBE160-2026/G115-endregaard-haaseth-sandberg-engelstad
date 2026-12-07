@@ -46,10 +46,13 @@ import {
   whereIs,
 } from './site';
 import {
+  buildScaffold,
   buildSite,
   buildStatic,
+  buildYard,
   createCrane,
   createExcavator,
+  createTruck,
   createFigure,
   disposeGeometry,
   drawBoard,
@@ -149,6 +152,28 @@ let solid = obstacles(layout, state);
 const crane = createCrane(layout, pal);
 const excavator = createExcavator(pal);
 scene.add(crane.group, excavator.group);
+// Trucks with drivers, each in the parts it belongs to: tippers while digging, the mixer for the frame,
+// a flatbed with pallets for the envelope and fit-out.
+const front = layout.building.z1;
+const trucks = [
+  {
+    truck: createTruck(layout, pal, 'dump', { x: layout.pit.x0 + 3, z: layout.pit.z1 + 4 }, 0),
+    when: (s: SiteState) => s.excavator,
+  },
+  {
+    truck: createTruck(layout, pal, 'dump', { x: layout.pit.x0 + 3, z: layout.pit.z1 + 4 }, 0.5),
+    when: (s: SiteState) => s.excavator,
+  },
+  {
+    truck: createTruck(layout, pal, 'mixer', { x: cx + 5, z: front + 4.5 }, 0.2),
+    when: (s: SiteState) => s.part === 'frame' || (s.part === 'ground' && s.foundation),
+  },
+  {
+    truck: createTruck(layout, pal, 'flatbed', { x: cx - 7, z: front + 5 }, 0.6),
+    when: (s: SiteState) => s.part === 'envelope' || s.part === 'interior',
+  },
+];
+for (const t of trucks) scene.add(t.truck.group);
 
 function refresh(): void {
   state = siteAt(tl, week, CONCEPT.floors);
@@ -160,6 +185,7 @@ function refresh(): void {
     disposeGeometry(siteGroup);
   }
   siteGroup = buildSite(layout, state, mats, pal);
+  siteGroup.add(buildScaffold(layout, state, pal));
   scene.add(siteGroup);
   ground = surfaces(layout, state);
   solid = obstacles(layout, state);
@@ -685,6 +711,11 @@ function tick(now: number): void {
     crane.update(running ? dt : dt * 0.2);
     excavator.update(running ? dt : 0);
   }
+  for (const t of trucks) {
+    const on = t.when(state);
+    if (on) t.truck.update(running || mode === 'ready' ? dt : 0);
+    else t.truck.group.visible = false;
+  }
   if (state.excavator) {
     const p = layout.pit;
     excavator.group.position.set(p.x0 + 4, -state.pitDepth, (p.z0 + p.z1) / 2 + 2);
@@ -705,7 +736,7 @@ function tick(now: number): void {
 
 async function boot(): Promise<void> {
   try {
-    scene.add(buildStatic(layout, mats, pal).group);
+    scene.add(buildStatic(layout, mats, pal).group, buildYard(layout, pal));
     await Promise.all([loadSky(scene), mats.preloadAll(), mats.preload([SURFACE.pavement])]);
   } catch {
     $('loading').textContent = WALK.failed;
