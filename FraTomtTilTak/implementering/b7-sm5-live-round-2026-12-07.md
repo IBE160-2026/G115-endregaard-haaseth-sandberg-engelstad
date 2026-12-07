@@ -20,7 +20,7 @@
 | 2 | **Pass.** "Rådgiver skriver …" showed at once, the field stayed enabled, and a *Svar* with "Grunnlag: …" came after 3,0 s. |
 | 3 | **Pass.** All 20 under 7 s. Slowest 6,8 s (question 1, the first call: cold start); median 2,3 s. |
 | 4 | **Pass.** Questions 21 and 22 got *Forberedt svar* (reason `limit`) at once with no POST. Calls 20, discards by the figure check 0. |
-| 5 | **Open.** Needs the Claude Console usage before and after; not readable from here. 21 model calls were made (20 + 1 in the browser run). |
+| 5 | **Done.** Claude Console, read by Elisabeth on 2026-12-07: the only usage is today, **0,0017 USD**, which covers this round (21 model calls: 20 + 1 in the browser run). Credit left: **5 USD** (shown rounded). So one playthrough of 20 questions costs about 0,002 USD. |
 | 6 | **Open: needs two judges.** The guard part passes: no answer has a figure outside the facts (0 of 20, 0 discards). The two judges fill in the table below. |
 
 ## The 20 questions
@@ -212,4 +212,4 @@ Run from `FraTomtTilTak/app` on Windows 11, Vercel CLI 68.7.0, logged in as the 
 | F-2 | The facts give the model no plain-language terms (reduce, transfer, milestone, rigg og drift), so it either declines (13) or uses general knowledge (9, 20). Consider adding the step's term explanations from story 2.10 as facts. | group |
 | F-3 | The README ("The key per environment" and "Kjøre lokalt") says the key is in **Preview only** and that `vercel env pull` gives `FTTT_API_KEY`. Today it is in **Production only**, as a Secret, so neither Preview nor `vercel dev` runs live. Decide where the key lives and fix the README. | Elisabeth |
 | F-4 | `vercel dev` on Windows needs Developer Mode (symlinks). Add a line to "Kjøre lokalt". | Elisabeth |
-| F-5 | Row 5 (cost per playthrough, credit left) and row 6 (two judges) are still open. | Elisabeth + one more |
+| F-5 | Row 6 (two judges) is still open. Row 5 was read on 2026-12-07. | Elisabeth + one more |

@@ -185,8 +185,8 @@ and row 6 on the pull request's preview deploy. `<url>` is the deploy's address 
 
 ## Live adviser (story 3.9)
 
-**Status: partly run, 2026-12-07 (retro item B7).** Rows 1–4 pass, and the guard part of row 6 passes; row 5 (cost)
-and the two judges in row 6 are open. The record, with all 20 answers for the judges:
+**Status: partly run, 2026-12-07 (retro item B7).** Rows 1–4 pass, and the guard part of row 6 passes; row 5 is read (0,0017 USD,
+credit 5 USD). Only the two judges in row 6 are open. The record, with all 20 answers for the judges:
 `FraTomtTilTak/implementering/b7-sm5-live-round-2026-12-07.md`. It ran on **Production**: today the key is set for
 Production only, as a Secret, so Preview and `vercel dev` do not run live (follow-up F-3 in the record). Story 3.9
 merged on the fake-`fetch` tests. Elisabeth owns the key; the cost cap is the prepaid credit. Open `<url>/?ramme`
@@ -198,7 +198,7 @@ and press Start.
 | 2   | Ask "Hvorfor er stål dyrere enn tre?" on Konsept                          | _Du spurte_ at once, "Rådgiver skriver …" under the log, the field still usable; then a _Svar_ with "Grunnlag: …"     | Pass, answer after 3,0 s |
 | 3   | Time each of the 20 answers in row 6 (request duration in Network)        | Each under 7 s; the slowest: 6,8 s (question 1, cold start); median 2,3 s                                             | Pass   |
 | 4   | Ask more than 20 questions in one playthrough                             | From the 21st on, _Forberedt svar_ at once with no POST; the header says "Forberedte svar" again                      | Pass for no POST and _Forberedt svar_ (app client from Node); the header caption was not checked |
-| 5   | Cost: Claude Console usage before and after one full playthrough of row 6 | Cost per playthrough: ___ ; credit left: ___                                                                          | Open   |
+| 5   | Cost: Claude Console usage before and after one full playthrough of row 6 | Cost per playthrough: 0,0017 USD (21 calls, all usage on 2026-12-07); credit left: 5 USD                              | Done, 2026-12-07 (Claude Console, read by Elisabeth) |
 | 6   | The 20-question round below                                               | No answer shown has a figure outside the approved facts; at least 16 of 20 judged on topic and useful by both         | Figures: pass (0 of 20 outside, 0 discards). Judges: open |
 
 The 20-question round (SM-5). Ask each question on the step named, in one playthrough. Two group members judge
