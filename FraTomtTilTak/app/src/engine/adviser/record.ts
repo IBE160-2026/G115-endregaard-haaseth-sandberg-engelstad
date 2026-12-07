@@ -5,7 +5,10 @@
 export type RecordValue = string | number | boolean;
 
 /** One adviser record: its kind, the rule behind it, what it is about (an engine id) and its values. */
-export interface AdviserRecord<Kind extends 'suggestion' | 'warning' | 'capacity', RuleId extends string> {
+export interface AdviserRecord<
+  Kind extends 'suggestion' | 'warning' | 'capacity' | 'recommendation',
+  RuleId extends string,
+> {
   readonly kind: Kind;
   readonly ruleId: RuleId;
   readonly subject: string;
