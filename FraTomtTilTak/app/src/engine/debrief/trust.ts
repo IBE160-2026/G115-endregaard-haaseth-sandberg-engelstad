@@ -9,7 +9,7 @@ import { PARTS, referenceDurations } from '../concept';
 import { params } from '../data/params';
 import type { Draws } from '../draws';
 import { type GameEvent, selectEvents } from '../events';
-import { eventOptions, type Option, type OptionId } from '../options';
+import { type EventContext, eventOptions, type Option, type OptionId } from '../options';
 import type { Difficulty } from '../playthrough';
 import { type Effect, modeAt, type ReplayPlan, replay } from '../replay';
 
@@ -36,7 +36,29 @@ export interface StudentStep {
 }
 
 /** Overtime and heavy overtime are one choice: which one an event offers depends on the part's mode (R20). */
-const OVERTIME: readonly OptionId[] = ['overtime', 'heavyOvertime'];
+export const OVERTIME: readonly OptionId[] = ['overtime', 'heavyOvertime'];
+
+/**
+ * One student choice resolved in a state: the options as the AI ranks them (hiring at 12), the options the
+ * card listed (hiring at the student's `h`), and the option with the choice's id. With `fallback`, a choice
+ * the state no longer offers becomes the other overtime option, or else the event's first option.
+ */
+export function resolveChoice(
+  event: GameEvent,
+  ctx: EventContext,
+  choice: StudentChoice,
+  fallback: boolean,
+): { readonly aiOptions: Option[]; readonly options: Option[]; readonly chosen: Option | undefined } {
+  const aiOptions = eventOptions(event, ctx);
+  const options =
+    choice.option === 'hire' && choice.h !== undefined ? eventOptions(event, { ...ctx, h: choice.h }) : aiOptions;
+  let chosen = options.find(o => o.id === choice.option);
+  if (fallback && !chosen) {
+    const same = OVERTIME.includes(choice.option) ? options.find(o => OVERTIME.includes(o.id)) : undefined;
+    chosen = same ?? options[0];
+  }
+  return { aiOptions, options, chosen };
+}
 
 /** An earlier decision replaced by another option, for R27's "right" swap. */
 export interface Swap {
@@ -69,15 +91,9 @@ export function studentSteps(
     const run = replay(plan, draws, (_e, i) => effects[i] ?? null);
     const ctx = { concept: plan.concept, choices: plan.choices, W: actual[event.part], mode: modeAt(run, event.part) };
     const choice = choices[index];
-    const aiOptions = eventOptions(event, ctx);
-    const options =
-      choice.option === 'hire' && choice.h !== undefined ? eventOptions(event, { ...ctx, h: choice.h }) : aiOptions;
-    let chosen = options.find(o => o.id === choice.option);
-    if (swap && index === swap.index) chosen = swap.option;
-    else if (swap && index > swap.index && !chosen) {
-      const same = OVERTIME.includes(choice.option) ? options.find(o => OVERTIME.includes(o.id)) : undefined;
-      chosen = same ?? options[0];
-    }
+    const resolved = resolveChoice(event, ctx, choice, swap !== undefined && index > swap.index);
+    const { aiOptions, options } = resolved;
+    const chosen = swap && index === swap.index ? swap.option : resolved.chosen;
     if (!chosen) throw new RangeError(`${event.id} does not offer ${choice.option}`);
     const step: StudentStep = {
       event,

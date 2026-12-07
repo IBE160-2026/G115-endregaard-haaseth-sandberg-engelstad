@@ -106,3 +106,9 @@
 - source_spec: `FraTomtTilTak/implementering/spec-5-2-ai-trust-and-learning-goals.md`
   summary: R27's "right" test swaps one decision and keeps the student's other decisions, but does not say what happens when the swapped state no longer offers a later choice (e.g. overtime on a part the AI's swapped option hired). Story 5.2 uses the event's first option (the delay or the impact) then. Group point (proposal, Hedda 2026-12-07).
   evidence: `engine/debrief/trust.ts` `studentSteps(..., swap)` re-resolves later choices by option id; overtime and heavy overtime are treated as one choice. Owner: the group. Target: before story 5.6 shows the trust figures.
+- source_spec: `FraTomtTilTak/implementering/spec-5-3-decision-impact.md`
+  summary: R30 lists the reserve as a decision to rank, but its impact is always 0, because unused reserve is not spent (R13) and the replay never reads the reserve. The group may drop the reserve row from R30, or measure it another way (e.g. against the reserve line of the bridge).
+  evidence: `engine/debrief/impact.ts` follows R30 as written; example (k) already says "the reserve is also 0". Owner: the group. Target: before story 5.4 shows "what mattered most".
+- source_spec: `FraTomtTilTak/implementering/spec-5-3-decision-impact.md`
+  summary: Story 5.3's readings of R30 are proposals for the group — ties: a response sorts with its risk's part, decisions without a part first; responses and reserve are compared with the R12 suggestion for the student's own concept; a floors/system swap keeps the student's estimates and carries responses (R12 for a new risk); an event survives a stage 1 swap only with the same id and part.
+  evidence: Listed in the spec's Implementation Notes and the PR. Owner: the group. Target: before story 5.4.
