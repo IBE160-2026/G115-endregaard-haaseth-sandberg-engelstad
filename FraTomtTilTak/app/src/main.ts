@@ -1,5 +1,11 @@
 // Entry point for Fra tomt til tak: real dependencies in, mountApp does the rest (AD-17).
 // The v0.5 game was removed in story 1.6 and is kept as the git tag `v0.5`.
+// Story 2.11: the two fonts are served from the app (@fontsource, SIL Open Font License), never from Google.
+// Latin covers æ, ø and å. The landing page keeps its own font link.
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
 import './styles.css';
 import { createAdviser } from './ai/ask';
 import { PREPARED } from './ai/prepared';

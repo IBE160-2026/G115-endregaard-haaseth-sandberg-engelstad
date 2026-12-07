@@ -1,55 +1,13 @@
-/* Fra tomt til tak: DESIGN.md tokens and the app frame (story 2.2). Light mode only.
+/* Fra tomt til tak: DESIGN.md tokens and the app frame (story 2.2), in the "Filmisk" direction (story 2.11):
+   a dark frame with gold, cream content cards, Instrument Serif and Inter. One fixed scheme, no light/dark switch.
    :root holds tokens only, and every rule is scoped under .app-frame, .start-screen, .desktop-notice or
    .dialog-layer (the plan-approval dialog, outside the frame so the frame can be inert) or .term-popover,
    so this file changes nothing on the landing page, which brings its own CSS. */
 :root {
-  /* Colours: surfaces */
-  --surface-app: #f3f3f3;
-  --surface-bar: #fbfbfb;
-  --surface-nav: #f7f7f7;
-  --surface-card: #ffffff;
-  --surface-sunken: #f3f3f3;
-  --border-subtle: #e5e5e5;
-  --border-row: #f0f0f0;
-  --border-control: #d1d1d1;
-  --track: #8a8a8a;
-
-  /* Colours: ink */
-  --ink-primary: #1b1b1b;
-  --ink-secondary: #5f5f5f;
-  --ink-body-muted: #3d3d3d;
-  --ink-disabled: #6e6e6e;
-
-  /* Colours: accent */
-  --accent: #005fb8;
-  --accent-strong: #003e7a;
-  --accent-subtle: #e8f1fb;
-  --on-accent: #ffffff;
-
-  /* Colours: status */
-  --good: #0f7b0f;
-  --good-subtle: #dff6dd;
-  --warning: #9d5d00;
-  --warning-text: #7a4800;
-  --warning-subtle: #fff4ce;
-  --bad: #c42b1c;
-  --bad-text: #a52317;
-  --bad-subtle: #fde7e9;
-  --bad-border: #f4bfc4;
-  --neutral-subtle: #ebebeb;
-  --disabled-fill: #e0e0e0;
-
-  /* Colours: 3D view */
-  --view-sky: #eaf2fa;
-  --view-plot: #dfe8d8;
-  --view-plot-edge: #7c9a72;
-  --view-building-front: #c9d6e3;
-  --view-building-side: #9fb2c6;
-  --view-building-roof: #e6edf4;
-  --view-window: #7f97ae;
-
-  /* Proposed "Filmisk" direction (DESIGN.md 2026-12-07): declared so the tokens exist, not used
-     yet. The restyle story moves the values above to DESIGN.md and uses these. */
+  /* Colours: the frame (page, top bar, step rail, 3D card) */
+  --surface-app: #0f0e0c;
+  --surface-bar: #17150f;
+  --surface-nav: #17150f;
   --frame-raised: #1f1c16;
   --frame-line: #2e2a22;
   --frame-line-strong: #5a5246;
@@ -59,27 +17,72 @@
   --gold: #c8a96a;
   --gold-hover: #d8bd84;
   --on-gold: #14120e;
+
+  /* Colours: cream content cards */
+  --surface-card: #ede6da;
+  --surface-sunken: #f6f1e8;
+  --border-subtle: #d6cdbd;
+  --border-row: #e2dacb;
+  --border-control: #b9ae9b;
+  --track: #c9bfae;
+
+  /* Colours: ink on cream */
+  --ink-primary: #14120e;
+  --ink-secondary: #6b6458;
+  --ink-body-muted: #3d3830;
+  --ink-disabled: #7d776c;
+
+  /* Colours: accent on cream (gold darkened for contrast) */
+  --accent: #8a6a2f;
+  --accent-strong: #6e5424;
+  --accent-subtle: #e4d6b8;
+  --on-accent: #ffffff;
+
+  /* Colours: status on cream */
+  --good: #2f6b26;
+  --good-subtle: #dfe9d2;
+  --warning: #9d5d00;
+  --warning-text: #7a4f00;
+  --warning-subtle: #f6e7c1;
+  --bad: #b3261a;
+  --bad-text: #a52317;
+  --bad-subtle: #f6dcd6;
+  --bad-border: #e6b3aa;
+  --neutral-subtle: #e2dacb;
+  --disabled-fill: #d6cdbd;
+
+  /* Colours: status on the frame (top bar, step rail, 3D card) */
   --good-on-frame: #7fcf72;
   --warning-on-frame: #e9b949;
   --bad-on-frame: #ff8a7a;
-  --type-brand: italic 400 22px / 1.1 "Instrument Serif", Georgia, serif;
-  --type-eyebrow: 600 11px / 1.4 var(--font-text);
 
-  /* Typography: one family, tabular numerals for figures */
-  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --type-display: 600 28px / 1.2 var(--font-display);
-  --type-title: 600 22px / 1.25 var(--font-display);
+  /* Colours: 3D card background and the static drawing without WebGL */
+  --view-sky: #1d2433;
+  --view-plot: #26231d;
+  --view-plot-edge: #5a5246;
+  --view-building-front: #4a4036;
+  --view-building-side: #3a322a;
+  --view-building-roof: #5a5246;
+  --view-window: #f2c779;
+
+  /* Typography: Instrument Serif for names, titles and key figures; Inter for what you read or type.
+     Both are served from the app (@fontsource, OFL). Tabular numerals for every figure. */
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-text: Inter, "Segoe UI", system-ui, sans-serif;
+  --type-display: 400 52px / 1 var(--font-display);
+  --type-title: italic 400 40px / 1 var(--font-display);
+  --type-brand: italic 400 22px / 1.1 var(--font-display);
+  --type-eyebrow: 600 11px / 1.4 var(--font-text);
   --type-card-title: 600 14px / 1.4 var(--font-text);
-  --type-body: 400 14px / 1.45 var(--font-text);
+  --type-body: 400 14px / 1.5 var(--font-text);
   --type-caption: 400 12px / 1.4 var(--font-text);
-  --type-key-figure: 600 20px / 1.2 var(--font-display);
-  --type-number: 600 14px / 1.45 var(--font-text);
+  --type-key-figure: 400 28px / 1.05 var(--font-display);
+  --type-number: 600 14px / 1.5 var(--font-text);
 
   /* Radius */
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
   --radius-full: 9999px;
 
   /* Spacing (4-based) and layout widths */
@@ -100,9 +103,9 @@
   --frame-max-width: 1440px;
 
   /* Elevation */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.16);
-  --scrim: rgba(0, 0, 0, 0.4);
+  --shadow-card: none;
+  --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.6);
 
   /* Focus ring */
   --focus-ring-width: 2px;
@@ -163,6 +166,38 @@ body:has(.app-frame) {
   outline-offset: var(--focus-ring-offset);
 }
 
+/* The dark frame (story 2.11): the top bar, the step rail and the 3D card re-map the ink, surface, accent and
+   status tokens, so one rule serves both the frame and the cream cards (gold on the frame, darker accent on cream). */
+.app-frame .top-bar,
+.app-frame .step-rail,
+.app-frame .view-card {
+  --surface-card: var(--frame-raised);
+  --surface-sunken: var(--surface-bar);
+  --border-subtle: var(--frame-line);
+  --border-row: var(--frame-line);
+  --border-control: var(--frame-line-strong);
+  --neutral-subtle: var(--frame-line);
+  --disabled-fill: var(--frame-line);
+  --ink-primary: var(--ink-frame);
+  --ink-secondary: var(--ink-frame-secondary);
+  --ink-body-muted: var(--ink-frame-secondary);
+  --ink-disabled: var(--ink-frame-muted);
+  --accent: var(--gold);
+  --accent-strong: var(--gold);
+  --accent-subtle: transparent;
+  --on-accent: var(--on-gold);
+  --good: var(--good-on-frame);
+  --good-subtle: transparent;
+  --warning: var(--warning-on-frame);
+  --warning-text: var(--warning-on-frame);
+  --warning-subtle: transparent;
+  --bad: var(--bad-on-frame);
+  --bad-text: var(--bad-on-frame);
+  --bad-subtle: transparent;
+  --bad-border: var(--bad-on-frame);
+  color: var(--ink-primary);
+}
+
 /* Skip link: first focusable element, visible only on focus */
 .app-frame .skip-link {
   position: absolute;
@@ -202,7 +237,7 @@ body:has(.app-frame) {
 
 .app-frame .project-name {
   margin: 0;
-  font: var(--type-card-title);
+  font: var(--type-brand);
 }
 
 .app-frame .project-stage {
@@ -227,7 +262,9 @@ body:has(.app-frame) {
 }
 
 .app-frame .key-figure-label {
-  font: var(--type-caption);
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
   color: var(--ink-secondary);
 }
 
@@ -238,8 +275,7 @@ body:has(.app-frame) {
 
 .app-frame .key-figure-meter {
   display: block;
-  height: 4px;
-  border-radius: var(--radius-full);
+  height: 3px;
   background: var(--neutral-subtle);
   overflow: hidden;
 }
@@ -264,10 +300,10 @@ body:has(.app-frame) {
 }
 
 .app-frame .log-button {
-  padding: 5px var(--space-3);
+  padding: 5px var(--space-4);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  background: var(--surface-card);
+  border-radius: var(--radius-full);
+  background: transparent;
   color: var(--ink-primary);
   font: var(--type-card-title);
   cursor: pointer;
@@ -290,7 +326,6 @@ body:has(.app-frame) {
 .app-frame .steps {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -302,11 +337,12 @@ body:has(.app-frame) {
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-2);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
   background: transparent;
-  color: var(--ink-body-muted);
+  color: var(--ink-disabled);
   font: var(--type-body);
   text-align: left;
   cursor: pointer;
@@ -321,37 +357,21 @@ body:has(.app-frame) {
 }
 
 .app-frame .step-number {
-  display: inline-grid;
-  place-items: center;
   flex: none;
   width: 24px;
-  height: 24px;
-  border: 1px solid var(--ink-disabled);
-  border-radius: var(--radius-full);
-  font: var(--type-caption);
+  font: var(--type-brand);
+  font-style: normal;
   font-variant-numeric: tabular-nums;
 }
 
 .app-frame .step[aria-current="step"] {
-  background: var(--accent-subtle);
-  color: var(--accent-strong);
-}
-
-.app-frame .step[aria-current="step"]::before {
-  content: "";
-  position: absolute;
-  top: var(--space-2);
-  bottom: var(--space-2);
-  left: 0;
-  width: 3px;
-  border-radius: var(--radius-full);
-  background: var(--accent);
+  border-top-color: var(--accent);
+  color: var(--ink-primary);
 }
 
 .app-frame .step[aria-current="step"] .step-number {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  color: var(--accent);
+  font-style: italic;
 }
 
 /* Main grid: form column and flexible 3D column; consequence card under the form,
@@ -372,6 +392,7 @@ body:has(.app-frame) {
 .app-frame .card {
   padding: var(--space-4) 18px;
   background: var(--surface-card);
+  color: var(--ink-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
@@ -422,14 +443,14 @@ body:has(.app-frame) {
   width: 34px;
   height: 34px;
   border-radius: var(--radius-full);
-  background: var(--accent);
-  color: var(--on-accent);
-  font: var(--type-card-title);
+  background: var(--ink-primary);
+  color: var(--gold);
+  font: var(--type-brand);
 }
 
 .app-frame .adviser-title {
   margin: 0;
-  font: var(--type-card-title);
+  font: var(--type-brand);
   color: var(--ink-primary);
 }
 
@@ -487,7 +508,7 @@ body:has(.app-frame) {
   color: var(--accent-strong);
 }
 
-/* Suggested questions (story 3.5, DESIGN.md chip): 12 px, accent-strong text, 4 px radius. */
+/* Suggested questions (story 3.5, DESIGN.md chip): 12 px outlined pills with dark text. */
 .app-frame .adviser-chips {
   display: flex;
   flex-wrap: wrap;
@@ -501,12 +522,12 @@ body:has(.app-frame) {
 }
 
 .app-frame .adviser-chip {
-  padding: var(--space-1) var(--space-2);
-  background: var(--surface-bar);
+  padding: var(--space-1) var(--space-3);
+  background: transparent;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   font: var(--type-caption);
-  color: var(--accent-strong);
+  color: var(--ink-primary);
   text-align: left;
   cursor: pointer;
 }
@@ -583,7 +604,7 @@ body:has(.app-frame) {
     min-height: 100vh;
     padding: var(--space-6);
     background: var(--surface-app);
-    color: var(--ink-primary);
+    color: var(--ink-frame);
     font: var(--type-title);
     text-align: center;
   }
@@ -624,7 +645,9 @@ body:has(.app-frame) {
 
 .view-title {
   margin: 0;
-  font: 600 14px / 20px var(--font-text);
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
   color: var(--ink-primary);
 }
 
@@ -712,7 +735,8 @@ body:has(.app-frame) {
 }
 
 .elev-floor.elev-over {
-  fill: var(--bad-subtle);
+  fill: var(--bad);
+  fill-opacity: 0.55;
   stroke: var(--bad);
 }
 
@@ -722,15 +746,15 @@ body:has(.app-frame) {
 
 .badge {
   display: inline-block;
-  padding: 2px var(--space-2);
+  padding: 1px var(--space-2);
+  border: 1px solid currentColor;
   border-radius: var(--radius-full);
+  background: transparent;
   font: 600 12px / 16px var(--font-text);
 }
 
 .badge-bad {
   color: var(--bad-text);
-  background: var(--bad-subtle);
-  border: 1px solid var(--bad-border);
 }
 
 /* Start screen and meeting (2.3). The start screen sits outside the frame, so its rules are scoped
@@ -821,9 +845,9 @@ body:has(.start-screen) {
 .start-screen .button,
 .app-frame .button,
 .dialog-layer .button {
-  padding: 7px var(--space-4);
+  padding: 9px var(--space-5);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   font: var(--type-card-title);
   cursor: pointer;
 }
@@ -831,24 +855,35 @@ body:has(.start-screen) {
 .start-screen .button-primary,
 .app-frame .button-primary,
 .dialog-layer .button-primary {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--ink-primary);
+  color: var(--surface-card);
 }
 
 .start-screen .button-secondary,
 .app-frame .button-secondary,
 .dialog-layer .button-secondary {
-  background: var(--surface-card);
+  padding: var(--space-1) 2px;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
   color: var(--ink-primary);
-  border-color: var(--border-control);
 }
 
 .start-screen .button[aria-disabled="true"],
 .app-frame .button[aria-disabled="true"] {
   background: var(--disabled-fill);
-  color: var(--ink-disabled);
+  color: var(--ink-secondary);
   border-color: transparent;
   cursor: default;
+}
+
+/* A disabled secondary stays a text link (the milestone buttons at their limit), only greyed out. */
+.app-frame .button-secondary[aria-disabled="true"],
+.dialog-layer .button-secondary[aria-disabled="true"] {
+  background: transparent;
+  color: var(--ink-disabled);
+  border-bottom-color: currentColor;
 }
 
 .app-frame .action-row,
@@ -891,13 +926,16 @@ body:has(.start-screen) {
 .app-frame .step-title {
   margin: 0;
   font: var(--type-title);
+  color: var(--accent-strong);
 }
 
 /* Done steps in the rail: green number with a check (DESIGN.md step-nav-item-done) */
+.app-frame .step[data-status="done"] {
+  color: var(--ink-secondary);
+}
+
 .app-frame .step[data-status="done"] .step-number {
-  border-color: var(--good);
-  background: var(--good);
-  color: var(--on-accent);
+  color: var(--good);
 }
 
 .app-frame .step[data-status="done"] .step-label::after {
@@ -923,12 +961,10 @@ body:has(.start-screen) {
 /* Konsept step (2.5): DESIGN.md number-field, slider, radio, consequence-table, badges, infobar-error */
 .badge-ok {
   color: var(--good);
-  background: var(--good-subtle);
 }
 
 .badge-warn {
   color: var(--warning-text);
-  background: var(--warning-subtle);
 }
 
 .app-frame .concept {
@@ -1000,7 +1036,10 @@ body:has(.start-screen) {
 
 .app-frame .plot-heading {
   margin: 0 0 var(--space-1);
-  font: var(--type-card-title);
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
 }
 
 .app-frame .plot-facts {
@@ -1059,6 +1098,7 @@ body:has(.start-screen) {
   border: 1px solid var(--border-control);
   border-bottom: 2px solid var(--accent);
   border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
   font: var(--type-number);
   text-align: right;
 }
@@ -1101,7 +1141,10 @@ body:has(.start-screen) {
 .app-frame .consequence-table caption {
   padding-bottom: var(--space-2);
   text-align: left;
-  font: var(--type-card-title);
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
 }
 
 .app-frame .consequence-table th,
@@ -1191,7 +1234,10 @@ body:has(.start-screen) {
 
 .app-frame .gantt-title {
   margin: 0 0 var(--space-2);
-  font: var(--type-card-title);
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
 }
 
 .app-frame .gantt {
@@ -1229,7 +1275,7 @@ body:has(.start-screen) {
 }
 
 .app-frame .gantt .g-critical {
-  stroke: var(--accent-strong);
+  stroke: var(--ink-primary);
   stroke-width: 2;
 }
 
@@ -1489,7 +1535,7 @@ body:has(.start-screen) {
   margin: var(--space-1) 0 0;
 }
 
-/* The plan-approval dialog: the only modal, over a 40 % scrim (DESIGN.md elevation) */
+/* The plan-approval dialog: the only modal, over a 60 % scrim (DESIGN.md elevation) */
 .dialog-layer {
   position: fixed;
   inset: 0;
@@ -1530,6 +1576,7 @@ body:has(.dialog-layer:not([hidden])) {
 .dialog-layer .dialog-title {
   margin: 0;
   font: var(--type-title);
+  color: var(--accent-strong);
 }
 
 .dialog-layer .dialog p,

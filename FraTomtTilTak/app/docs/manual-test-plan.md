@@ -127,6 +127,21 @@ Open `?ramme` and go through every step to Legg frem.
 | 10  | Tidsplan and Legg frem: the line under the Gantt        | "kritisk linje" is underlined there, visible without opening "Vis som tabell"                                                               |
 | 11  | Scroll the page with a box open                         | The box closes rather than floating away                                                                                                    |
 
+## Filmisk look (story 2.11)
+
+Open `?ramme` in Chrome or Edge at 1440 × 900. Compare with variant B in `planlegging/ux-designs/ux-fra-tomt-til-tak-2026-10-31/.working/directions-filmisk.html`.
+
+| #   | Action                                          | Expected                                                                                                                                                   |
+| --- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Start screen                                    | Dark page, cream card, "Fra tomt til tak" in Instrument Serif, a dark pill "Start ny gjennomspilling"                                                      |
+| 2   | Start, then the meeting                         | Dark top bar and step rail; the project name in serif italic; "Møte på brakka" in serif; "Neste" a dark pill and "Hopp over" an underlined link            |
+| 3   | Konsept                                         | Cream form and consequence cards; "Konsept" in gold-brown serif italic in the form card; serif key figures with gold meters; dark 3D card; outlined badges |
+| 4   | 8 floors                                        | Red InfoBar and red row on cream; "Over grensen" outlined in light red in the 3D card, the top floor light red; "1 varsel" in the top bar                  |
+| 5   | Tab through the top bar, rail, form and adviser | The focus ring is gold on the dark frame and dark gold on the cream cards, visible everywhere                                                              |
+| 6   | Legg frem, then "Godkjenn planen"               | The dialog is cream over a darker scrim, its title in serif                                                                                                |
+| 7   | DevTools Network, filter "font"                 | Only `/node_modules/@fontsource/…` or `/assets/*.woff2` from the app; nothing from fonts.googleapis.com or fonts.gstatic.com                               |
+| 8   | The landing page without `?ramme`               | Looks exactly as before                                                                                                                                    |
+
 ## Deploy and local adviser (story 3.8)
 
 Rows 1–3 need a deploy without `FTTT_API_KEY`. That is Production, which runs the story 3.8 code only after the
