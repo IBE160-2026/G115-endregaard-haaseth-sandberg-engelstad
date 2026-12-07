@@ -1,31 +1,22 @@
 // @vitest-environment jsdom
-// Story 4.6: the execution surface and playback, through the app with a fake clock (one test per I/O row;
-// the command rows are in engine/run.test.ts).
+// Stories 4.6 and 4.7: the execution surface, playback and the event card, through the app with a fake
+// clock (one test per I/O row; the command rows are in engine/run.test.ts).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// `allDecided` stands in for story 4.7's decisions, so the end of a run can be reached through the app.
-const flags = vi.hoisted(() => ({ allDecided: false }));
+// reduce is wrapped (not replaced), so the tests can read the playthrough the app holds.
 vi.mock('../engine/playthrough', async importOriginal => {
   const actual = await importOriginal<typeof import('../engine/playthrough')>();
-  const decided = (state: import('../engine/playthrough').Playthrough) =>
-    actual.decisionsOf(state).map(() => ({ cost: 0, idle: 0 }));
-  return {
-    ...actual,
-    decisionsOf: vi.fn(state => (flags.allDecided ? decided(state) : actual.decisionsOf(state))),
-    reduce: vi.fn((state, command) =>
-      flags.allDecided && command.type === 'finishRun' && state.stage === 'run'
-        ? Object.freeze({ ...state, stage: 'debrief' })
-        : actual.reduce(state, command),
-    ),
-  };
+  return { ...actual, reduce: vi.fn(actual.reduce) };
 });
 
 import { RESERVE_USED_UP, RUN, RUN_FIGURES, reserveLeftText, STAGE_LABELS } from '../content/execution';
+import { CARD } from '../content/events';
 import { formatNokAsMnok } from '../content/format';
 import { PARTS } from '../engine/concept';
 import type { Part } from '../engine/data/params';
-import { deriveRun } from '../engine/derive';
-import { type Command, type Playthrough, reduce, start } from '../engine/playthrough';
+import { deriveCard, deriveRun } from '../engine/derive';
+import { eventOptions, forecastOptions, maxHire, type Option } from '../engine/options';
+import { type Command, type Playthrough, pendingEvent, reduce, start } from '../engine/playthrough';
 import { knownRisks } from '../engine/risks';
 import { type AppDeps, mountApp } from './app';
 import { reserveUsedUp } from './surfaces/execution';
@@ -117,8 +108,48 @@ function engineC(seed: number): Playthrough {
   return commands.reduce(reduce, start({ seed, difficulty: 'medium' }));
 }
 
+/** Selects an option on the open card. */
+function choose(root: HTMLElement, id: string) {
+  change(q<HTMLInputElement>(root, `input[data-input="eventOption"][value="${id}"]`));
+}
+
+/** Chooses `id`, presses "Bekreft valg", and skips to the next stop unless the next event is already waiting. */
+function decide(root: HTMLElement, id: string) {
+  choose(root, id);
+  q(root, '[data-action="confirmChoice"]').click();
+}
+
+/** Skips to the next stop, unless a card is already open there. */
+function advance(root: HTMLElement) {
+  if (!root.querySelector('.event-card')) root.querySelector<HTMLElement>('[data-action="skipToEvent"]')?.click();
+}
+
+/** The options of the event the app waits at, at h. */
+function optionsNow(h?: number): Option[] {
+  const state = current();
+  const p = pendingEvent(state)!;
+  const plan = state.approved!;
+  return eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode, h });
+}
+
+/** The first seed (from 0) whose engine playthrough, deciding by `pick`, reaches an event that `want` accepts. */
+function findSeed(want: (state: Playthrough) => boolean, pick: (state: Playthrough) => string): number {
+  for (let seed = 0; seed < 1000; seed++) {
+    let state = reduce(engineC(seed), { type: 'startRun', at: 0 });
+    while (pendingEvent(state)) {
+      if (want(state)) return seed;
+      state = reduce(state, {
+        type: 'decideEvent',
+        at: 0,
+        index: pendingEvent(state)!.index,
+        option: pick(state) as Option['id'],
+      });
+    }
+  }
+  throw new Error('no seed found');
+}
+
 afterEach(() => {
-  flags.allDecided = false;
   vi.mocked(reduce).mockClear();
 });
 
@@ -153,21 +184,19 @@ describe('story 4.6 the execution surface', () => {
     expect(figure(root, 'cost')).toBe(`${formatNokAsMnok(f.visible.cost)} / ${formatNokAsMnok(171_000_000)}`);
   });
 
-  it('the run stops at the first undecided event: the clock stops, the panel says so, and late ticks change nothing', () => {
+  it('the run stops at the first undecided event: the clock stops, the card opens, and late ticks change nothing', () => {
     const { root, clock } = running();
     const first = deriveRun(current(), 0).run.events[0].week;
     clock.tick(200);
     expect(clock.running).toBe(false);
     expect(week(root)).toBe(RUN.week(first));
-    expect(q(root, '[data-region="run-status"]').textContent).toBe(RUN.waiting(first));
-    expect(q(root, '[data-action="togglePlay"]').getAttribute('aria-disabled')).toBe('true');
+    expect(root.querySelector('.event-card')).not.toBeNull();
     clock.late();
     expect(week(root)).toBe(RUN.week(first));
     // The cards show the visible forecast at the stop, as deriveRun does.
     const f = deriveRun(current(), first);
     expect(figure(root, 'finish')).toBe(`uke ${f.visible.week} / uke 67`);
   });
-
   it('Space pauses and resumes outside fields and controls, and does nothing in the adviser field or on a button', () => {
     const { root, clock } = running();
     const press = (target: EventTarget) =>
@@ -200,19 +229,162 @@ describe('story 4.6 the execution surface', () => {
     expect(q(root, '[data-figure="reserve"]').dataset.state).toBe('warning');
     expect(figure(root, 'reserve')).toContain(RESERVE_USED_UP);
     clock.late();
-    q(root, '[data-action="togglePlay"]').click();
+    choose(root, q<HTMLInputElement>(root, 'input[data-input="eventOption"]').value);
     expect(root.querySelectorAll('[data-kind="reserveUsedUp"]')).toHaveLength(1);
   });
+});
 
-  it('the end: with every event decided the run reaches its last week, and stage 3 shows the final figures', () => {
-    flags.allDecided = true;
+describe('story 4.7 the event card', () => {
+  const firstOption = (state: Playthrough) => {
+    const p = pendingEvent(state)!;
+    const plan = state.approved!;
+    return eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode })[0].id;
+  };
+  const isE1 = (state: Playthrough) => pendingEvent(state)?.event.id === 'E1' && pendingEvent(state)?.mode === null;
+
+  it('a stop opens the card: focus on the title, one row per option, one "Rådgiver anbefaler" tag and its Forslag', () => {
+    const seed = findSeed(isE1, firstOption);
+    const { root } = running(seed);
+    q(root, '[data-action="skipToEvent"]').click();
+    while (!isE1(current())) {
+      decide(root, firstOption(current()));
+      advance(root);
+    }
+    const title = q(root, '.event-card .event-title');
+    expect(document.activeElement).toBe(title);
+    expect([...root.querySelectorAll<HTMLElement>('.option-row')].map(r => r.dataset.option)).toEqual([
+      'delay',
+      'overtime',
+      'hire',
+    ]);
+    expect(root.querySelectorAll('.option-row .badge-neutral')).toHaveLength(1);
+    expect(q(root, '.option-row .badge-neutral').textContent).toBe(CARD.recommended);
+    expect(root.querySelectorAll('[data-kind="recommendation"]').length).toBeGreaterThan(0);
+    expect(q(root, '[data-action="confirmChoice"]').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('R34 each row\'s "senere" is the visible forecast from forecastOptions', () => {
+    const { root } = running();
+    q(root, '[data-action="skipToEvent"]').click();
+    const state = current();
+    const p = pendingEvent(state)!;
+    const forecasts = forecastOptions(state.approved!, state.draws, p.decisions, p.index, optionsNow(), p.week);
+    for (const f of forecasts) {
+      expect(q(root, `[data-option="${f.option.id}"] [data-cell="later"]`).textContent).toBe(
+        CARD.laterValue(f.visible.week, f.visible.cost),
+      );
+    }
+  });
+
+  it('R32 the stepper moves in steps of 4; at 16 plus is disabled with the note and one capacity message', () => {
+    const seed = findSeed(isE1, firstOption);
+    const { root } = running(seed);
+    q(root, '[data-action="skipToEvent"]').click();
+    while (!isE1(current())) {
+      decide(root, firstOption(current()));
+      advance(root);
+    }
+    const plus = q(root, '[data-action="hireStep"][data-step="1"]');
+    const minus = q(root, '[data-action="hireStep"][data-step="-1"]');
+    const before = q(root, '[data-option="hire"] [data-cell="now"]').textContent;
+    plus.click();
+    expect(q(root, '[data-region="hire-value"]').textContent).toBe(String(maxHire()));
+    expect(plus.getAttribute('aria-disabled')).toBe('true');
+    expect(q(root, '[data-region="hire-note"]').hidden).toBe(false);
+    expect(q(root, '[data-region="hire-note"]').textContent).toBe(CARD.capacity(40));
+    expect(q(root, '[data-option="hire"] [data-cell="now"]').textContent).not.toBe(before);
+    plus.click();
+    expect(root.querySelectorAll('[data-kind="capacity"]')).toHaveLength(1);
+    for (let i = 0; i < 5; i++) minus.click();
+    expect(q(root, '[data-region="hire-value"]').textContent).toBe('4');
+    expect(minus.getAttribute('aria-disabled')).toBe('true');
+    // The hire choice commits the stepper's h.
+    decide(root, 'hire');
+    const entry = current().log.at(-1)!;
+    expect(entry.kind === 'eventDecided' && entry.choice.h).toBe(4);
+  });
+
+  it('R20 heavy overtime shows the warning row and one Varsel, and is logged with its warning', () => {
+    const hasHeavy = (state: Playthrough) =>
+      eventOptions(pendingEvent(state)!.event, {
+        concept: state.approved!.concept,
+        choices: state.approved!.choices,
+        W: pendingEvent(state)!.W,
+        mode: pendingEvent(state)!.mode,
+      }).some(o => o.id === 'heavyOvertime');
+    const pickOvertime = (state: Playthrough) => {
+      const p = pendingEvent(state)!;
+      const plan = state.approved!;
+      const ids = eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode }).map(
+        o => o.id,
+      );
+      return ids.includes('overtime') ? 'overtime' : ids[0];
+    };
+    const seed = findSeed(hasHeavy, pickOvertime);
+    const { root } = running(seed);
+    q(root, '[data-action="skipToEvent"]').click();
+    while (!hasHeavy(current())) {
+      decide(root, pickOvertime(current()));
+      advance(root);
+    }
+    const warning = q(root, '[data-option="heavyOvertime"] [data-region="heavy-warning"]');
+    expect(warning.hidden).toBe(true);
+    choose(root, 'heavyOvertime');
+    expect(warning.hidden).toBe(false);
+    choose(root, 'heavyOvertime');
+    expect(root.querySelectorAll('[data-kind="overtimeCap"]')).toHaveLength(1);
+    q(root, '[data-action="confirmChoice"]').click();
+    expect(current().log.at(-1)).toMatchObject({ kind: 'eventDecided', warning: { ruleId: 'R20' } });
+  });
+
+  it("R33 an opportunity's saving shows in good", () => {
+    const isOpportunity = (state: Playthrough) => ['O1', 'O2'].includes(pendingEvent(state)!.event.id);
+    const seed = findSeed(isOpportunity, firstOption);
+    const { root } = running(seed);
+    q(root, '[data-action="skipToEvent"]').click();
+    while (!isOpportunity(current())) {
+      decide(root, firstOption(current()));
+      advance(root);
+    }
+    expect(q(root, '[data-option="take"] [data-cell="delta"]').dataset.tone).toBe('good');
+    expect(q(root, '[data-option="decline"] [data-cell="delta"]').dataset.tone).toBe('neutral');
+  });
+
+  it('"Bekreft valg" logs one entry and the run goes on past the event', () => {
     const { root, clock } = running();
     q(root, '[data-action="skipToEvent"]').click();
-    expect(current().stage).toBe('debrief');
-    expect(clock.running).toBe(false);
-    expect(q(root, '.project-stage').textContent).toBe(STAGE_LABELS.debrief);
-    const f = deriveRun(current(), 999);
-    expect(q(root, '[data-final="cost"]').textContent).toBe(formatNokAsMnok(f.run.cost));
-    expect(q(root, '[data-final="week"]').textContent).toBe(`uke ${f.run.week}`);
+    const card = deriveCard(current(), 12)!;
+    const id = card.rows[0].option.id;
+    const entries = current().log.length;
+    decide(root, id);
+    expect(current().log).toHaveLength(entries + 1);
+    expect(current().log.at(-1)).toMatchObject({
+      kind: 'eventDecided',
+      index: card.pending.index,
+      choice: { option: id },
+    });
+    expect(root.querySelector('.event-card')).toBeNull();
+    expect(clock.running).toBe(true);
+    clock.tick(1);
+    expect(week(root)).toBe(RUN.week(card.pending.week + 1));
+  });
+
+  it('a whole run decided by the first option reaches stage 3 with the final figures', () => {
+    for (const seed of [0, 115]) {
+      const { root, clock } = running(seed);
+      while (current().stage === 'run') {
+        advance(root);
+        if (current().stage !== 'run') break;
+        decide(root, firstOption(current()));
+      }
+      expect(current().log.filter(e => e.kind === 'eventDecided')).toHaveLength(
+        deriveRun(current(), 0).run.events.length,
+      );
+      expect(clock.running).toBe(false);
+      expect(q(root, '.project-stage').textContent).toBe(STAGE_LABELS.debrief);
+      const f = deriveRun(current(), 999);
+      expect(q(root, '[data-final="cost"]').textContent).toBe(formatNokAsMnok(f.run.cost));
+      expect(q(root, '[data-final="week"]').textContent).toBe(`uke ${f.run.week}`);
+    }
   });
 });

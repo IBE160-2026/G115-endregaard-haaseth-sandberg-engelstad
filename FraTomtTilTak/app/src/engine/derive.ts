@@ -19,7 +19,17 @@ import {
   zoningBreaches,
 } from './concept';
 import { type Part, params, type Risk } from './data/params';
-import { decisionsOf, type Playthrough } from './playthrough';
+import { type Recommendation, recommend } from './adviser/recommend';
+import {
+  type CapacityRecord,
+  eventOptions,
+  forecastOptions,
+  hireOption,
+  isRefused,
+  maxHire,
+  type Option,
+} from './options';
+import { decisionsOf, type PendingEvent, type Playthrough, pendingEvent } from './playthrough';
 import { type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
 import { type Exposure, exposure, knownRisks } from './risks';
 import { type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
@@ -206,4 +216,52 @@ export function deriveRun(state: Playthrough, week: number): RunFigures {
     reserveLeft: { cost: plan.reserve.cost - used.cost, weeks: plan.reserve.weeks - used.weeks },
     targets: targets(),
   };
+}
+
+/** One option row of the event card (story 4.7, FR-20): its effect now, the forecast later, and the change. */
+export interface CardRow {
+  readonly option: Option;
+  /** Now: the part's weeks with this option (work + idle) and the option's own cost. */
+  readonly now: { readonly weeks: number; readonly cost: number };
+  /** Later: the visible forecast (R34) with this option and no further events. */
+  readonly later: { readonly cost: number; readonly week: number };
+  /** Later minus the forecast shown before the decision. */
+  readonly delta: { readonly cost: number; readonly weeks: number };
+}
+
+export interface CardFigures {
+  readonly pending: PendingEvent;
+  readonly rows: readonly CardRow[];
+  /** R25 over the options at the default h (revision 11). */
+  readonly recommendation: Recommendation;
+  /** R32: the record that explains the cap, from one step past `maxHire()`. */
+  readonly capacity: CapacityRecord | null;
+}
+
+/** The event card for the pending event with the stepper at `h`, or null when nothing waits. */
+export function deriveCard(state: Playthrough, h: number): CardFigures | null {
+  const pending = pendingEvent(state);
+  const plan = state.approved;
+  if (!pending || !plan) return null;
+  const ctx = { concept: plan.concept, choices: plan.choices, W: pending.W, mode: pending.mode };
+  const options = eventOptions(pending.event, { ...ctx, h });
+  const forecasts = forecastOptions(plan, state.draws, pending.decisions, pending.index, options, pending.week);
+  const before = deriveRun(state, pending.week).visible;
+  const rows = forecasts.map(({ option, visible }) => ({
+    option,
+    now: { weeks: (option.effect.work ?? pending.W) + option.effect.idle, cost: option.effect.cost },
+    later: visible,
+    delta: { cost: visible.cost - before.cost, weeks: visible.week - before.week },
+  }));
+  const { record } = recommend(
+    plan,
+    state.draws,
+    state.difficulty,
+    pending.decisions,
+    pending.index,
+    eventOptions(pending.event, ctx),
+    pending.week,
+  );
+  const over = hireOption(pending.event.part, pending.W, maxHire() + params.S37.value, null);
+  return { pending, rows, recommendation: record, capacity: isRefused(over) ? over.refused : null };
 }

@@ -4,7 +4,8 @@ import { PARTS } from './concept';
 import type { Part } from './data/params';
 import { deriveRun } from './derive';
 import { selectEvents } from './events';
-import { type Command, decisionsOf, type Playthrough, reduce, start } from './playthrough';
+import { type Command, decisionsOf, type Playthrough, pendingEvent, reduce, start } from './playthrough';
+import { eventOptions } from './options';
 import { knownRisks } from './risks';
 
 const estimatesC: Record<Part, number> = { permit: 12, ground: 10, frame: 7, envelope: 8, interior: 8, handover: 4 };
@@ -89,5 +90,83 @@ describe('R34 stage 2 figures (deriveRun)', () => {
 
   it('deriveRun before approval throws', () => {
     expect(() => deriveRun(draftC(), 0)).toThrow();
+  });
+});
+
+describe('story 4.7 decideEvent', () => {
+  const runningC = (seed = 115) => reduce(approvedC(seed), { type: 'startRun', at: 1 });
+  const optionsAt = (state: Playthrough, h?: number) => {
+    const p = pendingEvent(state)!;
+    const plan = state.approved!;
+    return eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode, h });
+  };
+
+  it('R25 logs one entry with the choice, the recommendation and no warning, and the run moves on', () => {
+    const state = runningC();
+    const first = pendingEvent(state)!;
+    const option = optionsAt(state)[0];
+    const next = reduce(state, { type: 'decideEvent', at: 5, index: first.index, option: option.id });
+    expect(next.log).toHaveLength(state.log.length + 1);
+    const entry = next.log.at(-1)!;
+    expect(entry).toMatchObject({ kind: 'eventDecided', at: 5, index: 0, event: first.event, warning: null });
+    if (entry.kind !== 'eventDecided') throw new Error('not decided');
+    expect(entry.choice).toEqual({ option: option.id, effect: option.effect });
+    expect(entry.recommendation).toMatchObject({ kind: 'recommendation', ruleId: 'R25', subject: first.event.id });
+    expect(decisionsOf(next)[0]).toEqual(option.effect);
+    expect(pendingEvent(next)?.index ?? null).toBe(decisionsOf(next).length > 1 ? 1 : null);
+  });
+
+  it('R21 the hire choice keeps the stepper h, and the recommendation is ranked at 12', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const state = runningC(seed);
+      const p = pendingEvent(state)!;
+      if (p.event.id !== 'E1' || p.mode !== null) continue;
+      const next = reduce(state, { type: 'decideEvent', at: 5, index: 0, option: 'hire', h: 16 });
+      const entry = next.log.at(-1)!;
+      if (entry.kind !== 'eventDecided') throw new Error('not decided');
+      expect(entry.choice.h).toBe(16);
+      expect(entry.choice.effect).toEqual(optionsAt(state, 16).find(o => o.id === 'hire')!.effect);
+      return;
+    }
+    throw new Error('no seed with E1 first');
+  });
+
+  it('refuses a wrong index, an option the event lacks, an h off the stepper, and outside stage 2', () => {
+    const state = runningC();
+    const id = optionsAt(state)[0].id;
+    expect(reduce(state, { type: 'decideEvent', at: 5, index: 1, option: id })).toBe(state);
+    expect(reduce(state, { type: 'decideEvent', at: 5, index: 0, option: 'take' })).toBe(state);
+    for (const h of [20, 6, 0])
+      expect(reduce(state, { type: 'decideEvent', at: 5, index: 0, option: id, h })).toBe(state);
+    const approved = approvedC();
+    expect(reduce(approved, { type: 'decideEvent', at: 5, index: 0, option: id })).toBe(approved);
+  });
+
+  it('R20 heavy overtime is logged with its cap warning', () => {
+    for (let seed = 0; seed < 500; seed++) {
+      let state = runningC(seed);
+      const first = optionsAt(state).find(o => o.id === 'overtime');
+      if (!first) continue;
+      state = reduce(state, { type: 'decideEvent', at: 5, index: 0, option: 'overtime' });
+      if (!pendingEvent(state)) continue;
+      const heavy = optionsAt(state).find(o => o.id === 'heavyOvertime');
+      if (!heavy) continue;
+      const next = reduce(state, { type: 'decideEvent', at: 6, index: 1, option: 'heavyOvertime' });
+      expect(next.log.at(-1)).toMatchObject({ kind: 'eventDecided', warning: { ruleId: 'R20' } });
+      return;
+    }
+    throw new Error('no seed with heavy overtime');
+  });
+
+  it('every event decided by its first option: finishRun then opens stage 3', () => {
+    for (const seed of [0, 7, 115, 4242]) {
+      let state = runningC(seed);
+      while (pendingEvent(state)) {
+        const p = pendingEvent(state)!;
+        state = reduce(state, { type: 'decideEvent', at: 5, index: p.index, option: optionsAt(state)[0].id });
+      }
+      expect(decisionsOf(state).every(d => d !== null)).toBe(true);
+      expect(reduce(state, { type: 'finishRun', at: 9 }).stage).toBe('debrief');
+    }
   });
 });

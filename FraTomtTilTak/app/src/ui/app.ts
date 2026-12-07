@@ -13,10 +13,11 @@ import { PREPARED, preparedById } from '../content/prepared';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
 import { RUN, STAGE_LABELS } from '../content/execution';
-import { fixed, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
+import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
-import { derive, deriveRun, type RunFigures } from '../engine/derive';
+import { type CardFigures, derive, deriveCard, deriveRun, type RunFigures } from '../engine/derive';
+import { maxHire, type OptionId } from '../engine/options';
 import { PARTS } from '../engine/concept';
 import { knownRisks, responseOutcomes } from '../engine/risks';
 import {
@@ -84,6 +85,9 @@ import {
   scheduleReason,
 } from './surfaces/schedule';
 import {
+  CARD_IDS,
+  deltaTone,
+  eventCardHtml,
   finishedHtml,
   isFinished,
   isWaiting,
@@ -91,6 +95,7 @@ import {
   reserveUsedUp,
   runFiguresHtml,
   runRailHtml,
+  rowCells,
   runStatus,
   WEEK_MS,
 } from './surfaces/execution';
@@ -219,6 +224,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   let shownMessages = 0;
   // Story 4.6: the stage whose surface is in the form column, and the running clock (null while stopped).
   let shownStage: Playthrough['stage'] = 'plan';
+  // Story 4.7: what the form column holds in stages 2 and 3: 'panel', 'card:<index>' or 'debrief'.
+  let shownForm = '';
   let stopClock: (() => void) | null = null;
   // Story 3.9: this playthrough's adviser session, whether the model answers, the questions on their way to
   // it, and the recent free-text turns sent as history. None of it feeds a calculation.
@@ -488,21 +495,40 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       }
       const view = region('view3d');
       if (view) view.hidden = false;
-      if (form) setHtml(form, state.stage === 'run' ? progressPanelHtml(f, ui.playing) : finishedHtml(f));
+    }
+    // Story 4.7: the event card while the run waits. A new event resets the card's UiState and posts the
+    // recommendation; storing them renders again, so this render stops here.
+    const card = state.stage === 'run' && isWaiting(f) ? deriveCard(state, ui.hire) : null;
+    if (card && ui.cardFor !== card.pending.index) {
+      store.setUi({
+        cardFor: card.pending.index,
+        chosen: null,
+        hire: params.S32.value.start,
+        cardNotes: [],
+        messages: [...ui.messages, { kind: 'recommendation', record: card.recommendation }],
+      });
+      return;
+    }
+    const formKey = state.stage !== 'run' ? 'debrief' : card ? `card:${card.pending.index}` : 'panel';
+    if (form && formKey !== shownForm) {
+      shownForm = formKey;
+      const estimate = card ? (state.approved?.durations[card.pending.event.part] ?? 0) : 0;
+      setHtml(
+        form,
+        state.stage !== 'run'
+          ? finishedHtml(f)
+          : card
+            ? eventCardHtml(card, estimate, ui.hire, ui.chosen)
+            : progressPanelHtml(f, ui.playing),
+      );
       focus('.step-title');
+    } else if (form && card) {
+      updateCard(form, card);
     } else if (form && state.stage === 'run') {
       const status = region('run-status');
       if (status) setText(status, runStatus(f, ui.playing));
       const toggle = form.querySelector<HTMLElement>('[data-action="togglePlay"]');
       if (toggle) setText(toggle, ui.playing ? RUN.pause : RUN.resume);
-    }
-    if (form && state.stage === 'run') {
-      const waiting = isWaiting(f);
-      for (const action of ['togglePlay', 'skipToEvent']) {
-        const button = form.querySelector<HTMLElement>(`[data-action="${action}"]`);
-        if (waiting) button?.setAttribute('aria-disabled', 'true');
-        else button?.removeAttribute('aria-disabled');
-      }
     }
     // Terms on the new cards (Reserve, MNOK) are marked as on stage 1's (story 2.10).
     markCards();
@@ -512,6 +538,54 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       stopClock();
       stopClock = null;
     }
+  }
+
+  /** The open card's figures, stepper and warnings, updated in place so the radios keep focus. */
+  function updateCard(form: HTMLElement, card: CardFigures): void {
+    const ui = store.getUi();
+    for (const row of card.rows) {
+      const el = form.querySelector<HTMLElement>(`[data-option="${row.option.id}"]`);
+      if (!el) continue;
+      const cells = rowCells(card, row);
+      for (const cell of ['now', 'later', 'delta'] as const) {
+        const dd = el.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
+        if (dd) setText(dd, cells[cell]);
+      }
+      el.querySelector<HTMLElement>('[data-cell="delta"]')?.setAttribute('data-tone', deltaTone(row));
+      const warning = el.querySelector<HTMLElement>('[data-region="heavy-warning"]');
+      if (warning) warning.hidden = ui.chosen !== row.option.id;
+    }
+    const value = form.querySelector<HTMLElement>('[data-region="hire-value"]');
+    if (value) setText(value, String(ui.hire));
+    const atMax = ui.hire >= maxHire();
+    const note = form.querySelector<HTMLElement>('[data-region="hire-note"]');
+    if (note) note.hidden = !atMax;
+    for (const button of form.querySelectorAll<HTMLElement>('[data-action="hireStep"]')) {
+      const blocked = button.dataset.step === '1' ? atMax : ui.hire <= params.S32.value.min;
+      if (blocked) button.setAttribute('aria-disabled', 'true');
+      else button.removeAttribute('aria-disabled');
+      if (button.dataset.step === '1') {
+        if (atMax) button.setAttribute('aria-describedby', CARD_IDS.capacityNote);
+        else button.removeAttribute('aria-describedby');
+      }
+    }
+    const confirm = form.querySelector<HTMLElement>('[data-action="confirmChoice"]');
+    const confirmNote = form.querySelector<HTMLElement>(`#${CARD_IDS.confirmNote}`);
+    if (confirmNote) confirmNote.hidden = ui.chosen !== null;
+    if (ui.chosen === null) {
+      confirm?.setAttribute('aria-disabled', 'true');
+      confirm?.setAttribute('aria-describedby', CARD_IDS.confirmNote);
+    } else {
+      confirm?.removeAttribute('aria-disabled');
+      confirm?.removeAttribute('aria-describedby');
+    }
+  }
+
+  /** Posts a card note once per event (R32 capacity, R20 overtime cap). */
+  function noteOnce(key: string, message: AdviserMessage): void {
+    const ui = store.getUi();
+    if (ui.cardNotes.includes(key)) return;
+    store.setUi({ cardNotes: [...ui.cardNotes, key], messages: [...ui.messages, message] });
   }
 
   /** Moves the cursor to `week` (clamped by the run), and opens stage 3 once the run is over. */
@@ -842,6 +916,31 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       store.dispatch({ type: 'startRun', at: deps.now() });
     },
     togglePlay: () => togglePlay(),
+    // Story 4.7: the hire stepper, in steps of S37 between S32's minimum and the site capacity (R32).
+    hireStep: el => {
+      const card = deriveCard(store.get(), store.getUi().hire);
+      if (!card) return;
+      const step = params.S37.value * (el.dataset.step === '1' ? 1 : -1);
+      const hire = Math.min(maxHire(), Math.max(params.S32.value.min, store.getUi().hire + step));
+      if (hire === store.getUi().hire) return;
+      store.setUi({ hire });
+      if (hire >= maxHire() && card.capacity) noteOnce('capacity', { kind: 'capacity', record: card.capacity });
+    },
+    // "Bekreft valg": the student's choice, through reduce (AD-8). The run then goes on.
+    confirmChoice: () => {
+      const ui = store.getUi();
+      const card = deriveCard(store.get(), ui.hire);
+      if (!card || ui.chosen === null) return;
+      const before = store.get();
+      store.dispatch({
+        type: 'decideEvent',
+        at: deps.now(),
+        index: card.pending.index,
+        option: ui.chosen,
+        ...(ui.chosen === 'hire' ? { h: ui.hire } : {}),
+      });
+      if (store.get() !== before) store.setUi({ chosen: null, playing: true });
+    },
     // "Hopp til neste hendelse": straight to the next stop, the next undecided event or the end.
     skipToEvent: () => {
       if (store.get().stage !== 'run') return;
@@ -1039,6 +1138,17 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (el.dataset.input === 'milestoneWeek') commitMilestoneWeek(el);
     if (el.dataset.input === 'reserveWeeks') commitReserveWeeks(el);
     if (el.dataset.input === 'reserveCost') commitReserveCost(el);
+  });
+  // Story 4.7: choosing an option on the card. Heavy overtime posts its Varsel once per event (R20).
+  onInput(root, {
+    [CARD_IDS.input]: (el, e) => {
+      if (e.type !== 'change' || !el.checked) return;
+      const card = deriveCard(store.get(), store.getUi().hire);
+      const row = card?.rows.find(r => r.option.id === el.value);
+      if (!row) return;
+      store.setUi({ chosen: row.option.id as OptionId });
+      if (row.option.warning) noteOnce('overtimeCap', { kind: 'overtimeCap', record: row.option.warning });
+    },
   });
   // Story 4.6 (UX-DR23): Space pauses and resumes stage 2 when focus is not on a field or a control, which
   // Space would operate. On the document, so it works with focus on the page itself.
