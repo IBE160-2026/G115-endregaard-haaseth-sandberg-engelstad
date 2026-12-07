@@ -1,0 +1,749 @@
+// The walk-around prototype (story 4.12), on its own page: /byggeplass.html, loaded by main.ts. It does not
+// touch the game. You start in the site hut at the start meeting, walk out onto the site, and the weeks run
+// while you walk. The building rises as in story 4.10 (pit, foundation, skeleton, facade, lit rooms), the
+// crew is as large as S27 plus anyone you hire (story 4.11), and when something goes wrong the person who
+// sees it calls it out before the event card opens. After handover you walk back to the hut for the
+// closing meeting. The numbers on the cards come from the engine (riskOptions, overrunOptions,
+// changeRequestOptions); the event times are fixed for the prototype.
+//
+// Note: the game's AD-15 says the 3D card is look-only, with no player and no camera control. This page is
+// a prototype for story 4.12 (after the MVP), so it is outside the game and does not change AD-15.
+
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
+import './walk.css';
+import * as THREE from 'three';
+import { params } from '../../engine/data/params';
+import type { GameEvent } from '../../engine/events';
+import { changeRequestOptions, maxHire, type Option, overrunOptions, riskOptions } from '../../engine/options';
+import { CARD, eventText, OPTION_NAME } from '../../content/events';
+import { PART_NAME } from '../../content/schedule';
+import { CALL_OUT, END_MEETING, HIRE, START_MEETING, WALK } from '../../content/walk';
+import { Materials, SURFACE } from '../scene/materials';
+import { createSun, loadSky } from '../scene/sky';
+import {
+  CONCEPT,
+  EYE,
+  floorAt,
+  GROUND_SLAB,
+  inside,
+  move,
+  obstacles,
+  planDurations,
+  type SiteState,
+  siteAt,
+  siteLayout,
+  slabs,
+  startPose,
+  surfaces,
+  timeline,
+  whereIs,
+} from './site';
+import {
+  buildSite,
+  buildStatic,
+  createCrane,
+  createExcavator,
+  createFigure,
+  disposeGeometry,
+  drawBoard,
+  type Figure,
+  lowerArm,
+  Palette,
+  raiseArm,
+  siteKey,
+} from './world';
+
+/** Weeks per second at the three speeds: a whole run takes about 4, 2 or 1 minutes. */
+const SPEEDS = [0.2, 0.4, 0.8] as const;
+const WALK_SPEED = 1.7;
+const RUN_SPEED = 4;
+const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+const root = document.getElementById('walk');
+if (!root) throw new Error('No #walk element');
+
+root.innerHTML = `
+  <div class="walk-view" data-region="view"></div>
+  <div class="walk-crosshair" aria-hidden="true"></div>
+  <header class="walk-bar">
+    <div class="walk-title"><h1>${WALK.title}</h1><span class="walk-badge">${WALK.badge}</span></div>
+    <dl class="walk-figures">
+      <div><dt class="walk-week" data-region="week"></dt><dd data-region="part"></dd></div>
+      <div><dd data-region="workers"></dd></div>
+      <div><dd data-region="where"></dd></div>
+    </dl>
+    <div class="walk-controls">
+      <button type="button" data-action="pause" class="walk-button">${WALK.pause}</button>
+      <div class="walk-speed" role="group" aria-label="${WALK.speed}">
+        ${SPEEDS.map((_, i) => `<button type="button" class="walk-button" data-speed="${i}" aria-pressed="${i === 0}">${i + 1}×</button>`).join('')}
+      </div>
+    </div>
+  </header>
+  <p class="walk-help">${WALK.keys}<br>${WALK.lookHint}</p>
+  <div class="walk-bubble" data-region="bubble" hidden><b data-region="who"></b><span data-region="line"></span></div>
+  <p class="walk-live" aria-live="polite" data-region="live"></p>
+  <section class="walk-dialog" data-region="dialog" role="dialog" aria-labelledby="walk-dialog-heading" hidden></section>
+  <p class="walk-loading" data-region="loading">${WALK.loading}</p>
+`;
+
+const $ = <T extends HTMLElement>(region: string) => root.querySelector(`[data-region="${region}"]`) as T;
+const view = $('view');
+const dialog = $('dialog');
+const live = $('live');
+const bubble = $('bubble');
+
+const announce = (text: string) => {
+  live.textContent = text;
+};
+
+// ── The run's state ─────────────────────────────────────────────────────────────────────────────────
+
+const layout = siteLayout();
+const planned = planDurations();
+let durations = { ...planned };
+let tl = timeline(durations);
+const planEnd = tl.end;
+let week = tl.start;
+type Mode = 'meeting' | 'ready' | 'running' | 'event' | 'ended' | 'closing';
+let mode: Mode = 'meeting';
+let paused = false;
+let speed = 0;
+let decisions = 0;
+let extraCost = 0;
+const fired = new Set<string>();
+
+// ── Three.js ────────────────────────────────────────────────────────────────────────────────────────
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, 1.5));
+renderer.domElement.setAttribute('aria-hidden', 'true');
+renderer.domElement.tabIndex = 0;
+view.append(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 1_500);
+camera.rotation.order = 'YXZ';
+const mats = new Materials(renderer.capabilities.getMaxAnisotropy());
+const pal = new Palette();
+const sun = createSun(60, 2_048);
+const cx = (layout.building.x0 + layout.building.x1) / 2;
+const cz = (layout.building.z0 + layout.building.z1) / 2;
+sun.target.position.set(cx * 0.5, 0, cz * 0.5);
+scene.add(sun, sun.target, new THREE.HemisphereLight(0xdfe8f0, 0x6b5a45, 0.35));
+
+let siteGroup: THREE.Group | null = null;
+let key = '';
+let state: SiteState = siteAt(tl, week, CONCEPT.floors);
+let ground = surfaces(layout, state);
+let solid = obstacles(layout, state);
+const crane = createCrane(layout, pal);
+const excavator = createExcavator(pal);
+scene.add(crane.group, excavator.group);
+
+function refresh(): void {
+  state = siteAt(tl, week, CONCEPT.floors);
+  const next = siteKey(state);
+  if (next === key) return;
+  key = next;
+  if (siteGroup) {
+    scene.remove(siteGroup);
+    disposeGeometry(siteGroup);
+  }
+  siteGroup = buildSite(layout, state, mats, pal);
+  scene.add(siteGroup);
+  ground = surfaces(layout, state);
+  solid = obstacles(layout, state);
+  crane.group.visible = state.crane;
+  excavator.group.visible = state.excavator;
+}
+
+// ── The student ─────────────────────────────────────────────────────────────────────────────────────
+
+const start = startPose(layout);
+const me = { x: start.x, z: start.z, y: 0, yaw: start.yaw, pitch: 0 };
+/** A turn the camera makes towards someone who calls out (cut with reduced motion). */
+let turn: { yaw: number; pitch: number } | null = null;
+const keys = new Set<string>();
+
+addEventListener('keydown', e => {
+  if (dialog.contains(e.target as Node)) return;
+  keys.add(e.code);
+  if (e.code === 'Space') {
+    e.preventDefault();
+    togglePause();
+  }
+  if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') setSpeed(Number(e.code.slice(-1)) - 1);
+  if (e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+
+const canvas = renderer.domElement;
+canvas.addEventListener('click', () => {
+  if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.()?.catch?.(() => {});
+});
+let drag: { x: number; y: number } | null = null;
+canvas.addEventListener('pointerdown', e => {
+  if (document.pointerLockElement !== canvas) drag = { x: e.clientX, y: e.clientY };
+});
+addEventListener('pointerup', () => {
+  drag = null;
+});
+addEventListener('pointermove', e => {
+  let dx = 0;
+  let dy = 0;
+  if (document.pointerLockElement === canvas) {
+    dx = e.movementX;
+    dy = e.movementY;
+  } else if (drag) {
+    dx = e.clientX - drag.x;
+    dy = e.clientY - drag.y;
+    drag = { x: e.clientX, y: e.clientY };
+  } else return;
+  turn = null;
+  me.yaw -= dx * 0.0025;
+  me.pitch = Math.max(-1.3, Math.min(1.3, me.pitch - dy * 0.0025));
+});
+
+/** One frame of the student: keys move and turn only when `free` (no meeting or card open); a turn towards a caller always runs. */
+function walk(dt: number, free: boolean): void {
+  const forward =
+    (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
+  const strafe = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+  const spin =
+    (keys.has('KeyQ') || keys.has('ArrowLeft') ? 1 : 0) - (keys.has('KeyE') || keys.has('ArrowRight') ? 1 : 0);
+  if (spin && free) {
+    turn = null;
+    me.yaw += spin * 1.8 * dt;
+  }
+  if ((forward || strafe) && free) {
+    const v = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN_SPEED : WALK_SPEED) * dt;
+    const len = Math.hypot(forward, strafe);
+    const sin = Math.sin(me.yaw);
+    const cos = Math.cos(me.yaw);
+    const dx = ((-sin * forward + cos * strafe) / len) * v;
+    const dz = ((-cos * forward - sin * strafe) / len) * v;
+    [me.x, me.z] = move(solid, ground, me.x, me.z, me.y, dx, dz);
+  }
+  const floor = floorAt(ground, me.x, me.z, me.y);
+  if (Number.isFinite(floor)) me.y = floor < me.y ? Math.max(floor, me.y - 9 * dt) : floor;
+  if (turn) {
+    const t = reducedMotion ? 1 : Math.min(1, dt * 3);
+    let dyaw = turn.yaw - me.yaw;
+    dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+    me.yaw += dyaw * t;
+    me.pitch += (turn.pitch - me.pitch) * t;
+    if (Math.abs(dyaw) < 0.01 && Math.abs(turn.pitch - me.pitch) < 0.01) turn = null;
+  }
+  camera.position.set(me.x, me.y + EYE, me.z);
+  camera.rotation.set(me.pitch, me.yaw, 0);
+}
+
+/** Turns the camera towards a point (story 4.12: you never miss an event by looking the wrong way). */
+function lookAt(x: number, y: number, z: number): void {
+  const dx = x - me.x;
+  const dz = z - me.z;
+  const dy = y - (me.y + EYE);
+  turn = { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) };
+}
+
+// ── The crew ────────────────────────────────────────────────────────────────────────────────────────
+
+interface Walker {
+  readonly fig: Figure;
+  x: number;
+  z: number;
+  y: number;
+  /** The level the walker works on; its feet follow the surface there. */
+  level: number;
+  tx: number;
+  tz: number;
+  tLevel: number;
+  wait: number;
+  hired: boolean;
+  leaving: boolean;
+  /** Frozen in place while calling out. */
+  hold: boolean;
+}
+
+const walkers: Walker[] = [];
+let rng = 115;
+const random = () => {
+  rng = (rng * 1_103_515_245 + 12_345) % 2_147_483_648;
+  return rng / 2_147_483_648;
+};
+const between = (a: number, b: number) => a + random() * (b - a);
+
+function addWalker(kind: 'worker' | 'lead' | 'client', x: number, z: number, hired: boolean): Walker {
+  const fig = createFigure(pal, kind);
+  scene.add(fig.group);
+  const w: Walker = { fig, x, z, y: 0, level: 0, tx: x, tz: z, tLevel: 0, wait: 0, hired, leaving: false, hold: false };
+  walkers.push(w);
+  return w;
+}
+
+/** A spot to work at for the current part: in or beside the pit, on the slab being built, by the facade, inside. */
+function spot(): { x: number; z: number; level: number } {
+  const b = layout.building;
+  const p = layout.pit;
+  const inBuilding = (level: number) => ({ x: between(b.x0 + 1, b.x1 - 1), z: between(b.z0 + 1, b.z1 - 1), level });
+  switch (state.part) {
+    case 'ground':
+      if (state.pitDepth > 0) {
+        if (random() < 0.6)
+          return { x: between(p.x0 + 2, p.x1 - 2), z: between(p.z0 + 2, p.z1 - 2), level: -state.pitDepth };
+        return { x: between(p.x0, p.x1), z: p.z1 + between(1.5, 4), level: 0 };
+      }
+      return inBuilding(GROUND_SLAB);
+    case 'frame': {
+      const n = slabs(state);
+      if (random() < 0.25) return { x: between(b.x0, b.x1), z: b.z1 + between(1.5, 5), level: 0 };
+      return inBuilding(n === 0 ? GROUND_SLAB : n * layout.fh);
+    }
+    case 'envelope':
+      if (random() < 0.5) return { x: between(b.x0, b.x1), z: b.z1 + between(1, 3), level: 0 };
+      return inBuilding(Math.floor(between(0, slabs(state))) * layout.fh || GROUND_SLAB);
+    case 'interior':
+      return inBuilding(Math.floor(between(0, layout.floors)) * layout.fh || GROUND_SLAB);
+    default:
+      return { x: between(cx - 6, cx + 6), z: layout.building.z1 + between(2, 6), level: 0 };
+  }
+}
+
+function assign(w: Walker): void {
+  const s = spot();
+  w.tx = s.x;
+  w.tz = s.z;
+  w.tLevel = s.level;
+  w.wait = between(1, 4);
+}
+
+const crewSize = params.S27.value;
+for (let i = 0; i < crewSize; i++) {
+  const w = addWalker(
+    i === 0 ? 'lead' : 'worker',
+    between(layout.building.x0, layout.building.x1),
+    layout.building.z1 + between(2, 8),
+    false,
+  );
+  assign(w);
+  w.x = w.tx;
+  w.z = w.tz;
+  w.level = w.tLevel;
+}
+let lastPart = state.part;
+
+function updateWalkers(dt: number, running: boolean): void {
+  if (state.part !== lastPart) {
+    lastPart = state.part;
+    for (const w of walkers) {
+      if (w.hired && state.part !== 'frame') {
+        w.leaving = true;
+        w.tx = layout.gate.x;
+        w.tz = layout.gate.z + 2;
+        w.tLevel = 0;
+      } else if (!w.leaving) assign(w);
+    }
+  }
+  for (let i = walkers.length - 1; i >= 0; i--) {
+    const w = walkers[i];
+    let speedNow = 0;
+    if (!w.hold) {
+      // A new level (another floor, into the pit): the walker takes the stairs off screen.
+      if (Math.abs(w.tLevel - w.level) > 0.3 && Math.hypot(w.tx - w.x, w.tz - w.z) < 30) {
+        w.level = w.tLevel;
+        w.x = w.tx + between(-1, 1);
+        w.z = w.tz + between(-1, 1);
+      }
+      const dx = w.tx - w.x;
+      const dz = w.tz - w.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 0.2) {
+        const v = Math.min(d, 1.3 * dt);
+        w.x += (dx / d) * v;
+        w.z += (dz / d) * v;
+        w.fig.group.rotation.y = Math.atan2(dx, dz);
+        speedNow = 1.3;
+      } else if (w.leaving) {
+        scene.remove(w.fig.group);
+        disposeGeometry(w.fig.group);
+        walkers.splice(i, 1);
+        continue;
+      } else if (running) {
+        w.wait -= dt;
+        if (w.wait < 0) assign(w);
+      }
+    }
+    const level = w.level < 0 ? -state.pitDepth : w.level;
+    const feet = floorAt(ground, w.x, w.z, level + 0.1);
+    w.y = Number.isFinite(feet) ? feet : level;
+    w.fig.group.position.set(w.x, w.y, w.z);
+    w.fig.animate(dt, speedNow, !w.hold && speedNow === 0 && running);
+  }
+}
+
+const onSite = () => walkers.filter(w => !w.leaving && w !== client).length;
+let client: Walker | null = null;
+
+// ── Events ──────────────────────────────────────────────────────────────────────────────────────────
+
+interface Pending {
+  readonly event: GameEvent;
+  readonly speaker: Walker;
+  readonly estimate: number;
+  readonly actual: number;
+  options: Option[];
+  h: number;
+}
+let pending: Pending | null = null;
+/** When the card opens (performance.now), so a slow frame rate never delays it. */
+let cardAt = 0;
+
+/** The prototype's three events, each at a fixed point of its part. */
+const SCRIPT = [
+  { id: 'E5', part: 'ground', at: 0.35 },
+  { id: 'E1', part: 'frame', at: 0.4 },
+  { id: 'E8', part: 'interior', at: 0.3 },
+] as const;
+
+function checkEvents(): void {
+  for (const s of SCRIPT) {
+    if (fired.has(s.id) || state.part !== s.part || state.progress < s.at) continue;
+    fired.add(s.id);
+    fire(s.id);
+    return;
+  }
+}
+
+function fire(id: 'E5' | 'E1' | 'E8'): void {
+  mode = 'event';
+  let speaker: Walker;
+  let event: GameEvent;
+  let estimate = 0;
+  let actual = 0;
+  let options: Option[];
+  const h = params.S32.value.start;
+  if (id === 'E5') {
+    // The nearest worker in the pit to the front edge, so the student can see him over the barrier.
+    const inPit = walkers.filter(w => w.level < 0 && !w.hired);
+    speaker = inPit.sort((a, b) => b.z - a.z)[0] ?? walkers[1];
+    speaker.level = -state.pitDepth;
+    speaker.x = Math.min(Math.max(speaker.x, layout.pit.x0 + 2), layout.pit.x1 - 2);
+    speaker.z = layout.pit.z1 - 2;
+    event = { id: 'E5', part: 'ground' };
+    options = riskOptions(CONCEPT, { E5: 'accept' }, 'E5', 'ground', durations.ground, null);
+  } else if (id === 'E1') {
+    speaker = walkers[0]; // the site manager, on the top slab by the front edge
+    speaker.level = slabs(state) * layout.fh || GROUND_SLAB;
+    speaker.x = cx;
+    speaker.z = layout.building.z1 - 1.2;
+    estimate = durations.frame;
+    actual = estimate + Math.max(2, Math.round(estimate * 0.3));
+    event = { id: 'E1', part: 'frame', size: actual - estimate };
+    options = overrunOptions('frame', actual, null, h);
+  } else {
+    // The client comes through the gate and calls out from the yard.
+    client = addWalker('client', layout.gate.x, layout.gate.z - 1, false);
+    client.x = Math.min(Math.max(me.x, layout.plot.x0 + 3), layout.plot.x1 - 3);
+    client.z = Math.min(me.z + 4, layout.plot.z1 - 1.5);
+    if (inside(layout.building, client.x, client.z)) client.z = layout.building.z1 + 3;
+    client.level = me.y > 1 ? me.y : 0;
+    client.tx = client.x;
+    client.tz = client.z;
+    speaker = client;
+    event = { id: 'E8', part: 'interior' };
+    options = changeRequestOptions();
+  }
+  speaker.hold = true;
+  speaker.tx = speaker.x;
+  speaker.tz = speaker.z;
+  speaker.tLevel = speaker.level;
+  speaker.fig.group.rotation.y = Math.atan2(me.x - speaker.x, me.z - speaker.z);
+  raiseArm(speaker.fig);
+  pending = { event, speaker, estimate, actual, options, h };
+  const call = CALL_OUT[id];
+  $('who').textContent = call.who;
+  $('line').textContent = call.line;
+  bubble.hidden = false;
+  announce(`${call.who}: ${call.line}`);
+  cardAt = performance.now() + (reducedMotion ? 0 : 1_500);
+  lookAt(speaker.x, (speaker.level < 0 ? -state.pitDepth : speaker.level) + 1.6, speaker.z);
+}
+
+/** The value line of an option, as on the game's event card. */
+function optionValue(p: Pending, o: Option): string {
+  if (p.event.id === 'E1') return CARD.nowValue('frame', (o.effect.work ?? p.actual) + o.effect.idle, o.effect.cost);
+  const W = p.event.id === 'E5' ? durations.ground : 0;
+  const work = o.effect.work === undefined ? 0 : o.effect.work - W;
+  return CARD.delta(o.effect.idle + work, o.effect.cost);
+}
+
+function showCard(p: Pending): void {
+  const text = eventText(p.event, p.estimate, p.actual);
+  const hireStep = params.S37.value;
+  const hireMin = params.S32.value.min;
+  const rows = p.options
+    .map(
+      (
+        o,
+        i,
+      ) => `<label class="walk-option"><input type="radio" name="walk-option" value="${i}" ${i === 0 ? 'checked' : ''}>
+        <span class="walk-option-name">${o.id === 'hire' ? `${OPTION_NAME.hire} (${p.h})` : OPTION_NAME[o.id]}</span>
+        <span class="walk-option-value">${optionValue(p, o)}</span></label>`,
+    )
+    .join('');
+  const stepper = p.options.some(o => o.id === 'hire')
+    ? `<div class="walk-hire"><span>${HIRE.label}</span>
+        <button type="button" class="walk-button" data-hire="-1" aria-label="${HIRE.fewer}" ${p.h <= hireMin ? 'disabled' : ''}>−</button>
+        <output>${p.h}</output>
+        <button type="button" class="walk-button" data-hire="1" aria-label="${HIRE.more}" ${p.h + hireStep > maxHire() ? 'disabled' : ''}>+</button>
+        <small>${CARD.capacity(params.S36.value)}</small></div>`
+    : '';
+  dialog.innerHTML = `<h2 id="walk-dialog-heading">${text.title}</h2><p>${text.text}</p>
+    <fieldset><legend>${CARD.legend}</legend>${rows}</fieldset>${stepper}
+    <button type="button" class="walk-button walk-primary" data-action="confirm">${CARD.confirm}</button>`;
+  dialog.hidden = false;
+  document.exitPointerLock?.();
+  for (const b of dialog.querySelectorAll<HTMLButtonElement>('[data-hire]')) {
+    b.addEventListener('click', () => {
+      p.h += Number(b.dataset.hire) * hireStep;
+      p.options = overrunOptions('frame', p.actual, null, p.h);
+      showCard(p);
+      dialog.querySelector<HTMLButtonElement>(`[data-hire="${b.dataset.hire}"]`)?.focus();
+    });
+  }
+  dialog.querySelector<HTMLButtonElement>('[data-action="confirm"]')?.addEventListener('click', () => confirm(p));
+  if (!dialog.contains(document.activeElement)) dialog.querySelector<HTMLInputElement>('input')?.focus();
+}
+
+function confirm(p: Pending): void {
+  const picked = dialog.querySelector<HTMLInputElement>('input[name="walk-option"]:checked');
+  const o = p.options[Number(picked?.value ?? 0)];
+  const id = p.event.id;
+  if (id === 'E5')
+    durations = {
+      ...durations,
+      ground: durations.ground + o.effect.idle + (o.effect.work === undefined ? 0 : o.effect.work - durations.ground),
+    };
+  else if (id === 'E1') durations = { ...durations, frame: (o.effect.work ?? p.actual) + o.effect.idle };
+  else durations = { ...durations, interior: durations.interior + o.effect.idle };
+  tl = timeline(durations);
+  decisions++;
+  extraCost += o.effect.cost;
+  dialog.hidden = true;
+  bubble.hidden = true;
+  lowerArm(p.speaker.fig);
+  p.speaker.hold = false;
+  if (p.speaker === client) {
+    client.leaving = true;
+    client.tx = layout.gate.x;
+    client.tz = layout.gate.z + 2;
+    client.level = 0;
+    client.tLevel = 0;
+  }
+  if (o.id === 'hire' && o.h) {
+    for (let i = 0; i < o.h; i++) {
+      const w = addWalker('worker', layout.gate.x + between(-2.5, 2.5), layout.gate.z + 3 + i * 0.8, true);
+      w.tx = between(layout.building.x0 + 2, layout.building.x1 - 2);
+      w.tz = layout.building.z1 + between(1.5, 4);
+      w.wait = between(4, 8);
+    }
+    announce(HIRE.arriving(o.h));
+  }
+  pending = null;
+  turn = null;
+  mode = 'running';
+  canvas.focus();
+  refresh();
+}
+
+// ── Meetings in the hut ─────────────────────────────────────────────────────────────────────────────
+
+function showStartMeeting(): void {
+  const lines = START_MEETING.lines(CONCEPT.floors, planEnd - tl.start);
+  dialog.innerHTML = `<h2 id="walk-dialog-heading">${START_MEETING.heading}</h2>
+    ${lines.map(l => `<p>${l}</p>`).join('')}
+    <button type="button" class="walk-button walk-primary" data-action="go">${START_MEETING.go}</button>`;
+  dialog.hidden = false;
+  const go = dialog.querySelector<HTMLButtonElement>('[data-action="go"]');
+  go?.addEventListener('click', () => {
+    dialog.hidden = true;
+    mode = 'ready';
+    canvas.focus();
+  });
+  go?.focus();
+}
+
+function showEndMeeting(): void {
+  mode = 'closing';
+  dialog.innerHTML = `<h2 id="walk-dialog-heading">${END_MEETING.heading}</h2>
+    <p>${END_MEETING.line(planEnd, Math.ceil(tl.end))}</p><p>${END_MEETING.decisions(decisions)}</p><p>${END_MEETING.cost(extraCost)}</p>
+    <button type="button" class="walk-button walk-primary" data-action="again">${END_MEETING.again}</button>`;
+  dialog.hidden = false;
+  document.exitPointerLock?.();
+  const again = dialog.querySelector<HTMLButtonElement>('[data-action="again"]');
+  again?.addEventListener('click', () => location.reload());
+  again?.focus();
+}
+
+// ── Controls in the bar ─────────────────────────────────────────────────────────────────────────────
+
+const pauseButton = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
+function togglePause(): void {
+  if (mode !== 'running') return;
+  paused = !paused;
+  if (pauseButton) pauseButton.textContent = paused ? WALK.resume : WALK.pause;
+}
+pauseButton?.addEventListener('click', togglePause);
+function setSpeed(i: number): void {
+  speed = i;
+  for (const b of root?.querySelectorAll<HTMLButtonElement>('[data-speed]') ?? [])
+    b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === i));
+}
+for (const b of root.querySelectorAll<HTMLButtonElement>('[data-speed]'))
+  b.addEventListener('click', () => setSpeed(Number(b.dataset.speed)));
+
+// ── The loop ────────────────────────────────────────────────────────────────────────────────────────
+
+let shownWeek = -1;
+let hudTimer = 0;
+const where = () => {
+  const w = whereIs(layout, state, me.x, me.z, me.y);
+  if (w.kind === 'hut') return WALK.inHut;
+  if (w.kind === 'pit') return WALK.inPit;
+  if (w.kind === 'stairs') return WALK.onStairs;
+  if (w.kind === 'floor') return WALK.onFloor(w.floor);
+  return WALK.onGround;
+};
+
+function hud(): void {
+  $('week').textContent = WALK.week(Math.floor(week));
+  $('part').textContent = WALK.part(state.part);
+  $('workers').textContent = WALK.workers(onSite());
+  $('where').textContent = mode === 'ended' ? END_MEETING.call : where();
+}
+
+function placeBubble(): void {
+  if (bubble.hidden || !pending) return;
+  const f = pending.speaker.fig.group;
+  const v = new THREE.Vector3(f.position.x, f.position.y + pending.speaker.fig.headY + 0.3, f.position.z).project(
+    camera,
+  );
+  if (v.z > 1) {
+    bubble.style.opacity = '0';
+    return;
+  }
+  bubble.style.opacity = '1';
+  const r = view.getBoundingClientRect();
+  // Keep clear of the card on the right when it is open.
+  const right = dialog.hidden ? r.width - 140 : r.width - dialog.offsetWidth - 170;
+  const x = Math.min(Math.max(((v.x + 1) / 2) * r.width, 140), right);
+  const y = Math.min(Math.max(((1 - v.y) / 2) * r.height, 150), r.height - 40);
+  bubble.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+}
+
+function resize(): void {
+  const w = Math.max(1, view.clientWidth);
+  const h = Math.max(1, view.clientHeight);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+
+let last = 0;
+function tick(now: number): void {
+  const dt = last ? Math.min((now - last) / 1_000, 0.1) : 0;
+  last = now;
+  const inHut = inside(layout.hut, me.x, me.z);
+  if (mode === 'ready' && !inHut) {
+    mode = 'running';
+    announce(WALK.part(state.part));
+  }
+  const running = mode === 'running' && !paused;
+  if (running) {
+    week = Math.min(tl.end, week + SPEEDS[speed] * dt);
+    refresh();
+    checkEvents();
+    if (week >= tl.end && mode === 'running') {
+      mode = 'ended';
+      announce(END_MEETING.call);
+    }
+  }
+  if (mode === 'ended' && inHut) showEndMeeting();
+  if (mode === 'event' && pending && cardAt && now >= cardAt) {
+    cardAt = 0;
+    showCard(pending);
+  }
+  walk(dt, mode !== 'meeting' && mode !== 'closing' && dialog.hidden === true);
+  if (!reducedMotion) {
+    crane.update(running ? dt : dt * 0.2);
+    excavator.update(running ? dt : 0);
+  }
+  if (state.excavator) {
+    const p = layout.pit;
+    excavator.group.position.set(p.x0 + 4, -state.pitDepth, (p.z0 + p.z1) / 2 + 2);
+  }
+  updateWalkers(dt, running);
+  if (Math.floor(week) !== shownWeek) {
+    shownWeek = Math.floor(week);
+    drawBoard(pal, tl, week, WALK.board, part => PART_NAME[part]);
+  }
+  hudTimer -= dt;
+  if (hudTimer <= 0) {
+    hudTimer = 0.2;
+    hud();
+  }
+  placeBubble();
+  renderer.render(scene, camera);
+}
+
+async function boot(): Promise<void> {
+  try {
+    scene.add(buildStatic(layout, mats, pal).group);
+    await Promise.all([loadSky(scene), mats.preloadAll(), mats.preload([SURFACE.pavement])]);
+  } catch {
+    $('loading').textContent = WALK.failed;
+    return;
+  }
+  $('loading').hidden = true;
+  refresh();
+  resize();
+  walk(0, false);
+  hud();
+  showStartMeeting();
+  renderer.setAnimationLoop(tick);
+}
+
+/**
+ * `?uke=40` starts the run at that week (to show a later part to the group); the events before it are skipped.
+ * `?debug` exposes the student and the event trigger on `walkDebug` for screenshots.
+ */
+function fromUrl(): void {
+  const q = new URLSearchParams(location.search);
+  const at = Number(q.get('uke'));
+  if (Number.isFinite(at) && at > tl.start) {
+    week = Math.min(at, tl.end - 0.01);
+    for (const s of SCRIPT) {
+      const p = tl.phases.find(ph => ph.part === s.part);
+      if (p && p.from + s.at * (p.to - p.from) <= week) fired.add(s.id);
+    }
+    state = siteAt(tl, week, CONCEPT.floors);
+    lastPart = state.part;
+    for (const w of walkers) {
+      assign(w);
+      w.x = w.tx;
+      w.z = w.tz;
+      w.level = w.tLevel;
+    }
+  }
+  if (q.has('debug')) Object.assign(globalThis, { walkDebug: { me, layout, fire, setMode: (m: Mode) => (mode = m) } });
+}
+
+fromUrl();
+void boot();

@@ -1,0 +1,389 @@
+// The walk-around prototype's site model (story 4.12): plain data and functions, no three.js, so the
+// timeline, the floors you can stand on, the stairs and the collisions are tested without a DOM.
+// Everything is in metres, y up; the street is at +z, the site hut at −x, the building in the middle.
+
+import { footprint, referenceDurations, type Concept, type Durations } from '../../engine/concept';
+import { params, type Part } from '../../engine/data/params';
+import { ASPECT } from '../scene/sceneState';
+
+/** The prototype's concept: the game's default of five floors in cast-in-place concrete. */
+export const CONCEPT: Concept = { floors: 5, system: 'cast' };
+
+/** The parts the run walks through; the permit phase is done before the first site meeting. */
+export const RUN_PARTS: readonly Part[] = ['ground', 'frame', 'envelope', 'interior', 'handover'];
+
+export interface Rect {
+  readonly x0: number;
+  readonly x1: number;
+  readonly z0: number;
+  readonly z1: number;
+}
+
+export interface Layout {
+  readonly floors: number;
+  /** Floor height (S4). */
+  readonly fh: number;
+  /** The building's footprint. */
+  readonly building: Rect;
+  /** The plot inside the fence. */
+  readonly plot: Rect;
+  /** The excavation, a little larger than the footprint. */
+  readonly pit: Rect;
+  /** The opening in the front fence where people and trucks come in. */
+  readonly gate: { readonly x: number; readonly z: number; readonly width: number };
+  /** The site hut (brakka): a row of containers with the door on its +x side. */
+  readonly hut: Rect & { readonly height: number; readonly doorZ: number };
+  /** The stairwell: flight A rises along +x in the −z lane, a landing, flight B rises back along −x. */
+  readonly stair: {
+    readonly x: number;
+    readonly z: number;
+    readonly run: number;
+    readonly lane: number;
+    readonly landing: number;
+  };
+  /** The lift shaft beside the stairwell. */
+  readonly lift: Rect;
+  /** Column positions on the grid, outside the core. */
+  readonly columns: readonly (readonly [number, number])[];
+  /** The tower crane's base. */
+  readonly crane: { readonly x: number; readonly z: number; readonly height: number; readonly jib: number };
+  /** The front door in the closed facade, centred on the building's +z side. */
+  readonly doorWidth: number;
+}
+
+const rect = (x0: number, x1: number, z0: number, z1: number): Rect => ({ x0, x1, z0, z1 });
+export const inside = (r: Rect, x: number, z: number, margin = 0): boolean =>
+  x >= r.x0 - margin && x <= r.x1 + margin && z >= r.z0 - margin && z <= r.z1 + margin;
+
+/** The site laid out from the concept: footprint from the engine (BYA), plot from S10, shape as on the 3D card. */
+export function siteLayout(concept: Concept = CONCEPT): Layout {
+  const area = footprint(concept);
+  const w = Math.sqrt(area * ASPECT);
+  const d = area / w;
+  const plotW = Math.sqrt(params.S10.value * ASPECT);
+  const plotD = params.S10.value / plotW;
+  // The building sits right of centre and towards the back, so the hut and the yard fit in front-left.
+  const bx = plotW / 2 - w / 2 - 6;
+  const bz = -plotD / 2 + d / 2 + 5;
+  const building = rect(bx - w / 2, bx + w / 2, bz - d / 2, bz + d / 2);
+  const run = params.S4.value; // a flight rises half a floor over one floor height: slope 1 : 2
+  const lane = 1.4;
+  const landing = 1.5;
+  const stair = { x: bx - 4, z: bz - 1.5, run, lane, landing };
+  const lift = rect(stair.x + run + landing, stair.x + run + landing + 2.2, stair.z, stair.z + 2 * lane + 0.2);
+  const core = rect(stair.x - 0.6, lift.x1 + 0.6, stair.z - 0.6, lift.z1 + 0.6);
+  const columns: [number, number][] = [];
+  const nx = Math.max(2, Math.round(w / 6));
+  const nz = Math.max(2, Math.round(d / 6));
+  for (let i = 0; i <= nx; i++) {
+    for (let k = 0; k <= nz; k++) {
+      const x = building.x0 + 0.3 + (i * (w - 0.6)) / nx;
+      const z = building.z0 + 0.3 + (k * (d - 0.6)) / nz;
+      if (!inside(core, x, z)) columns.push([x, z]);
+    }
+  }
+  return {
+    floors: concept.floors,
+    fh: params.S4.value,
+    building,
+    plot: rect(-plotW / 2, plotW / 2, -plotD / 2, plotD / 2),
+    pit: rect(building.x0 - 1.5, building.x1 + 1.5, building.z0 - 1.5, building.z1 + 1.5),
+    gate: { x: bx, z: plotD / 2, width: 7 },
+    hut: {
+      ...rect(-plotW / 2 + 3, -plotW / 2 + 6.5, plotD / 2 - 16, plotD / 2 - 4),
+      height: 2.9,
+      doorZ: plotD / 2 - 7,
+    },
+    stair,
+    lift,
+    columns,
+    crane: { x: building.x1 + 4, z: building.z0 - 3, height: concept.floors * params.S4.value + 14, jib: 34 },
+    doorWidth: 2.4,
+  };
+}
+
+// ── Timeline ────────────────────────────────────────────────────────────────────────────────────────
+
+export interface Phase {
+  readonly part: Part;
+  readonly from: number;
+  readonly to: number;
+}
+
+export interface Timeline {
+  /** The week the run starts: the end of the permit phase. */
+  readonly start: number;
+  readonly phases: readonly Phase[];
+  /** The week of handover. */
+  readonly end: number;
+}
+
+/** The run's weeks from the parts' durations; the permit phase comes first and is not walked. */
+export function timeline(durations: Durations): Timeline {
+  let week = durations.permit;
+  const phases = RUN_PARTS.map(part => {
+    const from = week;
+    week += durations[part];
+    return { part, from, to: week };
+  });
+  return { start: durations.permit, phases, end: week };
+}
+
+/** The plan the student starts with: the engine's reference durations for the concept. */
+export const planDurations = (concept: Concept = CONCEPT): Durations => referenceDurations(concept);
+
+export interface SiteState {
+  readonly week: number;
+  readonly part: Part | 'done';
+  /** 0–1 through the current part. */
+  readonly progress: number;
+  /** Depth of the excavation, metres (0 before digging and after backfill). */
+  readonly pitDepth: number;
+  readonly foundation: boolean;
+  /** Floors with a slab on top (whole) and how far the next one has come (fraction). */
+  readonly frameFloors: number;
+  /** Floors with a closed facade, bottom up. */
+  readonly closedFloors: number;
+  /** Share of rooms lit, 0–1. */
+  readonly lit: number;
+  readonly crane: boolean;
+  readonly excavator: boolean;
+}
+
+/** How far the excavation goes before the foundation, of the groundworks part. */
+export const DIG_SHARE = 0.6;
+export const PIT_DEPTH = 3.2;
+
+/** What stands on the site in `week` (fractional weeks give smooth growth). */
+export function siteAt(t: Timeline, week: number, floors: number): SiteState {
+  const phase = t.phases.find(p => week < p.to) ?? null;
+  const part = phase ? phase.part : 'done';
+  const progress = phase ? Math.min(1, Math.max(0, (week - phase.from) / (phase.to - phase.from))) : 1;
+  const before = (p: Part) => !phase || RUN_PARTS.indexOf(phase.part) > RUN_PARTS.indexOf(p);
+  const ground = part === 'ground' ? progress : before('ground') ? 1 : 0;
+  const frame = part === 'frame' ? progress : before('frame') ? 1 : 0;
+  const envelope = part === 'envelope' ? progress : before('envelope') ? 1 : 0;
+  const interior = part === 'interior' ? progress : before('interior') ? 1 : 0;
+  const digging = ground < DIG_SHARE;
+  return {
+    week,
+    part,
+    progress,
+    pitDepth: ground > 0 && digging ? PIT_DEPTH * Math.min(1, ground / (DIG_SHARE * 0.7)) : 0,
+    foundation: ground >= DIG_SHARE,
+    frameFloors: frame * floors,
+    closedFloors: Math.floor(envelope * floors + 1e-9),
+    lit: part === 'handover' || part === 'done' ? 1 : interior * 0.85,
+    crane: part === 'frame' || part === 'envelope',
+    excavator: part === 'ground' && digging,
+  };
+}
+
+// ── Walking: surfaces you stand on, and boxes you bump into ─────────────────────────────────────────
+
+/** A walkable surface over a rectangle: flat at `y`, or a ramp from `y` at x0 to `y1` at x1. */
+export interface Surface extends Rect {
+  readonly y: number;
+  readonly y1?: number;
+}
+
+/** Something solid between y0 and y1. */
+export interface Box extends Rect {
+  readonly y0: number;
+  readonly y1: number;
+}
+
+export const heightOf = (s: Surface, x: number): number =>
+  s.y1 === undefined ? s.y : s.y + ((s.y1 - s.y) * (x - s.x0)) / (s.x1 - s.x0);
+
+/** The stairwell's footprint (both lanes and the landing). */
+export function stairwell(l: Layout): Rect {
+  const s = l.stair;
+  return rect(s.x, s.x + s.run + s.landing, s.z, s.z + 2 * s.lane + 0.2);
+}
+
+/** Whole floors with a slab, from the state (the ground slab is floor 0). */
+export const slabs = (state: SiteState): number => Math.floor(state.frameFloors + 1e-9);
+
+/** Everything you can stand on in this state. */
+export function surfaces(l: Layout, state: SiteState): Surface[] {
+  const out: Surface[] = [];
+  const b = l.building;
+  const p = l.pit;
+  const plot = l.plot;
+  // The ground: the plot around the pit; over the pit once it is backfilled.
+  if (state.pitDepth > 0) {
+    out.push({ ...rect(plot.x0, plot.x1, plot.z0, p.z0), y: 0 });
+    out.push({ ...rect(plot.x0, plot.x1, p.z1, plot.z1), y: 0 });
+    out.push({ ...rect(plot.x0, p.x0, p.z0, p.z1), y: 0 });
+    out.push({ ...rect(p.x1, plot.x1, p.z0, p.z1), y: 0 });
+    out.push({ ...p, y: -state.pitDepth });
+  } else out.push({ ...plot, y: 0 });
+  if (!state.foundation) return out;
+  // The ground slab, a step up from the yard.
+  const well = stairwell(l);
+  const slab = (y: number) => {
+    // The slab around the stairwell hole: four strips.
+    out.push({ ...rect(b.x0, b.x1, b.z0, well.z0), y });
+    out.push({ ...rect(b.x0, b.x1, well.z1, b.z1), y });
+    out.push({ ...rect(b.x0, well.x0, well.z0, well.z1), y });
+    out.push({ ...rect(well.x1, b.x1, well.z0, well.z1), y });
+  };
+  out.push({ ...b, y: GROUND_SLAB });
+  const s = l.stair;
+  for (let k = 0; k < slabs(state); k++) {
+    const y = k === 0 ? GROUND_SLAB : k * l.fh;
+    const top = (k + 1) * l.fh;
+    const mid = (y + top) / 2;
+    // Flight A up along +x, the landing, flight B up along −x.
+    out.push({ ...rect(s.x, s.x + s.run, s.z, s.z + s.lane), y, y1: mid });
+    out.push({ ...rect(s.x + s.run, s.x + s.run + s.landing, s.z, s.z + 2 * s.lane + 0.2), y: mid });
+    out.push({ ...rect(s.x, s.x + s.run, s.z + s.lane + 0.2, s.z + 2 * s.lane + 0.2), y: top, y1: mid });
+    slab(top);
+  }
+  return out;
+}
+
+/** The ground slab's top. */
+export const GROUND_SLAB = 0.25;
+/** How high a step you take without noticing. */
+export const STEP_UP = 0.55;
+
+/** The surface under (x, z) for someone whose feet are at `y`: the highest one at most a step up. */
+export function floorAt(list: readonly Surface[], x: number, z: number, y: number): number {
+  let best = Number.NEGATIVE_INFINITY;
+  for (const s of list) {
+    if (!inside(s, x, z)) continue;
+    const h = heightOf(s, x);
+    if (h <= y + STEP_UP && h > best) best = h;
+  }
+  return best;
+}
+
+const box = (r: Rect, y0: number, y1: number): Box => ({ ...r, y0, y1 });
+
+/** Everything solid in this state: fence, hut walls, pit barrier, columns, core, rails and facade. */
+export function obstacles(l: Layout, state: SiteState): Box[] {
+  const out: Box[] = [];
+  const t = 0.15;
+  const { plot, gate, hut, building: b } = l;
+  // The fence, with the gate closed to walkers (trucks and new workers come through it).
+  out.push(box(rect(plot.x0 - t, plot.x1 + t, plot.z0 - t, plot.z0), -1, 2.2));
+  out.push(box(rect(plot.x0 - t, plot.x0, plot.z0, plot.z1), -1, 2.2));
+  out.push(box(rect(plot.x1, plot.x1 + t, plot.z0, plot.z1), -1, 2.2));
+  out.push(box(rect(plot.x0 - t, plot.x1 + t, plot.z1, plot.z1 + t), -1, 2.2));
+  void gate;
+  // The hut: four walls, a door in the +x wall, and the meeting table.
+  const h = hut.height;
+  out.push(box(rect(hut.x0, hut.x1, hut.z0 - t, hut.z0), 0, h));
+  out.push(box(rect(hut.x0, hut.x1, hut.z1, hut.z1 + t), 0, h));
+  out.push(box(rect(hut.x0 - t, hut.x0, hut.z0, hut.z1), 0, h));
+  out.push(box(rect(hut.x1, hut.x1 + t, hut.z0, hut.doorZ - 0.6), 0, h));
+  out.push(box(rect(hut.x1, hut.x1 + t, hut.doorZ + 0.6, hut.z1), 0, h));
+  const mid = (hut.z0 + hut.z1) / 2 - 2;
+  out.push(box(rect(hut.x0 + 1.1, hut.x1 - 1.1, mid - 1.6, mid + 1.6), 0, 0.8));
+  // The excavation's barrier while it is open.
+  if (state.pitDepth > 0) {
+    const p = l.pit;
+    const m = 0.6;
+    out.push(box(rect(p.x0 - m - t, p.x1 + m + t, p.z0 - m - t, p.z0 - m), 0, 1.1));
+    out.push(box(rect(p.x0 - m - t, p.x1 + m + t, p.z1 + m, p.z1 + m + t), 0, 1.1));
+    out.push(box(rect(p.x0 - m - t, p.x0 - m, p.z0 - m, p.z1 + m), 0, 1.1));
+    out.push(box(rect(p.x1 + m, p.x1 + m + t, p.z0 - m, p.z1 + m), 0, 1.1));
+  }
+  if (state.crane) {
+    const c = l.crane;
+    out.push(box(rect(c.x - 1.5, c.x + 1.5, c.z - 1.5, c.z + 1.5), 0, c.height));
+  }
+  if (!state.foundation) return out;
+  const n = slabs(state);
+  const fh = l.fh;
+  const reach = Math.min(l.floors, Math.ceil(state.frameFloors - 1e-9));
+  // Columns rise with the floor being built; the lift shaft and the wall between the flights with each floor.
+  for (const [x, z] of l.columns) out.push(box(rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2), 0, reach * fh));
+  if (n > 0) {
+    out.push(box(l.lift, 0, n * fh));
+    const s = l.stair;
+    out.push(box(rect(s.x, s.x + s.run, s.z + s.lane, s.z + s.lane + 0.2), 0, n * fh));
+    // The stairwell's long walls, so nobody steps sideways off a slab into the hole; the −x ends stay open
+    // (that is where you step onto a flight), except flight A's end on the top slab, which has no flight.
+    const well = stairwell(l);
+    out.push(box(rect(s.x, well.x1, s.z - 0.2, s.z), 0, n * fh + 1.1));
+    out.push(box(rect(s.x, well.x1, well.z1, well.z1 + 0.2), 0, n * fh + 1.1));
+    out.push(box(rect(s.x - 0.2, s.x, s.z, s.z + s.lane), n * fh, n * fh + 1.1));
+  }
+  // Each slab: a facade when its floor is closed, otherwise an edge rail (rekkverk); the roof gets a rail.
+  for (let k = 0; k <= n; k++) {
+    const y0 = k === 0 ? GROUND_SLAB : k * fh;
+    const closed = k < state.closedFloors && k < l.floors;
+    if (!closed && k === 0) continue; // an open ground floor can be walked into from all sides
+    const y1 = closed ? y0 + fh : y0 + 1.1;
+    const door = k === 0 ? l.doorWidth / 2 : 0;
+    const cx = (b.x0 + b.x1) / 2;
+    out.push(box(rect(b.x0 - t, b.x1 + t, b.z0 - t, b.z0), y0, y1));
+    out.push(box(rect(b.x0 - t, b.x0, b.z0, b.z1), y0, y1));
+    out.push(box(rect(b.x1, b.x1 + t, b.z0, b.z1), y0, y1));
+    if (door > 0) {
+      out.push(box(rect(b.x0 - t, cx - door, b.z1, b.z1 + t), y0, y1));
+      out.push(box(rect(cx + door, b.x1 + t, b.z1, b.z1 + t), y0, y1));
+    } else out.push(box(rect(b.x0 - t, b.x1 + t, b.z1, b.z1 + t), y0, y1));
+  }
+  return out;
+}
+
+export const RADIUS = 0.3;
+export const EYE = 1.65;
+
+/**
+ * Moves a walker from (x, z) by (dx, dz) with feet at y, sliding along whatever blocks the way: x first,
+ * then z, each refused if the new spot overlaps a box at the walker's height or has no floor within a step.
+ */
+export function move(
+  boxes: readonly Box[],
+  list: readonly Surface[],
+  x: number,
+  z: number,
+  y: number,
+  dx: number,
+  dz: number,
+): [number, number] {
+  const free = (px: number, pz: number) => {
+    if (floorAt(list, px, pz, y) === Number.NEGATIVE_INFINITY) return false;
+    for (const o of boxes) {
+      if (o.y1 <= y + 0.05 || o.y0 >= y + EYE) continue;
+      if (px + RADIUS > o.x0 && px - RADIUS < o.x1 && pz + RADIUS > o.z0 && pz - RADIUS < o.z1) return false;
+    }
+    return true;
+  };
+  let nx = x;
+  let nz = z;
+  if (free(x + dx, z)) nx = x + dx;
+  if (free(nx, z + dz)) nz = z + dz;
+  return [nx, nz];
+}
+
+/** Where the walker is, in words-ready form: the hut, the yard, the pit edge, a floor or the stairs. */
+export type Where =
+  | { kind: 'hut' }
+  | { kind: 'ground' }
+  | { kind: 'pit' }
+  | { kind: 'floor'; floor: number }
+  | { kind: 'stairs' };
+
+export function whereIs(l: Layout, state: SiteState, x: number, z: number, y: number): Where {
+  if (inside(l.hut, x, z)) return { kind: 'hut' };
+  if (state.foundation && inside(stairwell(l), x, z) && y > GROUND_SLAB + 0.3) {
+    const level = y / l.fh;
+    if (Math.abs(level - Math.round(level)) > 0.08) return { kind: 'stairs' };
+  }
+  if (y > l.fh * 0.9) return { kind: 'floor', floor: Math.round(y / l.fh) + 1 };
+  if (state.pitDepth > 0 && inside(l.pit, x, z, 3)) return { kind: 'pit' };
+  return { kind: 'ground' };
+}
+
+/** Where a walker starts: inside the hut by the door, facing the table and the whiteboard. */
+export function startPose(l: Layout): { x: number; z: number; yaw: number } {
+  return { x: l.hut.x1 - 0.6, z: l.hut.doorZ + 1.4, yaw: Math.atan2(l.hut.x1 - 0.6 - (l.hut.x0 + 0.1), 1.4) };
+}
+
+export type { Durations };

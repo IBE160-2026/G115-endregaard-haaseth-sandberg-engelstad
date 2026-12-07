@@ -1725,6 +1725,20 @@ Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og s
 **When** walking mode runs
 **Then** it stays at 30 fps or more on the quality steps from story 2.12, or the button is hidden on the lowest step
 
+The site hut and the stairs (Oskar, 2026-12-07: «man står ved arbeidsplassen, det er en arbeidsbrakke der hvor møter blir holdt, hvor man kommer gående ut til prosjektet fra, og hvor man avslutter. Jeg tenker at det hadde vært kult å kunne gå i trappa opp i etasjene, hvis det lar seg gjøre og har hensikt.»). A prototype of all of this is on its own page, `/byggeplass.html`, from branch `proto/4-12-walk-around-the-site`:
+
+**Given** the start of stage 2 in walking mode
+**When** the run begins
+**Then** the student stands in the site hut (brakka) at a start meeting with the site manager and the schedule on the wall, and the clock starts when the student walks out of the door
+
+**Given** handover
+**When** the building is handed over
+**Then** the student is asked to walk back to the hut, and the closing meeting there shows the handover week against the plan, the decisions taken and their extra cost
+
+**Given** the frame part has slabs
+**When** the student walks into the stair core
+**Then** the stairs go up floor by floor as far as the skeleton stands, the slab edges have rails until the facade closes them, and the status line says which floor the student is on; from the top the student sees the whole site and the crew at work
+
 ## Epic 5: Understand the result
 
 The debrief is a pure function of plan, draws and log. It explains the result and ties it to the learning goals.
