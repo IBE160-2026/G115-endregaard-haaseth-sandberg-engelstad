@@ -98,6 +98,8 @@ export const BASIS = {
   steps: basis('stegene i planleggingen'),
   terms: basis('ordforklaringene i spillet'),
   systems: basis('byggekostnaden og tiden for råbygget for hvert bæresystem i simuleringsreglene'),
+  // Story 2.13: the floor calculation in Konsept.
+  floors: basis('tomteprisen, byggekostnaden med høydepremie, heis, brannkrav og rigg og drift i simuleringsreglene'),
   deviation: basis('regelen for avvik fra referansen i simuleringsreglene'),
   overhead: basis('rigg og drift per byggeuke i simuleringsreglene'),
   exposure: basis('sannsynligheten og konsekvensen for hver risiko i simuleringsreglene'),

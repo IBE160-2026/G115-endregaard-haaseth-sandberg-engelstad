@@ -39,6 +39,8 @@ Simplicity beats precision (PRD SM-C3). Every value is either sourced or marked 
 
 **Revision 11 (hiring, decided by Oskar 2026-12-07; to be presented to the group):** R21's cost for hiring stays as it is. Its rationale now also names lodging, travel, tools and equipment, and the event card follows the stepper's `h` while the AI ranks at 12. R27 counts any hire as following an AI hire recommendation. The higher hiring cost raised on 2026-11-25 is dropped. No figure or example changes.
 
+**Revision 12 (height premium, decided by Oskar 2026-12-07; to be presented to the group):** each floor above the 2nd costs 2 % more per m² to build (S44, R5): more load-bearing below, bigger cranes and hoists, longer vertical transport. The premium is calibrated to the reference plan (7 floors), so the targets (171 MNOK, week 67) and every 7-floor figure stay as they were; 3–6 floors become 0.6–2.4 MNOK cheaper. Appendix A, R14's puzzle table, example (b) and example (k)'s closeness table are recomputed; no band or closeness verdict changes. The floor area stays fixed (100 workplaces), so one more floor gives no more offices to sell: the adviser's floor calculation in Konsept (story 2.13) sets the plot saved against the premium, lifts, fire class and frame time. No market value or revenue is modelled.
+
 Sources:
 
 - **P1–P17**: parameter table in `../../research/research-fra-tomt-til-tak-2026-10-31/research.md`.
@@ -158,6 +160,7 @@ For the project it keeps the current week, the cost so far, the reserve used, th
 | S41 | Result band width (R29) | 5 % over the target cost or the target week | PRD FR-26 | design choice |
 | S42 | Closeness threshold for the adviser (R30, stage 1) | 2 % of the target cost (3.420 MNOK at 171) | PRD FR-14 | design choice |
 | S43 | "Small" in the debrief (R30) | Cost impact under 3 construction weeks of site overhead (3 × S14 = **0.900 MNOK**) **and** week impact under 3 weeks | Group decision 2026-11-18; 3 weeks is just under the S41 week band (3.35) | design choice |
+| S44 | Height premium (R5) | Each floor above the 2nd costs **2 %** more per m² than the base (floor k ≥ 3: +2 % × (k − 2)); range 1–3 %. Calibrated to the reference plan (7 floors, R14), so the 7-floor work cost stays S12. Not system-specific; the fire class (S19) and lifts (S16, S17) are not part of it | Currie & Brown, Building.co.uk 2006 (same 12,000 m² office as 8 rather than 4 floors: about 1 % per floor on the whole building); RBA RDP 2020-04 App. C (0.7 % slope on the average); SteelConstruction.info 2025 (2–3 % per floor for taller steel frames); Picken & Ilozor, CME 21(2) 2003 (little effect below 30 floors, the low end) | [ESTIMATE] |
 
 ### 2.2 The site (FR-3, now fixed)
 
@@ -231,7 +234,8 @@ A concept that breaks a limit cannot be approved. The adviser warns and names th
 
 **R5. Building cost** (FR-4, FR-5, FR-6)
 
-- `workCost = 29,000 × 2,300 × systemFactor` (S12, S13).
+- `workCost = 29,000 × 2,300 × systemFactor × heightFactor` (S12, S13, S44).
+- `heightFactor(n) = (1 + P(n)) ÷ (1 + P(7))`, where `P(n) = X × (n − 1)(n − 2) ÷ 2n` is the average premium over n floors when floor k ≥ 3 costs X × (k − 2) more (X = S44 = 2 %). Calibrated to the reference plan (7 floors, R14), so 7 floors keep 29,000. With X = 2: 3 floors 0.9653, 4 floors 0.9733, 5 floors 0.9819, 6 floors 0.9909, 7 floors 1. Computed exactly and rounded once, at the end of the rule.
 - `lifts = 1 if floors ≤ 4, else 2`. `liftCost = lifts × 0.300 × floors`. That is 0.900 / 1.200 / 3.000 / 3.600 / 4.200 MNOK for 3 / 4 / 5 / 6 / 7 floors.
 - `fireCost = 0` for 3–4 floors (BKL 2). For 5 floors or more (BKL 3), `fireCost = 1.500 + extra`, where extra is cast-in-place 0, precast 0, steel 1.800 and CLT 1.000 (S18, S19).
 - `buildingCost = workCost + liftCost + fireCost`.
@@ -322,10 +326,10 @@ For a risk with probability p, delay d weeks and cost c, the **full impact** is 
 
 | Floors | Cast-in-place | Precast | Steel | CLT |
 |---|---|---|---|---|
-| 3 | 64 ✓ · 261.262 ✗ | 64 ✓ · 263.490 ✗ | 63 ✓ · 264.524 ✗ | 61 ✓ · 266.305 ✗ |
-| 4 | 66 ✓ · 217.372 ✗ | 65 ✓ · 219.300 ✗ | 64 ✓ · 220.334 ✗ | 62 ✓ · 222.115 ✗ |
-| 5 | 68 ≈ · 194.617 ✗ | 67 ✓ · 196.545 ✗ | 65 ✓ · 199.079 ✗ | 63 ✓ · 200.060 ✗ |
-| 6 | 71 ≈ · 178.202 ≈ | 68 ≈ · 179.530 ≈ | 66 ✓ · 182.064 ✗ | 64 ✓ · 183.045 ✗ |
+| 3 | 64 ✓ · 259.040 ✗ | 64 ✓ · 261.175 ✗ | 63 ✓ · 262.163 ✗ | 61 ✓ · 263.875 ✗ |
+| 4 | 66 ✓ · 215.662 ✗ | 65 ✓ · 217.518 ✗ | 64 ✓ · 218.517 ✗ | 62 ✓ · 220.244 ✗ |
+| 5 | 68 ≈ · 193.459 ✗ | 67 ✓ · 195.339 ✗ | 65 ✓ · 197.849 ✗ | 63 ✓ · 198.794 ✗ |
+| 6 | 71 ≈ · 177.617 ≈ | 68 ≈ · 178.921 ≈ | 66 ✓ · 181.443 ✗ | 64 ✓ · 182.405 ✗ |
 | 7 | 73 ✗ · 166.667 ✓ | 70 ≈ · 167.995 ✓ | **67 ✓ · 170.229 ✓** | 65 ✓ · 171.210 ≈ |
 
 How to read it:
@@ -542,7 +546,7 @@ All amounts are in MNOK and all durations in weeks, rounded as in §0. Each exam
 
 **Step 2. Building cost (R5)**
 
-- Work cost = 66.700 × 1.02 = **68.034**.
+- Work cost = 66.700 × 1.02 = **68.034**. The height premium (S44) is calibrated to 7 floors, so its factor here is 1.
 - Lifts: 7 floors → 2 lifts. Lift cost = 2 × 0.300 × 7 = **4.200**.
 - Fire class: 7 floors ≥ 5 → BKL 3 → 1.500 + 1.800 = **3.300** (steel).
 - Building cost = 68.034 + 4.200 + 3.300 = **75.534**.
@@ -591,18 +595,18 @@ Steel. Compare 4 floors with 7, then try 8.
 | Height (R4) | 16 m ✓ | 28 m ✓ |
 | Plot area (R2) | 2,300 ÷ (4 × 0.60) = 2,300 ÷ 2.4 = 958.33 → **958 m²** | 2,300 ÷ 4.2 = 547.62 → **548 m²** |
 | **Plot cost** (R3) | 958 × 0.140 = **134.120** | 548 × 0.140 = **76.720** |
-| Work cost | 68.034 | 68.034 |
+| Work cost (R5, S44) | 68.034 × 812·7 ÷ (1,460·4) = **66.217** | 68.034 (height factor 1 at 7 floors) |
 | Lifts | 1 × 0.300 × 4 = **1.200** | 2 × 0.300 × 7 = **4.200** |
 | Fire class (S18, S19) | BKL 2 → **0** | BKL 3 → 1.500 + 1.800 = **3.300** |
 | Frame | round(4 × 1.2) = round(4.8) = **5** | round(8.4) = **8** |
 | Construction weeks | 13 + 5 + 10 + 10 + 5 = **43** | 13 + 8 + 10 + 10 + 5 = **46** |
 | Site overhead | 0.300 × 43 = 12.900 | 0.300 × 46 = 13.800 |
-| **Base cost** | 134.120 + 68.034 + 1.200 + 0 + 12.900 = **216.254** | 76.720 + 68.034 + 4.200 + 3.300 + 13.800 = **166.054** |
+| **Base cost** | 134.120 + 66.217 + 1.200 + 0 + 12.900 = **214.437** | 76.720 + 68.034 + 4.200 + 3.300 + 13.800 = **166.054** |
 | Total weeks | 12 + 43 = **55** | 12 + 46 = **58** |
 
 **Answer:**
 
-- 4 floors cost 216.254 − 166.054 = **50.200 MNOK more**. The land costs 57.400 more. Against that, 4 floors save 3.000 on lifts, 3.300 on fire class and 0.900 of site overhead.
+- 4 floors cost 214.437 − 166.054 = **48.383 MNOK more**. The land costs 57.400 more. Against that, 4 floors save 3.000 on lifts, 3.300 on fire class, 0.900 of site overhead and 1.817 of height premium (S44).
 - 7 floors take **3 weeks longer**. That is the time the target week has to absorb (R14).
 - **8 floors:** 8 × 4.0 = 32 m > 28 m → **not allowed**. The adviser names the height limit.
 
@@ -880,9 +884,9 @@ Final 174.354, week 69. Estimate rows are measured against the plan, the other r
 | Floors | Options | Difference | Week bands | Adviser |
 |---|---|---|---|---|
 | 7 | Steel 170.229 (week 67) and CLT 171.210 (week 65) | 0.981 | both on target | Both work, "about 1 MNOK" |
-| 4 | Precast 219.300 (week 65) and steel 220.334 (week 64) | 1.034 | both on target | Both work, "about 1 MNOK" |
-| 5 | Precast 196.545 (week 67) and CLT 200.060 (week 63) | 3.515 ≥ 3.420 | both on target | Recommends precast firmly |
-| 6 | Precast 179.530 (week 68) and steel 182.064 (week 66) | 2.534 | slightly over and on target | Recommends firmly: the week bands differ |
+| 4 | Precast 217.518 (week 65) and steel 218.517 (week 64) | 0.999 | both on target | Both work, "about 1 MNOK" |
+| 5 | Precast 195.339 (week 67) and CLT 198.794 (week 63) | 3.455 ≥ 3.420 | both on target | Recommends precast firmly |
+| 6 | Precast 178.921 (week 68) and steel 181.443 (week 66) | 2.522 | slightly over and on target | Recommends firmly: the week bands differ |
 
 ---
 
@@ -923,14 +927,14 @@ Final 174.354, week 69. Estimate rows are measured against the plan, the other r
 
 ## Appendix A: All concepts at reference durations
 
-Base cost (R8) with reference durations, before responses and reserve. Total weeks in brackets. Lift and fire-class costs are included.
+Base cost (R8) with reference durations, before responses and reserve. Total weeks in brackets. Lift and fire-class costs and the height premium (S44) are included.
 
 | Floors | Plot area | Plot cost | Lifts | Fire class | Cast-in-place | Precast | Steel | CLT |
 |---|---|---|---|---|---|---|---|---|
-| 3 | 1,278 | 178.920 | 0.900 | BKL 2: 0 | 257.052 (56) | 259.420 (55) | 260.454 (54) | 262.155 (53) |
-| 4 | 958 | 134.120 | 1.200 | BKL 2: 0 | 213.152 (58) | 215.220 (56) | 216.254 (55) | 217.955 (54) |
-| 5 | 767 | 107.380 | 3.000 | BKL 3: 1.5 · steel 3.3 · CLT 2.5 | 190.312 (60) | 192.380 (58) | 194.914 (56) | 195.815 (55) |
-| 6 | 639 | 89.460 | 3.600 | BKL 3: 1.5 · steel 3.3 · CLT 2.5 | 173.592 (62) | 175.360 (59) | 177.894 (57) | 178.795 (56) |
+| 3 | 1,278 | 178.920 | 0.900 | BKL 2: 0 | 254.830 (56) | 257.105 (55) | 258.093 (54) | 259.725 (53) |
+| 4 | 958 | 134.120 | 1.200 | BKL 2: 0 | 211.442 (58) | 213.438 (56) | 214.437 (55) | 216.084 (54) |
+| 5 | 767 | 107.380 | 3.000 | BKL 3: 1.5 · steel 3.3 · CLT 2.5 | 189.154 (60) | 191.174 (58) | 193.684 (56) | 194.549 (55) |
+| 6 | 639 | 89.460 | 3.600 | BKL 3: 1.5 · steel 3.3 · CLT 2.5 | 173.007 (62) | 174.751 (59) | 177.273 (57) | 178.155 (56) |
 | 7 | 548 | 76.720 | 4.200 | BKL 3: 1.5 · steel 3.3 · CLT 2.5 | 162.052 (64) | 163.820 (61) | **166.054 (58)** | 166.955 (57) |
 | 8 | 479 | 67.060 | — | — | not allowed (32 m > 28 m) | | | |
 

@@ -7,10 +7,10 @@ import { closeness } from './closeness';
 const plan = (floors: number, system: System) => suggestedPlan({ floors, system } satisfies Concept);
 
 describe('R30 closeness in stage 1 (S42)', () => {
-  it('R30 4 floors: precast 219.300 (week 65) and steel 220.334 (week 64) are close, 1.034 apart', () => {
+  it('R30 4 floors: precast 217.518 (week 65) and steel 218.517 (week 64) are close, 0.999 apart', () => {
     const [a, b] = [plan(4, 'precast'), plan(4, 'steel')];
-    expect([a.cost, a.week, b.cost, b.week]).toEqual([219_300_000, 65, 220_334_000, 64]);
-    expect(closeness(a, b)).toEqual({ close: true, difference: 1_034_000 });
+    expect([a.cost, a.week, b.cost, b.week]).toEqual([217_518_000, 65, 218_517_000, 64]);
+    expect(closeness(a, b)).toEqual({ close: true, difference: 999_000 });
   });
 
   it('R30 7 floors: steel 170.229 (week 67) and CLT 171.210 (week 65) are close, 0.981 apart', () => {
@@ -19,16 +19,16 @@ describe('R30 closeness in stage 1 (S42)', () => {
     expect(closeness(a, b)).toEqual({ close: true, difference: 981_000 });
   });
 
-  it('R30 5 floors: precast 196.545 and CLT 200.060 differ 3.515 ≥ 3.420, not close', () => {
+  it('R30 5 floors: precast 195.339 and CLT 198.794 differ 3.455 ≥ 3.420, not close', () => {
     const [a, b] = [plan(5, 'precast'), plan(5, 'clt')];
-    expect([a.cost, b.cost]).toEqual([196_545_000, 200_060_000]);
-    expect(closeness(a, b)).toEqual({ close: false, difference: 3_515_000 });
+    expect([a.cost, b.cost]).toEqual([195_339_000, 198_794_000]);
+    expect(closeness(a, b)).toEqual({ close: false, difference: 3_455_000 });
   });
 
-  it('R30 6 floors: precast (week 68, slightly over) and steel (week 66, on target) differ 2.534, bands differ', () => {
+  it('R30 6 floors: precast (week 68, slightly over) and steel (week 66, on target) differ 2.522, bands differ', () => {
     const [a, b] = [plan(6, 'precast'), plan(6, 'steel')];
-    expect([a.cost, a.week, b.cost, b.week]).toEqual([179_530_000, 68, 182_064_000, 66]);
-    expect(closeness(a, b)).toEqual({ close: false, difference: 2_534_000 });
+    expect([a.cost, a.week, b.cost, b.week]).toEqual([178_921_000, 68, 181_443_000, 66]);
+    expect(closeness(a, b)).toEqual({ close: false, difference: 2_522_000 });
   });
 
   it('R30 the limit is S42 % of the target cost, exact and strict: 3.420 MNOK at 171 is not close', () => {

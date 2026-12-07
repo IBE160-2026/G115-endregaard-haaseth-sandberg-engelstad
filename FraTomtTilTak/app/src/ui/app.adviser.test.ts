@@ -625,7 +625,7 @@ describe('chips and prepared answers (story 3.5)', () => {
     pressAll('risiko');
     q(root, '[data-action="riskNext"]').click();
     pressAll('leggFrem');
-    expect(svars(root)).toHaveLength(PREPARED.length);
+    expect(svars(root)).toHaveLength(PREPARED.filter(a => a.chip !== false).length);
   });
 
   it('an old answer never changes: ask, change floors, ask again', () => {

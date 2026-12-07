@@ -31,6 +31,8 @@ export interface PreparedAnswer {
   render(facts: readonly PreparedFact[]): string;
   /** The "Grunnlag: …" line. */
   readonly basis: string;
+  /** False for an answer free text can reach but that has no chip (story 2.13 keeps Konsept at 5 chips). */
+  readonly chip?: false;
 }
 
 /** The systems in the order the Konsept step offers them. */
@@ -103,9 +105,36 @@ export const PREPARED: readonly PreparedAnswer[] = [
       `Bæresystemene skiller seg i byggekostnad og i hvor fort råbygget går. Ved ${factValue(f, 'floors')} etasjer: ${SYSTEMS.map(s => `${SYSTEM_LABEL[s]} koster ${factValue(f, `cost.${s}`)} og råbygget tar ${factValue(f, `frame.${s}`)}`).join('; ')}. Byggekostnaden tar med heis og brannkrav, men ikke tomta eller rigg og drift.`,
     basis: BASIS.systems,
   },
+  {
+    id: 'konsept-lonner',
+    step: 'konsept',
+    question: 'Lønner det seg med én etasje til?',
+    keywords: ['lønner', 'lønnsomt', 'gunstig', 'selge', 'salg', 'leie', 'verdi', 'million', 'tomt', 'høyere', 'velge'],
+    render: f => {
+      const v = (id: string) => factValue(f, `floorCalc.${id}`);
+      const time =
+        v('longer') === 'nei'
+          ? 'og råbygget tar like lang tid'
+          : `og råbygget tar ${v('extraWeeks')} lenger, som koster ${v('timeCost')} i rigg og drift`;
+      const verdict =
+        v('pays') === 'ja'
+          ? `Netto blir bygget ${v('net')} billigere, så én etasje til lønner seg her.`
+          : `Netto blir bygget ${v('net')} dyrere, så her lønner det seg ikke.`;
+      const atLimit = v('to') === factValue(f, 'maxFloors');
+      const close = atLimit
+        ? ` Høyere enn ${factValue(f, 'maxFloors')} etasjer kommer du ikke: da blir bygget ${factValue(f, 'overHeight')} høyt, og tomta tillater ${factValue(f, 'maxHeight')}. Står du der allerede, har du tatt ut gevinsten.`
+        : ' Det du bør veie, er om den lengre byggetiden passer med målet for ferdig uke.';
+      return [
+        `La oss regne på det sammen. Byggherren har bestilt ${factValue(f, 'workplaces')} arbeidsplasser, så arealet er det samme uansett hvor mange etasjer du velger. En etasje til gir ikke flere kontorer å selge eller leie ut, men samme areal på et mindre fotavtrykk. Da trenger bygget mindre tomt, og i sentrum er tomta dyr. Det er der gevinsten ligger.`,
+        `Fra ${v('from')} til ${v('to')} etasjer blir tomta ${v('plotSaved')} billigere. Mot det står det som blir dyrere når du bygger høyere: prisen per m² øker med ${v('premium')} for hver etasje oppover fra tredje etasje, fordi etasjene under må bære mer og det trengs større kran og lengre transport opp. Det gir ${v('workExtra')} mer i byggekostnad. Heis og brannkrav koster ${v('liftsFireExtra')} mer, ${time}.`,
+        `${verdict}${close}`,
+      ].join(' ');
+    },
+    basis: BASIS.floors,
+  },
   term('bya', 'konsept', 'Hva betyr %BYA?'),
   term('clt', 'konsept', 'Hva er CLT?'),
-  term('bra', 'konsept', 'Hva betyr BRA?'),
+  { ...term('bra', 'konsept', 'Hva betyr BRA?'), chip: false },
 
   // Tidsplan
   {
@@ -193,7 +222,8 @@ export const PREPARED: readonly PreparedAnswer[] = [
 ];
 
 /** The chips of a stage 1 step, in order. */
-export const chipsFor = (step: Step): readonly PreparedAnswer[] => PREPARED.filter(a => a.step === step);
+export const chipsFor = (step: Step): readonly PreparedAnswer[] =>
+  PREPARED.filter(a => a.step === step && a.chip !== false);
 
 /** The prepared answer with this id, or undefined. */
 export const preparedById = (id: string): PreparedAnswer | undefined => PREPARED.find(a => a.id === id);
