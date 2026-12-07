@@ -7,9 +7,10 @@ import { params, type System } from '../../engine/data/params';
 import { FACADE, type Materials, metricBox, metricPlane, SURFACE } from './materials';
 import type { SceneState } from './sceneState';
 
-/** Colours from DESIGN.md's status tokens: warning for the limit line, bad for floors over it. */
-const WARNING = 0x9d5d00;
-const BAD = 0xc42b1c;
+/** Colours from DESIGN.md's on-frame status tokens (the 3D card is dark, story 2.11): warning-on-frame for the
+ * limit line, bad-on-frame for floors over it. */
+const WARNING = 0xe9b949;
+const BAD = 0xff8a7a;
 
 /** The whole site (S10) as a rectangle of the same aspect as the plots, metres. */
 export function siteSize(): [number, number] {
