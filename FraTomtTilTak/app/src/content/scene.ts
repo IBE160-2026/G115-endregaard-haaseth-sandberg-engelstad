@@ -9,6 +9,8 @@ import { formatInt } from './format';
 export type SceneText =
   | {
       readonly kind: 'building';
+      /** Story 2.14: an outline of the floors until a system is chosen, then the material. */
+      readonly look: 'outline' | 'material';
       readonly floors: number;
       readonly system: System;
       readonly footprintM2: number;
@@ -28,6 +30,8 @@ export const SYSTEM_WORD: Record<System, { short: string; inSentence: string }> 
 };
 
 export const EMPTY_HEADER = 'Tom tomt';
+/** The outline look (story 2.14) in the header, where the system would stand. */
+export const OUTLINE_WORD = 'omriss';
 export const OVER_LIMIT_BADGE = 'Over grensen';
 export const LOADING = 'Laster 3D-visningen …';
 export const FALLBACK_NOTE = 'Tegning: 3D-visning er ikke tilgjengelig på denne maskinen.';
@@ -40,7 +44,8 @@ export const SETTING = 'i et bykvartal ved en gate';
 /** The card header, e.g. "7 etasjer · stål · fotavtrykk 329 m²". */
 export function sceneHeader(s: SceneText): string {
   if (s.kind === 'empty') return EMPTY_HEADER;
-  return `${floorsWord(s.floors)} · ${SYSTEM_WORD[s.system].short} · fotavtrykk ${formatInt(s.footprintM2)} m²`;
+  const look = s.look === 'outline' ? OUTLINE_WORD : SYSTEM_WORD[s.system].short;
+  return `${floorsWord(s.floors)} · ${look} · fotavtrykk ${formatInt(s.footprintM2)} m²`;
 }
 
 /** The card footer with the measures, e.g. "Høyde 28 m · grense 28 m · tomt 548 m²". */
@@ -52,9 +57,11 @@ export function sceneFooter(s: SceneText): string {
 /** The text alternative: the whole picture in one or two sentences. */
 export function describeScene(s: SceneText): string {
   if (s.kind === 'empty') return `Tom tomt på ${formatInt(s.plotM2)} m² ${SETTING}. Høydegrense ${s.heightLimitM} m.`;
+  const plot = `på en tomt på ${formatInt(s.plotM2)} m² ${SETTING}. Høydegrense ${s.heightLimitM} m.`;
   const base =
-    `${floorsWord(s.floors)} ${SYSTEM_WORD[s.system].inSentence}, ${s.heightM} m høyt, ` +
-    `fotavtrykk ${formatInt(s.footprintM2)} m² på en tomt på ${formatInt(s.plotM2)} m² ${SETTING}. ` +
-    `Høydegrense ${s.heightLimitM} m.`;
+    s.look === 'outline'
+      ? `Omriss av ${floorsWord(s.floors)}, ${s.heightM} m høyt, ${plot}`
+      : `${floorsWord(s.floors)} ${SYSTEM_WORD[s.system].inSentence}, ${s.heightM} m høyt, ` +
+        `fotavtrykk ${formatInt(s.footprintM2)} m² ${plot}`;
   return s.floorsOverLimit > 0 ? `${base} ${floorsWord(s.floorsOverLimit)} over grensen.` : base;
 }

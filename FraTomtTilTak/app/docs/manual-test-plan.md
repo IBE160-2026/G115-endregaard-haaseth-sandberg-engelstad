@@ -37,6 +37,21 @@ Open `?ramme`, Start, "Hopp over", then try each system at 3 and 8 floors in Kon
 | 8   | Reduced motion on                                    | People, cars and the camera stand still                                                                                                                 |
 | 9   | DevTools Network: block `models/`                    | The plain scene stays, without error                                                                                                                    |
 
+## Building step by step (story 2.14)
+
+Open `?ramme`, Start, "Hopp over". Konsept opens with 5 floors cast-in-place preselected.
+
+| #   | Check                                            | Expected                                                                                                     |
+| --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| 1   | Konsept, before touching the system              | An outline: thin light slabs and edges per floor, no facade or windows; header "5 etasjer · omriss · …"      |
+| 2   | Move the slider to 8                             | The outline grows at once; the top floor is red and the limit line red                                       |
+| 3   | Choose CLT                                       | The timber facade wipes up the building in under half a second; the header says "massivtre"                  |
+| 4   | Choose steel                                     | The curtain wall wipes up over the timber                                                                    |
+| 5   | New playthrough, click the selected cast radio   | The cast facade wipes in                                                                                     |
+| 6   | New playthrough, "Neste" without touching system | Tidsplan shows the cast building; back in Konsept it stays in material                                       |
+| 7   | Reduced motion on, repeat 3                      | The facade appears at once, no wipe                                                                          |
+| 8   | No WebGL (`--disable-3d-apis`)                   | The drawing shows outline floors without fill in Konsept, filled after a choice; the text says "Omriss av …" |
+
 ## Konsept step (story 2.5)
 
 Open `http://localhost:5173/?ramme`, press Start, then "Hopp over".

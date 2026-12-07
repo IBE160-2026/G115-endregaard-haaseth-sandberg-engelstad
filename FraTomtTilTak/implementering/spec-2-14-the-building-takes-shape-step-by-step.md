@@ -2,7 +2,7 @@
 title: 'Story 2.14: The building takes shape step by step in the plan'
 type: 'feature'
 created: '2026-12-07'
-status: 'draft'
+status: 'done'
 baseline_commit: 'ff40fdce849b9aaba241c2a9bb50d49618c04215'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -52,12 +52,12 @@ context: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `app/src/ui/scene/sceneState.ts` + test -- `look` on the state; `sceneLook` for each stage 1 step.
-- [ ] `app/src/ui/store.ts`, `app/src/ui/app.ts` + test -- `systemChosen` set by a system radio change or a click on the checked radio; the look passed to `sceneState`; a new playthrough starts with false.
-- [ ] `app/src/ui/scene/building.ts` + test -- the outline: per floor a thin translucent slab and its edges as lines, plus the over-limit tint and the limit line.
-- [ ] `app/src/ui/scene/view3d.ts` -- a 0.4 s upward wipe from the old look to the new on a look or system change (local clipping on cloned materials), cut under reduced motion.
-- [ ] `app/src/content/scene.ts`, `app/src/ui/scene/card.ts` + tests -- "omriss" in header and text; the drawing draws outline floors without fill.
-- [ ] `app/docs/manual-test-plan.md` -- rows for the outline, the choice, the transition and reduced motion.
+- [x] `app/src/ui/scene/sceneState.ts` + test -- `look` on the state; `sceneLook` for each stage 1 step.
+- [x] `app/src/ui/store.ts`, `app/src/ui/app.ts` + test -- `systemChosen` set by a system radio change or a click on the checked radio; the look passed to `sceneState`; a new playthrough starts with false.
+- [x] `app/src/ui/scene/building.ts` + test -- the outline: per floor a thin translucent slab and its edges as lines, plus the over-limit tint and the limit line.
+- [x] `app/src/ui/scene/view3d.ts` -- a 0.4 s upward wipe from the old look to the new on a look or system change (local clipping on cloned materials), cut under reduced motion.
+- [x] `app/src/content/scene.ts`, `app/src/ui/scene/card.ts` + tests -- "omriss" in header and text; the drawing draws outline floors without fill.
+- [x] `app/docs/manual-test-plan.md` -- rows for the outline, the choice, the transition and reduced motion.
 
 **Acceptance Criteria:**
 - Given `npm test`, `tsc`, `npm run lint`, `npm run build`, `check:bundle` and `npm run e2e`, then all pass.

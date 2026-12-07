@@ -370,6 +370,7 @@ Containers have small corners; things you press are round. `{rounded.sm}` (4 px)
 The 3D card shows a real-looking construction site in a city block, as realistic as the student's hardware allows (Oskar, 2026-12-07). Open-world city games such as GTA are the reference for *how real* it should feel; no assets, characters or style are taken from any game.
 
 - **The building**: real-resolution facade materials per structural system: brick, render, precast concrete, glass curtain wall and timber cladding. Windows have frames and depth; rooms behind them can be lit or dark.
+- **Step by step (story 2.14)**: in Konsept the building is an outline until a structural system is chosen: a thin translucent slab and cream edges per floor, no facade or windows. Choosing a system wipes its facade up the building in under half a second (a cut with reduced motion). Stage 2 continues this with the skeleton of story 4.10.
 - **Neighbourhood**: neighbouring buildings around the plot, streets, pavement, street lights and trees.
 - **A working site**: a tower crane that lifts, scaffolding, a site fence, containers and machines that move as the work progresses.
 - **People and traffic**: workers on the site, pedestrians and cars in the street.

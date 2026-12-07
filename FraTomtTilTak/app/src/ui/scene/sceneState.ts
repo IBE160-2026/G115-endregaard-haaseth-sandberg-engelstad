@@ -4,6 +4,13 @@
 // floor height and the zoning limits are read from params.ts.
 
 import { params, type System } from '../../engine/data/params';
+import type { Step } from '../../engine/playthrough';
+
+/**
+ * How far the building is drawn (story 2.14): as an outline of its floors until the student has
+ * chosen a structural system, then with that system's facade and materials.
+ */
+export type Look = 'outline' | 'material';
 
 /** The facts about a chosen concept that the card needs. Areas in whole m². */
 export interface ConceptFacts {
@@ -11,10 +18,13 @@ export interface ConceptFacts {
   readonly system: System;
   readonly footprintM2: number;
   readonly plotM2: number;
+  /** Story 2.14; without it the building is drawn in its material (stage 2, tests of 2.4). */
+  readonly look?: Look;
 }
 
 export interface BuildingState {
   readonly kind: 'building';
+  readonly look: Look;
   readonly floors: number;
   readonly system: System;
   readonly footprintM2: number;
@@ -72,6 +82,7 @@ export function sceneState(facts: ConceptFacts | null): SceneState {
   const [plotWidthM, plotDepthM] = rectangle(plotM2);
   return {
     kind: 'building',
+    look: facts.look ?? 'material',
     floors,
     system: facts.system,
     footprintM2,
@@ -86,6 +97,32 @@ export function sceneState(facts: ConceptFacts | null): SceneState {
     heightLimitM,
   };
 }
+
+/**
+ * What the card shows on a stage 1 step (story 2.14): the empty site in the meeting, the outline in
+ * Konsept until a system is chosen, and the material from then on. `systemChosen` is true once the
+ * student picked a system or left Konsept; the preselected system alone is not a choice.
+ */
+export function sceneLook(step: Step, systemChosen: boolean): 'empty' | Look {
+  if (step === 'oppdrag') return 'empty';
+  if (step === 'konsept' && !systemChosen) return 'outline';
+  return 'material';
+}
+
+/**
+ * Whether going from one state to the next changes how the building looks (story 2.14): outline to
+ * material or back, or another system's material. The view shows such a change as a short wipe; any
+ * other change (floors, the empty site) is drawn at once.
+ */
+export function lookChanged(previous: SceneState | null, next: SceneState): boolean {
+  if (previous?.kind !== 'building' || next.kind !== 'building') return false;
+  if (previous.look !== next.look) return true;
+  return next.look === 'material' && previous.system !== next.system;
+}
+
+/** Whether the view wipes to `next`: a change of look while it may animate (not under reduced motion). */
+export const wipes = (previous: SceneState | null, next: SceneState, mayAnimate: boolean) =>
+  mayAnimate && lookChanged(previous, next);
 
 /**
  * AD-15: the 3D view's whole surface. It only draws the state it is given; it never calls back.

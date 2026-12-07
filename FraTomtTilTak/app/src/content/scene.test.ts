@@ -4,6 +4,7 @@ import { describeScene, OVER_LIMIT_BADGE, sceneFooter, sceneHeader } from './sce
 
 const steel7 = {
   kind: 'building',
+  look: 'material',
   floors: 7,
   system: 'steel',
   footprintM2: 329,
@@ -45,5 +46,30 @@ describe('3D card text (story 2.4)', () => {
       `Tom tomt på ${formatInt(2_000)} m² i et bykvartal ved en gate. Høydegrense 28 m.`,
     );
     expect(sceneHeader(empty)).toBe('Tom tomt');
+  });
+});
+
+describe('the outline before a system is chosen (story 2.14)', () => {
+  const outline5 = {
+    ...steel7,
+    look: 'outline',
+    floors: 5,
+    system: 'cast',
+    footprintM2: 460,
+    plotM2: 767,
+    heightM: 20,
+  } as const;
+
+  it('says "omriss" in the header and the text, and names no system', () => {
+    expect(sceneHeader(outline5)).toBe('5 etasjer · omriss · fotavtrykk 460 m²');
+    expect(describeScene(outline5)).toBe(
+      'Omriss av 5 etasjer, 20 m høyt, på en tomt på 767 m² i et bykvartal ved en gate. Høydegrense 28 m.',
+    );
+    expect(describeScene(outline5)).not.toMatch(/betong/);
+  });
+
+  it('over the limit, the outline text still says how many floors', () => {
+    const over = { ...outline5, floors: 8, heightM: 32, floorsOverLimit: 1 } as const;
+    expect(describeScene(over)).toMatch(/^Omriss av 8 etasjer, 32 m høyt, .* 1 etasje over grensen.$/);
   });
 });
