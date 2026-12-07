@@ -15,6 +15,7 @@ import {
 } from '../content/format';
 import { WARNING_FACT_PREFIX } from '../content/prepared';
 import { warningText } from '../content/present';
+import { durationReasons, monthsOf, projectLine } from '../content/durations';
 import { PART_NAME } from '../content/schedule';
 import { suggest } from '../engine/adviser/suggest';
 import { warn } from '../engine/adviser/warn';
@@ -108,6 +109,18 @@ function tidsplan(state: Playthrough): Fact[] {
     ...PARTS.map(part =>
       fact(`reference.${part}`, `Referansevarighet, ${PART_NAME[part]}`, formatWeeks(reference[part])),
     ),
+    // Story 3.10: why each duration is what it is, and two listed projects to compare the total with.
+    ...Object.entries(durationReasons(concept.floors, concept.system, reference)).map(([id, text]) =>
+      fact(`reason.${id}`, 'Begrunnelse for referansevarigheten', text),
+    ),
+    fact('referenceConstruction', 'Byggetid etter referansen', formatWeeks(constructionWeeks(reference))),
+    fact(
+      'referenceMonths',
+      'Byggetid etter referansen i måneder',
+      `rundt ${monthsOf(constructionWeeks(reference))} måneder`,
+    ),
+    fact('project.statensHus', 'Referanseprosjekt', projectLine('statens-hus-nordfjordeid')),
+    fact('project.youngsGate', 'Referanseprosjekt, sentral tomt i Oslo', projectLine('youngs-gate-2-4')),
     fact('deviation', 'Avvik fra referansen før varsel', percent(params.S25.value)),
     fact('interiorLow', 'Korteste anslag uten varsel, teknikk og innredning', formatWeeks(quiet.low)),
     fact('interiorHigh', 'Lengste anslag uten varsel, teknikk og innredning', formatWeeks(quiet.high)),

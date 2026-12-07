@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { PARTS, referenceDurations } from '../engine/concept';
+import type { System } from '../engine/data/params';
+import { references } from '../engine/data/references';
+import { formatInt } from './format';
+import { durationReasons, monthsOf, PERMIT_LAW, projectLine, shortReason } from './durations';
+
+const SYSTEMS: readonly System[] = ['cast', 'precast', 'steel', 'clt'];
+const FLOORS = [3, 4, 5, 6, 7, 8];
+const reasons = (floors: number, system: System) =>
+  durationReasons(floors, system, referenceDurations({ floors, system }));
+
+describe('duration reasons (story 3.10)', () => {
+  it('design and permit: the statutory 12-week processing time', () => {
+    expect(reasons(7, 'steel').permit).toBe(
+      `Prosjektering og tillatelse tar 12 uker: det er kommunens lovfestede frist for å behandle en søknad om rammetillatelse (${PERMIT_LAW}).`,
+    );
+  });
+
+  it('frame: floors × weeks per floor for the system, said to be an estimate', () => {
+    expect(reasons(7, 'steel').frame).toMatch(
+      /^Råbygg tar 7 etasjer × 1,2 uker = 8 uker: stål med hulldekker .*anslag/,
+    );
+    expect(reasons(5, 'cast').frame).toMatch(/5 etasjer × 2,0 uker = 10 uker: plasstøpt betong/);
+    expect(reasons(4, 'clt').frame).toMatch(/Valle Wood i Oslo.*lenger tid enn planlagt.*anslag/);
+  });
+
+  it('the four shares of the 52-week reference period, from one project, Elvebredden', () => {
+    const r = reasons(7, 'steel');
+    expect(r.shares).toBe(
+      'Grunnarbeid 13 uker (25 %), tett bygg 10 uker (20 %), teknikk og innredning 10 uker (20 %) og overlevering 5 uker (10 %) er andeler av en referansebyggetid på 52 uker.',
+    );
+    expect(r.sharesSource).toBe('Fordelingen er fra ett prosjekt, Elvebredden i Kongsvinger, så den er et anslag.');
+  });
+
+  it('every reason fits one fact sent to the model (200 characters), for every concept', () => {
+    for (const s of SYSTEMS)
+      for (const f of FLOORS)
+        for (const text of Object.values(reasons(f, s))) expect(text.length, text).toBeLessThanOrEqual(200);
+  });
+
+  it('a short reason for every part, without a rule id', () => {
+    expect(shortReason('permit', 'steel')).toBe(`kommunens frist for rammetillatelse, ${PERMIT_LAW}`);
+    expect(shortReason('frame', 'clt')).toBe('1,0 uker per etasje, anslag');
+    expect(shortReason('ground', 'cast')).toBe('25 % av 52 uker, anslag fra Elvebredden');
+    for (const part of PARTS) expect(shortReason(part, 'precast')).not.toMatch(/\b(R|S)\d/);
+  });
+
+  it('compares with listed projects only, saying whether a time is actual or planned', () => {
+    expect(projectLine('statens-hus-nordfjordeid')).toBe(
+      `Statens hus Nordfjordeid: ${formatInt(1_880)} m², 3 etasjer i stål, bygget på 11 måneder`,
+    );
+    expect(projectLine('youngs-gate-2-4')).toBe(
+      `Youngs gate 2–4, Oslo: ${formatInt(2_700)} m², planlagt til 21 måneder`,
+    );
+    expect(() => projectLine('not-listed')).toThrow();
+    for (const r of references) expect(projectLine(r.id).startsWith(r.name)).toBe(true);
+  });
+
+  it('months of construction, rounded', () => {
+    expect(monthsOf(46)).toBe(11);
+    expect(monthsOf(52)).toBe(12);
+  });
+});

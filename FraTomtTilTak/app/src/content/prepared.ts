@@ -115,7 +115,7 @@ export const PREPARED: readonly PreparedAnswer[] = [
     // Story 3.6: 'tid', 'råbygg' and 'råbygget' so "Hvor lang tid tar råbygget?" stays on topic once question words no longer count.
     keywords: ['referanse', 'referansevarighet', 'varighet', 'forslag', 'uker', 'tid', 'råbygg', 'råbygget'],
     render: f =>
-      `Referansevarighetene står i simuleringsreglene for et kontorbygg av denne størrelsen. For konseptet ditt (${factValue(f, 'floors')} etasjer, ${factValue(f, 'system')}) er de: ${list(PARTS.map(p => `${PART_NAME[p]} ${factValue(f, `reference.${p}`)}`))}. Råbygget regnes per etasje og avhenger av bæresystemet; de andre delene er like for alle konsepter.`,
+      `For konseptet ditt (${factValue(f, 'floors')} etasjer, ${factValue(f, 'system')}) er referansevarighetene: ${list(PARTS.map(p => `${PART_NAME[p]} ${factValue(f, `reference.${p}`)}`))}. ${factValue(f, 'reason.permit')} ${factValue(f, 'reason.frame')} ${factValue(f, 'reason.shares')} ${factValue(f, 'reason.sharesSource')} Byggetiden blir ${factValue(f, 'referenceConstruction')}, ${factValue(f, 'referenceMonths')}. Til sammenligning: ${factValue(f, 'project.statensHus')}. ${factValue(f, 'project.youngsGate')}.`,
     basis: BASIS.schedule,
   },
   {

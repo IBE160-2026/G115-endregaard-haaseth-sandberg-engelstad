@@ -4,6 +4,7 @@
 // blur or Enter. Figures come from `derive`. Pure HTML; text from content. The steps after it are
 // still headings (2.8, 2.9). Below the fields sit the 2–3 milestones (story 2.7): their list is
 // rewritten only when one is added, removed or renamed; a week change updates only its row's texts.
+import { shortReason } from '../../content/durations';
 import { BAND_NAME, STEPS } from '../../content/frame';
 import {
   MILESTONE_NAME,
@@ -67,7 +68,7 @@ export function suggestionBasis(state: Playthrough, part: Part): number | null {
 /** The basis note under a duration row, or '' when its value is not a taken suggestion. */
 export const basisNote = (state: Playthrough, part: Part) => {
   const weeks = suggestionBasis(state, part);
-  return weeks === null ? '' : USE_SUGGESTION.basis(weeks);
+  return weeks === null ? '' : USE_SUGGESTION.basis(weeks, shortReason(part, state.draft.concept.system));
 };
 
 const fieldHtml = (state: Playthrough) => (part: (typeof PARTS)[number]) => {

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { PARTS } from '../engine/concept';
+import { shortReason } from './durations';
 import {
   GANTT,
   MILESTONE_NAME,
@@ -104,8 +106,10 @@ describe('"Bruk forslaget" text (story 3.4)', () => {
     expect(USE_SUGGESTION.allLabel.startsWith(USE_SUGGESTION.all)).toBe(true);
   });
 
-  it('says the basis in words, without a rule id', () => {
-    expect(USE_SUGGESTION.basis(8)).toBe('Fra Rådgivers forslag (referanse 8 uker)');
-    expect(USE_SUGGESTION.basis(8)).not.toMatch(/R\d/);
+  it('says the basis and the reason in words, without a rule id (story 3.10)', () => {
+    expect(USE_SUGGESTION.basis(8, shortReason('frame', 'steel'))).toBe(
+      'Fra Rådgivers forslag (referanse 8 uker): 1,2 uker per etasje, anslag',
+    );
+    for (const part of PARTS) expect(USE_SUGGESTION.basis(8, shortReason(part, 'steel'))).not.toMatch(/\b(R|S)\d/);
   });
 });
