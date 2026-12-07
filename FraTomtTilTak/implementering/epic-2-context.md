@@ -18,6 +18,8 @@ The student goes from the start screen, through the site-office meeting and the 
 - Story 2.8: Risiko og reserve step
 - Story 2.9: Legg frem: approve the plan
 - Story 2.10: Term explanations in plain Norwegian
+- Story 2.11: Restyle the app to the "Filmisk" direction
+- Story 2.12: A real-looking building and city block in the 3D card
 
 ## Requirements & Constraints
 
@@ -43,7 +45,7 @@ The student goes from the start screen, through the site-office meeting and the 
 - **Text (AD-16):** student-facing strings live only in `src/content`, and a test scans `src/ui` to enforce it. The engine returns codes, and ids never show in the UI. Only `src/content/format.ts` formats numbers (MNOK with 1 decimal and a comma, `uke 67`). The engine compares integers, and tests compare text only at the surface.
 - **3D (AD-15):** a pure `sceneState(view)` produces `SceneState`, the scene's only input. `View3d` exposes only `update`, `setActive` and `dispose`, with no callbacks, player or walking. `three` 0.186.1 loads lazily. If loading fails or WebGL is missing, the card shows a static illustration plus the text alternative, and the playthrough continues. `describeScene` (in `src/content`) builds the Norwegian text alternative from the same `SceneState`. Keep the v0.5 automatic quality drop.
 - **Unparking:** 2.4 brought back `ui/view3d.ts` (rewritten); `scene/world, props, cast` stay parked for their own story. 2.6 brings back `ui/gantt.ts`, adapted to six parts. Remove each one from the commented exclusion block in `tsconfig.json`/`vite.config.ts` when it is unparked.
-- **Styles:** `styles.css` is replaced by `DESIGN.md` colour, type, radius and spacing tokens as CSS custom properties, and the glass HUD is removed. Light mode only. Controls are hand-built in Fluent style. The font is Segoe UI Variable with tabular numerals.
+- **Styles:** `styles.css` holds the `DESIGN.md` colour, type, radius and spacing tokens as CSS custom properties; `styles.test.ts` checks that every token exists. Since 2026-12-07 `DESIGN.md` is the "Filmisk" direction (dark frame, cream content cards, gold, Instrument Serif + Inter, pill buttons); `styles.css` still carries the earlier light Fluent values until story 2.11. One fixed scheme: no `prefers-color-scheme`, no glass or HUD. Controls are hand-built; figures use tabular numerals.
 - **Tests:** Vitest in Node for the engine and content. jsdom 31.0.0 is added in 2.2, set per file. The `mountApp` smoke test with fake deps is the base for later DOM flow tests.
 - **Target layout:** `ui/{store, dom, frame, adviserWindow, gantt}`, `ui/surfaces/{start, meeting, concept, schedule, risk, present}`, `ui/scene/{view3d, sceneState, world, props, cast}`, `content/{no.ts, terms, describeScene, format}`.
 
@@ -66,11 +68,11 @@ The student goes from the start screen, through the site-office meeting and the 
   - Disabled primaries use `aria-disabled` and stay focusable.
   - Yellow InfoBars are non-blocking.
 - **Gantt:** before estimates, it shows empty rows with "Fyll inn varighet for å se planen." Planned bars are light with an accent outline. The critical path is marked "kritisk linje". The target week is a dashed line with a text label. Milestones are diamonds. A "Vis som tabell" equivalent is required.
-- **Approval dialog:** the only modal. It lists open warnings and says "Planen låses som utgangspunkt for byggingen." The buttons are "Godkjenn planen" and "Gå tilbake", with focus starting on "Gå tilbake". The dialog sits over a 40 % scrim. Legg frem shows concept, Gantt, cost, risk exposure, reserve and milestones against the targets in bands, in the site-office setting.
-- **3D look:** realistic daylight with photo-scanned CC0 materials per structural system, a real sky (HDRI) and soft shadows. three and the textures load only with the card. The `view-*` tokens remain for the card background and the static drawing. Status colours go on the model only to show a problem (the floor above the height limit in bad, the limit line in warning).
+- **Approval dialog:** the only modal. It lists open warnings and says "Planen låses som utgangspunkt for byggingen." The buttons are "Godkjenn planen" and "Gå tilbake", with focus starting on "Gå tilbake". The dialog sits over a scrim (60 % in the Filmisk direction). Legg frem shows concept, Gantt, cost, risk exposure, reserve and milestones against the targets in bands, in the site-office setting.
+- **3D look (2.4; story 2.12 adds facades, a city block, people and traffic):** realistic daylight with photo-scanned CC0 materials per structural system, a real sky (HDRI) and soft shadows. three and the textures load only with the card. The `view-*` tokens remain for the card background and the static drawing. Status colours go on the model only to show a problem (the floor above the height limit in bad, the limit line in warning).
 - **3D card:** header (title and a live description, e.g. "7 etasjer · stål · fotavtrykk 329 m²"), footer with 2–3 measures, a dashed "grense" line, a skeleton while loading. Example text alternative: "7 etasjer i stål, 28 m høyt, fotavtrykk 329 m² på en tomt på 548 m². Høydegrense 28 m."
 - **Term popover:** dotted underline on the first occurrence per surface. It opens on hover or focus and closes with Esc. Its text is the same as the matching chip answer.
-- **Accessibility:** tab order follows reading order. A skip link "Gå til Rådgiver" comes first. Changes are announced politely and debounced, and blocking warnings assertively. Status is never shown by colour alone. Focus ring is 2 px accent with a 2 px offset. Respect reduced motion.
+- **Accessibility:** tab order follows reading order. A skip link "Gå til Rådgiver" comes first. Changes are announced politely and debounced, and blocking warnings assertively. Status is never shown by colour alone. Focus ring is 2 px with a 2 px offset (gold on the frame, darker accent on cream cards). Respect reduced motion.
 
 ## Cross-Story Dependencies
 
@@ -79,7 +81,8 @@ The student goes from the start screen, through the site-office meeting and the 
 - **Tracks:**
   - State: 2.1.
   - Surfaces: 2.2 → 2.3 → 2.5 → 2.6 → 2.7/2.8 → 2.9.
-  - 3D and language: 2.4, then 2.10.
+  - 3D and language: 2.4, then 2.10; 2.12 builds on 2.4.
+  - Look: 2.11 restyles what 2.2–2.10 built and changes no behaviour or layout.
 - **Downstream:**
   - Epic 3 fills the adviser zone. Story 3.3 waits for 2.9. Adviser warnings (R9 schedule, zero-reserve and overpaying *Varsel*), suggestions and "Bruk forslaget" belong to Epic 3, not here.
   - Epic 4 runs the approved plan. Story 4.9 shows milestone status in stage 2: *Nådd*, *Ikke nådd*, *I fare*, *Planlagt* (R31, checked in that order).
