@@ -31,7 +31,18 @@ import { closeness } from './adviser/closeness';
 import type { Part, System } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
 import { type EventPlan, type Selection, selectEvents } from './events';
-import { hireOption, isRefused, maxHire, type Option, overrunOptions, overtimeOption } from './options';
+import {
+  hireOption,
+  isRefused,
+  maxHire,
+  type Option,
+  overrunOptions,
+  overtimeOption,
+  changeRequestOptions,
+  forecastOptions,
+  opportunityOptions,
+  riskOptions,
+} from './options';
 import { type Effect, type Policy, type ReplayPlan, replay, reserveUse } from './replay';
 import { exposure, knownRisks, responseOutcomes, suggestedReserve, suggestedResponses } from './risks';
 import { type Band, bandLimits, costBand, suggestedPlan, targets, weekBand } from './targets';
@@ -182,6 +193,18 @@ const rankC = (visibleAt?: number) =>
     .map(o => ({ id: o.id, f: forecastC(o.effect, visibleAt) }))
     .sort((a, b) => a.f[0] - b.f[0] || a.f[1] - b.f[1])
     .map(o => o.id);
+/** The student's state in (d) and (g) before E8 or O1: E1 taken as the delay, E5's impact taken. */
+const stateD: Effect[] = [
+  { cost: 0, idle: 0 },
+  { cost: mnok('2.000'), idle: wk(4) },
+];
+/** [option, full cost, full week] for each option of event `index`, forecast from the decisions before it. */
+const optionForecasts = (index: number, options: Option[], opportunity?: [number, number]) =>
+  forecastOptions(replayPlanC, tableCD(opportunity), stateD.slice(0, index), index, options, 0).map(f => [
+    f.option.id,
+    f.full.cost,
+    f.full.week,
+  ]);
 const knownIds = new Set<string>(knownRisks(steel(7)).map(r => r.risk.id));
 const risksOf = (s: Selection) => s.events.filter(e => knownIds.has(e.id)).map(e => e.id);
 const overrunOf = (s: Selection) => s.events.find(e => e.id === 'E1')?.part;
@@ -452,11 +475,17 @@ const examples: Example[] = [
         rule: 'R22',
         what: 'E5 alternative: 2 weeks, 2.500; forecast 171.254 (week 67) against 171.354 (week 69)',
         value: [wk(2), mnok('2.500'), mnok('171.254'), wk(67), mnok('171.354'), wk(69)],
+        actual: () => {
+          const options = riskOptions(steel(7), eventPlanC.choices, 'E5', 'ground', 16, null);
+          const [impact, alternative] = optionForecasts(1, options);
+          return [options[1].effect.idle, options[1].effect.cost, alternative[1], alternative[2], impact[1], impact[2]];
+        },
       },
       {
         rule: 'R23',
         what: 'E8 now 173.954 (week 71) against later 174.354 (week 69)',
         value: [mnok('173.954'), wk(71), mnok('174.354'), wk(69)],
+        actual: () => optionForecasts(2, changeRequestOptions()).flatMap(([, cost, week]) => [cost, week]),
       },
       { rule: 'R26', what: 'plan run: 163.354, week 49', value: [mnok('163.354'), wk(49)] },
       { rule: 'R26', what: 'run 2: 168.154, week 65', value: [mnok('168.154'), wk(65)] },
@@ -573,8 +602,18 @@ const examples: Example[] = [
         value: 'O1',
         actual: () => opportunityOf(selectEvents(eventPlanC, tableCD([0.2, 0.2]))),
       },
-      { rule: 'R24', what: 'take it: 170.454, week 70', value: [mnok('170.454'), wk(70)] },
-      { rule: 'R24', what: 'decline: 171.354, week 69', value: [mnok('171.354'), wk(69)] },
+      {
+        rule: 'R24',
+        what: 'take it: 170.454, week 70',
+        value: [mnok('170.454'), wk(70)],
+        actual: () => optionForecasts(2, opportunityOptions('O1'), [0.2, 0.2])[0].slice(1),
+      },
+      {
+        rule: 'R24',
+        what: 'decline: 171.354, week 69',
+        value: [mnok('171.354'), wk(69)],
+        actual: () => optionForecasts(2, opportunityOptions('O1'), [0.2, 0.2])[1].slice(1),
+      },
       { rule: 'R25', what: 'the AI recommends taking it', value: 'take' },
       { rule: 'R26', what: 'student takes it: 173.454, week 70', value: [mnok('173.454'), wk(70)] },
       { rule: 'R26', what: 'run 3: 172.900, week 68', value: [mnok('172.900'), wk(68)] },
@@ -897,6 +936,9 @@ const built = [
   'R19',
   'R20',
   'R21',
+  'R22',
+  'R23',
+  'R24',
   'R29',
   'R32',
   'R33',
@@ -931,13 +973,17 @@ describe('R13 example (d): the reserve (story 4.2)', () => {
   it('R13 example (d): all 3.000 of the cost reserve is used, and the reserve ran out', () => checkRule('R13'));
 });
 
-// R24 is only partly built: example (g)'s opportunity forecasts need its options (story 4.4), so R24 is
-// not in `built`. R34 has every answer computed since story 4.3.
-describe('R24 and R34 worked examples: replay and the visible forecast (stories 4.2, 4.3)', () => {
-  it('R24 example (c): take the delay 168.154 (week 65), overtime 168.100 (63), hire 12 169.155 (62)', () =>
+describe('R24 and R34 worked examples: replay and the visible forecast (stories 4.2–4.4)', () => {
+  it('R24 examples (c), (g): every overrun option, and taking O1 170.454 (week 70) against 171.354 (69)', () =>
     checkRule('R24'));
   it('R34 example (h): week 0, and at week 12 every overrun option 3.000 and 10 weeks below R24, same order', () =>
     checkRule('R34'));
+});
+
+describe('R22 and R23 worked examples: risk and change-request options (story 4.4)', () => {
+  it('R22 example (d): the E5 alternative 2 weeks and 2.500 forecasts 171.254 (week 67) against 171.354 (69)', () =>
+    checkRule('R22'));
+  it('R23 example (d): approving E8 now 173.954 (week 71) against later 174.354 (69)', () => checkRule('R23'));
 });
 
 describe('R20, R21 and R32 worked examples: overtime and hiring (story 4.3)', () => {
