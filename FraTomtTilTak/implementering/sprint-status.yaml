@@ -95,8 +95,8 @@ development_status:
   4-11-a-working-construction-site-in-3d: backlog
   epic-4-retrospective: optional
 
-  epic-5: backlog
-  5-1-budget-bridge-calculation: backlog
+  epic-5: in-progress
+  5-1-budget-bridge-calculation: review
   5-2-ai-trust-and-learning-goals: backlog
   5-3-decision-impact: backlog
   5-4-debrief-result-bridge-and-what-mattered-most: backlog
