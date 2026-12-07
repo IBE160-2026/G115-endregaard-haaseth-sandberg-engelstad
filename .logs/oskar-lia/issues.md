@@ -85,7 +85,7 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — rådgiverens chips i stadium 2 er fortsatt fra stadium 1; sjekk om en story dekker det
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 3D steg for steg (Oskars innspill): omriss av etasjer ved første valg, så utseende etter system (tre/mur/stål), så reises bygget i stadium 2 — avgjør om det skal inn i story 4.10/2.12 i `epics.md` (løst 2026-12-07: story 2.14 og 4.10 i PR #94)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.12: kjør seksjonen «City block» i testplanen i en vanlig nettleser med GPU (`?ramme&kvalitet=hoy`): bevegelse, ytelse og automatisk nedtrapping
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — PR #94 (3D steg for steg: ny story 2.14, skjelett i 4.10) presenteres for gruppa og flettes
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — PR #94 (3D steg for steg: ny story 2.14, skjelett i 4.10, arbeidere og utrop i 4.11, gåmodus 4.12) presenteres for gruppa og flettes
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `DESIGN.md` «3D scene»: linje om omriss (2.14) og skjelett (4.10) når de bygges
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver-vinduet større og tydeligere på skjermen (ikke i hjørnet nederst)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver skal lære bort og begrunne, ikke svare regelstyrt (forberedte svar og modellinstruksen)
@@ -94,3 +94,5 @@
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — presentere revisjon 12 (høydepremie, story 2.13) for gruppa; vurder oppføring i `G115_Dilemmas.md`
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere 4.8-valgene for gruppa: sammenligningen lagres ikke (regnes fra loggen), og innleie med 16 mot AI-ens 12 vises som to ulike veier
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 3.10: kjør seksjonen «Duration reasons» i testplanen, også rad 5 med nøkkel (live-svar)
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — innleie går i steg på 4 (`S37`, maks 40 på plassen `S36`), så «10 fler» blir 8 eller 12. Gruppa avgjør om steget skal endres
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — del skissene (https://claude.ai/artifact/GB6ZjeFhKfi93hnJah6W8a) med gruppa før PR #94 presenteres
