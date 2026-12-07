@@ -86,7 +86,7 @@
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 3D steg for steg (Oskars innspill): omriss av etasjer ved første valg, så utseende etter system (tre/mur/stål), så reises bygget i stadium 2 — avgjør om det skal inn i story 4.10/2.12 i `epics.md` (løst 2026-12-07: story 2.14 og 4.10 i PR #94)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.12: kjør seksjonen «City block» i testplanen i en vanlig nettleser med GPU (`?ramme&kvalitet=hoy`): bevegelse, ytelse og automatisk nedtrapping
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — PR #94 (3D steg for steg: ny story 2.14, skjelett i 4.10, arbeidere og utrop i 4.11, gåmodus 4.12) presenteres for gruppa og flettes
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `DESIGN.md` «3D scene»: linje om omriss (2.14) og skjelett (4.10) når de bygges
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `DESIGN.md` «3D scene»: linje om omriss (2.14) og skjelett (4.10) når de bygges (omriss lagt inn 2026-12-07; skjelett gjenstår til 4.10)
 - [x] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver-vinduet større og tydeligere på skjermen (ikke i hjørnet nederst) (løst 2026-12-07: story 3.11, PR #99)
 - [x] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver skal lære bort og begrunne, ikke svare regelstyrt (forberedte svar og modellinstruksen) (løst 2026-12-07: story 3.11, PR #99)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — appen må virke under 1280 px CSS-bredde (bærbar PC med skalering)
@@ -96,8 +96,9 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 3.10: kjør seksjonen «Duration reasons» i testplanen, også rad 5 med nøkkel (live-svar)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — innleie går i steg på 4 (`S37`, maks 40 på plassen `S36`), så «10 fler» blir 8 eller 12. Gruppa avgjør om steget skal endres
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — del skissene (https://claude.ai/artifact/GB6ZjeFhKfi93hnJah6W8a) med gruppa før PR #94 presenteres
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.14: spec (på `feat/2-14-building-step-by-step`) venter på godkjenning, bygging gjenstår
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.14: spec (på `feat/2-14-building-step-by-step`) venter på godkjenning, bygging gjenstår (løst 2026-12-07: bygget, `f649f63`)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 3.11 (`feat/adviser-panel-and-teaching` i `wt-adv`) har ucommittede endringer og er ikke logget; må tas opp neste økt
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 4.10 og 4.11 venter (Oskar); sjekk prototypen av 4.12 (utkast-PR fra `-26`) før de startes
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — presentere story 3.11 for gruppa (ny Rådgiver-layout, lærings-mønster i svarene, 150 ord)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — live-runden (B7): sjekk om modellen nevner kilder som ikke finnes (guard sjekker bare tall)
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.14: kjør seksjonen «Building step by step» i testplanen med GPU, særlig rad 3 (feiingen)
