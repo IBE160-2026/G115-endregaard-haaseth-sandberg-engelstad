@@ -96,3 +96,4 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 3.10: kjør seksjonen «Duration reasons» i testplanen, også rad 5 med nøkkel (live-svar)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — innleie går i steg på 4 (`S37`, maks 40 på plassen `S36`), så «10 fler» blir 8 eller 12. Gruppa avgjør om steget skal endres
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — del skissene (https://claude.ai/artifact/GB6ZjeFhKfi93hnJah6W8a) med gruppa før PR #94 presenteres
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.14: spec (på `feat/2-14-building-step-by-step`) venter på godkjenning, bygging gjenstår
