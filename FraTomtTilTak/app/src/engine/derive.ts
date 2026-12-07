@@ -200,6 +200,28 @@ export interface RunFigures {
   /** The plan reserve minus what the visible forecast uses (R13), in NOK and weeks. */
   readonly reserveLeft: { readonly cost: number; readonly weeks: number };
   readonly targets: Targets;
+  /** Each approved milestone with its R31 state at the cursor's week, in plan order (story 4.9). */
+  readonly milestones: readonly MilestoneStatus[];
+}
+
+/** R31's four states in stage 2: Planlagt, I fare, Nådd, Ikke nådd. */
+export type MilestoneState = 'planned' | 'atRisk' | 'reached' | 'missed';
+
+export interface MilestoneStatus {
+  readonly part: Part;
+  readonly week: number;
+  readonly state: MilestoneState;
+}
+
+/**
+ * R31 (FR-32): a milestone's state, checked in the rule's order. `finish` is the part's finish in the
+ * visible run (R34), `now` the playback week; the part has finished when `finish ≤ now`.
+ */
+export function milestoneState(milestoneWeek: number, finish: number, now: number): MilestoneState {
+  const finished = finish <= now;
+  if (finished && finish <= milestoneWeek) return 'reached';
+  if (finished || now > milestoneWeek) return 'missed';
+  return finish > milestoneWeek ? 'atRisk' : 'planned';
 }
 
 /** Stage 2's figures at playback week `week`. Throws before approval: there is no run to show. */
@@ -220,6 +242,10 @@ export function deriveRun(state: Playthrough, week: number): RunFigures {
     visibleTimeline: timelineAt(shown, timeline.week),
     reserveLeft: { cost: plan.reserve.cost - used.cost, weeks: plan.reserve.weeks - used.weeks },
     targets: targets(),
+    milestones: plan.milestones.map(m => ({
+      ...m,
+      state: milestoneState(m.week, shown.parts[m.part].finish, timeline.week),
+    })),
   };
 }
 

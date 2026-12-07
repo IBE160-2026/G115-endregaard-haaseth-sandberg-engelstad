@@ -9,9 +9,18 @@ vi.mock('../engine/playthrough', async importOriginal => {
   return { ...actual, reduce: vi.fn(actual.reduce) };
 });
 
-import { PATHS, RESERVE_USED_UP, RUN, RUN_FIGURES, reserveLeftText, STAGE_LABELS } from '../content/execution';
+import {
+  MILESTONES_RUN,
+  PATHS,
+  RESERVE_USED_UP,
+  RUN,
+  RUN_FIGURES,
+  reserveLeftText,
+  STAGE_LABELS,
+} from '../content/execution';
 import { CARD } from '../content/events';
 import { formatNokAsMnok, formatWeek } from '../content/format';
+import { MILESTONE_NAME } from '../content/schedule';
 import { BAND_NAME, withTarget } from '../content/frame';
 import { PARTS } from '../engine/concept';
 import type { Part } from '../engine/data/params';
@@ -59,8 +68,11 @@ function change(el: HTMLInputElement, value?: string) {
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-/** Plays stage 1 with example (c)'s plan and approves it; returns the root with "Start byggingen" showing. */
-function approvedC(seed: number, clock: ReturnType<typeof fakeClock>): HTMLElement {
+/**
+ * Plays stage 1 with example (c)'s plan and approves it; returns the root with "Start byggingen" showing.
+ * `frameWeek` types a week for Råbygg ferdig (story 4.9).
+ */
+function approvedC(seed: number, clock: ReturnType<typeof fakeClock>, frameWeek?: number): HTMLElement {
   window.history.replaceState(null, '', `/?ramme&seed=${seed}`);
   document.body.innerHTML = '<div id="app"></div>';
   const root = q(document.body, '#app');
@@ -74,6 +86,8 @@ function approvedC(seed: number, clock: ReturnType<typeof fakeClock>): HTMLEleme
   change(q<HTMLInputElement>(root, 'input[data-input="system"][value="steel"]'));
   q(root, '[data-action="conceptNext"]').click();
   for (const part of PARTS) change(q<HTMLInputElement>(root, `#duration-${part}`), String(estimatesC[part]));
+  if (frameWeek !== undefined)
+    change(q<HTMLInputElement>(root, 'input[data-input="milestoneWeek"][data-part="frame"]'), String(frameWeek));
   q(root, '[data-action="scheduleNext"]').click();
   for (const cr of knownRisks({ floors: 7, system: 'steel' }))
     change(q<HTMLInputElement>(root, `input[data-risk="${cr.risk.id}"][value="accept"]`));
@@ -85,9 +99,9 @@ function approvedC(seed: number, clock: ReturnType<typeof fakeClock>): HTMLEleme
   return root;
 }
 
-function running(seed = 115) {
+function running(seed = 115, frameWeek?: number) {
   const clock = fakeClock();
-  const root = approvedC(seed, clock);
+  const root = approvedC(seed, clock, frameWeek);
   q(root, '[data-action="startRun"]').click();
   return { root, clock };
 }
@@ -476,5 +490,58 @@ describe('story 4.8 path comparison', () => {
       q(root, '[data-action="continueRun"]').click();
     }
     expect(current().stage).toBe('debrief');
+  });
+});
+
+describe('R31 milestone status in the rail (story 4.9)', () => {
+  /** Each milestone row as [name, week, state text]. */
+  const rows = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLElement>('.run-milestone')].map(r => [
+      r.querySelector('.run-milestone-name')!.textContent,
+      r.querySelector('.run-milestone-week')!.textContent,
+      r.querySelector('.badge')!.textContent,
+    ]);
+  /** What the rail should show: deriveRun's milestones at the week the rail shows. */
+  const expected = (root: HTMLElement) => {
+    const at = Number(week(root)!.replace(/\D/g, ''));
+    return deriveRun(current(), at).milestones.map(m => [
+      MILESTONE_NAME[m.part],
+      formatWeek(m.week),
+      MILESTONES_RUN.state[m.state],
+    ]);
+  };
+
+  it('R31 at week 0 the rail lists Råbygg ferdig and Tett bygg, each Planlagt in words', () => {
+    const { root } = running();
+    expect(q(root, '.run-milestones-title').textContent).toBe(MILESTONES_RUN.title);
+    expect(rows(root)).toEqual([
+      [MILESTONE_NAME.frame, formatWeek(29), MILESTONES_RUN.state.planned],
+      [MILESTONE_NAME.envelope, formatWeek(37), MILESTONES_RUN.state.planned],
+    ]);
+  });
+
+  it('R31 the rail follows playback and every decision, in words, through to stage 3', () => {
+    const { root, clock } = running(1);
+    clock.tick(5);
+    expect(rows(root)).toEqual(expected(root));
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      expect(rows(root)).toEqual(expected(root));
+      decide(root, optionsNow()[0].id);
+      expect(rows(root)).toEqual(expected(root));
+    }
+    for (const [, , state] of rows(root))
+      expect([MILESTONES_RUN.state.reached, MILESTONES_RUN.state.missed]).toContain(state);
+  });
+
+  it('R31 a part that finishes by its milestone week shows Nådd from the week it finishes', () => {
+    const { root } = running(1, 200);
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      decide(root, optionsNow()[0].id);
+    }
+    expect(rows(root)[0]).toEqual([MILESTONE_NAME.frame, formatWeek(200), MILESTONES_RUN.state.reached]);
   });
 });

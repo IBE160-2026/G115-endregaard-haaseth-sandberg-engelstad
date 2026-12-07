@@ -5,6 +5,7 @@ import { formatNokAsMnok, formatWeek } from '../../content/format';
 import { BAND_NAME, withTarget } from '../../content/frame';
 import {
   FINISHED,
+  MILESTONES_RUN,
   PATHS,
   RESERVE_USED_UP,
   RUN,
@@ -13,10 +14,10 @@ import {
   reserveLeftText,
 } from '../../content/execution';
 import { CARD, eventText, OPTION_NAME } from '../../content/events';
-import { PART_NAME } from '../../content/schedule';
+import { MILESTONE_NAME, PART_NAME } from '../../content/schedule';
 import { PARTS } from '../../engine/concept';
 import { params } from '../../engine/data/params';
-import type { CardFigures, CardRow, PathFigures, PathsFigures, RunFigures } from '../../engine/derive';
+import type { CardFigures, CardRow, MilestoneState, PathFigures, PathsFigures, RunFigures } from '../../engine/derive';
 import { maxHire, type OptionId } from '../../engine/options';
 import { BAND_CLASS } from './concept';
 
@@ -59,7 +60,33 @@ export function runFiguresHtml(f: RunFigures): string {
   ].join('');
 }
 
-/** The inside of the rail in stages 2 and 3: the week, then each main part with weeks done and its state in words. */
+/** The badge colour of each R31 state; the badge text always names the state. */
+const MILESTONE_CLASS: Record<MilestoneState, string> = {
+  planned: 'badge-neutral',
+  atRisk: 'badge-warn',
+  reached: 'badge-ok',
+  missed: 'badge-bad',
+};
+
+/** Story 4.9: the approved milestones with their week and R31 state, under the parts. */
+function milestonesHtml(f: RunFigures): string {
+  const rows = f.milestones
+    .map(
+      m => `
+        <li class="run-milestone" data-part="${m.part}" data-state="${m.state}">
+          <span class="run-milestone-name">${MILESTONE_NAME[m.part]}</span>
+          <span class="run-milestone-week">${MILESTONES_RUN.week(m.week)}</span>
+          <span class="badge ${MILESTONE_CLASS[m.state]}">${MILESTONES_RUN.state[m.state]}</span>
+        </li>`,
+    )
+    .join('');
+  return `
+      <h2 class="run-milestones-title">${MILESTONES_RUN.title}</h2>
+      <ul class="run-milestones">${rows}
+      </ul>`;
+}
+
+/** The inside of the rail in stages 2 and 3: the week, each main part with weeks done and its state in words, then the milestones. */
 export function runRailHtml(f: RunFigures): string {
   // The visible run (R34): a part that has not started shows the student's estimate, never its actual weeks.
   const parts = PARTS.map(part => {
@@ -77,7 +104,7 @@ export function runRailHtml(f: RunFigures): string {
   return `
       <p class="run-week" data-region="run-week">${RUN.week(f.timeline.week)}</p>
       <ol class="run-parts">${parts}
-      </ol>`;
+      </ol>${milestonesHtml(f)}`;
 }
 
 /** The status line under the panel title: waiting at an event, playing or paused. */

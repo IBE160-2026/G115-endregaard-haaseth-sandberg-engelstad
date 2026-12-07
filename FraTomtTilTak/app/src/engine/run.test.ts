@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { PARTS } from './concept';
 import type { Part } from './data/params';
-import { deriveCard, derivePaths, deriveRun } from './derive';
+import { deriveCard, derivePaths, deriveRun, milestoneState } from './derive';
 import { selectEvents } from './events';
 import { type Command, decisionsOf, type Playthrough, pendingEvent, reduce, start } from './playthrough';
 import { eventOptions } from './options';
@@ -206,5 +206,58 @@ describe('story 4.8 derivePaths', () => {
   it('throws for an event with no decision', () => {
     const state = reduce(approvedC(), { type: 'startRun', at: 1 });
     expect(() => derivePaths(state, 0)).toThrow(RangeError);
+  });
+});
+
+describe('R31 milestone status during the run (story 4.9)', () => {
+  /** Example (c)'s plan run to the end, every event decided by its first option; `frame` edits Råbygg ferdig. */
+  function finishedC(seed: number, frame?: number): Playthrough {
+    let state = draftC(seed);
+    if (frame !== undefined) state = reduce(state, { type: 'setMilestoneWeek', at: 0, part: 'frame', week: frame });
+    state = reduce(reduce(state, { type: 'approvePlan', at: 0 }), { type: 'startRun', at: 1 });
+    while (pendingEvent(state)) {
+      const p = pendingEvent(state)!;
+      const plan = state.approved!;
+      const [first] = eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode });
+      state = reduce(state, { type: 'decideEvent', at: 5, index: p.index, option: first.id });
+    }
+    return state;
+  }
+
+  it('R31 checks Nådd, Ikke nådd, I fare, Planlagt in that order', () => {
+    // milestone week, part finish (visible), playback week
+    expect(milestoneState(29, 29, 0)).toBe('planned');
+    expect(milestoneState(29, 39, 12)).toBe('atRisk');
+    expect(milestoneState(29, 39, 30)).toBe('missed');
+    expect(milestoneState(29, 28, 28)).toBe('reached');
+    expect(milestoneState(29, 29, 40)).toBe('reached');
+    expect(milestoneState(29, 32, 32)).toBe('missed');
+    expect(milestoneState(29, 29, 29)).toBe('reached');
+  });
+
+  it('R31 example (c) at week 0: Råbygg ferdig 29 and Tett bygg 37, both Planlagt', () => {
+    expect(deriveRun(approvedC(), 0).milestones).toEqual([
+      { part: 'frame', week: 29, state: 'planned' },
+      { part: 'envelope', week: 37, state: 'planned' },
+    ]);
+  });
+
+  it('R31 at the end each milestone is Nådd exactly when its part finished in time, never Planlagt or I fare', () => {
+    for (const seed of [0, 7, 115, 4242]) {
+      const state = finishedC(seed);
+      const f = deriveRun(state, 1_000);
+      for (const m of f.milestones) {
+        const finish = f.run.parts[m.part].finish;
+        expect(m.state).toBe(finish <= m.week ? 'reached' : 'missed');
+      }
+    }
+  });
+
+  it('R31 an edited week the part meets ends Nådd, and shows it from the week the part finishes', () => {
+    const state = finishedC(115, 200);
+    const finish = deriveRun(state, 1_000).run.parts.frame.finish;
+    const frameAt = (week: number) => deriveRun(state, week).milestones.find(m => m.part === 'frame')!;
+    expect(frameAt(finish - 1)).toEqual({ part: 'frame', week: 200, state: 'planned' });
+    expect(frameAt(finish).state).toBe('reached');
   });
 });
