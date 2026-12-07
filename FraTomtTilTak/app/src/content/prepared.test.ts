@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 // A test may read the facts from ai/ (the spine arrows bind sources, not tests).
 import { factsFor } from '../ai/facts';
-import { STEP_ORDER, start } from '../engine/playthrough';
+import { warn } from '../engine/adviser/warn';
+import { type Command, reduce, STEP_ORDER, start } from '../engine/playthrough';
 import { chipsFor, factValue, PREPARED, preparedById } from './prepared';
 import { TERMS } from './terms';
 
@@ -84,6 +85,72 @@ describe('prepared answers (story 3.5)', () => {
     for (const a of PREPARED.filter(x => !x.id.startsWith('term-') && x.id !== 'oppdrag-steg')) {
       expect(() => a.render([]), a.id).toThrow(/Missing fact/);
     }
+  });
+});
+
+describe('every non-term answer teaches (story 3.11)', () => {
+  const fresh = start({ seed: 115, difficulty: 'medium' });
+  // Two open warnings: interior far over its reference, and a reserve of zero weeks and zero cost.
+  const commands: Command[] = [
+    { type: 'setDuration', at: 0, part: 'interior', weeks: 30 },
+    { type: 'setReserveWeeks', at: 0, weeks: 0 },
+    { type: 'setReserveCost', at: 0, cost: 0 },
+  ];
+  const warned = commands.reduce(reduce, fresh);
+  // Seven floors: konsept-lonner's branch at the height limit.
+  const atLimit = reduce(fresh, { type: 'setFloors', at: 0, floors: 7 });
+  const taught = PREPARED.filter(a => !a.id.startsWith('term-'));
+  /** Each answer as the student reads it, on a fresh plan and on one with open warnings. */
+  const texts = taught.flatMap(a =>
+    [...new Set([fresh, warned, atLimit].map(state => a.render(factsFor(state, a.step))))].map(t => [a.id, t] as const),
+  );
+
+  it('covers the twelve answers that konsept-lonner set the pattern for, and konsept-lonner itself', () => {
+    expect(taught).toHaveLength(13);
+    expect(warn(warned).length).toBeGreaterThan(1);
+  });
+
+  it.each(texts)('%s gives a reason («fordi» or «derfor»)', (_id, text) => {
+    expect(text).toMatch(/\b(fordi|[Dd]erfor)\b/);
+  });
+
+  it.each(texts)('%s ends with what to weigh, or a question', (_id, text) => {
+    const last =
+      text
+        .trim()
+        .split(/(?<=[.?!])\s+(?=[A-ZÆØÅ])/)
+        .at(-1) ?? '';
+    expect(last).toMatch(/\?$|\bveie\b/);
+  });
+
+  // konsept-lonner, the model, walks through a full calculation and is longer. The open warnings' own texts
+  // are quoted into leggFrem-varsler and do not count.
+  const quoted = factsFor(warned, 'leggFrem').filter(f => f.id.startsWith('warning.'));
+  it.each(texts.filter(([id]) => id !== 'konsept-lonner'))(
+    '%s is a short lesson: about sixty to a hundred and thirty words',
+    (_id, text) => {
+      const own = quoted.reduce((t, f) => t.replace(f.value, ''), text).trim();
+      const words = own.split(/\s+/).length;
+      expect(words).toBeGreaterThanOrEqual(60);
+      expect(words).toBeLessThanOrEqual(130);
+    },
+  );
+
+  it.each(texts.filter(([id]) => id === 'konsept-lonner'))(
+    '%s stays at at most a hundred and ninety words (its story 2.13 text runs to about a hundred and eighty at the limit)',
+    (_id, text) => {
+      expect(text.split(/\s+/).length).toBeLessThanOrEqual(190);
+    },
+  );
+
+  it('runs konsept-lonner through both branches: below and at the height limit', () => {
+    expect(texts.filter(([id]) => id === 'konsept-lonner')).toHaveLength(2);
+  });
+
+  it('names laws in words and never by section number', () => {
+    const law = texts.map(([, t]) => t).join(' ');
+    expect(law).toContain('plan- og bygningsloven');
+    expect(law).not.toMatch(/§/);
   });
 });
 

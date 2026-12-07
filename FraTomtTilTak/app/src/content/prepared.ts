@@ -64,6 +64,9 @@ function term(id: TermId, step: Step, question: string): PreparedAnswer {
   };
 }
 
+// Story 3.11: every non-term answer teaches, as konsept-lonner (story 2.13) does. It names the principle and
+// why it holds (a law, building practice or project theory, in words), shows the figures from the facts, and
+// ends with what the student should weigh. It never hands over a verdict without its reasons.
 export const PREPARED: readonly PreparedAnswer[] = [
   // Oppdrag
   {
@@ -72,7 +75,13 @@ export const PREPARED: readonly PreparedAnswer[] = [
     question: 'Hva er målene?',
     keywords: ['mål', 'budsjett', 'ferdig', 'byggherren', 'bestilling'],
     render: f =>
-      `Byggherren vil ha et kontorbygg med plass til ${factValue(f, 'workplaces')} arbeidsplasser. Det skal stå ferdig innen ${factValue(f, 'targetWeek')}, og hele prosjektet skal holde seg innenfor ${factValue(f, 'targetCost')}. Resultatet måles i tre bånd: ${BAND_NAME.on}, ${BAND_NAME.slightly} (opptil ${factValue(f, 'bandShare')} over målet) og ${BAND_NAME.clearly}.`,
+      [
+        `Byggherren vil ha et kontorbygg med plass til ${factValue(f, 'workplaces')} arbeidsplasser, ferdig innen ${factValue(f, 'targetWeek')} og innenfor ${factValue(f, 'targetCost')}.`,
+        'I prosjektledelse kalles dette ofte jerntriangelet: omfang, tid og kostnad henger sammen, og endrer du ett av dem, flytter du de andre.',
+        'Her ligger omfanget fast, fordi byggherren har bestemt antall arbeidsplasser. Det du styrer, er derfor tid og kostnad.',
+        `Resultatet måles i tre bånd: ${BAND_NAME.on}, ${BAND_NAME.slightly} (opptil ${factValue(f, 'bandShare')} over målet) og ${BAND_NAME.clearly}. Båndene finnes fordi et anslag alltid er usikkert.`,
+        'Hvilket av de to målene vil du helst ha litt margin på?',
+      ].join(' '),
     basis: BASIS.order,
   },
   {
@@ -81,7 +90,14 @@ export const PREPARED: readonly PreparedAnswer[] = [
     question: 'Hva skal jeg gjøre i stage 1?',
     keywords: ['steg', 'planlegging', 'gjøre', 'stadium'],
     render: () =>
-      `Du lager planen i fire steg etter møtet. I ${STEPS.konsept} velger du antall etasjer og bæresystem. I ${STEPS.tidsplan} anslår du hvor lang tid hver del av byggingen tar. I ${STEPS.risiko} velger du tiltak for hver kjent risiko og setter av en reserve. I ${STEPS.leggFrem} ser du planen mot målene og godkjenner den. Jeg foreslår og advarer underveis, men du bestemmer.`,
+      [
+        'Du lager planen i fire steg etter møtet, i den rekkefølgen som er vanlig praksis når et bygg planlegges: først det som binder mest, så detaljene.',
+        `I ${STEPS.konsept} velger du antall etasjer og bæresystem, fordi det avgjør det meste av kostnaden og byggetiden.`,
+        `I ${STEPS.tidsplan} anslår du hvor lang tid hver del av byggingen tar.`,
+        `I ${STEPS.risiko} velger du tiltak for hver kjent risiko og setter av en reserve, fordi ingen plan holder uten rom for det uventede.`,
+        `I ${STEPS.leggFrem} ser du planen mot målene og godkjenner den. Jeg foreslår og advarer underveis, men du bestemmer.`,
+        'Spør deg i hvert steg: hva gjør dette valget med stegene som kommer etter?',
+      ].join(' '),
     basis: BASIS.steps,
   },
   term('mnok', 'oppdrag', 'Hva betyr MNOK?'),
@@ -93,7 +109,13 @@ export const PREPARED: readonly PreparedAnswer[] = [
     question: 'Hvorfor maks 7 etasjer?',
     keywords: ['etasjer', 'høyde', 'høydegrense', 'regulering', 'maks'],
     render: f =>
-      `Tomta har en høydegrense på ${factValue(f, 'maxHeight')}, og hver etasje er ${factValue(f, 'floorHeight')} høy. ${factValue(f, 'maxFloors')} etasjer holder seg innenfor, men én etasje til gjør bygget ${factValue(f, 'overHeight')} høyt, og det tillater ikke reguleringen. Tomta er også begrenset til ${factValue(f, 'maxPlot')}, og jo færre etasjer, jo mer tomt trenger bygget.`,
+      [
+        'Høydegrensen står i reguleringsplanen for tomta. Kommunen vedtar den etter plan- og bygningsloven, blant annet for å styre lys, utsikt og hvordan bygget passer inn i byen.',
+        `Tomta tillater ${factValue(f, 'maxHeight')}, og hver etasje er ${factValue(f, 'floorHeight')} høy, så ${factValue(f, 'maxFloors')} etasjer holder seg innenfor. Én etasje til gjør bygget ${factValue(f, 'overHeight')} høyt, og det tillater ikke reguleringen.`,
+        'I et virkelig prosjekt kan man søke dispensasjon, men det tar tid og er usikkert, og derfor planlegger man innenfor grensen.',
+        `Tomta er også begrenset til ${factValue(f, 'maxPlot')}, og jo færre etasjer, jo større fotavtrykk trenger det samme arealet.`,
+        'Det du bør veie, er om du vil bruke høyden og spare tomt, eller bygge lavere og bruke mer av tomta.',
+      ].join(' '),
     basis: BASIS.zoning,
   },
   {
@@ -102,7 +124,13 @@ export const PREPARED: readonly PreparedAnswer[] = [
     question: 'Hva skiller bæresystemene?',
     keywords: ['bæresystem', 'betong', 'stål', 'massivtre', 'prefab', 'plasstøpt', 'system'],
     render: f =>
-      `Bæresystemene skiller seg i byggekostnad og i hvor fort råbygget går. Ved ${factValue(f, 'floors')} etasjer: ${SYSTEMS.map(s => `${SYSTEM_LABEL[s]} koster ${factValue(f, `cost.${s}`)} og råbygget tar ${factValue(f, `frame.${s}`)}`).join('; ')}. Byggekostnaden tar med heis og brannkrav, men ikke tomta eller rigg og drift.`,
+      [
+        'Plasstøpt betong må forskales, armeres og herde på stedet, og derfor går råbygget saktere, men systemet er ofte rimelig.',
+        'Prefab betong, stål og massivtre lages på fabrikk og monteres på plassen, så råbygget går fortere, men elementene koster mer. Stål og massivtre trenger også ekstra brannsikring: stål mister bæreevne når det blir varmt, og massivtre kan brenne.',
+        `Ved ${factValue(f, 'floors')} etasjer: ${SYSTEMS.map(s => `${SYSTEM_LABEL[s]} koster ${factValue(f, `cost.${s}`)} og råbygget tar ${factValue(f, `frame.${s}`)}`).join('; ')}.`,
+        'Byggekostnaden tar med heis og brannkrav, men ikke tomta eller rigg og drift.',
+        'Det du bør veie, er pris mot byggetid: er ukene et raskere system sparer, verdt merprisen?',
+      ].join(' '),
     basis: BASIS.systems,
   },
   {
@@ -122,7 +150,7 @@ export const PREPARED: readonly PreparedAnswer[] = [
           : `Netto blir bygget ${v('net')} dyrere, så her lønner det seg ikke.`;
       const atLimit = v('to') === factValue(f, 'maxFloors');
       const close = atLimit
-        ? ` Høyere enn ${factValue(f, 'maxFloors')} etasjer kommer du ikke: da blir bygget ${factValue(f, 'overHeight')} høyt, og tomta tillater ${factValue(f, 'maxHeight')}. Står du der allerede, har du tatt ut gevinsten.`
+        ? ` Høyere enn ${factValue(f, 'maxFloors')} etasjer kommer du ikke: da blir bygget ${factValue(f, 'overHeight')} høyt, og tomta tillater ${factValue(f, 'maxHeight')}. Står du der allerede, har du tatt ut gevinsten, og det du bør veie videre, er bæresystemet.`
         : ' Det du bør veie, er om den lengre byggetiden passer med målet for ferdig uke.';
       return [
         `La oss regne på det sammen. Byggherren har bestilt ${factValue(f, 'workplaces')} arbeidsplasser, så arealet er det samme uansett hvor mange etasjer du velger. En etasje til gir ikke flere kontorer å selge eller leie ut, men samme areal på et mindre fotavtrykk. Da trenger bygget mindre tomt, og i sentrum er tomta dyr. Det er der gevinsten ligger.`,
@@ -144,7 +172,12 @@ export const PREPARED: readonly PreparedAnswer[] = [
     // Story 3.6: 'tid', 'råbygg' and 'råbygget' so "Hvor lang tid tar råbygget?" stays on topic once question words no longer count.
     keywords: ['referanse', 'referansevarighet', 'varighet', 'forslag', 'uker', 'tid', 'råbygg', 'råbygget'],
     render: f =>
-      `Referansevarighetene står i simuleringsreglene for et kontorbygg av denne størrelsen. For konseptet ditt (${factValue(f, 'floors')} etasjer, ${factValue(f, 'system')}) er de: ${list(PARTS.map(p => `${PART_NAME[p]} ${factValue(f, `reference.${p}`)}`))}. Råbygget regnes per etasje og avhenger av bæresystemet; de andre delene er like for alle konsepter.`,
+      [
+        'Et anslag blir best når det bygger på hva lignende prosjekter faktisk tok, fordi egne anslag ofte blir for optimistiske. I prosjektteori kalles det «planning fallacy», og motmiddelet er å starte fra sammenlignbare prosjekter, det Flyvbjerg kaller referanseklasseprognoser (reference class forecasting).',
+        `Referansevarighetene står i simuleringsreglene for et kontorbygg av denne størrelsen. For konseptet ditt (${factValue(f, 'floors')} etasjer, ${factValue(f, 'system')}) er de: ${list(PARTS.map(p => `${PART_NAME[p]} ${factValue(f, `reference.${p}`)}`))}.`,
+        'Råbygget regnes per etasje og avhenger av bæresystemet; de andre delene er like for alle konsepter.',
+        'Det du bør veie, er om du har en god grunn til å avvike fra referansen for en del, og hvilken grunn det er.',
+      ].join(' '),
     basis: BASIS.schedule,
   },
   {
@@ -153,7 +186,13 @@ export const PREPARED: readonly PreparedAnswer[] = [
     question: 'Når advarer du om et anslag?',
     keywords: ['advarer', 'varsel', 'anslag', 'avvik', 'estimat'],
     render: f =>
-      `Jeg advarer når anslaget for en del er mer enn ${factValue(f, 'deviation')} over eller under referansen. ${PART_NAME.interior} har referansen ${factValue(f, 'reference.interior')}, så alt fra ${factValue(f, 'interiorLow')} til ${factValue(f, 'interiorHigh')} går uten varsel. Varselet stopper deg ikke; du kan likevel gå videre.`,
+      [
+        `Jeg advarer når anslaget for en del er mer enn ${factValue(f, 'deviation')} over eller under referansen.`,
+        'Grensen finnes fordi et anslag langt fra det lignende prosjekter tok, enten bygger på noe du vet som referansen ikke vet, eller er et bomskudd.',
+        `${PART_NAME.interior} har referansen ${factValue(f, 'reference.interior')}, så alt fra ${factValue(f, 'interiorLow')} til ${factValue(f, 'interiorHigh')} går uten varsel.`,
+        'Et for kort anslag gir en plan som ser bra ut, men sprekker underveis. Et for langt anslag koster rigg og drift og flytter ferdigstillelsen.',
+        'Varselet stopper deg ikke; du kan likevel gå videre. Spør deg derfor: kan du forklare avviket for byggherren?',
+      ].join(' '),
     basis: BASIS.deviation,
   },
   {
@@ -162,7 +201,13 @@ export const PREPARED: readonly PreparedAnswer[] = [
     question: 'Hva koster en uke ekstra?',
     keywords: ['uke', 'ekstra', 'koster', 'forsinkelse', 'rigg'],
     render: f =>
-      `Hver ekstra uke i byggingen koster ${factValue(f, 'overheadPerWeek')} i rigg og drift. Ukene til prosjektering og tillatelse koster ikke rigg og drift, fordi byggeplassen ikke er i gang ennå. En uke ekstra flytter også ferdigstillelsen en uke, og målet er ${factValue(f, 'targetWeek')}.`,
+      [
+        'Rigg og drift er de tidsavhengige kostnadene på en byggeplass: brakker, kran, strøm, gjerder og ledelse. De løper hver uke så lenge plassen er i drift, uansett hvor mye som blir gjort den uka.',
+        `Derfor koster hver ekstra uke i byggingen ${factValue(f, 'overheadPerWeek')} i rigg og drift.`,
+        'Ukene til prosjektering og tillatelse koster ikke rigg og drift, fordi byggeplassen ikke er i gang ennå.',
+        `En uke ekstra flytter også ferdigstillelsen en uke, og målet er ${factValue(f, 'targetWeek')}.`,
+        'Det du bør veie, er om et tiltak som korter ned byggetiden, koster mindre enn ukene det sparer.',
+      ].join(' '),
     basis: BASIS.overhead,
   },
   term('kritiskLinje', 'tidsplan', 'Hva er kritisk linje?'),
@@ -174,7 +219,13 @@ export const PREPARED: readonly PreparedAnswer[] = [
     question: 'Hvordan regnes forventet kostnad?',
     keywords: ['forventet', 'kostnad', 'sannsynlighet', 'risiko', 'eksponering'],
     render: f =>
-      `For hver risiko ganger jeg sannsynligheten med det risikoen koster hvis den inntreffer: kostnaden, pluss forsinkelsen i uker ganget med rigg og drift, ${factValue(f, 'overheadPerWeek')} per uke. Tiltaket du velger endrer hva du betaler nå og hva som skjer hvis risikoen inntreffer. Med tiltakene du har valgt er forventet kostnad ${factValue(f, 'expectedTotal')} og forventet forsinkelse ${factValue(f, 'expectedDelay')}.`,
+      [
+        'Forventet kostnad er vanlig praksis i risikostyring: du kan ikke vite om en risiko inntreffer, men du kan regne ut hva den koster i snitt.',
+        `For hver risiko ganger jeg derfor sannsynligheten med det risikoen koster hvis den inntreffer: kostnaden, pluss forsinkelsen i uker ganget med rigg og drift, ${factValue(f, 'overheadPerWeek')} per uke.`,
+        'Et tiltak koster noe nå, men gjør risikoen mindre sannsynlig eller mindre alvorlig.',
+        `Med tiltakene du har valgt er forventet kostnad ${factValue(f, 'expectedTotal')} og forventet forsinkelse ${factValue(f, 'expectedDelay')}.`,
+        'Det du bør veie for hver risiko, er om tiltaket koster mindre enn det sparer, og hvor ille det er om det verste likevel skjer.',
+      ].join(' '),
     basis: BASIS.exposure,
   },
   {
@@ -183,7 +234,13 @@ export const PREPARED: readonly PreparedAnswer[] = [
     question: 'Hvor stor reserve foreslår du?',
     keywords: ['reserve', 'foreslår', 'buffer', 'stor'],
     render: f =>
-      `Jeg foreslår ${factValue(f, 'reserveWeeks')} og ${factValue(f, 'reserveCost')}. Ukene er ${factValue(f, 'reserveShare')} av byggetiden etter referansen, ${factValue(f, 'referenceConstruction')}, pluss den forventede forsinkelsen med tiltakene jeg foreslår. Pengene er rigg og drift for de ukene pluss den forventede kostnaden av risikoene.`,
+      [
+        'En reserve dekker det tiltakene ikke tar bort: risikoer som likevel inntreffer, og det ingen har sett komme.',
+        'I statens prosjektmodell, ordningen for kvalitetssikring av store statlige prosjekter, skiller man mellom forventet kostnad og en egen avsetning for usikkerhet, fordi et budsjett uten buffer sprekker ved første overraskelse.',
+        `Jeg foreslår ${factValue(f, 'reserveWeeks')} og ${factValue(f, 'reserveCost')}. Ukene er ${factValue(f, 'reserveShare')} av byggetiden etter referansen, ${factValue(f, 'referenceConstruction')}, pluss den forventede forsinkelsen med tiltakene jeg foreslår.`,
+        'Pengene er rigg og drift for de ukene pluss den forventede kostnaden av risikoene.',
+        'Det du bør veie, er at en større reserve gjør planen tryggere, men også får den til å se dyrere og senere ut mot målene.',
+      ].join(' '),
     basis: BASIS.reserve,
   },
   term('reserve', 'risiko', 'Hva er en reserve?'),
@@ -196,7 +253,13 @@ export const PREPARED: readonly PreparedAnswer[] = [
     question: 'Hva betyr båndene?',
     keywords: ['bånd', 'båndene', 'mål', 'over', 'resultat'],
     render: f =>
-      `Jeg måler planen mot målene, ${factValue(f, 'targetCost')} og ${factValue(f, 'targetWeek')}, i tre bånd. ${BAND_NAME.on} er på eller under målet. ${BAND_NAME.slightly} er opptil ${factValue(f, 'bandShare')} over: budsjett opptil ${factValue(f, 'costLimit')} og ferdigstillelse opptil ${factValue(f, 'weekLimit')}. ${BAND_NAME.clearly} er mer enn det.`,
+      [
+        `Jeg måler planen mot målene, ${factValue(f, 'targetCost')} og ${factValue(f, 'targetWeek')}, i tre bånd og ikke som bestått eller ikke bestått.`,
+        'Det er fordi målene er en rettesnor: et anslag er alltid usikkert, og i byggeprosjekter er en liten overskridelse vanlig.',
+        `${BAND_NAME.on} er på eller under målet. ${BAND_NAME.slightly} er opptil ${factValue(f, 'bandShare')} over: budsjett opptil ${factValue(f, 'costLimit')} og ferdigstillelse opptil ${factValue(f, 'weekLimit')}.`,
+        `${BAND_NAME.clearly} er mer enn det, og da bør du kunne forklare byggherren hvorfor.`,
+        'Det du bør veie, er hvor nær grensene planen ligger, fordi byggingen nesten alltid bringer noe uventet.',
+      ].join(' '),
     basis: BASIS.targets,
   },
   {
@@ -206,7 +269,19 @@ export const PREPARED: readonly PreparedAnswer[] = [
     keywords: ['varsler', 'varsel', 'åpne', 'advarsler'],
     render: f => {
       const open = f.filter(x => x.id.startsWith(WARNING_FACT_PREFIX)).map(x => x.value);
-      return `Du har ${factValue(f, 'openWarnings')}.${open.length ? ` ${open.join(' ')}` : ''}`;
+      const lesson = open.length
+        ? [
+            'Et varsel betyr at planen avviker fra referansene eller målene, ikke at den er gal.',
+            'I et virkelig prosjekt skriver man derfor ned hvorfor man godtar et avvik før planen legges frem.',
+            'Det er bedre å ta stilling til et varsel nå enn å oppdage avviket midt i byggingen.',
+            'For hvert varsel bør du veie om du kan begrunne det for byggherren, eller om du heller bør endre planen.',
+          ]
+        : [
+            'Det betyr at ingen av reglene jeg varsler etter, slår ut for planen slik den står nå.',
+            'Det er likevel ikke det samme som en trygg plan, fordi en plan uten varsler kan ha liten margin mot målene.',
+            'Det du bør veie, er om reserven og anslagene gir nok rom for det uventede, og om du kan begrunne hvert valg for byggherren.',
+          ];
+      return [`Du har ${factValue(f, 'openWarnings')}.`, ...open, ...lesson].join(' ');
     },
     basis: BASIS.warnings,
   },
@@ -216,7 +291,13 @@ export const PREPARED: readonly PreparedAnswer[] = [
     question: 'Hva skjer når jeg godkjenner?',
     keywords: ['godkjenner', 'godkjenne', 'godkjenning', 'låses'],
     render: f =>
-      `${factValue(f, 'planStatus')}. Når planen godkjennes, låses den som utgangspunkt for byggingen, og du kan se på stegene, men ikke endre dem. Åpne varsler stopper ikke godkjenningen, men de står i dialogen før du godkjenner. I byggingen måles resultatet mot målene, ${factValue(f, 'targetCost')} og ${factValue(f, 'targetWeek')}.`,
+      [
+        `${factValue(f, 'planStatus')}. Når planen godkjennes, blir den styringsgrunnlaget for byggingen.`,
+        'Det er vanlig praksis, fordi du bare kan måle avvik mot en plan som ligger fast. Derfor låses den, og du kan se på stegene, men ikke endre dem.',
+        'Åpne varsler stopper ikke godkjenningen, men de står i dialogen før du godkjenner.',
+        `I byggingen måles resultatet mot målene, ${factValue(f, 'targetCost')} og ${factValue(f, 'targetWeek')}.`,
+        'Før du godkjenner, bør du spørre deg: kan du forklare hvert valg i planen hvis byggherren spør?',
+      ].join(' '),
     basis: BASIS.approval,
   },
 ];
