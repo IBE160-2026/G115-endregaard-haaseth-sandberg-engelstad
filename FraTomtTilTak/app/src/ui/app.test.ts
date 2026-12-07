@@ -2168,9 +2168,11 @@ describe('adviser window', () => {
         b => b.classList.contains('adviser-chip') || b.classList.contains('adviser-send'),
       ),
     ).toBe(true);
+    // The live region wraps the list: role="log" on the <ol> itself would drop its list semantics (axe listitem).
     const log = q(root, '[data-region="adviser-messages"]');
-    expect(log.getAttribute('role')).toBe('log');
-    expect(log.getAttribute('aria-live')).toBe('polite');
+    expect(log.tagName).toBe('OL');
+    expect(log.parentElement!.getAttribute('role')).toBe('log');
+    expect(log.parentElement!.getAttribute('aria-live')).toBe('polite');
     expect(kinds(root)).toEqual(['greeting']);
     expect(texts(root, 'greeting')).toEqual([greetingText().text]);
     // Meeting lines add nothing.
@@ -2579,7 +2581,8 @@ describe('chips and prepared answers (story 3.5)', () => {
     expect(region.getAttribute('role')).toBe('group');
     expect(region.getAttribute('aria-label')).toBe(CHIPS_LABEL);
     // After the log, with only the "Rådgiver skriver …" line (story 3.9) between them.
-    const log = q(root, '[data-region="adviser-messages"]');
+    const log = q(root, '[data-region="adviser-messages"]').parentElement!;
+    expect(log.getAttribute('role')).toBe('log');
     expect(log.nextElementSibling).toBe(q(root, '[data-region="adviser-typing"]'));
     expect(log.nextElementSibling?.nextElementSibling).toBe(region);
     const labels = () => chips(root).map(c => c.textContent);
@@ -2630,7 +2633,7 @@ describe('chips and prepared answers (story 3.5)', () => {
     expect(fetch).not.toHaveBeenCalled();
     // Focus stays on the chip; the polite log announces the new messages.
     expect(document.activeElement).toBe(button);
-    expect(q(root, '[data-region="adviser-messages"]').getAttribute('aria-live')).toBe('polite');
+    expect(q(root, '[data-region="adviser-messages"]').parentElement!.getAttribute('aria-live')).toBe('polite');
   });
 
   it("a term chip (Konsept, CLT) answers with the term's popover text", () => {

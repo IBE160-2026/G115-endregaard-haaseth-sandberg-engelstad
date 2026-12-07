@@ -42,10 +42,10 @@ a { color: inherit; }
 .build h2 em { color: #c8a96a; }
 .build-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 40px; align-items: stretch; }
 .steps { list-style: none; margin: 0; padding: 0; }
-.steps li { display: flex; gap: 18px; padding: 12px 0; border-top: 1px solid #2e2a22; color: #5e594f; transition: color .3s, border-color .3s; }
+.steps li { display: flex; gap: 18px; padding: 12px 0; border-top: 1px solid #2e2a22; color: #8a8478; transition: color .3s, border-color .3s; }
 .steps li:last-child { border-bottom: 1px solid #2e2a22; }
 .steps li .n { font-size: 20px; width: 32px; }
-.steps li small { display: block; font-size: 12px; opacity: .8; }
+.steps li small { display: block; font-size: 12px; }
 .steps li.done { color: #a7a197; }
 .steps li.on { color: #e9e2d6; border-top-color: #c8a96a; }
 .steps li.on .n { color: #c8a96a; }
@@ -71,7 +71,7 @@ a { color: inherit; }
 .end { margin-top: 96px; padding-top: 32px; border-top: 1px solid #2e2a22; display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
 .end .serif { font-size: 40px; } .end em { color: #c8a96a; }
 .end .status { font-size: 14px; color: #a7a197; }
-footer { padding: 32px 0 48px; font-size: 13px; color: #7d776c; }
+footer { padding: 32px 0 48px; font-size: 13px; color: #8a8478; }
 
 @media (max-width: 900px) {
   .hero-grid, .build-grid, .cols { grid-template-columns: 1fr; }
