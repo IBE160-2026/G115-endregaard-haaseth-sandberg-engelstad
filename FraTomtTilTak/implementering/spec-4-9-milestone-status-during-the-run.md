@@ -2,7 +2,7 @@
 title: 'Story 4.9: Milestone status during the run'
 type: 'feature'
 created: '2026-12-07'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '4ea45f6cf16c0c396d605f8ff954c49c01fd6e8d'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -72,16 +72,37 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `engine/derive.ts` + `engine/run.test.ts`: `milestoneState`, `RunFigures.milestones`
-- [ ] `engine/worked-examples.test.ts`, `engine/rule-coverage.test.ts`: example (e), R31 built
-- [ ] `content/execution.ts`, `ui/surfaces/execution.ts`, `styles.css`: the rail list
-- [ ] `ui/app.run.test.ts`: the rail shows the states in words and follows playback
-- [ ] `implementering/sprint-status.yaml`: set 4-9 to `done` in the merging PR (B6)
+- [x] `engine/derive.ts` + `engine/run.test.ts`: `milestoneState`, `RunFigures.milestones`
+- [x] `engine/worked-examples.test.ts`, `engine/rule-coverage.test.ts`: example (e), R31 built
+- [x] `content/execution.ts`, `ui/surfaces/execution.ts`, `styles.css`: the rail list
+- [x] `ui/app.run.test.ts`: the rail shows the states in words and follows playback
+- [x] `implementering/sprint-status.yaml`: set 4-9 to `done` in the merging PR (B6)
 
 **Acceptance Criteria:**
 - Given example (e), when the run passes weeks 0, 12 and 30, then *Råbygg ferdig* goes from *Planlagt* to *I fare* to *Ikke nådd*.
 - Given a part that finishes on time, when it finishes, then its milestone shows *Nådd* in the rail.
 - Given any status, when it is shown in the rail, then it has a text label.
+
+## Implementation Notes
+
+- Implemented and reviewed in this session without subagents (Oskar is working solo, 2026-12-07). The story was claimed first as draft PR #97 (B5).
+- `milestoneState` uses the visible run's finish for "finished" too. A part that has finished has started, and a started part counts at its actual weeks (R34), so it matches the full run. The rail and the debrief therefore agree.
+- Example (e) is computed with `replay` and `milestoneState` directly. Its debrief answer reads the full run's finishes and does not build the Epic 5 table. This also empties `pending` in `rule-coverage.test.ts`, so every rule now has a running test.
+- Screenshots (`.shots/oskar-stage2-flow.mjs`, local):
+  - Week 12: groundworks runs 11 weeks, so the frame finishes in week 30. That is after week 29, so *Råbygg ferdig* shows *I fare*.
+  - Stage 3: both milestones show *Ikke nådd* (frame finished in week 33, envelope in week 43).
+- Verified:
+  - `npm test` gives 1192 passed and 6 todo.
+  - `tsc` and `build` are clean.
+  - `lint` is clean for the changed files. The 9 local errors are CRLF line endings in untouched `api/` files.
+
+## Review Triage Log
+
+| # | Lens | Finding | Verdict | Route |
+|---|---|---|---|---|
+| 1 | edge-case | While the cursor waits at an event, a milestone could show a stale state. | false: `deriveRun` uses the clamped `timeline.week` for both the visible run and `now`, and the rail re-renders after each decision. | rejected |
+| 2 | edge-case | The badges were made for light cards, and the rail is dark. | low: the screenshots show readable text on every badge, and the state is in words. The rail's look belongs to the restyle. | rejected (low) |
+| 3 | verification-gap | A state change in the rail is not announced to screen readers. | low: the rail is not a live region, the same as the parts. The panel's status line and the adviser carry the announcements. | rejected (low) |
 
 ## Verification
 
