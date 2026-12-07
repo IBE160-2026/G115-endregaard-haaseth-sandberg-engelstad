@@ -18,6 +18,9 @@ import {
   MESSAGE_LABEL,
   NO_PREPARED_ANSWER,
   reserveUsedUpText,
+  recommendationText,
+  capacityText,
+  overtimeCapText,
   PREPARED_LABEL,
   steerText,
   varselText,
@@ -94,6 +97,12 @@ function textOf(m: AdviserMessage): AdviserText | null {
       return { text: m.text, basis: modelBasis(m.basis) };
     case 'reserveUsedUp':
       return reserveUsedUpText();
+    case 'recommendation':
+      return recommendationText(m.record);
+    case 'capacity':
+      return capacityText(m.record);
+    case 'overtimeCap':
+      return overtimeCapText(m.record);
     case 'question':
       return null;
   }
@@ -129,9 +138,11 @@ export function adviserMessageHtml(m: AdviserMessage): string {
         ? ''
         : m.kind === 'modelSvar'
           ? MESSAGE_LABEL.svar
-          : m.kind === 'reserveUsedUp'
+          : m.kind === 'reserveUsedUp' || m.kind === 'capacity' || m.kind === 'overtimeCap'
             ? MESSAGE_LABEL.varsel
-            : MESSAGE_LABEL[m.kind];
+            : m.kind === 'recommendation'
+              ? MESSAGE_LABEL.forslag
+              : MESSAGE_LABEL[m.kind];
   const label = caption ? `<p class="adviser-message-label">${caption}</p>` : '';
   // Text the student or the model wrote is escaped; the model's basis too.
   const text = m.kind === 'svar' || m.kind === 'modelSvar' ? escapeHtml(said.text) : said.text;

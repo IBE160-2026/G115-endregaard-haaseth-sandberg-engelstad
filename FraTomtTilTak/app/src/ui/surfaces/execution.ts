@@ -11,9 +11,12 @@ import {
   type RunFigureId,
   reserveLeftText,
 } from '../../content/execution';
+import { CARD, eventText, OPTION_NAME } from '../../content/events';
 import { PART_NAME } from '../../content/schedule';
 import { PARTS } from '../../engine/concept';
-import type { RunFigures } from '../../engine/derive';
+import { params } from '../../engine/data/params';
+import type { CardFigures, CardRow, RunFigures } from '../../engine/derive';
+import { maxHire, type OptionId } from '../../engine/options';
 
 /**
  * How long one week of playback takes, in ms. The one place to change stage 2's speed (story 6.5): about 70
@@ -103,5 +106,83 @@ export function finishedHtml(f: RunFigures): string {
     <dt>${FINISHED.week}</dt><dd data-final="week">${week}</dd>
   </dl>
   <p>${FINISHED.text}</p>
+</div>`;
+}
+
+// Story 4.7: the event card (UX-DR14, UX-DR15, UX-DR24).
+
+/** The radio rows' input name, and ids the card's controls are reached by. */
+export const CARD_IDS = {
+  input: 'eventOption',
+  confirmNote: 'card-confirm-note',
+  capacityNote: 'card-capacity',
+} as const;
+
+const nowText = (card: CardFigures, row: CardRow) =>
+  CARD.nowValue(card.pending.event.part, row.now.weeks, row.now.cost);
+
+/** A row's three figures, as the card shows them; also used to update them in place. */
+export function rowCells(card: CardFigures, row: CardRow): Record<'now' | 'later' | 'delta', string> {
+  return {
+    now: nowText(card, row),
+    later: CARD.laterValue(row.later.week, row.later.cost),
+    delta: CARD.delta(row.delta.weeks, row.delta.cost),
+  };
+}
+
+/** The tone of a row's delta: good when the forecast cost goes down (FR-35). */
+export const deltaTone = (row: CardRow) => (row.delta.cost < 0 ? 'good' : 'neutral');
+
+function stepperHtml(h: number): string {
+  const { min } = params.S32.value;
+  const atMin = h <= min ? ' aria-disabled="true"' : '';
+  const atMax = h >= maxHire() ? ` aria-disabled="true" aria-describedby="${CARD_IDS.capacityNote}"` : '';
+  return `
+      <div class="hire-stepper" role="group" aria-label="${CARD.workers}">
+        <button type="button" class="button button-secondary stepper-button" data-action="hireStep" data-step="-1" aria-label="${CARD.fewer}"${atMin}>−</button>
+        <span class="stepper-value" data-region="hire-value" aria-live="polite">${h}</span>
+        <button type="button" class="button button-secondary stepper-button" data-action="hireStep" data-step="1" aria-label="${CARD.more}"${atMax}>+</button>
+        <span class="stepper-note" id="${CARD_IDS.capacityNote}" data-region="hire-note"${h >= maxHire() ? '' : ' hidden'}>${CARD.capacity(params.S36.value)}</span>
+      </div>`;
+}
+
+function rowHtml(card: CardFigures, row: CardRow, h: number, chosen: OptionId | null): string {
+  const { id } = row.option;
+  const cells = rowCells(card, row);
+  const tag =
+    card.recommendation.values.option === id ? ` <span class="badge badge-neutral">${CARD.recommended}</span>` : '';
+  const warning = row.option.warning
+    ? `
+      <div class="infobar infobar-warning" data-region="heavy-warning"${chosen === id ? '' : ' hidden'}><span class="infobar-icon" aria-hidden="true">!</span><p><strong>${CARD.heavyLead}</strong> ${CARD.heavyWarning(Number(row.option.warning.values.hours), Number(row.option.warning.values.cap))}</p></div>`
+    : '';
+  return `
+    <div class="option-row" data-option="${id}">
+      <label class="option-choice">
+        <input type="radio" name="${CARD_IDS.input}" value="${id}" data-input="${CARD_IDS.input}"${chosen === id ? ' checked' : ''}>
+        <span class="event-option-name">${OPTION_NAME[id]}</span>${tag}
+      </label>
+      <dl class="option-figures">
+        <dt>${CARD.now}</dt><dd data-cell="now">${cells.now}</dd>
+        <dt>${CARD.later}</dt><dd data-cell="later">${cells.later}</dd>
+        <dt class="visually-hidden">${CARD.deltaLabel}</dt><dd class="option-delta" data-cell="delta" data-tone="${deltaTone(row)}">${cells.delta}</dd>
+      </dl>${id === 'hire' ? stepperHtml(h) : ''}${warning}
+    </div>`;
+}
+
+/** The card for the pending event: what happened, then the options as radio rows, then "Bekreft valg". */
+export function eventCardHtml(card: CardFigures, estimate: number, h: number, chosen: OptionId | null): string {
+  const { title, text } = eventText(card.pending.event, estimate, card.pending.W);
+  const disabled = chosen === null ? ` aria-disabled="true" aria-describedby="${CARD_IDS.confirmNote}"` : '';
+  return `
+<div class="event-card" data-event="${card.pending.event.id}">
+  <h2 class="step-title event-title" tabindex="-1">${title}</h2>
+  <p class="event-text">${text}</p>
+  <fieldset class="event-options">
+    <legend>${CARD.legend}</legend>${card.rows.map(row => rowHtml(card, row, h, chosen)).join('')}
+  </fieldset>
+  <div class="action-row">
+    <button type="button" class="button button-primary" data-action="confirmChoice"${disabled}>${CARD.confirm}</button>
+  </div>
+  <p class="blocked-reason" id="${CARD_IDS.confirmNote}"${chosen === null ? '' : ' hidden'}>${CARD.chooseFirst}</p>
 </div>`;
 }
