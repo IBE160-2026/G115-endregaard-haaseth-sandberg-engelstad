@@ -67,7 +67,13 @@ describe('R12 the Tidsplan and Risiko suggestions', () => {
           ['interior', 10],
           ['handover', 5],
         ] as const
-      ).map(([subject, weeks]) => ({ kind: 'suggestion', ruleId: 'R12', subject, values: { weeks } })),
+      ).map(([subject, weeks]) => ({
+        kind: 'suggestion',
+        ruleId: 'R12',
+        subject,
+        // Story 3.10: the frame carries floors and system for its reason.
+        values: subject === 'frame' ? { weeks, floors: 7, system: 'steel' } : { weeks },
+      })),
     );
   });
 

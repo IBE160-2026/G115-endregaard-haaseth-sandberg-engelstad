@@ -12,7 +12,7 @@ import { RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
-import { type CardFigures, derive, deriveCard, deriveRun, type RunFigures } from '../engine/derive';
+import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
 import { maxHire, type OptionId } from '../engine/options';
 import { PARTS } from '../engine/concept';
 import { knownRisks, responseOutcomes } from '../engine/risks';
@@ -76,6 +76,7 @@ import {
   deltaTone,
   eventCardHtml,
   finishedHtml,
+  pathsHtml,
   isFinished,
   isWaiting,
   progressPanelHtml,
@@ -479,7 +480,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     // Story 4.7: the event card while the run waits. A new event resets the card's UiState and posts the
     // recommendation; storing them renders again, so this render stops here.
-    const card = state.stage === 'run' && isWaiting(f) ? deriveCard(state, ui.hire) : null;
+    // Story 4.8: the path comparison comes first; the next card waits until "Fortsett byggingen".
+    const comparing = state.stage === 'run' ? ui.comparing : null;
+    const card = comparing === null && state.stage === 'run' && isWaiting(f) ? deriveCard(state, ui.hire) : null;
     if (card && ui.cardFor !== card.pending.index) {
       store.setUi({
         cardFor: card.pending.index,
@@ -490,7 +493,14 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       });
       return;
     }
-    const formKey = state.stage !== 'run' ? 'debrief' : card ? `card:${card.pending.index}` : 'panel';
+    const formKey =
+      state.stage !== 'run'
+        ? 'debrief'
+        : comparing !== null
+          ? `paths:${comparing}`
+          : card
+            ? `card:${card.pending.index}`
+            : 'panel';
     if (form && formKey !== shownForm) {
       shownForm = formKey;
       const estimate = card ? (state.approved?.durations[card.pending.event.part] ?? 0) : 0;
@@ -498,9 +508,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         form,
         state.stage !== 'run'
           ? finishedHtml(f)
-          : card
-            ? eventCardHtml(card, estimate, ui.hire, ui.chosen)
-            : progressPanelHtml(f, ui.playing),
+          : comparing !== null
+            ? pathsHtml(derivePaths(state, comparing), chosenAt(comparing))
+            : card
+              ? eventCardHtml(card, estimate, ui.hire, ui.chosen)
+              : progressPanelHtml(f, ui.playing),
       );
       focus('.step-title');
     } else if (form && card) {
@@ -513,7 +525,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     // Terms on the new cards (Reserve, MNOK) are marked as on stage 1's (story 2.10).
     markCards();
-    const shouldRun = state.stage === 'run' && ui.playing && !isWaiting(f) && !isFinished(f);
+    const shouldRun = state.stage === 'run' && ui.playing && comparing === null && !isWaiting(f) && !isFinished(f);
     if (shouldRun && !stopClock && deps.clock) stopClock = deps.clock.every(WEEK_MS, tick);
     if (!shouldRun && stopClock) {
       stopClock();
@@ -586,9 +598,15 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (store.get().stage === 'run' && store.getUi().playing) moveTo(store.getUi().week + 1);
   }
 
-  /** Pause or resume; nothing while the run waits for a decision. */
+  /** The option the student committed for event `index` (story 4.8). */
+  function chosenAt(index: number): OptionId {
+    const entry = store.get().log.find(e => e.kind === 'eventDecided' && e.index === index);
+    return entry?.kind === 'eventDecided' ? entry.choice.option : 'delay';
+  }
+
+  /** Pause or resume; nothing while the run waits for a decision or shows a path comparison. */
   function togglePlay(): void {
-    if (store.get().stage !== 'run' || isWaiting(runFigures())) return;
+    if (store.get().stage !== 'run' || store.getUi().comparing !== null || isWaiting(runFigures())) return;
     store.setUi({ playing: !store.getUi().playing });
   }
 
@@ -827,7 +845,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         option: ui.chosen,
         ...(ui.chosen === 'hire' ? { h: ui.hire } : {}),
       });
-      if (store.get() !== before) store.setUi({ chosen: null, playing: true });
+      // Story 4.8: the path comparison shows, and the run stays paused until "Fortsett byggingen".
+      if (store.get() !== before) store.setUi({ chosen: null, playing: false, comparing: card.pending.index });
+    },
+    continueRun: () => {
+      if (store.get().stage !== 'run' || store.getUi().comparing === null) return;
+      store.setUi({ comparing: null, playing: true });
     },
     // "Hopp til neste hendelse": straight to the next stop, the next undecided event or the end.
     skipToEvent: () => {
