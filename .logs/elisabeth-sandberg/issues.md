@@ -74,5 +74,5 @@
 - [x] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — lese kostnad per spillrunde og gjenstående kreditt i Claude Console (rad 5) (løst 2026-12-07: 0,0017 USD, kreditt 5 USD)
 - [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-1: rette faktumet «Høyde med én etasje til» i `src/ai/facts.ts:91` (maks + 1, ikke konseptet + 1)
 - [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-2: vurdere begrepsforklaringene fra story 2.10 som fakta til rådgiveren
-- [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-3: avgjøre om nøkkelen skal ligge i Preview eller Production, og rette README
-- [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-4: skrive i README at `vercel dev` på Windows trenger utviklermodus
+- [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-3: avgjøre om nøkkelen skal bli i Production eller flyttes til Preview (README rettet til dagens tilstand 2026-12-07)
+- [x] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-4: skrive i README at `vercel dev` på Windows trenger utviklermodus (løst 2026-12-07)
