@@ -62,6 +62,6 @@
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — før story 4.3: avgjøre R27 (innleie med h ≠ 12) og R21-revisjonen (retro A8) (løst 2026-12-07: revisjon 11)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: revisjon 11 (R21 uendret med begrunnelse, R27 all innleie teller som å følge, kortet følger stepperens h)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — Trond og Elisabeth mangler refleksjonsinnspill; når alle fire har krysset av begge kolonnene, spør gruppa om `status: final`
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — refleksjon-prd.md har ukommitterte endringer i arbeidskopien (Oskars avkrysning og nytt svar 2): committe via egen PR
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — refleksjon-prd.md har ukommitterte endringer i arbeidskopien (Oskars avkrysning og nytt svar 2): committe via egen PR (løst 2026-12-07: committet i en annen økt, `2ef4bfb`)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — gruppa godkjenner PR #67 (filmisk retning B) og bestemmer tid på døgnet i 3D (dagslys eller kveldssol)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — etter godkjent PR #67: lage story for restyling (`styles.css`, egne fonter) og for 3D-scenen (fasader, nabolag, kran, folk og trafikk)

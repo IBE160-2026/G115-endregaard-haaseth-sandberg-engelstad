@@ -4,16 +4,30 @@
 // and opportunity options are story 4.4, and the AI's ranking is story 4.5.
 
 import { type AdviserRecord, deepFreeze } from './adviser/record';
+import type { Concept } from './concept';
 import { eventRules, params, type Part } from './data/params';
-import type { Effect, WorkMode } from './replay';
-import { NOK_STEP, roundDiv } from './units';
+import type { Draws } from './draws';
+import type { GameEvent } from './events';
+import { type Effect, type Policy, type ReplayPlan, replay, type WorkMode } from './replay';
+import { type Choices, knownRisks, responseOutcomes } from './risks';
+import { floorDiv, NOK_STEP, roundDiv, toWholeWeeks } from './units';
 
 /** R20: the warning for heavy overtime, which breaks the 10 h per week cap. Hours are h×100 per week. */
 export type CapWarning = AdviserRecord<'warning', 'R20'>;
 /** R32: the record that explains the site capacity when the student asks for more workers than fit. */
 export type CapacityRecord = AdviserRecord<'capacity', 'R32'>;
 
-export type OptionId = 'delay' | 'overtime' | 'heavyOvertime' | 'hire';
+export type OptionId =
+  | 'delay'
+  | 'overtime'
+  | 'heavyOvertime'
+  | 'hire'
+  | 'impact'
+  | 'alternative'
+  | 'now'
+  | 'later'
+  | 'take'
+  | 'decline';
 
 export interface Option {
   readonly id: OptionId;
@@ -136,4 +150,122 @@ export function overrunOptions(part: Part, W: number, mode: WorkMode | null, h =
   const hire = hireOption(part, W, h, mode);
   if (hire && !isRefused(hire)) options.push(hire);
   return deepFreeze(options);
+}
+
+/** The two effects an option can merge: the event's own impact, plus a work-mode option on the part. */
+const combine = (impact: Effect, extra: Effect): Effect => ({
+  ...extra,
+  cost: impact.cost + extra.cost,
+  idle: impact.idle + extra.idle,
+});
+
+/**
+ * R22 with R11: the options of a known risk that fires, in order: take the impact of the stage 1
+ * response (its delay as idle weeks, R19); the R10 alternative applied to the delay after the response,
+ * at the response's cost plus the alternative's; overtime on the part (heavy if it already has overtime),
+ * where the impact still applies and overtime wins back work weeks. Overtime is left out on a hired part.
+ * `W` is the part's uncompressed work weeks (see overtimeOption).
+ */
+export function riskOptions(
+  concept: Concept,
+  choices: Choices,
+  id: GameEvent['id'],
+  part: Part,
+  W: number,
+  mode: WorkMode | null,
+): Option[] {
+  const conceptRisk = knownRisks(concept).find(r => r.risk.id === id);
+  if (!conceptRisk) throw new RangeError(`${id} is not a known risk of this concept`);
+  const response = choices[conceptRisk.risk.id] ?? 'accept';
+  const outcome = responseOutcomes(conceptRisk).find(o => o.response === response);
+  if (!outcome?.occurs) throw new RangeError(`${id} was avoided, so it cannot fire`);
+  const impact: Effect = { cost: outcome.cost, idle: outcome.delay };
+  const { alternative } = conceptRisk.risk;
+  const altDelay = alternative.delay === 'zero' ? 0 : floorDiv(outcome.delay, eventRules.halvedDivisor.value);
+  const options: Option[] = [
+    { id: 'impact', effect: impact },
+    { id: 'alternative', effect: { cost: outcome.cost + alternative.cost, idle: altDelay } },
+  ];
+  const overtime = overtimeOption(part, W, mode);
+  if (overtime) options.push({ ...overtime, effect: combine(impact, overtime.effect) });
+  return deepFreeze(options);
+}
+
+/** R23: the change request, approve now (S34.now, idle weeks at its part) or later (S34.later). */
+export function changeRequestOptions(): Option[] {
+  const { now, later } = params.S34.value;
+  return deepFreeze([
+    { id: 'now', effect: { cost: now.cost, idle: toWholeWeeks(now.delay) } },
+    { id: 'later', effect: { cost: later.cost, idle: toWholeWeeks(later.delay) } },
+  ]);
+}
+
+/** R33: take an opportunity (S39 for O1, S40 for O2: the saving and an idle week) or decline it. */
+export function opportunityOptions(id: 'O1' | 'O2'): Option[] {
+  const saving = (id === 'O1' ? params.S39 : params.S40).value;
+  return deepFreeze([
+    { id: 'take', effect: { cost: saving.cost, idle: toWholeWeeks(saving.delay) } },
+    { id: 'decline', effect: { cost: 0, idle: 0 } },
+  ]);
+}
+
+/** What `eventOptions` needs to know about the playthrough at the event. */
+export interface EventContext {
+  readonly concept: Concept;
+  readonly choices: Choices;
+  /** The part's uncompressed work weeks: `selectEvents(...).actual[part]`. */
+  readonly W: number;
+  /** The part's work mode so far (`modeAt`). */
+  readonly mode: WorkMode | null;
+  /** The student's hired workers on the stepper (default S32.start). */
+  readonly h?: number;
+}
+
+/** FR-20: the 2–4 options of any event, in the order its card lists them. */
+export function eventOptions(event: GameEvent, ctx: EventContext): Option[] {
+  switch (event.id) {
+    case 'E1':
+      return overrunOptions(event.part, ctx.W, ctx.mode, ctx.h);
+    case 'E8':
+      return changeRequestOptions();
+    case 'O1':
+    case 'O2':
+      return opportunityOptions(event.id);
+    default:
+      return riskOptions(ctx.concept, ctx.choices, event.id, event.part, ctx.W, ctx.mode);
+  }
+}
+
+/** One option with what it means later: the forecast with no further events, full (R24) and visible (R34). */
+export interface ForecastOption {
+  readonly option: Option;
+  readonly full: { readonly cost: number; readonly week: number };
+  readonly visible: { readonly cost: number; readonly week: number };
+}
+
+/**
+ * R24 and R34 for the options of event `index`, from the student's state: the events before it as decided
+ * in `decisions`, this one as each option, and no further events.
+ */
+export function forecastOptions(
+  plan: ReplayPlan,
+  draws: Draws,
+  decisions: readonly Effect[],
+  index: number,
+  options: readonly Option[],
+  visibleAt: number,
+): ForecastOption[] {
+  if (decisions.length < index) throw new RangeError(`Event ${index} needs the ${index} decisions before it`);
+  return deepFreeze(
+    options.map(option => {
+      const policy: Policy = (_event, i) => (i < index ? decisions[i] : i === index ? option.effect : null);
+      const full = replay(plan, draws, policy);
+      const visible = replay(plan, draws, policy, { visibleAt });
+      return {
+        option,
+        full: { cost: full.cost, week: full.week },
+        visible: { cost: visible.cost, week: visible.week },
+      };
+    }),
+  );
 }
