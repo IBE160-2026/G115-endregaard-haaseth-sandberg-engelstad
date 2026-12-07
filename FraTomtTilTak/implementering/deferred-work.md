@@ -80,3 +80,7 @@
 - source_spec: `FraTomtTilTak/implementering/spec-3-5-suggested-questions-and-prepared-answers.md`
   summary: Read the reserve share in `ai/facts.ts` (`reserveShare`) from an engine export instead of recomputing the average of S24, so the prepared answer follows `suggestedReserve` if the rule changes.
   evidence: Review finding: `facts.ts` repeats `suggestedReserve`'s average in `engine/risks.ts`; a rule change would leave the answer on the old share, and guard cannot see it.
+
+- source_spec: `FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md`
+  summary: When an Epic 4 story removes the `?ramme` switch, delete `app/assets/spill/` and the three `spill/` links in `app/src/landing.ts` in the same change.
+  evidence: Retro A5 (decided by Oskar 2026-12-07): keep the /spill prototype, labelled not authoritative, only while the real game is behind `?ramme`. The comment at the top of `assets/spill/index.html` and in `src/ui/app.ts` says the same.

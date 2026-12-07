@@ -1,7 +1,8 @@
 // The app's single entry point (AD-17). main.ts passes the real dependencies;
 // tests pass fakes. The published site still shows the landing page; the start screen and everything
 // after it show only with `?ramme` in the URL. That switch is temporary: it stays until stage 2 exists
-// (decision in story 2.9), and Epic 4 removes it.
+// (decision in story 2.9), and Epic 4 removes it. The same change deletes the /spill prototype
+// (assets/spill/) and the landing page's links to it (epic 1 retro, A5).
 import { type AdviserSession, preparedAnswer } from '../ai/ask';
 import { CLIENT_LIMITS, type Fact, type Turn } from '../ai/contract';
 import { factsFor } from '../ai/facts';
