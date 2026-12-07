@@ -66,3 +66,7 @@
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — gruppa godkjenner PR #67 (filmisk retning B) og bestemmer tid på døgnet i 3D (dagslys eller kveldssol) (løst 2026-12-07: Oskar godkjente og flettet, ffad7fc; presenteres for gruppa)
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — etter godkjent PR #67: lage story for restyling (`styles.css`, egne fonter) og for 3D-scenen (fasader, nabolag, kran, folk og trafikk) (restylingen er story 2.11; 3D-scenen gjenstår) (løst 2026-12-07: story 2.11, 2.12 og 4.11)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: den filmiske retningen (PR #67, flettet av Oskar alene) og spørsmålet om dagslys eller kveldssol i 3D
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — bestemme verdikt for epic 3 (`accepted-with-open-items` anbefalt, eller `rejected`) og rette frontmatter i `epic-3-retro-2026-12-07.md`
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — B3: dele opp `ui/app.test.ts` og flytte rådgiveroppsettet ut av `ui/app.ts` mellom to epic 4-stories
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — sende Hedda og Elisabeth teksten om B1 (R9-sitater), B2 (R30/S42), B7 (live-runde og vercel dev) og A1 (PRD-PR)
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — A6: finne admin i IBE160-2026 som slår på branch protection med krav om CI og automatisk sletting av brancher
