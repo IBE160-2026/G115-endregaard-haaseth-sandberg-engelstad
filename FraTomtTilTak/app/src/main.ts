@@ -1,7 +1,27 @@
-// Landing page for Fra tomt til tak while the new app is built.
-// The v0.5 game code under src/ is no longer started from here and is removed in story 1.6;
-// the v0.5 game itself is kept as the git tag `v0.5`.
-// The look is the "filmisk" concept (2026-11-22), not yet adopted in DESIGN.md.
-import { mountLanding } from './landing';
+// Entry point for Fra tomt til tak: real dependencies in, mountApp does the rest (AD-17).
+// The v0.5 game was removed in story 1.6 and is kept as the git tag `v0.5`.
+import './styles.css';
+import { createAdviser } from './ai/ask';
+import { PREPARED } from './ai/prepared';
+import { mountApp, type AppDeps } from './ui/app';
 
-mountLanding(document.querySelector<HTMLDivElement>('#app')!);
+const realDeps: AppDeps = {
+  now: () => Date.now(),
+  seed: () => crypto.getRandomValues(new Uint32Array(1))[0],
+  // three and the textures load only when the frame's 3D card asks for them (story 2.4).
+  view3d: host => import('./ui/scene/view3d').then(m => m.createView3d(host)),
+  // Story 3.9: one adviser session per playthrough. It talks only to /api/adviser on this site and holds no
+  // key; with no key the status route says not live and every answer is prepared.
+  adviser: () =>
+    createAdviser({ fetch: globalThis.fetch.bind(globalThis), prepared: PREPARED, playthroughId: playthroughId() }),
+};
+
+/**
+ * A random id for the server's per-playthrough limit: 32 hex characters. getRandomValues, unlike randomUUID, also
+ * works on plain http (a dev server opened from another machine on the network).
+ */
+function playthroughId(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+mountApp(document.querySelector<HTMLDivElement>('#app')!, realDeps);

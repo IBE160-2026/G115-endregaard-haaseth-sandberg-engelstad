@@ -1,0 +1,82 @@
+# Deferred work
+
+- source_spec: `FraTomtTilTak/implementering/spec-1-1-rule-gap-milestones.md`
+  summary: Update PRD FR-32 to point at R31 as written (not "proposed in epics story 1.1") and add the "part finishes later" case to its Ikke nådd consequence.
+  evidence: prd.md line 208 still says "Rule R31 (proposed in epics story 1.1)"; the PRD is a spec, so the edit belongs in a PRD pull request (CLAUDE.md, refleksjon-prd.md routing).
+- source_spec: `FraTomtTilTak/implementering/spec-1-1-rule-gap-milestones.md`
+  summary: Update EXPERIENCE.md milestone status (line 129) to the four R31 states, adding Planlagt and removing the [ASSUMPTION] on I fare.
+  evidence: R31 notes Planlagt is an addition to EXPERIENCE.md; the UX contract was not in story 1.1's acceptance criteria. Fits story 2.7 or 4.9.
+- source_spec: `FraTomtTilTak/implementering/spec-1-1-rule-gap-milestones.md`
+  summary: Add a .memlog.md entry for simulation rules revision 5 (R31) in the PRD folder.
+  evidence: Earlier revisions are logged there via _bmad/scripts/memlog.py; not part of story 1.1's acceptance criteria.
+- source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
+  summary: R27 and R28 do not say whether the student "followed" an AI hire recommendation when they hire with a different h than the AI's h = 12.
+  evidence: R25 ranks hiring at h = 12 while R27/R28/R30 use the student's h (simulation-rules R21, revision 6); the follow rule needs a group decision before Epic 4/5 implement R27.
+- source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
+  summary: Decide whether the forecast shown for the hire option on the event card (R24) follows the crew stepper's h or always shows h = 12.
+  evidence: R25 ranks at h = 12 and the stepper changes h (R21, EXPERIENCE crew stepper row); neither the rules nor UX say what the card shows. Needed by stories 4.3 and 4.7.
+- source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
+  summary: PRD FR-33 still says R32 and S36 are "proposed in epics story 1.2", and epics.md says the new ids do not exist in the rules yet.
+  evidence: prd.md FR-33 and epics.md line 28; the wording is out of date once this PR merges. Kept out of story 1.2's scope; PRD edits go through their own PR.
+- source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
+  summary: R32's adviser capacity record (once per event) has no worked example to become a test.
+  evidence: FR-31 asks for an example per rule; example (f) only covers the cap on h. Add it with the adviser rules (story 3.2) or the hiring story (4.3).
+- source_spec: `spec-1-6-remove-the-v0-5-code.md`
+  summary: Add a lasting test that no non-parked file imports a parked or removed v0.5 module (tsc pulls an imported parked file back in and fails).
+  evidence: Only a one-time grep checks it today; the import-direction scan planned in story 1.10 should cover parked paths too.
+- source_spec: `FraTomtTilTak/implementering/spec-1-5-rule-gap-worked-examples-for-r15-r29-and-r30.md`
+  summary: R20, R22 and R23 are worked in examples (c) and (d) but never named by id there, and R11 appears only inside the range "R10–R12", so the story 1.11 coverage test (test titles start with the R id) needs an explicit mapping for them.
+  evidence: A grep of §4 finds no "R20", "R22" or "R23"; overtime, the E5 alternative and the E8 change request appear in examples (c) and (d). §5 item 20 now says so.
+- source_spec: `FraTomtTilTak/implementering/spec-1-5-rule-gap-worked-examples-for-r15-r29-and-r30.md`
+  summary: R30 does not say which two options the stage 1 closeness check compares, and the closeness table in example (k) may pick the wrong pair (unverified, medium).
+  evidence: At 5 floors precast 196.545 (week 67) and steel 199.079 (week 65) differ by 2.534 < S42 3.420 in the same week band, yet the table compares precast with CLT (3.515) and says "recommends precast firmly". At 4 and 6 floors cast-in-place pairs within 3.420 are left out. A group decision on the compared pair (cheapest two, closest pair in a band, or the student's choice against the best) settles it before story 3.2 implements the rule.
+- source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
+  summary: On Windows, `npm run lint` reports about 47 format errors and `src/lint.test.ts` fails 4 tests, because git checks files out with CRLF (core.autocrlf=true) while Biome expects LF.
+  evidence: Found on 2026-11-30 on `main` (fdc5021) without story 1.9's changes; an LF checkout of the same commit lints clean. A root `.gitattributes` with `* text=auto eol=lf` would fix it for every Windows member. CI on Linux is not affected.
+- source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
+  summary: `src/lint.test.ts` expects `src/quotes.ts` and `src/indent.ts` in Biome's output, but on Windows Biome prints `src\quotes.ts`, so two tests fail there even with LF files.
+  evidence: Seen in an LF checkout on Windows on 2026-11-30; normalising `\` to `/` in the test's output check would make it pass on both systems.
+- source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
+  summary: Free-text S-values in rules §2.1 (e.g. S20, S23, S28) are not compared with `params.ts` by value; only R10 is.
+  evidence: Review of story 1.9 showed a wrong unit conversion would pass; the §2.1 Value column is prose, so story 1.11's worked-example tests should pin each value they use.
+- source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
+  summary: `references.ts` lacks citation metadata the adviser needs: the floor size behind Elvebredden's 3 weeks per floor (~1,400 m²), and whether `areaM2` is BRA or gross.
+  evidence: Research [R2] §D rule 3 says per-floor figures must be scaled when sizes differ; settle it in the adviser citation story.
+- source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
+  summary: Story 1.10's purity and import scan over `src/engine` must skip `*.test.ts`, because the data tests import `simulation-rules.md` and the addendum with `?raw`.
+  evidence: `src/engine/data/params.test.ts` and `references.test.ts` import `../../../../planlegging/...md?raw` by design.
+- source_spec: `FraTomtTilTak/implementering/spec-1-11-worked-examples-as-tests.md`
+  summary: When a story turns the `it.todo` answers in `worked-examples.test.ts` into tests, it must give each rule a literal title (`it('R3 example (a): …')`); a template title like `${a.rule} …` is not seen by `rule-coverage.test.ts`.
+  evidence: The coverage scan reads test source text, and a title starting with `${` cannot be matched to a rule id.
+- source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
+  summary: Confirm or change the R30 stage 1 closeness pair (retro action A8). Story 3.1 builds option A as a proposal (Hedda, 2026-12-01): at the student's floors, the best system by suggested plan against the second best.
+  evidence: `app/src/engine/adviser/suggest.ts` ranks the four systems by week band, plan cost, plan week and R10 order, and compares the first two. The code comment marks it as a proposal; `simulation-rules.md` and example (k) are unchanged.
+- source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
+  summary: The AC in `epics.md` story 3.1, "7 floors, steel and CLT → recommends one firmly", contradicts example (k) (0.981 → both work).
+  evidence: The rules win (epic 1 context); `suggest.test.ts` and `worked-examples.test.ts` follow example (k). The AC needs an edit in `epics.md` through its own change.
+- source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
+  summary: S42 = 2 % (3.420 MNOK) is larger than the gap between the two best systems at every allowed height, so under option A the Konsept adviser never recommends a system firmly.
+  evidence: Option A gives 3 floors cast vs precast 2.228, 4 cast vs precast 1.928, 5 precast vs steel 2.534, 6 steel vs CLT 0.981, 7 steel vs CLT 0.981, all in the same week band (`suggest.test.ts`). Lower S42, a different pair, or accepting "both work" everywhere are the group's options.
+- source_spec: `FraTomtTilTak/implementering/spec-3-2-warning-rules.md`
+  summary: Citations for the R9 schedule warning are split out of story 3.2 (Hedda, 2026-12-01). The group must decide which project and figure each main part cites per system, including precast (not named in the rules), add TU 2015 to `references.ts` as the generic cast-in-place source, and give Elvebredden its floor size (~1,400 m²) and whether `areaM2` is BRA or gross.
+  evidence: `app/src/engine/adviser/warn.ts` returns R9 records with `estimate` and `reference` only, no citation field. The two epic AC "steel or CLT cites a project" and "cast-in-place: generic reference with its source" are not met until this follow-up adds a `citation` to the shared record in `adviser/record.ts`.
+- source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
+  summary: Clean up and un-park the v0.5 scene files `src/ui/scene/world.ts`, `props.ts` and `cast.ts` (remove imports from removed v0.5 modules) as their own story, before 2.3 (meeting people) and 4.10 (site props) need them.
+  evidence: Split from story 2.4 on 2026-11-30 (Oskar chose to split; the spec was about 2,800 tokens against the 1,600 limit). 2.4 builds its own plot and ground and imports none of them.
+- source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
+  summary: The un-park story for `world.ts` and `props.ts` must also replace `./visuals`, which story 2.4 deleted: they import `PIT`, `SPOTS`, `FLOOR_H`, `FLOORS`, `TOWER` and the v0.5 `SceneState` from it.
+  evidence: Review of story 2.4. The constants can be restored from git tag `v0.5` (`ByggAPP/src/ui/scene/visuals.ts`), but the v0.5 `SceneState` has a different shape from `ui/scene/sceneState.ts`; map to the new one rather than bring the old one back.
+- source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
+  summary: Add `src/ui/scene/building.test.ts` for the 3D rules once story 2.5 feeds a concept: the red tint of height floorsOverLimit × floor height, the limit line's colour (bad vs warning), and the window counts.
+  evidence: Review of story 2.4; today they are checked only by the manual test plan, because `buildScene` needs the texture loader (a DOM) for its materials.
+- source_spec: `FraTomtTilTak/implementering/spec-3-3-adviser-window.md`
+  summary: Story 3.3 part 2: make `warn()` the one source for the top-bar warning count, yellow InfoBars (R9 in Tidsplan, FR-36 in Risiko og reserve), the approval dialog and the decision log (`warnings`/`openWarnings` as `warn()` keys, logged once), and post a *Varsel* for R9 and FR-36.
+  evidence: Split from story 3.3 by Hedda (2026-12-06) because the full spec was about 2,400 tokens. Today the count, dialog and log use `derive().warnings` (four codes), so R9 and FR-36 warnings from story 3.2 are neither shown, counted nor logged; `app.test.ts:1623` and `:1683` and the playthrough log tests change with it. Epic AC left for this part: "non-blocking warning: yellow InfoBar, count rises, Neste enabled, logged once" and "the dialog lists every open warning".
+
+- source_spec: `FraTomtTilTak/implementering/spec-3-8-vercel-services-and-local-proxy.md`
+  summary: Check that `npx vercel link` and `npx vercel dev` work when run from `FraTomtTilTak/app` while the Vercel project's Root Directory is `FraTomtTilTak/app`, and fix the README's "Kjøre lokalt" folder if not.
+  evidence: Review finding (maybe-false): the CLI may append the Root Directory to the current path and fail with "path does not exist". Settled by the manual 3.8 row for `vercel dev`.
+
+- source_spec: `FraTomtTilTak/implementering/spec-3-5-suggested-questions-and-prepared-answers.md`
+  summary: Read the reserve share in `ai/facts.ts` (`reserveShare`) from an engine export instead of recomputing the average of S24, so the prepared answer follows `suggestedReserve` if the rule changes.
+  evidence: Review finding: `facts.ts` repeats `suggestedReserve`'s average in `engine/risks.ts`; a rule change would leave the answer on the old share, and guard cannot see it.

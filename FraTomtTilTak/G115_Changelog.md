@@ -2,6 +2,65 @@
 
 Major iterations of the *Regjeringskvartalet Light* project management simulator. Each entry has a summary of at most four lines.
 
+## 3D card with a parametric building, story 2.4 – 2026-11-30
+
+The frame's 3D card shows the site, and later the chosen building, in realistic daylight: photo-scanned CC0 materials per structural system (render, precast concrete, glass curtain wall, timber), gravel, grass and asphalt, under a CC0 HDRI sky with soft shadows and ambient occlusion. `three` and the 5 MB of textures load only with the card.
+Look-only (AD-15), with the v0.5 quality drop, a skeleton while loading, and a drawing plus text when 3D is unavailable. `view3d.ts` is un-parked and rewritten; `world`, `props`, `cast` stay parked for their own story.
+
+## Risks, reserve, targets and bands, story 1.13 – 2026-11-30
+
+`engine/risks.ts` gives each concept its four known risks (R10), prices accept, reduce, transfer and avoid (R11), and suggests responses and a reserve (R12), comparing exactly before rounding. The R11 factors are a table in `params.ts`. `engine/targets.ts` derives the targets from the reference plan, week 67 and 171 MNOK (R14), and judges results in bands (R29).
+Example (a) step 5–7 passes cell by cell, the whole R14 table (20 concepts with week, cost and band marks) matches the document, and example (j) passes. With this story every Epic 1 story is implemented (1.11–1.13 await review); pending is down to 19.
+
+## Building-block model, story 1.12 – 2026-11-30
+
+`engine/concept.ts` turns a concept (floors, system) into plot area and cost, building cost, reference durations, site overhead, base cost and the plan sums (R1–R8), and the schedule-estimate warning (R9). Money is rounded to 1,000 NOK per rule, durations leave a rule as whole weeks.
+All 20 allowed concepts in Appendix A (read from the document) match, 8 floors gives a height breach as data, and the R2–R9 answers of examples (a), (b) and (c) run (R1 is tested in `concept.test.ts`). Pending is down to 23.
+
+## Worked examples as tests, story 1.11 – 2026-11-30
+
+`engine/worked-examples.test.ts` holds all eleven examples of rules §4 as fixtures, money as the document's MNOK strings. The R15 draws of example (i) run against `drawAll(115)`; all 102 answers are `it.todo`, titled by rule id, and every MNOK amount is checked against its example's text.
+`engine/rule-coverage.test.ts` reads the 34 rules and fails for any without an executed test (`it`/`test`, not todo, skip or describe) that is not on `pending` (32 today), or for a pending rule that now has one. Stories 1.9 and 1.10 are done.
+
+## Seeded table and purity checks, story 1.10 – 2026-11-30
+
+`engine/draws.ts` holds the v0.5 mulberry32 and `drawAll(seed)`: all 17 R15 slots drawn once into a frozen table, read by named groups. Seed 115 gives example (i) to 4 decimals.
+Two scans run as tests: purity over `src/engine` (AD-1, incl. performance, crypto, timers) and the spine arrows over `src` and `api`. Imports from the archive or a parked file fail; parked files are skipped as sources. A seed outside 0 to 2^32 − 1 throws. `FallbackReason` moved to `content/adviser.ts`, because content may not import ai.
+
+## Units, parameter file and references, story 1.9 – 2026-11-30
+
+The engine gets its base in `app/src/engine`. `units.ts` has `roundDiv` (half away from zero) and `floorDiv`, the only rounding helpers (rules §0, AD-3). `data/params.ts` holds S1–S43 and the R10 risk table in integer units, each with source and flag.
+`data/references.ts` holds the six addendum §2 projects with figure, source and year. Tests read `simulation-rules.md` and the addendum, so a new S-id or project fails until the code follows. No rule or figure changes.
+
+## Rule gaps closed, story 1.5 – 2026-11-25
+
+No rule or figure changes. Story 1.5 is checked against `main`: examples (i), (j) and (k), the amended R30 and S41–S43 have been in the rules since revision 4. Seed 115 was run again from tag `v0.5` and gives all 17 values, and the sums in (j) and (k) and the closeness figures hold.
+Example (i) now names the generator file at `v0.5` correctly (`ByggAPP/src/engine/game.ts`). §5 item 20 adds R34, so it lists no rule gap. Spine Open Questions 1–3 are closed, and the rule-gap phase of Epic 1 is done.
+
+## R34 visible forecast, story 1.4 – 2026-11-24
+
+Simulation rules revision 8 (5–7 belong to stories 1.1–1.3). The forecast gets two views of one replay: R24 stays as the full forecast, and the new R34 counts unstarted parts at the student's estimate and drives everything shown in stage 2. R13 uses R34.
+Worked example (h) follows example (c): 163.354 and week 49 at week 0, where R24 already says 168.154 and week 65. The ranking of options is the same in both. The spine's Open Question 1 is closed, and AD-6 names R34.
+
+## R33 opportunities, story 1.3 – 2026-11-23
+
+Simulation rules revision 7. Positive events get a rule, R33: O1 *Gjenbruk av steinmasser* and O2 *Rabatt mot senere fasadeleveranse* save money for one idle week (S39, S40). At most one occurs: never with 4 other events, at 30 % with 3 (S38), always with fewer. R15 adds slots 15–16, and R17/R18 point to R33.
+Worked example (g) takes O1 in example (d)'s playthrough, re-based to 171 MNOK: 173.454 in week 70, bridge +2.454. The spine's Open Question 2 no longer lists FR-35.
+
+## R32 site capacity, story 1.2 – 2026-11-22
+
+Simulation rules revision 6. R21 is generalised: the student hires 4 to 16 workers in steps of 4 (default 12, S32, S37), and `h = 12` gives the old R21, so example (c) is unchanged. The new R32 caps the site at 40 workers at once (S36), so FR-33 can fire.
+Worked example (f) shows every crew size at example (c)'s overrun: hiring 4 or 8 misses "resources have limits". `EXPERIENCE.md` no longer calls 40 a placeholder, and the spine's Open Question 3 is closed.
+
+## R31 milestones, story 1.1 – 2026-11-22
+
+Simulation rules revision 5. Milestones get a rule, R31: a fixed name per main part, 2 or 3 kept, *Råbygg ferdig* and *Tett bygg* pre-filled, and four states (*Planlagt*, *I fare*, *Nådd*, *Ikke nådd*). They change no cost or time.
+Worked example (e) follows the playthrough of examples (c) and (d): both milestones end *Ikke nådd*, 12 and 14 weeks late. The spine's Open Question 2 no longer lists FR-32.
+
+## v0.5 code removed, story 1.6 – 2026-11-22
+
+The old game's engine, story layer, HUD, tabs and walking are deleted (the game stays as git tag `v0.5`). The 3D scene and Gantt files are parked: kept, but outside type-check and tests in one list in `tsconfig.json` and `vite.config.ts`, until the stories that adapt them. `main.ts` starts through `mountApp(root, deps)`, which shows the landing page as before; `format.ts` moved to `src/content/`, and `BASE_PATH` is gone.
+
 ## One project folder – 2026-11-18
 
 The repo is reorganised around the chosen project. `FraTomtTilTak/` holds the app (`app/`, formerly `ByggAPP/`), the plans (`planlegging/`, formerly `01. Admin/planning-artifacts/`), `implementering/` for stories, and these G115 files. AI_BYGGplant, its agents and the ByggAPP v0.x specs moved to `02. Arkiv/`. BMAD and all current documents point to the new paths.

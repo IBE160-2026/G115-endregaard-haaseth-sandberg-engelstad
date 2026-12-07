@@ -1,0 +1,932 @@
+// The app's single entry point (AD-17). main.ts passes the real dependencies;
+// tests pass fakes. The published site still shows the landing page; the start screen and everything
+// after it show only with `?ramme` in the URL. That switch is temporary: it stays until stage 2 exists
+// (decision in story 2.9), and Epic 4 removes it.
+import { type AdviserSession, preparedAnswer } from '../ai/ask';
+import { CLIENT_LIMITS, type Fact, type Turn } from '../ai/contract';
+import { factsFor } from '../ai/facts';
+import { isOffTopic } from '../ai/prepared';
+import { warningCount } from '../content/frame';
+import { meetingLines } from '../content/meeting';
+import { PREPARED, preparedById } from '../content/prepared';
+import { PRESENT } from '../content/present';
+import { DEFAULT_DIFFICULTY } from '../content/start';
+import { fixed, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
+import { suggest } from '../engine/adviser/suggest';
+import { warn, warningKey } from '../engine/adviser/warn';
+import { derive } from '../engine/derive';
+import { PARTS } from '../engine/concept';
+import { knownRisks, responseOutcomes } from '../engine/risks';
+import {
+  type Difficulty,
+  MILESTONE_LIMITS,
+  parseMnok,
+  parseWeeks,
+  STEP_ORDER,
+  start,
+  type Step,
+} from '../engine/playthrough';
+import { mountLanding } from '../landing';
+import {
+  ADVISER_CHIPS,
+  ADVISER_MESSAGES,
+  ADVISER_QUESTION_ID,
+  ADVISER_STATUS,
+  ADVISER_TYPING,
+  adviserMessageHtml,
+  chipsHtml,
+  messageText,
+} from './adviserWindow';
+import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } from './dom';
+import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
+import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
+import { setLeaveGuard } from './leaveGuard';
+import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
+import { type SceneState, sceneState } from './scene/sceneState';
+import { type AdviserMessage, createStore, type Store } from './store';
+import {
+  blocked,
+  CONCEPT_IDS,
+  conceptAlertHtml,
+  conceptFacts,
+  conceptHtml,
+  conceptReason,
+  consequenceHtml,
+} from './surfaces/concept';
+import { meetingHtml, meetingLineHtml, meetingNextLabel } from './surfaces/meeting';
+import { approvalBlockedReason, approvalDialogHtml, presentHtml } from './surfaces/present';
+import {
+  reserveCostValue,
+  reserveWeeksValue,
+  riskConsequenceHtml,
+  riskIncomplete,
+  riskAlertHtml,
+  riskReason,
+  riskStepHtml,
+} from './surfaces/risk';
+import {
+  basisNote,
+  ganttView,
+  milestoneKey,
+  milestoneLimitReason,
+  milestoneListHtml,
+  milestoneNote,
+  milestoneState,
+  milestoneValue,
+  SCHEDULE_IDS,
+  scheduleAlertHtml,
+  scheduleConsequenceHtml,
+  scheduleHtml,
+  scheduleIncomplete,
+  scheduleReason,
+} from './surfaces/schedule';
+import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
+import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
+
+/** Everything with an effect that the app needs from outside. Grows with the stories. */
+export interface AppDeps {
+  /** Wall-clock time in ms, only for the decision log's `at`. */
+  now(): number;
+  /** The seed for a new playthrough: an unsigned 32-bit integer (0 to 2^32 − 1), as mulberry32 takes. */
+  seed(): number;
+  /**
+   * Makes the 3D view (story 2.4). main.ts loads `three` lazily here; without it (tests, or no
+   * WebGL) the 3D card shows its static drawing and text instead.
+   */
+  view3d?: View3dFactory;
+  /**
+   * Story 3.9: makes the adviser session for a new playthrough. main.ts passes the real `createAdviser`;
+   * tests pass a fake. Without it (or while the status route has not said `live: true`) free text is answered
+   * from prepared answers at once, as in story 3.6.
+   */
+  adviser?: () => AdviserSession;
+}
+
+/** The largest seed mulberry32 takes, 2^32 − 1. */
+const MAX_SEED = 4_294_967_295;
+
+/** True when the URL asks for the new frame (`?ramme`) instead of the landing page. */
+function wantsFrame(): boolean {
+  const search = globalThis.location?.search ?? '';
+  return new URLSearchParams(search).has('ramme');
+}
+
+/**
+ * The seed from `?seed=`, or null when it is missing or not a plain decimal unsigned 32-bit integer
+ * (no sign, spaces, decimals, exponent or hex).
+ */
+export function seedFromUrl(search: string): number | null {
+  const raw = new URLSearchParams(search).get('seed');
+  if (raw === null || !/^\d{1,10}$/.test(raw)) return null;
+  const seed = Number(raw);
+  return seed <= MAX_SEED ? seed : null;
+}
+
+/** Sets an element's text only when it changed, so a term mark in it is not destroyed and rebuilt. */
+function setText(el: HTMLElement, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
+}
+
+/** Actions that change the plan or move on; after approval they do nothing (stage 1 is read-only). */
+const READ_ONLY_ACTIONS = [
+  'conceptNext',
+  'scheduleNext',
+  'riskNext',
+  'addMilestone',
+  'removeMilestone',
+  'useSuggestion',
+];
+const LOCKED_NOTE_ID = 'locked-note';
+
+/** The mounted 3D card: `update` shows a new scene state. */
+export interface CardControl {
+  update(state: SceneState): void;
+}
+
+/**
+ * Renders the frame into root, attaches the one delegated click listener, and mounts the 3D card
+ * on the empty site (2.4, decision 5). Returns the card, or null when the frame has no card region.
+ */
+export function mountFrame(root: HTMLElement, handlers: ActionHandlers, view3d?: View3dFactory): CardControl | null {
+  setHtml(root, frameHtml());
+  onAction(root, handlers);
+  const card = root.querySelector<HTMLElement>('[data-region="view3d"]');
+  return card ? mountViewCard(card, sceneState(null), view3d, view3d ? canUseWebGL() : false) : null;
+}
+
+export function mountApp(root: HTMLElement, deps: AppDeps): void {
+  if (!wantsFrame()) {
+    mountLanding(root);
+    return;
+  }
+  // The leave guard stays off until a playthrough exists: it is switched on at Start.
+  setHtml(root, startHtml());
+  onAction(root, {
+    start: () => {
+      const checked = root.querySelector<HTMLInputElement>(`input[name="${DIFFICULTY_NAME}"]:checked`);
+      const difficulty = (checked?.value ?? DEFAULT_DIFFICULTY) as Difficulty;
+      const seed = seedFromUrl(globalThis.location?.search ?? '') ?? deps.seed();
+      const store = createStore(start({ seed, difficulty }));
+      setLeaveGuard(window, true);
+      runPlaythrough(root, store, deps);
+    },
+  });
+}
+
+/**
+ * After approval no field commits anything (stage 1 is read-only): the fields are disabled, and this
+ * guard also covers events that reach a handler anyway.
+ */
+function lockAfterApproval(store: Store, handlers: InputHandlers): InputHandlers {
+  return Object.fromEntries(
+    Object.entries(handlers).map(([name, handler]) => [
+      name,
+      (el: HTMLInputElement, e: Event) => (store.get().approved ? undefined : handler(el, e)),
+    ]),
+  );
+}
+
+/** Mounts the frame for a started playthrough and wires the step rail, the meeting, Konsept and Tidsplan. */
+function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
+  const lines = meetingLines({ workplaces: fixed.workplaces.value, ...derive(store.get()).targets });
+  const lastLine = lines.length - 1;
+  const region = (name: string) => root.querySelector<HTMLElement>(`[data-region="${name}"]`);
+  let openStep: Step | null = null;
+  let card: CardControl | null = null;
+  // Assigned right after the frame mounts, before the first render.
+  let terms: TermPopover = { show() {}, hide() {}, shownFor: null };
+  let shownScene = '';
+  // How many of the adviser's messages are in the window; the list is only ever appended to.
+  let shownMessages = 0;
+  // Story 3.9: this playthrough's adviser session, whether the model answers, the questions on their way to
+  // it, and the recent free-text turns sent as history. None of it feeds a calculation.
+  const session = deps.adviser?.() ?? null;
+  let live = false;
+  let pending = 0;
+  const history: Turn[] = [];
+
+  /** The surface a step mounts into the form region. */
+  function surface(step: Step, meetingLine: number): string {
+    if (step === 'oppdrag') return meetingHtml(lines, meetingLine);
+    if (step === 'konsept') return conceptHtml(store.get());
+    if (step === 'tidsplan') return scheduleHtml(store.get());
+    if (step === 'risiko') return riskStepHtml(store.get());
+    return presentHtml(store.get());
+  }
+
+  /** The consequence table of the open step, or '' for a step without one. */
+  function consequenceFor(step: Step): string {
+    if (step === 'konsept') return consequenceHtml(store.get());
+    if (step === 'tidsplan') return scheduleConsequenceHtml(store.get());
+    if (step === 'risiko') return riskConsequenceHtml(store.get());
+    return '';
+  }
+
+  /**
+   * The step's table: written whole when the step opens, then only the rows whose HTML changed, so the
+   * polite live region announces the changed values and not the whole table on every change.
+   */
+  function renderConsequence(consequence: HTMLElement, opened: boolean): void {
+    const html = consequenceFor(store.getUi().step);
+    if (opened || !html) {
+      setHtml(consequence, html);
+      return;
+    }
+    const fresh = document.createElement('template');
+    fresh.innerHTML = html;
+    for (const row of fresh.content.querySelectorAll<HTMLTableRowElement>('tr[data-row]')) {
+      const shown = consequence.querySelector<HTMLTableRowElement>(`tr[data-row="${row.dataset.row}"]`);
+      if (!shown) continue;
+      // Compared without the term marks, so a row whose text is unchanged is not rewritten (or re-announced).
+      if (plainHtml(shown) !== row.innerHTML) shown.innerHTML = row.innerHTML;
+      if (shown.className !== row.className) shown.className = row.className;
+    }
+  }
+
+  /** The 3D card: the empty site during the meeting, the draft concept from Konsept on. Updated only on change. */
+  function renderScene(step: Step): void {
+    const facts = step === 'oppdrag' ? null : conceptFacts(store.get());
+    const key = JSON.stringify(facts);
+    if (!card || key === shownScene) return;
+    shownScene = key;
+    card.update(sceneState(facts));
+  }
+
+  /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */
+  function renderConcept(form: HTMLElement): void {
+    const state = store.get();
+    const alert = region('concept-alert');
+    const reason = region('concept-reason');
+    const next = form.querySelector<HTMLElement>('[data-action="conceptNext"]');
+    if (alert) setHtml(alert, conceptAlertHtml(state));
+    if (reason) setText(reason, conceptReason(state));
+    if (next) {
+      if (blocked(state)) next.setAttribute('aria-disabled', 'true');
+      else next.removeAttribute('aria-disabled');
+    }
+    const floors = state.draft.concept.floors;
+    for (const tick of form.querySelectorAll<HTMLElement>('[data-region="floor-ticks"] .slider-tick')) {
+      tick.toggleAttribute('data-current', tick.textContent === String(floors));
+    }
+  }
+
+  /**
+   * The right column: the Gantt chart on Tidsplan, the 3D card on the other steps (decision 1). The 3D
+   * card is hidden, never unmounted, so its loaded view survives. The Gantt shell is written when
+   * Tidsplan opens; after that only the chart and the table rows, so an opened table stays open.
+   */
+  function renderColumn(step: Step, opened: boolean): void {
+    const gantt = region('gantt');
+    const view3d = region('view3d');
+    if (!gantt) return;
+    const showGantt = step === 'tidsplan';
+    if (opened) {
+      gantt.hidden = !showGantt;
+      if (view3d) view3d.hidden = showGantt;
+      setHtml(gantt, showGantt ? ganttShellHtml(ganttView(store.get())) : '');
+      return;
+    }
+    if (!showGantt) return;
+    const view = ganttView(store.get());
+    const chart = region('gantt-chart');
+    const rows = region('gantt-rows');
+    const milestones = region('gantt-milestones');
+    if (chart) setHtml(chart, ganttSvgHtml(view));
+    if (rows) setHtml(rows, ganttTableRowsHtml(view));
+    if (milestones) setHtml(milestones, ganttMilestoneRowsHtml(view));
+  }
+
+  /**
+   * The milestones: the list is rewritten only when the set of parts changed (add, remove, rename);
+   * otherwise each row's state, note and, while unedited and not focused, its week follow.
+   */
+  function renderMilestones(form: HTMLElement): void {
+    const state = store.get();
+    const list = region('milestone-list');
+    const key = milestoneKey(state);
+    if (list && list.dataset.parts !== key) {
+      list.dataset.parts = key;
+      setHtml(list, milestoneListHtml(state));
+    }
+    for (const m of derive(state).milestones) {
+      const week = input(SCHEDULE_IDS.milestoneWeek(m.part));
+      if (week && !m.edited && document.activeElement !== week) week.value = milestoneValue(m);
+      const shownState = region(SCHEDULE_IDS.milestoneState(m.part));
+      if (shownState) setText(shownState, milestoneState(m));
+      const note = region(`milestone-note-${m.part}`);
+      if (note) setText(note, milestoneNote(m));
+    }
+    const count = state.draft.milestones.length;
+    const add = form.querySelector<HTMLElement>('[data-action="addMilestone"]');
+    if (add) blockWith(add, count >= MILESTONE_LIMITS.max);
+    for (const remove of form.querySelectorAll<HTMLElement>('[data-action="removeMilestone"]')) {
+      blockWith(remove, count <= MILESTONE_LIMITS.min);
+    }
+    const limit = region('milestone-limit');
+    if (limit) setText(limit, milestoneLimitReason(count));
+  }
+
+  /** Sets or clears aria-disabled, with the limit reason as the description while blocked. */
+  function blockWith(el: HTMLElement, blocked: boolean): void {
+    if (blocked) {
+      el.setAttribute('aria-disabled', 'true');
+      el.setAttribute('aria-describedby', SCHEDULE_IDS.milestoneLimit);
+    } else {
+      el.removeAttribute('aria-disabled');
+      el.removeAttribute('aria-describedby');
+    }
+  }
+
+  /** Tidsplan's output parts: the yellow InfoBars, the primary button's state and its reason, and the milestones. */
+  function renderSchedule(form: HTMLElement): void {
+    renderMilestones(form);
+    const state = store.get();
+    for (const part of PARTS) {
+      const note = region(SCHEDULE_IDS.basis(part));
+      if (note) setText(note, basisNote(state, part));
+    }
+    const alert = region('schedule-alert');
+    if (alert) setHtml(alert, scheduleAlertHtml(state));
+    const reason = region('schedule-reason');
+    const next = form.querySelector<HTMLElement>('[data-action="scheduleNext"]');
+    if (reason) setText(reason, scheduleReason(state));
+    if (next) {
+      if (scheduleIncomplete(state)) next.setAttribute('aria-disabled', 'true');
+      else next.removeAttribute('aria-disabled');
+    }
+  }
+
+  /** Risiko og reserve's output parts: the yellow InfoBars, the primary button's state and its reason. */
+  function renderRisk(form: HTMLElement): void {
+    const state = store.get();
+    const alert = region('risk-alert');
+    if (alert) setHtml(alert, riskAlertHtml(state));
+    const reason = region('risk-reason');
+    const next = form.querySelector<HTMLElement>('[data-action="riskNext"]');
+    if (reason) setText(reason, riskReason(state));
+    if (next) {
+      if (riskIncomplete(state)) next.setAttribute('aria-disabled', 'true');
+      else next.removeAttribute('aria-disabled');
+    }
+  }
+
+  /** Writes the output regions; mounts the step's surface into the form region when the step changes. */
+  function render(): void {
+    const ui = store.getUi();
+    const state = store.get();
+    // A warning that opened since the last render gets a Varsel. Storing the open codes renders again,
+    // so this render stops here and the nested one draws everything.
+    if (postOpenedWarnings()) return;
+    renderAdviser();
+    const view = frameView(state, ui);
+    const figures = region('key-figures');
+    const steps = region('steps');
+    const warnings = region('warnings');
+    const consequence = region('consequence');
+    const form = region('form');
+    if (figures) setHtml(figures, keyFiguresHtml(view));
+    if (steps) setHtml(steps, stepsHtml(view));
+    if (warnings) setHtml(warnings, warningCount(warn(state).length));
+    const opened = ui.step !== openStep;
+    // The chips change with the step and are written only when it opens, never on input.
+    const chips = region(ADVISER_CHIPS);
+    if (opened && chips) setHtml(chips, chipsHtml(ui.step));
+    if (consequence) renderConsequence(consequence, opened);
+    renderColumn(ui.step, opened);
+    renderScene(ui.step);
+    if (!form) return;
+    if (opened) {
+      openStep = ui.step;
+      setHtml(form, surface(ui.step, ui.meetingLine));
+      // Records the InfoBar region's HTML, so the next input does not rewrite (and re-announce) it.
+      if (ui.step === 'konsept') renderConcept(form);
+      else if (ui.step === 'tidsplan') renderSchedule(form);
+      else if (ui.step === 'risiko') renderRisk(form);
+    } else if (ui.step === 'konsept') {
+      renderConcept(form);
+    } else if (ui.step === 'tidsplan') {
+      renderSchedule(form);
+    } else if (ui.step === 'risiko') {
+      renderRisk(form);
+    } else if (ui.step === 'oppdrag') {
+      // Append only the new lines, so the live region announces just them and earlier lines stay put.
+      const shown = region('meeting-lines');
+      if (shown) {
+        const html = lines
+          .slice(shown.children.length, ui.meetingLine + 1)
+          .map(meetingLineHtml)
+          .join('');
+        if (html) shown.insertAdjacentHTML('beforeend', html);
+      }
+      const next = form.querySelector<HTMLElement>('[data-action="meetingNext"]');
+      if (next) next.textContent = meetingNextLabel(ui.meetingLine, lines.length);
+    }
+    // Last on every path, so no partial render can make a control look active again.
+    applyReadOnly(form);
+    markCards();
+  }
+
+  /**
+   * Compares the open warn() records with those of the last render, by key (`ruleId:subject`). Returns
+   * true when it changed the UI state (and so rendered again): each newly opened warning gets one Varsel.
+   */
+  function postOpenedWarnings(): boolean {
+    const ui = store.getUi();
+    const records = warn(store.get());
+    const keys = records.map(warningKey);
+    if (keys.length === ui.openWarnings.length && keys.every((k, i) => k === ui.openWarnings[i])) return false;
+    const posts = records
+      .filter(r => !ui.openWarnings.includes(warningKey(r)))
+      .map((record): AdviserMessage => ({ kind: 'varsel', record }));
+    store.setUi({ openWarnings: keys, messages: posts.length ? [...ui.messages, ...posts] : ui.messages });
+    return true;
+  }
+
+  /** Appends the messages not shown yet and scrolls the list to the newest; focus never moves. */
+  function renderAdviser(): void {
+    const list = region(ADVISER_MESSAGES);
+    const { messages } = store.getUi();
+    if (!list || shownMessages >= messages.length) return;
+    const html = messages.slice(shownMessages).map(adviserMessageHtml).join('');
+    shownMessages = messages.length;
+    if (html) list.insertAdjacentHTML('beforeend', html);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  /** The messages Rådgiver posts on entering a step: a Forslag, or the Vurdering at Legg frem. */
+  function entryMessages(step: Step): AdviserMessage[] {
+    const state = store.get();
+    // After approval the plan is locked: nothing to suggest or assess.
+    if (state.approved) return [];
+    if (step === 'leggFrem') {
+      // The same count as the top bar: every open warn() record.
+      const { bands } = derive(state);
+      return bands ? [{ kind: 'vurdering', cost: bands.cost, week: bands.week, openWarnings: warn(state).length }] : [];
+    }
+    const records = suggest(state, step);
+    return records.length ? [{ kind: 'forslag', step, records }] : [];
+  }
+
+  /** Marks the first occurrence of each term on every card (story 2.10, decision 2: a card is a surface). */
+  function markCards(): void {
+    for (const name of ['key-figures', 'form', 'consequence', 'gantt', 'dialog']) {
+      const card = region(name);
+      if (card && !card.hidden) markTerms(card);
+    }
+    // A popover whose term was rewritten away closes; one still shown follows its term.
+    if (terms.shownFor) {
+      if (terms.shownFor.isConnected) terms.show(terms.shownFor);
+      else terms.hide();
+    }
+  }
+
+  const focus = (selector: string) => region('form')?.querySelector<HTMLElement>(selector)?.focus();
+
+  /** Leaves the open step (logged) and opens `step`; a meeting always restarts at line 1. */
+  function goTo(step: Step, ui: { meetingLine?: number; seenLines?: number } = {}): void {
+    store.dispatch({ type: 'leaveStep', at: deps.now(), step: store.getUi().step });
+    const messages = [...store.getUi().messages, ...entryMessages(step)];
+    store.setUi({ step, ...ui, ...(step === 'oppdrag' ? { meetingLine: 0 } : {}), messages });
+  }
+
+  /** Skip or end: both targets are shown and Konsept opens. */
+  function endMeeting(): void {
+    goTo('konsept', { seenLines: Math.max(store.getUi().seenLines, lines.length) });
+    focus('.step-title');
+  }
+
+  const input = (id: string) => root.querySelector<HTMLInputElement>(`#${id}`);
+
+  /**
+   * A duration field commits on blur or Enter: whole weeks 1–999, or empty for none. Anything else,
+   * or the value it already has, sends no command, and the field shows the last accepted value again.
+   */
+  function commitDuration(el: HTMLInputElement): void {
+    const part = el.dataset.part as Part | undefined;
+    if (!part) return;
+    const weeks = parseWeeks(el.value);
+    // Enter commits, and the browser's change on blur or Enter would commit the same value again.
+    if (weeks !== undefined && weeks !== store.get().draft.estimates[part]) {
+      store.dispatch({ type: 'setDuration', at: deps.now(), part, weeks });
+    }
+    const kept = store.get().draft.estimates[part];
+    el.value = kept === null ? '' : String(kept);
+  }
+
+  /**
+   * A milestone week commits like a duration: whole weeks 1–999, or empty to follow the plan again.
+   * Committing the week an unedited milestone already shows changes nothing, so it keeps following.
+   */
+  function commitMilestoneWeek(el: HTMLInputElement): void {
+    const part = el.dataset.part as Part | undefined;
+    if (!part || store.getUi().step !== 'tidsplan') return;
+    const shown = () => derive(store.get()).milestones.find(m => m.part === part);
+    const before = shown();
+    if (!before) return;
+    const week = parseWeeks(el.value);
+    const same = before.edited ? week === before.week : week === null || week === before.week;
+    if (week !== undefined && !same) {
+      store.dispatch({ type: 'setMilestoneWeek', at: deps.now(), part, week });
+    }
+    const after = shown();
+    if (after) el.value = milestoneValue(after);
+  }
+
+  const focusById = (id: string) => input(id)?.focus();
+
+  /** Reserve weeks commit on blur or Enter: whole 0–999, or empty. Anything else changes nothing. */
+  function commitReserveWeeks(el: HTMLInputElement): void {
+    if (store.getUi().step !== 'risiko') return;
+    const weeks = parseWeeks(el.value, 0);
+    if (weeks !== undefined && weeks !== store.get().draft.reserve.weeks) {
+      store.dispatch({ type: 'setReserveWeeks', at: deps.now(), weeks });
+    }
+    el.value = reserveWeeksValue(store.get());
+  }
+
+  /** Reserve MNOK commits on blur or Enter: up to 3 decimals with a comma or a point, 0 allowed, or empty. */
+  function commitReserveCost(el: HTMLInputElement): void {
+    if (store.getUi().step !== 'risiko') return;
+    const cost = parseMnok(el.value);
+    if (cost !== undefined && cost !== store.get().draft.reserve.cost) {
+      store.dispatch({ type: 'setReserveCost', at: deps.now(), cost });
+    }
+    el.value = reserveCostValue(store.get());
+  }
+
+  /**
+   * After approval stage 1 is read-only (FR-13): every field is disabled and the primaries do nothing.
+   * The rail still opens done steps to look at.
+   */
+  function applyReadOnly(form: HTMLElement): void {
+    if (!store.get().approved) return;
+    for (const el of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')) el.disabled = true;
+    const actions = form.querySelectorAll<HTMLElement>(READ_ONLY_ACTIONS.map(a => `[data-action="${a}"]`).join(','));
+    // A visible note under the step title says why, and is each locked button's description.
+    if (actions.length && !form.querySelector(`#${LOCKED_NOTE_ID}`)) {
+      form
+        .querySelector('.step-title')
+        ?.insertAdjacentHTML('afterend', `<p class="locked-note" id="${LOCKED_NOTE_ID}">${PRESENT.locked}</p>`);
+    }
+    for (const el of actions) {
+      el.setAttribute('aria-disabled', 'true');
+      el.setAttribute('aria-describedby', LOCKED_NOTE_ID);
+    }
+  }
+
+  const appFrame = () => root.querySelector<HTMLElement>('.app-frame');
+  const dialogButton = (action: string) => region('dialog')?.querySelector<HTMLElement>(`[data-action="${action}"]`);
+
+  /**
+   * While the dialog is open: Esc goes back; Tab and Shift+Tab stay between its two buttons. On the
+   * document, so it works wherever focus is.
+   */
+  function onDialogKey(e: KeyboardEvent): void {
+    const layer = region('dialog');
+    if (!layer || layer.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeDialog(true);
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    // The buttons and the term marks in the dialog, in document order.
+    const buttons = [...layer.querySelectorAll<HTMLElement>('button, .term[tabindex]')];
+    const at = buttons.indexOf(document.activeElement as HTMLElement);
+    const step = e.shiftKey ? -1 : 1;
+    e.preventDefault();
+    buttons[(at + step + buttons.length) % buttons.length]?.focus();
+  }
+
+  /** Opens the plan-approval dialog over a scrim; the frame behind it is inert; focus starts on "Gå tilbake". */
+  function openDialog(): void {
+    const layer = region('dialog');
+    if (!layer) return;
+    setHtml(layer, approvalDialogHtml(store.get()));
+    layer.hidden = false;
+    markTerms(layer);
+    appFrame()?.setAttribute('inert', '');
+    document.addEventListener('keydown', onDialogKey);
+    dialogButton('cancelApprove')?.focus();
+  }
+
+  /** Closes the dialog; `returnFocus` puts focus back on "Godkjenn planen". */
+  function closeDialog(returnFocus: boolean): void {
+    const layer = region('dialog');
+    if (!layer || layer.hidden) return;
+    layer.hidden = true;
+    setHtml(layer, '');
+    appFrame()?.removeAttribute('inert');
+    document.removeEventListener('keydown', onDialogKey);
+    terms.hide();
+    if (returnFocus) region('form')?.querySelector<HTMLElement>('[data-action="approve"]')?.focus();
+  }
+
+  /**
+   * Free text without a server (story 3.6, FR-17): the question and, in the same update, the nearest
+   * prepared answer for the open step, or a steer back to the step when no prepared answer shares a word
+   * with it. Like a chip: no network and no command, and it works after approval too. The field is
+   * cleared and keeps focus.
+   */
+  function askFreeText(): void {
+    const field = root.querySelector<HTMLInputElement>(`#${ADVISER_QUESTION_ID}`);
+    if (!field) return;
+    const question = field.value.trim().slice(0, CLIENT_LIMITS.questionChars);
+    if (!question) return;
+    const { step, messages } = store.getUi();
+    const facts = factsFor(store.get(), step);
+    field.value = '';
+    field.focus();
+    // Story 3.9: with the model live and calls left, the question goes to the server; otherwise (no key,
+    // status not yet answered, or the limit used) it is answered at once and nothing waits on the network.
+    if (session && live && !session.atLimit()) {
+      store.setUi({ messages: [...messages, { kind: 'question', text: question }] });
+      void askModel(session, question, step, facts);
+      return;
+    }
+    const reply = preparedReply(question, step, facts);
+    remember(question, reply);
+    store.setUi({ messages: [...messages, { kind: 'question', text: question }, reply] });
+  }
+
+  /**
+   * The answer from prepared answers (story 3.6): the nearest prepared answer for the step, or a steer back
+   * to the step when no prepared answer shares a word with the question. Also every fallback in story 3.9.
+   */
+  function preparedReply(question: string, step: Step, facts: Fact[]): AdviserMessage {
+    if (isOffTopic(question, PREPARED)) return { kind: 'steer', step };
+    const answer = preparedAnswer({ step, question, facts }, PREPARED, 'offline');
+    // The answer shown must share a word with the question; the step-only fallback may not (its first
+    // chip), and then the steer is the honest reply.
+    const chosen = preparedById(answer.preparedId ?? '');
+    return chosen && !isOffTopic(question, [chosen])
+      ? { kind: 'svar', answerId: answer.preparedId, facts, prepared: true }
+      : { kind: 'steer', step };
+  }
+
+  /** Keeps the free-text exchange for the next question's history, at most the contract's six turns. */
+  function remember(question: string, reply: AdviserMessage): void {
+    const text = messageText(reply);
+    history.push({ role: 'user', text: question });
+    if (text) history.push({ role: 'adviser', text });
+    history.splice(0, Math.max(0, history.length - CLIENT_LIMITS.historyItems));
+  }
+
+  /**
+   * Story 3.9 (FR-17, AD-12): one question to the language model. "Rådgiver skriver …" shows until the answer
+   * comes; the input stays enabled. A reply that passed the figure check shows with its basis; anything else
+   * gets the prepared reply, with no error. The step and facts are those the question was asked with.
+   */
+  async function askModel(s: AdviserSession, question: string, step: Step, facts: Fact[]): Promise<void> {
+    pending += 1;
+    renderAdviserStatus();
+    let reply: AdviserMessage;
+    try {
+      const answer = await s.ask({ step, question, facts, history: [...history] });
+      reply =
+        answer.source === 'model'
+          ? { kind: 'modelSvar', text: answer.text, basis: answer.basis }
+          : preparedReply(question, step, facts);
+    } catch {
+      reply = preparedReply(question, step, facts);
+    }
+    pending -= 1;
+    remember(question, reply);
+    store.setUi({ messages: [...store.getUi().messages, reply] });
+    renderAdviserStatus();
+  }
+
+  /** The header caption ("Forberedte svar" unless the model answers) and the "Rådgiver skriver …" line. */
+  function renderAdviserStatus(): void {
+    const caption = region(ADVISER_STATUS);
+    if (caption) caption.hidden = Boolean(session && live && !session.atLimit());
+    const typing = region(ADVISER_TYPING);
+    if (typing) typing.hidden = pending === 0;
+  }
+
+  const handlers: ActionHandlers = {
+    approve: () => {
+      if (store.getUi().step !== 'leggFrem' || store.get().approved || approvalBlockedReason(store.get())) return;
+      openDialog();
+    },
+    confirmApprove: () => {
+      if (store.getUi().step !== 'leggFrem' || approvalBlockedReason(store.get())) {
+        closeDialog(true);
+        return;
+      }
+      store.dispatch({ type: 'approvePlan', at: deps.now() });
+      // If reduce refused, focus goes back to "Godkjenn planen" rather than being lost.
+      closeDialog(!store.get().approved);
+      const form = region('form');
+      if (!form || !store.get().approved) return;
+      setHtml(form, presentHtml(store.get()));
+      markTerms(form);
+      form.querySelector<HTMLElement>('.present-approved-title')?.focus();
+    },
+    cancelApprove: () => closeDialog(true),
+    // A chip (story 3.5): the question and its prepared answer, filled from the facts as they are now. No
+    // network and no command; it works after approval too, and focus stays on the chip.
+    chip: el => {
+      const answer = preparedById(el.dataset.answer ?? '');
+      if (!answer) return;
+      const facts = factsFor(store.get(), answer.step);
+      store.setUi({
+        messages: [
+          ...store.getUi().messages,
+          { kind: 'question', text: answer.question },
+          { kind: 'svar', answerId: answer.id, facts },
+        ],
+      });
+    },
+    // Free text (story 3.6): Send, or Enter in the field.
+    ask: () => askFreeText(),
+    conceptNext: () => {
+      if (store.getUi().step !== 'konsept' || blocked(store.get())) return;
+      goTo('tidsplan');
+      focus('.step-title');
+    },
+    // "Bruk forslaget" (story 3.4, FR-9): the student's press dispatches the command, never adviser code
+    // (AD-10). Only the filled fields get their new value; focus stays on the button and no message is posted.
+    useSuggestion: el => {
+      const part = el.dataset.part;
+      if (store.getUi().step !== 'tidsplan' || !part) return;
+      const parts = part === 'all' ? [...PARTS] : PARTS.filter(p => p === part);
+      if (parts.length === 0) return;
+      store.dispatch({ type: 'useSuggestion', at: deps.now(), parts });
+      for (const p of parts) {
+        const field = input(SCHEDULE_IDS.field(p));
+        const weeks = store.get().draft.estimates[p];
+        if (field) field.value = weeks === null ? '' : String(weeks);
+      }
+    },
+    addMilestone: () => {
+      const state = store.get();
+      if (store.getUi().step !== 'tidsplan' || state.draft.milestones.length >= MILESTONE_LIMITS.max) return;
+      const used = state.draft.milestones.map(m => m.part);
+      const part = PARTS.find(p => !used.includes(p));
+      if (!part) return;
+      store.dispatch({ type: 'addMilestone', at: deps.now(), part });
+      focusById(SCHEDULE_IDS.milestoneName(part));
+    },
+    removeMilestone: el => {
+      const part = el.dataset.part as Part | undefined;
+      if (store.getUi().step !== 'tidsplan' || !part || store.get().draft.milestones.length <= MILESTONE_LIMITS.min)
+        return;
+      const before = store.get();
+      store.dispatch({ type: 'removeMilestone', at: deps.now(), part });
+      if (store.get() !== before) region('form')?.querySelector<HTMLElement>('[data-action="addMilestone"]')?.focus();
+    },
+    riskNext: () => {
+      if (store.getUi().step !== 'risiko' || riskIncomplete(store.get())) return;
+      goTo('leggFrem');
+      focus('.step-title');
+    },
+    scheduleNext: () => {
+      if (store.getUi().step !== 'tidsplan' || scheduleIncomplete(store.get())) return;
+      goTo('risiko');
+      focus('.step-title');
+    },
+    meetingNext: () => {
+      const ui = store.getUi();
+      if (ui.step !== 'oppdrag') return;
+      if (ui.meetingLine >= lastLine) {
+        endMeeting();
+        return;
+      }
+      const line = ui.meetingLine + 1;
+      store.setUi({ meetingLine: line, seenLines: Math.max(ui.seenLines, line + 1) });
+    },
+    meetingSkip: () => {
+      if (store.getUi().step === 'oppdrag') endMeeting();
+    },
+    step: el => {
+      const step = el.dataset.step as Step | undefined;
+      // Only done steps open; the current and upcoming steps do nothing. A step after Konsept stays
+      // shut while the concept breaks a zoning limit, and one after Tidsplan while a part has no
+      // estimate, as their Neste buttons do.
+      if (!step || frameView(store.get(), store.getUi()).steps[step] !== 'done') return;
+      const after = (s: Step) => STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(s);
+      if (after('konsept') && blocked(store.get())) return;
+      if (after('tidsplan') && scheduleIncomplete(store.get())) return;
+      if (after('risiko') && riskIncomplete(store.get())) return;
+      goTo(step);
+      focus(step === 'oppdrag' ? '.meeting-heading' : '.step-title');
+    },
+  };
+  // The primaries and milestone buttons do nothing after approval; the rail and the dialog still work.
+  for (const action of READ_ONLY_ACTIONS) {
+    const handler = handlers[action];
+    if (handler) handlers[action] = el => (store.get().approved ? undefined : handler(el));
+  }
+  card = mountFrame(root, handlers, deps.view3d);
+  terms = wireTerms(root);
+  // Opening "Vis som tabell" shows text that was skipped while closed.
+  root.addEventListener('toggle', () => markCards(), true);
+  // A press on the scrim or the dialog's text keeps focus where it is, inside the dialog.
+  region('dialog')?.addEventListener('mousedown', e => {
+    if (!(e.target as Element | null)?.closest('button, .term[tabindex]')) e.preventDefault();
+  });
+  onInput(
+    root,
+    lockAfterApproval(store, {
+      // The slider: every stop commits at once; the number field mirrors it.
+      floors: (el, e) => {
+        // A drag ends with a change event carrying the value input already committed.
+        if (e.type !== 'input') return;
+        store.dispatch({ type: 'setFloors', at: deps.now(), floors: Number(el.value) });
+        const number = input(CONCEPT_IDS.number);
+        if (number) number.value = String(store.get().draft.concept.floors);
+      },
+      // The number field: a whole number in range commits while typing; anything else is ignored, and
+      // on change (blur or Enter) the field goes back to the current floors.
+      floorsNumber: (el, e) => {
+        if (/^\d+$/.test(el.value)) {
+          store.dispatch({ type: 'setFloors', at: deps.now(), floors: Number(el.value) });
+        }
+        const floors = String(store.get().draft.concept.floors);
+        const slider = input(CONCEPT_IDS.slider);
+        if (slider) slider.value = floors;
+        if (e.type === 'change') el.value = floors;
+      },
+      // Radios: arrow keys move the selection and fire change; the figures and 3D follow at once.
+      system: (el, e) => {
+        if (e.type !== 'change' || !el.checked) return;
+        store.dispatch({ type: 'setSystem', at: deps.now(), system: el.value as System });
+      },
+      // Duration fields: typing changes nothing until blur (change) or Enter (below).
+      duration: (el, e) => {
+        if (e.type === 'change') commitDuration(el);
+      },
+      // Radios: arrow keys move the selection and fire change; exposure follows at once.
+      response: (el, e) => {
+        const risk = el.dataset.risk as Risk['id'] | undefined;
+        const response = el.value as Response;
+        if (e.type !== 'change' || !el.checked || !risk || store.getUi().step !== 'risiko') return;
+        // Only the concept's risks with an offered response are rendered; anything else is ignored, not thrown.
+        const offered = knownRisks(store.get().draft.concept)
+          .filter(cr => cr.risk.id === risk)
+          .flatMap(cr =>
+            responseOutcomes(cr)
+              .filter(o => o.offered)
+              .map(o => o.response),
+          );
+        if (!RESPONSES.includes(response) || !offered.includes(response)) return;
+        store.dispatch({ type: 'setResponse', at: deps.now(), risk, response });
+      },
+      reserveWeeks: (el, e) => {
+        if (e.type === 'change') commitReserveWeeks(el);
+      },
+      reserveCost: (el, e) => {
+        if (e.type === 'change') commitReserveCost(el);
+      },
+      milestoneWeek: (el, e) => {
+        if (e.type === 'change') commitMilestoneWeek(el);
+      },
+      // A new name moves the milestone to that part; the list is rewritten, so focus goes to the new select.
+      milestoneName: (el, e) => {
+        const from = el.dataset.part as Part | undefined;
+        const to = el.value as Part;
+        if (e.type !== 'change' || store.getUi().step !== 'tidsplan' || !from || from === to) return;
+        if (!PARTS.includes(to)) {
+          el.value = from;
+          return;
+        }
+        const before = store.get();
+        store.dispatch({ type: 'setMilestonePart', at: deps.now(), from, to });
+        if (store.get() === before) el.value = from;
+        else focusById(SCHEDULE_IDS.milestoneName(to));
+      },
+    }),
+  );
+  root.addEventListener('keydown', e => {
+    const el = e.target as HTMLInputElement | null;
+    if ((e as KeyboardEvent).key !== 'Enter' || !el?.dataset) return;
+    // The adviser's field sends, also after approval (story 3.6).
+    if (el.id === ADVISER_QUESTION_ID) {
+      // Enter that ends an IME composition is not a send.
+      if ((e as KeyboardEvent).isComposing) return;
+      e.preventDefault();
+      askFreeText();
+      return;
+    }
+    if (store.get().approved) return;
+    if (el.dataset.input === 'duration') commitDuration(el);
+    if (el.dataset.input === 'milestoneWeek') commitMilestoneWeek(el);
+    if (el.dataset.input === 'reserveWeeks') commitReserveWeeks(el);
+    if (el.dataset.input === 'reserveCost') commitReserveCost(el);
+  });
+  // The greeting, once, when the site office opens.
+  store.setUi({ messages: [...store.getUi().messages, { kind: 'greeting' }] });
+  store.subscribe(render);
+  render();
+  focus('.meeting-heading');
+  // Story 3.9 (AD-14): the status route, once per playthrough, at Start. Until it says live, questions are
+  // answered from prepared answers; a failing status call counts as not live.
+  session
+    ?.status()
+    .then(isLive => {
+      live = isLive;
+      renderAdviserStatus();
+    })
+    .catch(() => undefined);
+}

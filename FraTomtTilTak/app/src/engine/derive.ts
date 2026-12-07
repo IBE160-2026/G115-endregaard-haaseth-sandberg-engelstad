@@ -1,0 +1,176 @@
+// Everything shown about a playthrough is computed here from its state, never stored (AD-7/AD-8):
+// plan figures by R8, risk exposure by R11, targets by R14, bands by R29, and the blocking and
+// target warnings. Pure: the same state always gives the same result.
+
+import {
+  type Breach,
+  baseCost,
+  buildingCost,
+  constructionWeeks,
+  footprint,
+  PARTS,
+  planCost,
+  planWeek,
+  plotArea,
+  plotCost,
+  referenceDurations,
+  siteOverhead,
+  totalWeeks,
+  zoningBreaches,
+} from './concept';
+import { type Part, params, type Risk } from './data/params';
+import type { Playthrough } from './playthrough';
+import { type Exposure, exposure, knownRisks } from './risks';
+import { type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
+
+/** A warning the engine raises; the UI names it. Zoning breaches block approval, missed targets only warn. */
+export type WarningCode = 'heightLimit' | 'footprintLimit' | 'costTarget' | 'weekTarget';
+
+/** What the Konsept step shows about the draft concept (R2–R8, FR-3–FR-6). Areas in m², money in NOK. */
+export interface ConceptFigures {
+  readonly footprint: number;
+  readonly plotArea: number;
+  readonly plotCost: number;
+  /** R5 total: work, lifts and fire class. */
+  readonly buildingCost: number;
+  /** Floors × floor height (S4), metres. */
+  readonly height: number;
+  /** R6: the finish week with the reference durations and no reserve. */
+  readonly referenceWeek: number;
+  /** R29: the band of the reference week against the target week. */
+  readonly weekBand: Band;
+  /** R7: site overhead for one construction week. */
+  readonly siteOverheadPerWeek: number;
+}
+
+/** What the Tidsplan step shows (R6–R8, FR-8); null until every main part has an estimate. */
+export interface ScheduleFigures {
+  /** Sum of the estimates in weeks, without reserve. */
+  readonly estimatedWeek: number | null;
+  /** R29: the band of the estimated week against the target week. */
+  readonly weekBand: Band | null;
+  /** R7: site overhead in NOK for the estimated construction weeks (parts 2–6). */
+  readonly siteOverhead: number | null;
+}
+
+/** A milestone as shown (R31): its week, whether the student typed it, and its part's planned finish. */
+export interface MilestoneFigures {
+  readonly part: Part;
+  /** The typed week, or the planned finish when unedited; null while unedited and not computable. */
+  readonly week: number | null;
+  readonly edited: boolean;
+  /** The part's planned finish (R8 running sum), null while it or an earlier part has no estimate. */
+  readonly plannedFinish: number | null;
+}
+
+/** Each part's planned finish: the running sum of the estimates, null from the first gap on. */
+export function plannedFinishes(estimates: Readonly<Record<Part, number | null>>): Record<Part, number | null> {
+  let at: number | null = 0;
+  const out = {} as Record<Part, number | null>;
+  for (const part of PARTS) {
+    const weeks = estimates[part];
+    at = at === null || weeks === null ? null : at + weeks;
+    out[part] = at;
+  }
+  return out;
+}
+
+export interface Derived {
+  readonly targets: Targets;
+  readonly concept: ConceptFigures;
+  readonly schedule: ScheduleFigures;
+  /** The draft's milestones in R6 order (R31). */
+  readonly milestones: readonly MilestoneFigures[];
+  readonly breaches: readonly Breach[];
+  /** Main parts without an estimate, in R6 order. */
+  readonly missingParts: readonly Part[];
+  /** Known risks of the concept without a chosen response, in R10 order. */
+  readonly missingResponses: readonly Risk['id'][];
+  /** Both reserve fields filled (0 counts as filled). */
+  readonly reserveComplete: boolean;
+  /** R11 exposure under the chosen responses; a missing response counts as accept here, for display. */
+  readonly exposure: Exposure;
+  /** The plan by R8, or null until every estimate, response and the reserve are filled. */
+  readonly plan: Plan | null;
+  readonly bands: { readonly cost: Band; readonly week: Band } | null;
+  /** Open warnings: zoning breaches first, then missed targets (only when there is a plan). */
+  readonly warnings: readonly WarningCode[];
+  /** A complete plan with no zoning breach. */
+  readonly canApprove: boolean;
+}
+
+const BREACH_WARNING: Record<Breach['limit'], WarningCode> = { height: 'heightLimit', footprint: 'footprintLimit' };
+
+/** Computes the figures, bands and warnings of a playthrough's draft plan. */
+export function derive(state: Playthrough): Derived {
+  const { concept, estimates, choices, reserve, milestones } = state.draft;
+  const target = targets();
+  const breaches = zoningBreaches(concept);
+  const missingParts = PARTS.filter(part => estimates[part] === null);
+  const missingResponses = knownRisks(concept)
+    .map(cr => cr.risk.id)
+    .filter(id => choices[id] === undefined);
+  const reserveComplete = reserve.weeks !== null && reserve.cost !== null;
+  const risk = exposure(concept, choices);
+
+  let plan: Plan | null = null;
+  if (missingParts.length === 0 && missingResponses.length === 0 && reserve.weeks !== null && reserve.cost !== null) {
+    const durations = Object.fromEntries(PARTS.map(part => [part, estimates[part] as number])) as Record<Part, number>;
+    const base = baseCost(concept, constructionWeeks(durations));
+    plan = {
+      concept,
+      durations,
+      choices,
+      reserve: { weeks: reserve.weeks, cost: reserve.cost },
+      upfront: risk.upfront,
+      costExclReserve: planCost(base, risk.upfront, 0),
+      cost: planCost(base, risk.upfront, reserve.cost),
+      week: planWeek(durations, reserve.weeks),
+    };
+  }
+
+  const warnings: WarningCode[] = breaches.map(b => BREACH_WARNING[b.limit]);
+  if (plan && plan.cost > target.cost) warnings.push('costTarget');
+  if (plan && plan.week > target.week) warnings.push('weekTarget');
+
+  const referenceWeek = totalWeeks(referenceDurations(concept));
+  const filled =
+    missingParts.length === 0
+      ? (Object.fromEntries(PARTS.map(part => [part, estimates[part] as number])) as Record<Part, number>)
+      : null;
+  const estimatedWeek = filled ? totalWeeks(filled) : null;
+  const finishes = plannedFinishes(estimates);
+  return {
+    targets: target,
+    concept: {
+      footprint: footprint(concept),
+      plotArea: plotArea(concept),
+      plotCost: plotCost(concept),
+      buildingCost: buildingCost(concept).total,
+      height: concept.floors * params.S4.value,
+      referenceWeek,
+      weekBand: weekBand(referenceWeek, target),
+      siteOverheadPerWeek: siteOverhead(1),
+    },
+    schedule: {
+      estimatedWeek,
+      weekBand: estimatedWeek === null ? null : weekBand(estimatedWeek, target),
+      siteOverhead: filled ? siteOverhead(constructionWeeks(filled)) : null,
+    },
+    milestones: milestones.map(m => ({
+      part: m.part,
+      week: m.week ?? finishes[m.part],
+      edited: m.week !== null,
+      plannedFinish: finishes[m.part],
+    })),
+    breaches,
+    missingParts,
+    missingResponses,
+    reserveComplete,
+    exposure: risk,
+    plan,
+    bands: plan ? { cost: costBand(plan.cost, target), week: weekBand(plan.week, target) } : null,
+    warnings,
+    canApprove: plan !== null && breaches.length === 0,
+  };
+}

@@ -2,7 +2,7 @@
 title: "Simulation rules: Fra tomt til tak"
 status: draft
 created: 2026-10-31
-updated: 2026-11-18
+updated: 2026-11-25
 ---
 
 # Simulation rules: Fra tomt til tak
@@ -24,6 +24,14 @@ Simplicity beats precision (PRD SM-C3). Every value is either sourced or marked 
 **Revision 3 (fire rule approved by Oskar, 2026-11-05):** the fire-class cost now differs by structural system (S19, R5). Steel pays for protection and CLT for documentation. Target cost rises to 171 MNOK; target week stays 67.
 
 **Revision 4 (R30 approved by the group, 2026-11-18, epics story 1.5):** estimates are ranked by what they hid from the plan, so they sum to bridge cause 2. The debrief's "small" is under 0.900 MNOK (three weeks of site overhead) and under 3 weeks (S43). The adviser keeps 2 % (S42) and the bands keep 5 % (S41). Worked examples (i), (j) and (k) are added for R15, R29 and R30.
+
+**Revision 5 (R31 confirmed by the group, 2026-11-18, epics story 1.1):** milestones get a rule, R31, with worked example (e). They change no cost or time.
+
+**Revision 6 (site capacity confirmed by the group, 2026-11-18, epics story 1.2):** the student chooses how many workers to hire. R21 is generalised from a fixed 12 to `h` = 4 to 16 in steps of 4 (S32, S37). With `h = 12` it gives exactly the old R21, so example (c) does not change. The new R32 caps the site at 40 workers at once (S36), so FR-33 can actually fire. Worked example (f) is added.
+
+**Revision 7 (opportunities confirmed by the group, 2026-11-18, epics story 1.3):** positive events get a rule, R33, with two opportunities from v0.5 (O1, O2) that save money at the cost of an idle week (S38–S40). At most one occurs, and only when the playthrough has fewer than four other events. R15 gets two new draws (slots 15 and 16), and R17 and R18 point to R33. Worked example (g) is added.
+
+**Revision 8 (visible forecast confirmed by the group, 2026-11-18, epics story 1.4):** the forecast gets two views of one replay. R24 is unchanged and is the full forecast. The new R34 is the visible forecast, where a part that has not started counts at the student's estimate, so the top bar does not show the overrun at week 0. R13 says which forecast it uses. Worked example (h) is added; no parameter changes. Revisions 5–7 belong to epics stories 1.1–1.3.
 
 Sources:
 
@@ -64,6 +72,7 @@ Flags: **[SOURCED]** means the value comes directly from a source. **[ESTIMATE]*
 | `response[risk]` | accept, reduce, transfer or avoid, for each known risk | FR-11 |
 | `reserveWeeks` | Whole weeks ≥ 0 | FR-12 |
 | `reserveCost` | MNOK ≥ 0 | FR-12 |
+| `milestones` | 2 or 3 pairs of (main part, target week), on different parts (R31) | FR-32 |
 | `difficulty` | easy, medium, hard | FR-1 |
 
 FR-3 (choose a plot) becomes a fixed site in v1. The PRD needs a matching edit (§5).
@@ -87,10 +96,10 @@ For each main part, the engine keeps:
 - the start week;
 - **work weeks**: work that overtime or hiring can compress;
 - **idle weeks**: waiting that nothing compresses, such as a risk delay;
-- the work mode: normal, overtime, heavy overtime or hired;
+- the work mode: normal, overtime, heavy overtime or hired, and for hired the number hired `h` (R21);
 - the extra cost so far.
 
-For the project it keeps the current week, the cost so far, the reserve used, the decision log and the events still to come.
+For the project it keeps the current week, the cost so far, the reserve used, the decision log and the events still to come. The milestones (R31) come from the plan; their status is computed from this state, not stored or logged.
 
 ---
 
@@ -131,10 +140,15 @@ For the project it keeps the current week, the cost so far, the reserve used, th
 | S29 | Overtime premium | +40 % (factor 1.4 on overtime hours) | P16 / aml § 10-6 [26]: at least 40 % | [SOURCED] (legal minimum) |
 | S30 | Overtime caps | 10 h per week, 25 h per 4 weeks, 200 h per 52 weeks | P17 / [26] | [SOURCED] |
 | S31 | Overtime level | 6.25 h per worker per week (= 25 h per 4 weeks, exactly at the cap) | Derived from S30 | design choice |
-| S32 | Hired workers | +50 % of crew = 12 workers | v0.5 | [ESTIMATE] |
+| S32 | Hired workers (`h`) | The student chooses 4 to 16 in steps of S37. The stepper starts at 12 (+50 % of crew, as in v0.5) | v0.5 | [ESTIMATE] |
 | S33 | Crowding | Each hired worker gives 0.5 of a full worker's output and is paid in full | v0.5, PRD FR-20 | [ESTIMATE] |
 | S34 | Change request (E8) | Now: +2.000 MNOK and +2 weeks. Later: +3.000 MNOK and 0 weeks | V12 / E8 (changes ~14 % of contract cost; later costs more) | [ESTIMATE] anchored |
 | S35 | AI reliability by difficulty | easy 100 % · medium 80 % · hard 60 % | v0.5 | design choice |
+| S36 | Site capacity (R32) | **40 workers** on site at once (planned crew + hired) | UX placeholder, confirmed by the group 2026-11-18 | [ESTIMATE] |
+| S37 | Hiring step (R21) | 4 workers per click on the crew stepper | Group decision 2026-11-18 | design choice |
+| S38 | Opportunity chance at n = 3 (R33) | 30 % | Group decision 2026-11-18 | [ESTIMATE] |
+| S39 | O1 *Gjenbruk av steinmasser* (R33), if taken | −1.200 MNOK and +1 idle week | v0.5 | [ESTIMATE] |
+| S40 | O2 *Rabatt mot senere fasadeleveranse* (R33), if taken | −0.800 MNOK and +1 idle week | v0.5 | [ESTIMATE] |
 | S41 | Result band width (R29) | 5 % over the target cost or the target week | PRD FR-26 | design choice |
 | S42 | Closeness threshold for the adviser (R30, stage 1) | 2 % of the target cost (3.420 MNOK at 171) | PRD FR-14 | design choice |
 | S43 | "Small" in the debrief (R30) | Cost impact under 3 construction weeks of site overhead (3 × S14 = **0.900 MNOK**) **and** week impact under 3 weeks | Group decision 2026-11-18; 3 weeks is just under the S41 week band (3.35) | design choice |
@@ -285,6 +299,7 @@ For a risk with probability p, delay d weeks and cost c, the **full impact** is 
 
 **R13. Reserve during stage 2** (FR-12)
 
+- During stage 2, `forecastCost` and `forecastWeek` are the visible forecast (R34).
 - Cost reserve used = `min(reserveCost, max(0, forecastCost − planCostExclReserve))`.
 - Time reserve used = `min(reserveWeeks, max(0, forecastWeek − Σ estimates))`.
 - The reserve **runs out** when either overrun is larger than its reserve. Unused reserve is not spent: the final cost is what was actually spent.
@@ -320,7 +335,8 @@ One pseudo-random stream gives numbers u in [0, 1); the architecture picks the g
 
 1. Five draws, one each for main parts 2 to 6, for the deviation (R16).
 2. One draw per known risk, in R10's table order, for occurrence (R17). An avoided risk still uses its draw, so the rest of the stream does not shift.
-3. One draw per event, in event order, for the AI's reliability (R25).
+3. One draw per event, in event order, for the AI's reliability (R25). This group is always six draws (slots 9–14, AD-2), used in event order; a playthrough has at most 4 events (R17–R19, and R33 adds one only when there are fewer than 4), so six is enough. Unused draws are left unused.
+4. Two draws for the opportunity (R33): slot 15 for whether one occurs and slot 16 for which one. They come after the reliability draws and are always drawn, whether or not an opportunity can occur, so slot 15 is a fixed index.
 
 **R16. Actual durations** (FR-19)
 
@@ -332,19 +348,19 @@ One pseudo-random stream gives numbers u in [0, 1); the architecture picks the g
 
 - A known risk occurs if `u < p` and the student did not avoid it. At most two occur; if more qualify, the two with the lowest u are kept.
 - If none qualifies, the non-avoided risk with the lowest `u ÷ p` occurs, so there is always at least one external event while one is possible.
-- If every risk is avoided, there is no external event; if FR-35 is approved, an opportunity takes its place.
+- If every risk is avoided, there is no external event. Whether an opportunity occurs instead is decided by R33.
 
 **R18. Estimate overrun (E1)** (FR-19)
 
 - `gap[i] = actual[i] − estimate[i]` for parts 2 to 6. Part 1 is left out because a permit cannot be sped up; an underestimated permit still shows in bridge step 2.
 - The event hits the part with the largest positive gap; on a tie, the earlier part. Its size is the gap in weeks.
-- If no gap is positive, one more external risk takes its place (the eligible risk with the next-lowest `u ÷ p`). If there is none, an opportunity (FR-35) or nothing.
+- If no gap is positive, one more external risk takes its place (the eligible risk with the next-lowest `u ÷ p`). If there is none, no event takes its place here; R33 then decides whether an opportunity occurs.
 
 **R19. Event timing and idle weeks** (FR-18)
 
 - Every event fires at the **start** of the main part it concerns. The change request fires at the start of part 5.
-- Within one part the order is: estimate overrun, then external risks, then the change request.
-- A part's duration = work weeks + idle weeks. Overtime and hiring compress only work weeks. Risk delays and the change request's weeks are idle weeks.
+- Within one part the order is: estimate overrun, then external risks, then the change request, then the opportunity (R33).
+- A part's duration = work weeks + idle weeks. Overtime and hiring compress only work weeks. Risk delays, the change request's weeks and an opportunity's week are idle weeks.
 
 **R20. Overtime** (FR-20)
 
@@ -356,9 +372,19 @@ One pseudo-random stream gives numbers u in [0, 1); the architecture picks the g
 
 **R21. Hiring with crowding** (FR-20)
 
-- +12 hired workers at 0.5 output each: the effective crew is 30, output ×1.25, `D = round(W × 0.8)`.
-- Extra cost = the unproductive half of the hired hours: `12 × 37.5 × 650 × 0.5 = 146,250 NOK` = **0.14625 MNOK per week**, times D (rounded at the end).
-- Overtime costs about 6 × 0.039 = 0.234 MNOK per week saved, less than the site overhead of 0.300, so it usually pays off. Hiring costs about 4 × 0.14625 = 0.585 MNOK per week saved: it is faster, but rarely pays off.
+- The student hires `h` workers on the crew stepper, in steps of S37 (4), starting at 12 (S32). The lowest is one step (4). The highest is the largest step that fits within R32, today 16.
+- Each hired worker gives 0.5 output (S33). With the planned crew S27 (24), the effective crew is `24 + 0.5h`, so `D = round(W × 24 ÷ (24 + 0.5h))`. In whole numbers this is `round(W × 48 ÷ (48 + h))`, which is exact.
+- Extra cost = the unproductive half of the hired hours: `h × 37.5 × 650 × 0.5 = h × 12,187.5 NOK` per week, times D (rounded at the end).
+- **With `h = 12`** (the default) the effective crew is 30, output ×1.25, `D = round(W × 0.8)`, and the extra cost is `146,250 NOK` = **0.14625 MNOK per week**. This is the rule before revision 6, so example (c) does not change. Example (f) shows every `h`.
+- Overtime costs about 6 × 0.039 = 0.234 MNOK per week saved, less than the site overhead of 0.300, so it usually pays off. Hiring costs about 0.585 MNOK per week saved at any `h` before rounding (at 12: 4 × 0.14625): it is faster, but rarely pays off. More hired workers save more weeks at about the same price per week; rounding decides the rest (example (f)).
+- **Which `h` each rule uses.** The AI (R25) ranks the hire option at the default `h = 12`, because it compares listed options. R27, R28 and R30 use the `h` the student chose.
+
+**R32. Site capacity** (FR-33)
+
+- The planned crew plus the hired workers may never exceed the site capacity: `S27 + h ≤ S36`, today `24 + h ≤ 40`. So `h` is at most 16.
+- At the highest `h` (16) the plus on the crew stepper is disabled, with "Maks 40 på byggeplassen samtidig" beside it.
+- The first time the plus is disabled at an event, the adviser returns one capacity record that explains the limit. It does not repeat it at the same event. [ASSUMPTION: the group's "once" is read as once per event, not once per playthrough; §5 point 21.]
+- Site capacity changes no cost or time by itself. It only limits the hire option (R21).
 
 **R22. External risk event options** (FR-20, FR-21)
 
@@ -376,8 +402,35 @@ One per playthrough, at the start of part 5:
 
 Approving now is usually cheaper (2.600 incl. site overhead against 3.000), but later protects the target week.
 
+**R33. Opportunities** (FR-35, FR-19, FR-20)
+Both opportunities come from v0.5 and keep its trade-off: money saved at the cost of time.
+
+| ID | Event | Fires at start of | Take it | Decline |
+|---|---|---|---|---|
+| O1 | *Gjenbruk av steinmasser* | Part 2, groundworks | S39: −1.200 MNOK and +1 idle week | No change |
+| O2 | *Rabatt mot senere fasadeleveranse* | Part 4, envelope | S40: −0.800 MNOK and +1 idle week | No change |
+
+- **Whether one occurs.** Let `n` be the number of events after R17–R19, the change request (R23) included. If `n = 4`, no opportunity occurs. If `n = 3`, one occurs when slot 15 `u < S38` (30 %). If `n < 3`, one always occurs. At most one opportunity occurs per playthrough.
+- **Which one.** `floor(u × 2)` with slot 16: 0 gives O1, 1 gives O2.
+- **Options.** *Take it*: the saving and +1 idle week on the part it fires at (S39 or S40). *Decline*: no change. Taking it costs one week of site overhead (S14, 0.300), so O1 saves 0.900 net and O2 0.500.
+- **Timing.** It fires at the start of its part, after any other event at that part (R19).
+- **Otherwise an event like any other.** All other rules treat it as an event: the forecast (R24), the AI's recommendation and reliability draw (R25), the bridge (R26, in run 3 the AI's choice), "right" recommendations (R27), the learning goals (R28) and the ranking (R30). The bridge, R25 and R27 need no change.
+- **R28 "Time costs money".** The options' extra costs are compared with each other: declining costs 1.200 (O1) or 0.800 (O2) more than taking for one week saved, which is more than S14 × 1 week (0.300). Taking an opportunity therefore never misses "time costs money".
+- **A consequence accepted** [confirmed by the group 2026-11-18]. A student who avoids every risk and has no overrun gets two events in total (the change request and the opportunity), one short of FR-19's 3–4. Allowing more than one opportunity would conflict with FR-35, so this edge case stays.
+
 **R24. Forecast** (FR-22, FR-34)
 The engine runs on from the current state with no new events (v0.5). Forecast final cost = cost so far + the remaining parts at their actual durations and current work modes + site overhead for every remaining construction week.
+
+**R34. Visible forecast** (FR-22, FR-32, FR-34)
+The forecast has two views of one replay. R24 is the **full forecast** and knows the actual duration of every part. R34 is the **visible forecast**, the one the student sees.
+
+- **Definition.** As R24, but a part that has not started counts at the student's estimate, while a started or finished part counts at its actual duration. A part has started from its start week on, before its events are decided. Decided events apply, and undecided events do not. The estimate overrun (R18) is part of the actual duration, so it shows when its part starts, also before the student has decided what to do about it.
+- **Where each view is used.**
+  - R34 drives everything shown in stage 2: the top-bar cards, *Reserve igjen* (R13), the option deltas, the path comparison after each decision (FR-22) and the milestone status (FR-32).
+  - R24 is used only for R25, R26, R27, R30 and the final AI path (FR-26). What they use is R24's actual durations: R26, R27, R30 and the final AI path still include the events their own rules name. In R25 the engine uses R24 to rank the options; the AI path shown after each decision is the same replay, shown in R34.
+- **Start and end.** With a permit estimate of 12, R34 at week 0 equals the plan without its reserve: `planCostExclReserve` (R8) and the sum of the estimates. The permit has already started, so it counts at 12 weeks; with another permit estimate, the week differs from the plan, and with it the time reserve used (R13) when the estimate is under 12. The cost does not differ, because the permit has no site overhead (R7). When all parts have finished, R34 = R24 = the final cost and week. [ASSUMPTION, as in epics story 4.2: the upfront response costs (R11) are part of the cost so far in both views.]
+- **When it moves.** At each part start, when that part's actual duration becomes known, and after each decision. Recomputing it in the weeks between gives the same figures.
+- **Why the ranking does not change.** No option changes a part that has not started, so R24 − R34 is the same for every option: `0.300 × Σ (actual − estimate)` MNOK and `Σ (actual − estimate)` weeks over those parts. The ranking of the options and the difference between them are therefore the same in both views. A test asserts this over many seeds.
 
 **R25. AI recommendation and difficulty** (FR-1, FR-22)
 
@@ -433,6 +486,33 @@ With the current targets the slightly-over limits are 171 × 1.05 = **179.550 MN
 - **Wording.** Estimate rows say what the plan hid, not what the decision cost, because the money would have been spent anyway: *"Planen skjulte 6 uker og 1,8 MNOK"* for an estimate that was too low, and *"Planen var 2 uker for forsiktig (0,6 MNOK)"* for one that was too high. Other rows say how the result changed.
 - **Ranking.** The debrief lists all decisions from the largest to the smallest absolute cost impact, with the week impact beside it, and shows the top three. Ties go to the earlier part, then to the earlier decision. A decision is labelled "liten betydning" (small) only when its cost impact is under S43 (0.900 MNOK) **and** its week impact is under 3 weeks, so a cheap decision that costs many weeks is never called small.
 - **Closeness in stage 1.** When two options for a choice differ by less than S42 (2 % of the target cost, 3.420) and fall in the same week band (R29), the adviser says so ("both work; the difference is about X MNOK") instead of recommending one firmly.
+
+### Across the stages: milestones
+
+**R31. Milestones** (FR-32)
+
+- **What a milestone is.** One main part's finish plus a target week. The name comes from a fixed list, one per part:
+
+  | Part | Milestone |
+  |---|---|
+  | 1 Permit | *Tillatelse klar* |
+  | 2 Groundworks | *Grunnarbeid ferdig* |
+  | 3 Frame | *Råbygg ferdig* |
+  | 4 Envelope | *Tett bygg* |
+  | 5 Technical and interior | *Teknikk og innredning ferdig* |
+  | 6 Handover | *Overlevert* |
+
+- **Stage 1 (schedule step).** The student keeps 2 or 3 milestones, each on a different part. *Råbygg ferdig* and *Tett bygg* are pre-filled, so the step never blocks on milestones. A milestone's week starts at the plan's finish week for its part (the sum of the estimates up to and including that part, R8). A week the student has not edited follows the estimates when they change; an edited week stays as typed. A milestone week is a whole week ≥ 1.
+- **Weeks.** A part's finish week is its start week plus its duration, as in R8. The milestone week has passed when the current week is greater than it.
+- **Stage 2 status.** Status is re-checked every week and after every decision, like the forecast (FR-22). Each milestone has one of four states, checked in this order:
+  1. *Nådd*: the part has finished, in or before the milestone week.
+  2. *Ikke nådd*: the part finished after the milestone week, or the current week has passed the milestone week with the part unfinished.
+  3. *I fare*: the visible forecast (R34, epics story 1.4) puts the part's finish after the milestone week. In that forecast a started or finished part counts at its actual duration and an unstarted part at the student's estimate.
+  4. *Planlagt* (neutral): the visible forecast meets the milestone week.
+
+  *Planlagt* is an addition to the three states in `EXPERIENCE.md`.
+- **Debrief.** Each milestone shows its week, the part's actual finish week, and its final state: *Nådd*, with the weeks early if any, or *Ikke nådd* with the weeks late.
+- **No effect on the result.** Milestones change no cost or time. They are not decisions in R30 and not part of R28.
 
 ---
 
@@ -638,9 +718,110 @@ Difficulty: easy.
   - The reserve also ran out.
 - **AI advice is worth weighing:** missed. 6 of 9 recommendations were right and ignored (6 ≥ 4.5).
 
+### Example (e): R31, milestones in the playthrough of examples (c) and (d)
+
+**Stage 1.** The student keeps the two pre-filled milestones and does not edit their weeks, so they follow the estimates in example (c):
+
+- *Råbygg ferdig*: permit 12 + groundworks 10 + frame 7 = **week 29**.
+- *Tett bygg*: 29 + envelope 8 = **week 37**.
+
+**Stage 2.** Visible forecast as in R34: a started part counts at its actual duration, an unstarted part at the estimate.
+
+| Moment | Frame finish (visible) | *Råbygg ferdig* | Envelope finish (visible) | *Tett bygg* |
+|---|---|---|---|---|
+| Week 0 | 12 + 10 + 7 = 29 | *Planlagt* (29 ≤ 29) | 29 + 8 = 37 | *Planlagt* (37 ≤ 37) |
+| Week 12, after E1 and E5 are decided as in (d) | groundworks 12 + 16 + 4 = 32, so 32 + 7 = **39** | *I fare* (39 > 29) | 39 + 8 = **47** | *I fare* (47 > 37) |
+| Week 30 (groundworks still running) | 39 | *Ikke nådd* (30 > 29, frame unfinished) | 47 | *I fare* (47 > 37) |
+
+**Debrief.** Actual finishes: frame 32 + 9 = **41**, envelope 41 + 10 = **51**.
+
+| Milestone | Week | Actual | State |
+|---|---|---|---|
+| *Råbygg ferdig* | 29 | 41 | *Ikke nådd*, 12 weeks late |
+| *Tett bygg* | 37 | 51 | *Ikke nådd*, 14 weeks late |
+
+**Variant: an edited week.** Suppose the student had typed week 41 for *Råbygg ferdig*. The week stays 41 whatever the estimates become. It is *Planlagt* at week 0 (29 ≤ 41) and at week 12 (39 ≤ 41), and the frame finishes in week 41, so it ends *Nådd*, on time.
+
+The final cost (174.354) and week (69) are the same as in example (d): milestones change nothing (R31).
+
+### Example (f): R21 and R32, every crew size at the overrun in example (c)
+
+The event is the groundworks overrun in example (c): W = 16 work weeks. Fixed costs are 152.254, and the later parts take 37 weeks. Taking the delay gives **168.154** in week 65.
+
+| h | Crew (24 + h) | D = round(16 × 24 ÷ (24 + 0.5h)) | Extra cost (h × 12,187.5 NOK × D) | Forecast final cost | Week | Against taking the delay |
+|---|---|---|---|---|---|---|
+| 4 | 28 | round(14.77) = **15** | 48,750 × 15 = **0.731** | 152.254 + 0.300 × 52 + 0.731 = 168.585 | 64 | **+0.431** |
+| 8 | 32 | round(13.71) = **14** | 97,500 × 14 = **1.365** | 152.254 + 0.300 × 51 + 1.365 = 168.919 | 63 | **+0.765** |
+| 12 | 36 | round(12.80) = **13** | 146,250 × 13 = **1.901** | 152.254 + 0.300 × 50 + 1.901 = 169.155 | 62 | **+1.001** |
+| 16 | 40 | round(12.00) = **12** | 195,000 × 12 = **2.340** | 152.254 + 0.300 × 49 + 2.340 = 169.294 | 61 | **+1.140** |
+
+**Answer:**
+
+- The `h = 12` row is the "Hire 12" row of example (c), unchanged.
+- `h = 20` is not possible: 24 + 20 = 44 > 40 (R32). At `h = 16` the plus is disabled.
+- Overtime still gives D = round(16 × 6 ÷ 7) = 14 for 0.546. Hiring 4 (15 weeks, 0.731) or 8 (14 weeks, 1.365) saves no more weeks for a higher cost, so either misses "resources have limits" (R28). Hiring 12 or 16 saves more weeks than overtime, so it does not.
+- The AI ranks the hire option at `h = 12` (R25), so its recommendation is overtime, as in example (c), whatever `h` the student picks.
+
+### Example (g): R33, an opportunity in the playthrough of example (d)
+
+*Re-based:* the epics file (story 1.3) wrote this example against the old target of 169 MNOK, before the fire rule (revision 3). Here it uses the current figures from example (d) and the 171 MNOK target. The method and the weeks are unchanged. Every cost figure taken from example (d) is 1.800 higher than in the epics file and the target 2.000 higher, so bridge cause 1 and the sum are each 0.200 lower (epics: 171.654, 171.100 and +2.654).
+
+The playthrough is example (d), but slot 15 = 0.20 and slot 16 = 0.20. (Example (d) itself, and the examples built on it, (e) and (k), read slot 15 ≥ 0.30, so no opportunity occurs there. Examples (c) and (f) stop at the overrun, before any opportunity.)
+
+**Does one occur (R33)?** The events after R17–R19 are E1, E5 and E8, so `n = 3`. Slot 15: 0.20 < 0.30 (S38), so an opportunity occurs. Slot 16: floor(0.20 × 2) = floor(0.40) = 0, so it is **O1** *Gjenbruk av steinmasser*, at the start of groundworks, after E1 and E5 (R19).
+
+**Options, forecast from the student's state (R24).** The student has taken the delay at E1 and the impact at E5, so groundworks is 16 + 4 = 20 weeks. The forecast has no new events, so the change request is not in it.
+
+| Option | Groundworks | Event costs | Construction weeks | Site overhead | **Forecast final cost** | **Week** |
+|---|---|---|---|---|---|---|
+| Take it | 16 + 4 + 1 = 21 | 2.000 − 1.200 = 0.800 | 21 + 37 = 58 | 17.400 | 152.254 + 17.400 + 0.800 = **170.454** | **70** |
+| Decline | 20 | 2.000 | 57 | 17.100 | 152.254 + 17.100 + 2.000 = **171.354** | **69** |
+
+The AI recommends taking it (lowest forecast final cost, R25; difficulty easy).
+
+**The playthrough.** The student takes O1 and later handles E8 as in example (d) (later, +3.000):
+
+- **Take it:** 174.354 − 1.200 + 0.300 = **173.454**, week 69 + 1 = **70**.
+- **Decline** (for comparison): **174.354**, week **69**, exactly example (d).
+
+**Run 3 (R26).** The AI takes O1 too, so run 3 is 173.800 − 1.200 + 0.300 = **172.900**, week 67 + 1 = **68**.
+
+**The bridge for the student who takes it (target cost 171.000):**
+
+| Cause | Calculation | MNOK |
+|---|---|---|
+| 1 The plan | 163.354 − 171.000 | **−7.646** |
+| 2 The schedule estimate | 168.154 − 163.354 | **+4.800** |
+| 3 Events | 172.900 − 168.154 | **+4.746** |
+| 4 The student's decisions | 173.454 − 172.900 | **+0.554** |
+| **Sum** | −7.646 + 4.800 + 4.746 + 0.554 | **+2.454** |
+| Check: final − target | 173.454 − 171.000 | **+2.454** ✓ |
+
+The opportunity saves 0.900 net in both run 3 and run 4, so it moves cause 3 and leaves cause 4 as in example (d). The bands do not change (R29): 173.454 and week 70 are both slightly over (limits 179.550 and week 71).
+
+### Example (h): R34, the visible forecast in example (c)
+
+*Re-based:* the epics file (story 1.4) wrote this example before the fire rule (revision 3). Here it uses the current figures from example (c). Every cost is 1.800 higher than in the epics file; the weeks and the differences are unchanged.
+
+Fixed costs are 152.254. The estimates are 12, 10, 7, 8, 8, 4 and the actual durations 12, 16, 9, 10, 13, 5. At week 12 groundworks starts, so it counts at its actual duration (16, or 14 with overtime and 13 with 12 hired). The four later parts count at their estimates in R34, 7 + 8 + 8 + 4 = 27 weeks, and at their actual durations in R24, 9 + 10 + 13 + 5 = 37 weeks.
+
+| Moment | Construction weeks (R34) | Visible cost (R34) | Visible week | Full cost (R24) | Full week |
+|---|---|---|---|---|---|
+| Week 0 | 10 + 27 = 37 | 152.254 + 0.300 × 37 = **163.354** | 12 + 37 = **49** | 168.154 | 65 |
+| Week 12, take the delay | 16 + 27 = 43 | 152.254 + 0.300 × 43 = **165.154** | 12 + 43 = **55** | 168.154 | 65 |
+| Week 12, overtime | 14 + 27 = 41 | 152.254 + 0.300 × 41 + 0.546 = **165.100** | 12 + 41 = **53** | 168.100 | 63 |
+| Week 12, hire 12 | 13 + 27 = 40 | 152.254 + 0.300 × 40 + 1.901 = **166.155** | 12 + 40 = **52** | 169.155 | 62 |
+
+**Answer:**
+
+- At week 0 the visible forecast is the plan without its reserve (163.354, week 49). The full forecast is 4.800 and 16 weeks higher, and the student does not see that.
+- At week 12 each option is 3.000 and 10 weeks below R24, because the later parts hide 2 + 2 + 5 + 1 = 10 weeks and 0.300 × 10 = 3.000.
+- Overtime still wins by 0.054 over taking the delay: 165.154 − 165.100 in R34 and 168.154 − 168.100 in R24. The order is the same in both: overtime, take the delay, hire 12.
+- Groundworks starts with the overrun in view, so the forecast is 165.154 and week 55 before the student decides. Taking the delay leaves it there.
+
 ### Example (i): R15, seed 115 (the group number) on the reference plan
 
-Generator: mulberry32 from v0.5 (`FraTomtTilTak/app/src/engine/game.ts`). The test compares to 4 decimals. The values were checked by running the generator on 2026-11-18.
+Generator: mulberry32 from v0.5 (`ByggAPP/src/engine/game.ts` at git tag `v0.5`, the folder's name at the time; the file was removed in story 1.6). The test compares to 4 decimals. The values were checked by running the generator on 2026-11-18 and again on 2026-11-25 (story 1.5).
 
 | Slots | Used for | Values | Result |
 |---|---|---|---|
@@ -706,9 +887,9 @@ Final 174.354, week 69. Estimate rows are measured against the plan, the other r
 5. **System factors** 0.96 / 1.00 / 1.02 (only CLT's 1.05 is sourced), and **precast frame 1.5 weeks per floor**. P12 said 1.0, which would make precast identical to steel in speed and cheaper.
 6. **Lift rule** (1 or 2 lifts, 0.300 per lift per floor). No source gives a lift cost.
 7. **Deviation list** −10 % to +30 %. **Permit fixed at 12 weeks.**
-8. **Labour:** crew 24, 650 NOK/h, overtime level 6.25 h a week, +12 hired at 0.5 output.
+8. **Labour:** crew 24, 650 NOK/h, overtime level 6.25 h a week, 4 to 16 hired in steps of 4 (default 12) at 0.5 output, site capacity 40 workers (S36).
 9. **Risk values** (R10) and **response prices** (reduce 20 % of I, transfer 125 % of p × c, avoid 50 % of I).
-10. **Change request** sizes (2.000 + 2 weeks now, 3.000 later).
+10. **Change request** sizes (2.000 + 2 weeks now, 3.000 later), and **opportunity** values (R33): chance 30 % at n = 3 (S38), O1 −1.200 and +1 idle week (S39), O2 −0.800 and +1 idle week (S40).
 11. **AI reliability** 100 / 80 / 60 %.
 
 **Design decisions to confirm:**
@@ -720,12 +901,13 @@ Final 174.354, week 69. Estimate rows are measured against the plan, the other r
     - FR-4 should mention the fire-class step.
     - §4.10's risk condition should say "expected cost at the time of the choice".
 14. **The risk goal compares only accept with reduce/avoid**, following the wording of PRD §4.10. A stricter version would also flag overpaying (avoiding a risk whose expected cost is lower than the avoid price, as FR-36 proposes). Ties do not count as missed (E5 in example (d)).
-15. **Known risks per concept are fixed at four** (E4, E5, E2 and one system risk). E6 (price rise) and E7 (bankruptcy) from the addendum are not used. They could come back as fallback events (R18) or with FR-35.
+15. **Known risks per concept are fixed at four** (E4, E5, E2 and one system risk). E6 (price rise) and E7 (bankruptcy) from the addendum are not used. They could come back only as fallback events (R18); R33 uses only O1 and O2.
 16. **V2** (central infill sites take 18–21 months, planned) is not modelled. Adding it would lengthen every concept equally and does not change the puzzle.
 17. The warning threshold is 20 % (±30 % is the alternative). Target cost is rounded up to whole MNOK.
 18. The "AI advice" goal counts stage 1 suggestions, and "followed" in stage 1 means the estimate equals the suggestion exactly.
 19. All main parts run in sequence, so the critical path is always all six.
-20. Opportunities (FR-35) and milestones (FR-32) are not specified until they are approved.
+20. Milestones (FR-32) are specified in R31 (revision 5). Site capacity (FR-33) is specified in R32 (revision 6). Opportunities (FR-35) are specified in R33 (revision 7). The visible forecast (FR-34) is specified in R34 (revision 8). No rule gap remains (epics story 1.5). R20, R22 and R23 are worked in examples (c) and (d) (overtime, the E5 alternative, the E8 change request) without being named by id.
+21. **The capacity record comes once per event** (R32). The confirmed wording says the adviser explains the limit "once". This document reads that as once per hiring decision. Once per playthrough is the alternative.
 
 ---
 
