@@ -55,5 +55,6 @@
 - [ ] 2026-11-30 [story-1-9-enheter-og-parametere](991-2026-11-30-17-14-19-story-1-9-enheter-og-parametere.md) — egen story: rydde opp i og hente fram igjen `world`, `props` og `cast` (og erstatte `visuals`), før 2.3 og 4.10
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — retro A5 (eier Oskar): bestemme hva som skjer med `/spill`-prototypen, og sjekke at landingssiden og `/spill/` vises (åpen sjekk fra 1.6)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — gruppa bekrefter eller endrer Heddas alternativ A for R30-nærhetsparet i Konsept (retro A8), og tar stilling til 2 %-grensen (S42) og R27/R13/R21
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — PR #62 (3.9, epic 2 og 3 `done`) godkjennes og flettes
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — PR #62 (3.9, epic 2 og 3 `done`) godkjennes og flettes (løst 2026-12-07: flettet av Oskar, `101be70`)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — live-runden for 3.9 i `docs/manual-test-plan.md`: Oskar kan være en av de to som vurderer de 20 spørsmålene (SM-5)
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: revisjon 9 (to risikoer i samme del i R10-rekkefølge) og at PR #62 og story 4.1 ble flettet uten gruppegodkjenning
