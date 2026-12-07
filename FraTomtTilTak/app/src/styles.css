@@ -48,6 +48,23 @@
   --view-building-roof: #e6edf4;
   --view-window: #7f97ae;
 
+  /* Proposed "Filmisk" direction (DESIGN.md 2026-12-07): declared so the tokens exist, not used
+     yet. The restyle story moves the values above to DESIGN.md and uses these. */
+  --frame-raised: #1f1c16;
+  --frame-line: #2e2a22;
+  --frame-line-strong: #5a5246;
+  --ink-frame: #e9e2d6;
+  --ink-frame-secondary: #a7a197;
+  --ink-frame-muted: #8c857a;
+  --gold: #c8a96a;
+  --gold-hover: #d8bd84;
+  --on-gold: #14120e;
+  --good-on-frame: #7fcf72;
+  --warning-on-frame: #e9b949;
+  --bad-on-frame: #ff8a7a;
+  --type-brand: italic 400 22px / 1.1 "Instrument Serif", Georgia, serif;
+  --type-eyebrow: 600 11px / 1.4 var(--font-text);
+
   /* Typography: one family, tabular numerals for figures */
   --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
