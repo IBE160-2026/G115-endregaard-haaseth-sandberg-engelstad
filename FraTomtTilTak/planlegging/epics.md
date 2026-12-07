@@ -924,6 +924,30 @@ So that the plot feels like a real site in a real city and not a model on a tabl
 **When** the group has decided between daylight and evening sun
 **Then** the lighting follows that decision; until then story 2.4's daylight stays
 
+### Story 2.13: Floor calculation with a height premium
+
+As a student,
+I want Rådgiver to work out with me whether one more floor pays,
+So that I understand why building higher is cheaper here even though each floor costs more to build.
+
+**Traces:** FR-4, FR-5, FR-14, FR-16, R2–R8, S44 (simulation rules, revision 12). **Depends on:** Stories 2.5, 3.5.
+
+**Scope:** each floor above the 2nd costs 2 % more per m² (S44), calibrated so the reference plan (7 floors, steel) and the targets do not change. The floor area stays fixed (100 workplaces), so no market value or revenue is modelled (Oskar, 2026-12-07).
+
+**Acceptance Criteria:**
+
+**Given** 7 floors and steel
+**When** the targets are derived
+**Then** they are 171 MNOK and week 67, as before
+
+**Given** any concept in Konsept
+**When** the student asks «Lønner det seg med én etasje til?», or asks in free text about selling, renting or what a floor costs
+**Then** Rådgiver explains that the area is fixed, sets the plot saved against the height premium, lifts and fire class, and the longer frame, gives the net figure and ends with "Grunnlag: …"
+
+**Given** 7 or 8 floors
+**When** the student asks the same
+**Then** the calculation is the last allowed floor (6 → 7), and Rådgiver names the height limit
+
 ## Epic 3: Plan with Rådgiver
 
 The adviser suggests, warns and answers, always, with or without a key. A key adds the language model and nothing else. Stories 3.6 and earlier need no server.
@@ -956,7 +980,7 @@ So that I have a sensible starting point and know why.
 
 **Given** 5 floors, comparing precast and CLT
 **When** closeness runs
-**Then** it recommends precast firmly (example (k): 3.515 ≥ 3.420)
+**Then** it recommends precast firmly (example (k): 3.455 ≥ 3.420)
 
 ### Story 3.2: Warning rules with reference values
 

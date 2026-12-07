@@ -163,3 +163,81 @@ describe('Tidsplan reasons (story 3.10)', () => {
     }
   });
 });
+
+describe('story 2.13 the floor calculation in Konsept (R2–R8, S44)', () => {
+  const nb = '\u00a0';
+  const calc = (floors: number, system: System) => {
+    const facts = factsFor(fresh(floors, system), 'konsept');
+    const value = (id: string) => facts.find(f => f.id === `floorCalc.${id}`)?.value;
+    return { facts, value };
+  };
+  const answer = PREPARED.find(a => a.id === 'konsept-lonner')!;
+
+  it('R5 5 floors, steel, one more floor: plot −17.92, premium +0.609, lifts and fire +0.6, 1 week +0.3, net 16.411', () => {
+    const { value } = calc(5, 'steel');
+    expect(
+      [
+        'from',
+        'to',
+        'premium',
+        'plotSaved',
+        'workExtra',
+        'liftsFireExtra',
+        'extraWeeks',
+        'timeCost',
+        'net',
+        'pays',
+      ].map(value),
+    ).toEqual([
+      '5',
+      '6',
+      '2 %',
+      `17,92${nb}MNOK`,
+      `0,609${nb}MNOK`,
+      `0,6${nb}MNOK`,
+      '1 uke',
+      `0,3${nb}MNOK`,
+      `16,411${nb}MNOK`,
+      'ja',
+    ]);
+  });
+
+  it('R4 at 7 and at 8 floors the calculation is the last allowed floor, 6 → 7, and the answer names the height limit', () => {
+    for (const floors of [7, 8]) {
+      const { facts, value } = calc(floors, 'steel');
+      expect([value('from'), value('to'), value('net')]).toEqual(['6', '7', `11,219${nb}MNOK`]);
+      expect(answer.render(facts)).toContain('28 m');
+    }
+  });
+
+  it('R5 every height and system: one more floor pays, the answer explains the fixed area, and the guard passes it', () => {
+    for (const floors of [3, 4, 5, 6, 7, 8]) {
+      for (const system of ['cast', 'precast', 'steel', 'clt'] as const) {
+        const { facts, value } = calc(floors, system);
+        expect(value('pays'), `${floors} ${system}`).toBe('ja');
+        const text = answer.render(facts);
+        expect(text).toMatch(/samme uansett hvor mange etasjer/);
+        expect(guard([text, answer.basis], facts), `${floors} ${system}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe('story 2.13 the rendered floor answer', () => {
+  const answer = PREPARED.find(a => a.id === 'konsept-lonner')!;
+  const nb = '\u00a0';
+
+  it('5 floors, steel: plot saved and net in their sentences, the verdict pays, no height-limit close', () => {
+    const text = answer.render(factsFor(fresh(5, 'steel'), 'konsept'));
+    expect(text).toContain(`Fra 5 til 6 etasjer blir tomta 17,92${nb}MNOK billigere.`);
+    expect(text).toContain(`Netto blir bygget 16,411${nb}MNOK billigere, så én etasje til lønner seg her.`);
+    expect(text).toContain('passer med målet for ferdig uke');
+    expect(text).not.toContain('28 m');
+  });
+
+  it('7 floors, steel: the close names the limit instead of advising a floor the student cannot add', () => {
+    const text = answer.render(factsFor(fresh(7, 'steel'), 'konsept'));
+    expect(text).toContain('Høyere enn 7 etasjer kommer du ikke');
+    expect(text).not.toContain('passer med målet for ferdig uke');
+  });
+});

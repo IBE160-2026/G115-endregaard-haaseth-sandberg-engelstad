@@ -409,7 +409,7 @@ const examples: Example[] = [
         value: mnok('12.900'),
         actual: () => siteOverhead(constructionWeeks(referenceDurations(steel(4)))),
       },
-      { rule: 'R8', what: '4 floors: base cost 216.254', value: mnok('216.254'), actual: () => baseCost(steel(4)) },
+      { rule: 'R8', what: '4 floors: base cost 214.437', value: mnok('214.437'), actual: () => baseCost(steel(4)) },
       {
         rule: 'R8',
         what: '7 floors: base cost 166.054, total 58',
@@ -418,8 +418,8 @@ const examples: Example[] = [
       },
       {
         rule: 'R8',
-        what: '4 floors cost 50.200 more and save 3 weeks',
-        value: [mnok('50.200'), wk(3)],
+        what: '4 floors cost 48.383 more and save 3 weeks',
+        value: [mnok('48.383'), wk(3)],
         actual: () => [
           baseCost(steel(4)) - baseCost(steel(7)),
           totalWeeks(referenceDurations(steel(7))) - totalWeeks(referenceDurations(steel(4))),
@@ -1000,14 +1000,14 @@ const examples: Example[] = [
       },
       {
         rule: 'R30',
-        what: 'closeness at 5 floors: precast and CLT differ 3.515 ≥ 3.420, recommends precast',
-        value: [mnok('3.515'), 'precast'],
+        what: 'closeness at 5 floors: precast and CLT differ 3.455 ≥ 3.420, recommends precast',
+        value: [mnok('3.455'), 'precast'],
         actual: () => verdict(5, 'precast', 'clt'),
       },
       {
         rule: 'R30',
-        what: 'closeness at 6 floors: 2.534 but the week bands differ, recommends firmly',
-        value: [mnok('2.534'), 'firmly'],
+        what: 'closeness at 6 floors: 2.522 but the week bands differ, recommends firmly',
+        value: [mnok('2.522'), 'firmly'],
         actual: () => verdict(6, 'precast', 'steel'),
       },
     ],
@@ -1144,7 +1144,7 @@ describe('R2–R14 and R29 worked examples: the building-block model, risks, tar
     checkRule('R5'));
   it('R6 examples (a), (b): frame 8 and 5, construction 46 and 43, total 58 and 55', () => checkRule('R6'));
   it('R7 examples (a), (b): site overhead 13.800 and 12.900', () => checkRule('R7'));
-  it('R8 examples (a), (b), (c): base 166.054 and 216.254, plan 163.354 and 166.354, week 53', () => checkRule('R8'));
+  it('R8 examples (a), (b), (c): base 166.054 and 214.437, plan 163.354 and 166.354, week 53', () => checkRule('R8'));
   it('R9 example (c): only the groundworks estimate warns', () => checkRule('R9'));
   it('R11 example (a): the expected totals of every response to E4, E5, E2 and E3', () => checkRule('R11'));
   it('R12 example (a): suggested responses, upfront 0.740, expected delay 4.2 and cost 0.735, reserve 9 weeks and 3.435', () =>
@@ -1206,7 +1206,7 @@ describe('R26 examples (d), (g): the budget bridge runs (story 5.1)', () => {
 });
 
 describe('R30 example (k): decision impact ranking (story 5.3) and stage 1 closeness', () => {
-  it('R30 example (k): the ten ranked impacts, rows 4–10 small, estimates 4.800 and 16 weeks; closeness 0.981 both, 3.515 precast, 2.534 firmly', () =>
+  it('R30 example (k): the ten ranked impacts, rows 4–10 small, estimates 4.800 and 16 weeks; closeness 0.981 both, 3.455 precast, 2.522 firmly', () =>
     checkRule('R30'));
 });
 

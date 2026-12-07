@@ -66,7 +66,7 @@
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — gruppa godkjenner PR #67 (filmisk retning B) og bestemmer tid på døgnet i 3D (dagslys eller kveldssol) (løst 2026-12-07: Oskar godkjente og flettet, ffad7fc; presenteres for gruppa)
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — etter godkjent PR #67: lage story for restyling (`styles.css`, egne fonter) og for 3D-scenen (fasader, nabolag, kran, folk og trafikk) (restylingen er story 2.11; 3D-scenen gjenstår) (løst 2026-12-07: story 2.11, 2.12 og 4.11)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: den filmiske retningen (PR #67, flettet av Oskar alene) og spørsmålet om dagslys eller kveldssol i 3D
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — sjekke stadium 2 (story 4.6) i nettleseren med `?ramme&seed=115`
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — sjekke stadium 2 (story 4.6) i nettleseren med `?ramme&seed=115` (løst 2026-12-07: virker; to UU-brudd funnet)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere 4.6-valgene for gruppa (start med knapp, 2 s per uke, reservevarsel ved 0) og rette uke 0-tallet i story 4.6 i `epics.md` (161,6 → 163,4 MNOK)
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU: kontrast på forsiden (dempede steg 2,1–2,6:1, bunntekst 4,34:1; krav 4,5) — fjern `color-contrast` fra `known` i `e2e/smoke.spec.ts` når rettet (løst 2026-12-07: PR #85)
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU: `<li>` utenfor liste i rammen etter Start (axe `listitem`) — fjern fra `known` i `e2e/smoke.spec.ts` når rettet (løst 2026-12-07: PR #85)
@@ -78,5 +78,18 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `api/_lib/deploy.test.js` feilet én gang i en full kjøring og besto alene; følg med om den er ustabil
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: PR #81 (Playwright/axe) og PR #85 (nye farger på forsiden, log-rollen flyttet i rådgiveren)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere 4.7-valgene for gruppa (ingen forhåndsvalg, endringen måles mot prognosen i toppen) og la gruppa lese hendelses- og valgtekstene i `content/events.ts`
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — stadium 2, mindre ting fra skjermbildene (4.8/4.9): Rådgiver viser spørsmålene fra stadium 1, det står et tomt felt nede til venstre, og «Pause»/«Hopp til neste hendelse» ser ut som lenker
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU stadium 2: «Rådgiver anbefaler» (`.badge-neutral`) har kontrast 4,21:1 (krav 4,5) (løst 2026-12-07: PR #90)
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU stadium 2: `.adviser-messages` ruller, men kan ikke nås med tastatur (axe `scrollable-region-focusable`) (løst 2026-12-07: PR #90)
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — e2e: test som spiller til stadium 2 og kjører axe der (løst 2026-12-07: PR #90)
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — rådgiverens chips i stadium 2 er fortsatt fra stadium 1; sjekk om en story dekker det
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 3D steg for steg (Oskars innspill): omriss av etasjer ved første valg, så utseende etter system (tre/mur/stål), så reises bygget i stadium 2 — avgjør om det skal inn i story 4.10/2.12 i `epics.md` (løst 2026-12-07: story 2.14 og 4.10 i PR #94)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.12: kjør seksjonen «City block» i testplanen i en vanlig nettleser med GPU (`?ramme&kvalitet=hoy`): bevegelse, ytelse og automatisk nedtrapping
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — PR #94 (3D steg for steg: ny story 2.14, skjelett i 4.10) presenteres for gruppa og flettes
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `DESIGN.md` «3D scene»: linje om omriss (2.14) og skjelett (4.10) når de bygges
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver-vinduet større og tydeligere på skjermen (ikke i hjørnet nederst)
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver skal lære bort og begrunne, ikke svare regelstyrt (forberedte svar og modellinstruksen)
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — appen må virke under 1280 px CSS-bredde (bærbar PC med skalering)
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — stadium 2: se byggeplassen og bygget vokse, og at problemer oppstår (story 4.10/4.11)
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — presentere revisjon 12 (høydepremie, story 2.13) for gruppa; vurder oppføring i `G115_Dilemmas.md`
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 3.10: kjør seksjonen «Duration reasons» i testplanen, også rad 5 med nøkkel (live-svar)

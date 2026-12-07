@@ -23,14 +23,14 @@ describe('R30 the Konsept suggestion (option A, a proposal for the group)', () =
     ]);
   });
 
-  it('R30 Konsept at 5 floors: precast, runner-up steel, 2.534, close', () => {
+  it('R30 Konsept at 5 floors: precast, runner-up steel, 2.510, close', () => {
     const [record] = suggest(at(5, 'cast'), 'konsept');
     expect(record.values).toEqual({
       system: 'precast',
       runnerUp: 'steel',
       floors: 5,
       requestedFloors: 5,
-      difference: 2_534_000,
+      difference: 2_510_000,
       close: true,
     });
   });
@@ -46,10 +46,10 @@ describe('R30 the Konsept suggestion (option A, a proposal for the group)', () =
       return [floors, system, runnerUp, difference, close];
     });
     expect(rows).toEqual([
-      [3, 'cast', 'precast', 2_228_000, true],
-      [4, 'cast', 'precast', 1_928_000, true],
-      [5, 'precast', 'steel', 2_534_000, true],
-      [6, 'steel', 'clt', 981_000, true],
+      [3, 'cast', 'precast', 2_135_000, true],
+      [4, 'cast', 'precast', 1_856_000, true],
+      [5, 'precast', 'steel', 2_510_000, true],
+      [6, 'steel', 'clt', 962_000, true],
       [7, 'steel', 'clt', 981_000, true],
     ]);
   });

@@ -3,20 +3,16 @@
 // after it show only with `?ramme` in the URL. That switch is temporary: it stays until stage 2 exists
 // (decision in story 2.9), and Epic 4 removes it. The same change deletes the /spill prototype
 // (assets/spill/) and the landing page's links to it (epic 1 retro, A5).
-import { type AdviserSession, preparedAnswer } from '../ai/ask';
-import { CLIENT_LIMITS, type Fact, type Turn } from '../ai/contract';
-import { factsFor } from '../ai/facts';
-import { isOffTopic } from '../ai/prepared';
+import type { AdviserSession } from '../ai/ask';
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
-import { PREPARED, preparedById } from '../content/prepared';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
 import { RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
-import { type CardFigures, derive, deriveCard, deriveRun, type RunFigures } from '../engine/derive';
+import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
 import { maxHire, type OptionId } from '../engine/options';
 import { PARTS } from '../engine/concept';
 import { knownRisks, responseOutcomes } from '../engine/risks';
@@ -31,16 +27,7 @@ import {
   type Step,
 } from '../engine/playthrough';
 import { mountLanding } from '../landing';
-import {
-  ADVISER_CHIPS,
-  ADVISER_MESSAGES,
-  ADVISER_QUESTION_ID,
-  ADVISER_STATUS,
-  ADVISER_TYPING,
-  adviserMessageHtml,
-  chipsHtml,
-  messageText,
-} from './adviserWindow';
+import { ADVISER_QUESTION_ID } from './adviserWindow';
 import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } from './dom';
 import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
@@ -89,6 +76,7 @@ import {
   deltaTone,
   eventCardHtml,
   finishedHtml,
+  pathsHtml,
   isFinished,
   isWaiting,
   progressPanelHtml,
@@ -100,6 +88,7 @@ import {
   WEEK_MS,
 } from './surfaces/execution';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
+import { wireAdviser } from './adviser';
 import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
 
 /** Everything with an effect that the app needs from outside. Grows with the stories. */
@@ -215,24 +204,18 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   const lines = meetingLines({ workplaces: fixed.workplaces.value, ...derive(store.get()).targets });
   const lastLine = lines.length - 1;
   const region = (name: string) => root.querySelector<HTMLElement>(`[data-region="${name}"]`);
+  // Story 3.3–3.9: the adviser window's messages, chips, free text and live session (ui/adviser.ts).
+  const adviser = wireAdviser(root, store, deps.adviser?.() ?? null);
   let openStep: Step | null = null;
   let card: CardControl | null = null;
   // Assigned right after the frame mounts, before the first render.
   let terms: TermPopover = { show() {}, hide() {}, shownFor: null };
   let shownScene = '';
-  // How many of the adviser's messages are in the window; the list is only ever appended to.
-  let shownMessages = 0;
   // Story 4.6: the stage whose surface is in the form column, and the running clock (null while stopped).
   let shownStage: Playthrough['stage'] = 'plan';
   // Story 4.7: what the form column holds in stages 2 and 3: 'panel', 'card:<index>' or 'debrief'.
   let shownForm = '';
   let stopClock: (() => void) | null = null;
-  // Story 3.9: this playthrough's adviser session, whether the model answers, the questions on their way to
-  // it, and the recent free-text turns sent as history. None of it feeds a calculation.
-  const session = deps.adviser?.() ?? null;
-  let live = false;
-  let pending = 0;
-  const history: Turn[] = [];
 
   /** The surface a step mounts into the form region. */
   function surface(step: Step, meetingLine: number): string {
@@ -406,7 +389,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     // A warning that opened since the last render gets a Varsel. Storing the open codes renders again,
     // so this render stops here and the nested one draws everything.
     if (postOpenedWarnings()) return;
-    renderAdviser();
+    adviser.render();
     if (state.stage !== 'plan') {
       renderRun();
       return;
@@ -422,8 +405,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (warnings) setHtml(warnings, warningCount(warn(state).length));
     const opened = ui.step !== openStep;
     // The chips change with the step and are written only when it opens, never on input.
-    const chips = region(ADVISER_CHIPS);
-    if (opened && chips) setHtml(chips, chipsHtml(ui.step));
+    if (opened) adviser.showChips(ui.step);
     if (consequence) renderConsequence(consequence, opened);
     renderColumn(ui.step, opened);
     renderScene(ui.step);
@@ -498,7 +480,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     // Story 4.7: the event card while the run waits. A new event resets the card's UiState and posts the
     // recommendation; storing them renders again, so this render stops here.
-    const card = state.stage === 'run' && isWaiting(f) ? deriveCard(state, ui.hire) : null;
+    // Story 4.8: the path comparison comes first; the next card waits until "Fortsett byggingen".
+    const comparing = state.stage === 'run' ? ui.comparing : null;
+    const card = comparing === null && state.stage === 'run' && isWaiting(f) ? deriveCard(state, ui.hire) : null;
     if (card && ui.cardFor !== card.pending.index) {
       store.setUi({
         cardFor: card.pending.index,
@@ -509,7 +493,14 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       });
       return;
     }
-    const formKey = state.stage !== 'run' ? 'debrief' : card ? `card:${card.pending.index}` : 'panel';
+    const formKey =
+      state.stage !== 'run'
+        ? 'debrief'
+        : comparing !== null
+          ? `paths:${comparing}`
+          : card
+            ? `card:${card.pending.index}`
+            : 'panel';
     if (form && formKey !== shownForm) {
       shownForm = formKey;
       const estimate = card ? (state.approved?.durations[card.pending.event.part] ?? 0) : 0;
@@ -517,9 +508,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         form,
         state.stage !== 'run'
           ? finishedHtml(f)
-          : card
-            ? eventCardHtml(card, estimate, ui.hire, ui.chosen)
-            : progressPanelHtml(f, ui.playing),
+          : comparing !== null
+            ? pathsHtml(derivePaths(state, comparing), chosenAt(comparing))
+            : card
+              ? eventCardHtml(card, estimate, ui.hire, ui.chosen)
+              : progressPanelHtml(f, ui.playing),
       );
       focus('.step-title');
     } else if (form && card) {
@@ -532,7 +525,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     // Terms on the new cards (Reserve, MNOK) are marked as on stage 1's (story 2.10).
     markCards();
-    const shouldRun = state.stage === 'run' && ui.playing && !isWaiting(f) && !isFinished(f);
+    const shouldRun = state.stage === 'run' && ui.playing && comparing === null && !isWaiting(f) && !isFinished(f);
     if (shouldRun && !stopClock && deps.clock) stopClock = deps.clock.every(WEEK_MS, tick);
     if (!shouldRun && stopClock) {
       stopClock();
@@ -605,9 +598,15 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (store.get().stage === 'run' && store.getUi().playing) moveTo(store.getUi().week + 1);
   }
 
-  /** Pause or resume; nothing while the run waits for a decision. */
+  /** The option the student committed for event `index` (story 4.8). */
+  function chosenAt(index: number): OptionId {
+    const entry = store.get().log.find(e => e.kind === 'eventDecided' && e.index === index);
+    return entry?.kind === 'eventDecided' ? entry.choice.option : 'delay';
+  }
+
+  /** Pause or resume; nothing while the run waits for a decision or shows a path comparison. */
   function togglePlay(): void {
-    if (store.get().stage !== 'run' || isWaiting(runFigures())) return;
+    if (store.get().stage !== 'run' || store.getUi().comparing !== null || isWaiting(runFigures())) return;
     store.setUi({ playing: !store.getUi().playing });
   }
 
@@ -625,17 +624,6 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       .map((record): AdviserMessage => ({ kind: 'varsel', record }));
     store.setUi({ openWarnings: keys, messages: posts.length ? [...ui.messages, ...posts] : ui.messages });
     return true;
-  }
-
-  /** Appends the messages not shown yet and scrolls the list to the newest; focus never moves. */
-  function renderAdviser(): void {
-    const list = region(ADVISER_MESSAGES);
-    const { messages } = store.getUi();
-    if (!list || shownMessages >= messages.length) return;
-    const html = messages.slice(shownMessages).map(adviserMessageHtml).join('');
-    shownMessages = messages.length;
-    if (html) list.insertAdjacentHTML('beforeend', html);
-    list.scrollTop = list.scrollHeight;
   }
 
   /** The messages Rådgiver posts on entering a step: a Forslag, or the Vurdering at Legg frem. */
@@ -807,88 +795,6 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     if (returnFocus) region('form')?.querySelector<HTMLElement>('[data-action="approve"]')?.focus();
   }
 
-  /**
-   * Free text without a server (story 3.6, FR-17): the question and, in the same update, the nearest
-   * prepared answer for the open step, or a steer back to the step when no prepared answer shares a word
-   * with it. Like a chip: no network and no command, and it works after approval too. The field is
-   * cleared and keeps focus.
-   */
-  function askFreeText(): void {
-    const field = root.querySelector<HTMLInputElement>(`#${ADVISER_QUESTION_ID}`);
-    if (!field) return;
-    const question = field.value.trim().slice(0, CLIENT_LIMITS.questionChars);
-    if (!question) return;
-    const { step, messages } = store.getUi();
-    const facts = factsFor(store.get(), step);
-    field.value = '';
-    field.focus();
-    // Story 3.9: with the model live and calls left, the question goes to the server; otherwise (no key,
-    // status not yet answered, or the limit used) it is answered at once and nothing waits on the network.
-    if (session && live && !session.atLimit()) {
-      store.setUi({ messages: [...messages, { kind: 'question', text: question }] });
-      void askModel(session, question, step, facts);
-      return;
-    }
-    const reply = preparedReply(question, step, facts);
-    remember(question, reply);
-    store.setUi({ messages: [...messages, { kind: 'question', text: question }, reply] });
-  }
-
-  /**
-   * The answer from prepared answers (story 3.6): the nearest prepared answer for the step, or a steer back
-   * to the step when no prepared answer shares a word with the question. Also every fallback in story 3.9.
-   */
-  function preparedReply(question: string, step: Step, facts: Fact[]): AdviserMessage {
-    if (isOffTopic(question, PREPARED)) return { kind: 'steer', step };
-    const answer = preparedAnswer({ step, question, facts }, PREPARED, 'offline');
-    // The answer shown must share a word with the question; the step-only fallback may not (its first
-    // chip), and then the steer is the honest reply.
-    const chosen = preparedById(answer.preparedId ?? '');
-    return chosen && !isOffTopic(question, [chosen])
-      ? { kind: 'svar', answerId: answer.preparedId, facts, prepared: true }
-      : { kind: 'steer', step };
-  }
-
-  /** Keeps the free-text exchange for the next question's history, at most the contract's six turns. */
-  function remember(question: string, reply: AdviserMessage): void {
-    const text = messageText(reply);
-    history.push({ role: 'user', text: question });
-    if (text) history.push({ role: 'adviser', text });
-    history.splice(0, Math.max(0, history.length - CLIENT_LIMITS.historyItems));
-  }
-
-  /**
-   * Story 3.9 (FR-17, AD-12): one question to the language model. "Rådgiver skriver …" shows until the answer
-   * comes; the input stays enabled. A reply that passed the figure check shows with its basis; anything else
-   * gets the prepared reply, with no error. The step and facts are those the question was asked with.
-   */
-  async function askModel(s: AdviserSession, question: string, step: Step, facts: Fact[]): Promise<void> {
-    pending += 1;
-    renderAdviserStatus();
-    let reply: AdviserMessage;
-    try {
-      const answer = await s.ask({ step, question, facts, history: [...history] });
-      reply =
-        answer.source === 'model'
-          ? { kind: 'modelSvar', text: answer.text, basis: answer.basis }
-          : preparedReply(question, step, facts);
-    } catch {
-      reply = preparedReply(question, step, facts);
-    }
-    pending -= 1;
-    remember(question, reply);
-    store.setUi({ messages: [...store.getUi().messages, reply] });
-    renderAdviserStatus();
-  }
-
-  /** The header caption ("Forberedte svar" unless the model answers) and the "Rådgiver skriver …" line. */
-  function renderAdviserStatus(): void {
-    const caption = region(ADVISER_STATUS);
-    if (caption) caption.hidden = Boolean(session && live && !session.atLimit());
-    const typing = region(ADVISER_TYPING);
-    if (typing) typing.hidden = pending === 0;
-  }
-
   const handlers: ActionHandlers = {
     approve: () => {
       if (store.getUi().step !== 'leggFrem' || store.get().approved || approvalBlockedReason(store.get())) return;
@@ -939,7 +845,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         option: ui.chosen,
         ...(ui.chosen === 'hire' ? { h: ui.hire } : {}),
       });
-      if (store.get() !== before) store.setUi({ chosen: null, playing: true });
+      // Story 4.8: the path comparison shows, and the run stays paused until "Fortsett byggingen".
+      if (store.get() !== before) store.setUi({ chosen: null, playing: false, comparing: card.pending.index });
+    },
+    continueRun: () => {
+      if (store.get().stage !== 'run' || store.getUi().comparing === null) return;
+      store.setUi({ comparing: null, playing: true });
     },
     // "Hopp til neste hendelse": straight to the next stop, the next undecided event or the end.
     skipToEvent: () => {
@@ -948,22 +859,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       if (isWaiting(f)) return;
       moveTo(f.run.week);
     },
-    // A chip (story 3.5): the question and its prepared answer, filled from the facts as they are now. No
-    // network and no command; it works after approval too, and focus stays on the chip.
-    chip: el => {
-      const answer = preparedById(el.dataset.answer ?? '');
-      if (!answer) return;
-      const facts = factsFor(store.get(), answer.step);
-      store.setUi({
-        messages: [
-          ...store.getUi().messages,
-          { kind: 'question', text: answer.question },
-          { kind: 'svar', answerId: answer.id, facts },
-        ],
-      });
-    },
     // Free text (story 3.6): Send, or Enter in the field.
-    ask: () => askFreeText(),
+    // A chip (story 3.5) and free text (story 3.6): the adviser's own wiring, in ui/adviser.ts.
+    chip: el => adviser.chip(el),
+    ask: () => adviser.ask(),
     conceptNext: () => {
       if (store.getUi().step !== 'konsept' || blocked(store.get())) return;
       goTo('tidsplan');
@@ -1130,7 +1029,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       // Enter that ends an IME composition is not a send.
       if ((e as KeyboardEvent).isComposing) return;
       e.preventDefault();
-      askFreeText();
+      adviser.ask();
       return;
     }
     if (store.get().approved) return;
@@ -1169,13 +1068,6 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   store.subscribe(render);
   render();
   focus('.meeting-heading');
-  // Story 3.9 (AD-14): the status route, once per playthrough, at Start. Until it says live, questions are
-  // answered from prepared answers; a failing status call counts as not live.
-  session
-    ?.status()
-    .then(isLive => {
-      live = isLive;
-      renderAdviserStatus();
-    })
-    .catch(() => undefined);
+  // Story 3.9 (AD-14): the status route, once per playthrough, at Start.
+  adviser.start();
 }

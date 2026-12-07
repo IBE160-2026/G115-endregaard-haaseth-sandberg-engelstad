@@ -83,8 +83,8 @@ describe('R29 result bands', () => {
 });
 
 describe('R14 and R29 edges', () => {
-  it('R14 the targets follow the reference plan: 4 floors steel would give week 64 and 221 MNOK', () => {
-    expect(targets(suggestedPlan({ floors: 4, system: 'steel' }))).toEqual({ week: 64, cost: 221_000_000 });
+  it('R14 the targets follow the reference plan: 4 floors steel would give week 64 and 219 MNOK', () => {
+    expect(targets(suggestedPlan({ floors: 4, system: 'steel' }))).toEqual({ week: 64, cost: 219_000_000 });
   });
 
   it('R8 only the reference plan meets both targets (the puzzle table: ✓ on week and cost once)', () => {
