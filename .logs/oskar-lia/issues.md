@@ -59,3 +59,4 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — live-runden for 3.9 i `docs/manual-test-plan.md`: Oskar kan være en av de to som vurderer de 20 spørsmålene (SM-5)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: revisjon 9 (to risikoer i samme del i R10-rekkefølge) og at PR #62 og story 4.1 ble flettet uten gruppegodkjenning
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: revisjon 10 (R13 «gått tom» vurderes på sluttresultatet); Hedda lukker sitt punkt fra 2026-11-24
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — før story 4.3: avgjøre R27 (innleie med h ≠ 12) og R21-revisjonen (retro A8)
