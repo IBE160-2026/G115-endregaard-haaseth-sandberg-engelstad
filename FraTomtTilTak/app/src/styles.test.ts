@@ -144,6 +144,36 @@ describe('styles.css tokens (DESIGN.md)', () => {
   });
 });
 
+describe('the adviser window (story 3.11)', () => {
+  /** The declarations of the first rule whose selector is exactly `selector`. */
+  const rule = (selector: string) =>
+    new RegExp(`^${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`, 'm').exec(css)?.[1] ?? '';
+
+  it('spans the whole right column under the 3D card, not a corner', () => {
+    const zone = rule('.app-frame .adviser-zone');
+    expect(zone).toContain('grid-area: adviser;');
+    expect(zone).not.toMatch(/justify-self:\s*end/);
+    expect(zone).not.toMatch(/^\s*width:/m);
+    expect(rule('.app-frame .main-grid')).toMatch(/"form view"\s*"form adviser"/);
+    expect(rule('.app-frame .main-grid')).toContain(
+      'grid-template-rows: minmax(0, 1fr) minmax(var(--adviser-min-height), 1fr);',
+    );
+  });
+
+  it('lets the message log fill the window, with no 320 px cap, in the larger adviser type', () => {
+    const log = rule('.app-frame .adviser-messages');
+    expect(log).not.toMatch(/max-height/);
+    expect(log).not.toMatch(/320px/);
+    expect(log).toContain('flex: 1;');
+    expect(rule('.app-frame .adviser-message')).toContain('font: var(--type-adviser-body);');
+  });
+
+  it('fits the frame to the window, so the adviser is on screen without scrolling the page', () => {
+    expect(rule('.app-frame')).toContain('height: max(100vh, var(--frame-min-height));');
+    expect(rule('.app-frame .form-column')).toContain('overflow-y: auto;');
+  });
+});
+
 describe('contrast (DESIGN.md, WCAG 2)', () => {
   const v = (name: string) => rootValue(name) ?? '';
   // [text or control, background]: text must reach 4.5:1, controls and focus rings 3:1.

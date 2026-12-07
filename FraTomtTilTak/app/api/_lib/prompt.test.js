@@ -14,6 +14,26 @@ describe('SYSTEM_PROMPT', () => {
     expect(SYSTEM_PROMPT).toContain('"onTopic" to false');
   });
 
+  it('teaches (story 3.11): the principle and why, sources only when supported, the trade-off and not a bare verdict', () => {
+    for (const piece of [
+      'Name the principle behind it and why it holds',
+      'end with what the student should weigh',
+      'only when the facts or well-established general building knowledge support it',
+      'without section numbers',
+      '"vanlig praksis"',
+      'lay out the trade-off',
+      'leave the choice to the student',
+      'Never give a bare verdict without its reasons',
+      'at most about a hundred and fifty words',
+    ])
+      expect(SYSTEM_PROMPT).toContain(piece);
+    // The figure rules are unchanged.
+    expect(SYSTEM_PROMPT).toContain('Every number you write must appear exactly as written in one of the facts');
+    expect(SYSTEM_PROMPT).toContain('Do not calculate new numbers');
+    expect(SYSTEM_PROMPT).toContain('Do not use any other digits at all');
+    expect(SYSTEM_PROMPT).toContain('If a good answer needs a figure that is not in the facts');
+  });
+
   it('has no digits, so every figure the model may write comes from the facts', () => {
     expect(SYSTEM_PROMPT).not.toMatch(/\d/);
   });
