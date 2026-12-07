@@ -9,6 +9,13 @@ const realDeps: AppDeps = {
   now: () => Date.now(),
   seed: () => crypto.getRandomValues(new Uint32Array(1))[0],
   // three and the textures load only when the frame's 3D card asks for them (story 2.4).
+  // Story 4.6: the stage 2 playback clock.
+  clock: {
+    every(ms, fn) {
+      const id = setInterval(fn, ms);
+      return () => clearInterval(id);
+    },
+  },
   view3d: host => import('./ui/scene/view3d').then(m => m.createView3d(host)),
   // Story 3.9: one adviser session per playthrough. It talks only to /api/adviser on this site and holds no
   // key; with no key the status route says not live and every answer is prepared.

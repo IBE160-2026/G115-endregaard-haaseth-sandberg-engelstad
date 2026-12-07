@@ -100,6 +100,8 @@ export const BASIS = {
   exposure: basis('sannsynligheten og konsekvensen for hver risiko i simuleringsreglene'),
   warnings: basis('varslene for planen, regnet etter simuleringsreglene'),
   approval: basis('slik godkjenningen virker i spillet'),
+  // Story 4.6: the reserve note in stage 2.
+  forecast: basis('prognosen for byggingen og reserven i planen'),
   // Story 3.6: the fixed line when no prepared answer fits.
   prepared: basis('de forberedte svarene for dette steget'),
 } as const;
@@ -138,6 +140,12 @@ export const openWarningsPhrase = (n: number) =>
   n === 0 ? 'ingen åpne varsler' : n === 1 ? `${formatInt(n)} åpent varsel` : `${formatInt(n)} åpne varsler`;
 
 /** The greeting at the site office. */
+/** Story 4.6: the reserve card reached 0 (EXPERIENCE.md State Patterns, "Reserve used up"). */
+export const reserveUsedUpText = (): AdviserText => ({
+  text: 'Reserven er brukt opp. Nye forsinkelser og kostnader går nå rett ut over målene for kostnad og ferdig uke.',
+  basis: BASIS.forecast,
+});
+
 export const greetingText = (): AdviserText => ({ text: ADVISER.greeting, basis: BASIS.greeting });
 
 const num = (v: unknown) => Number(v);

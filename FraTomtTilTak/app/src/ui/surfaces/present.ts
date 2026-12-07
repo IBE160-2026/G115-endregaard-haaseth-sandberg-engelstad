@@ -4,6 +4,7 @@
 import { SYSTEM_LABEL } from '../../content/concept';
 import { BAND_NAME, STEPS } from '../../content/frame';
 import { formatNokAsMnok, formatWeek } from '../../content/format';
+import { RUN } from '../../content/execution';
 import { APPROVAL, PRESENT, warningText } from '../../content/present';
 import { exposureText } from '../../content/risk';
 import { GANTT, MILESTONE_NAME } from '../../content/schedule';
@@ -68,7 +69,15 @@ function actionHtml(state: Playthrough): string {
     return `
   <div class="present-approved">
     <p class="present-approved-title" tabindex="-1">${PRESENT.approved}</p>
-    <p class="present-approved-text">${PRESENT.approvedText}</p>
+    <p class="present-approved-text">${PRESENT.approvedText}</p>${
+      state.stage === 'plan'
+        ? `
+    <p class="present-approved-text">${RUN.startText}</p>
+    <div class="action-row">
+      <button type="button" class="button button-primary" data-action="startRun">${RUN.start}</button>
+    </div>`
+        : ''
+    }
   </div>`;
   }
   const reason = approvalBlockedReason(state);

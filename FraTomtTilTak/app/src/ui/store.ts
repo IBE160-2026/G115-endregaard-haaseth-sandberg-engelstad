@@ -33,7 +33,9 @@ export type AdviserMessage =
   | { readonly kind: 'steer'; readonly step: Step }
   // Story 3.9: a language-model answer to free text that passed the figure check. Like the question, it
   // holds text, since the model wrote it; `basis` names the facts it rests on.
-  | { readonly kind: 'modelSvar'; readonly text: string; readonly basis: string };
+  | { readonly kind: 'modelSvar'; readonly text: string; readonly basis: string }
+  // Story 4.6: the reserve card reached 0 in stage 2; posted once per playthrough.
+  | { readonly kind: 'reserveUsedUp' };
 
 export interface UiState {
   /** The step that is open in stage 1. */
@@ -46,6 +48,12 @@ export interface UiState {
   readonly messages: readonly AdviserMessage[];
   /** The keys of the warn() records open on the last render, so a Varsel is posted only when a warning opens. */
   readonly openWarnings: readonly WarningKey[];
+  /** Story 4.6: the playback cursor in stage 2, in weeks (AD-6). Never feeds a calculation, only picks the week shown. */
+  readonly week: number;
+  /** Story 4.6: the run advances by itself (false while paused). */
+  readonly playing: boolean;
+  /** Story 4.6: Rådgiver has noted that the reserve is used up. */
+  readonly reserveNoted: boolean;
 }
 
 /** A new playthrough opens on the first meeting line. */
@@ -55,6 +63,9 @@ export const INITIAL_UI: UiState = Object.freeze({
   seenLines: 1,
   messages: Object.freeze([]),
   openWarnings: Object.freeze([]),
+  week: 0,
+  playing: false,
+  reserveNoted: false,
 });
 
 export interface Store {

@@ -18,6 +18,7 @@ Stage 2 of the game. The approved plan runs week by week. 3–4 events, fixed by
 - Story 4.8: Path comparison
 - Story 4.9: Milestone status during the run
 - Story 4.10: Construction progress in 3D
+- Story 4.11: A working construction site in 3D (crane, scaffolding, machines, workers)
 
 ## Requirements & Constraints
 

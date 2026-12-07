@@ -19,7 +19,8 @@ import {
   zoningBreaches,
 } from './concept';
 import { type Part, params, type Risk } from './data/params';
-import type { Playthrough } from './playthrough';
+import { decisionsOf, type Playthrough } from './playthrough';
+import { type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
 import { type Exposure, exposure, knownRisks } from './risks';
 import { type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
 
@@ -172,5 +173,37 @@ export function derive(state: Playthrough): Derived {
     bands: plan ? { cost: costBand(plan.cost, target), week: weekBand(plan.week, target) } : null,
     warnings,
     canApprove: plan !== null && breaches.length === 0,
+  };
+}
+
+/** What stage 2 shows at a playback week (story 4.6, FR-34, R13, R34). */
+export interface RunFigures {
+  /** The full run with the decisions so far (R24): playback moves over it. */
+  readonly run: Run;
+  /** The playback cursor over the run, stopped at the first undecided event. */
+  readonly timeline: Timeline;
+  /** The visible forecast at the cursor's week (R34): everything the student sees. */
+  readonly visible: { readonly cost: number; readonly week: number };
+  /** The plan reserve minus what the visible forecast uses (R13), in NOK and weeks. */
+  readonly reserveLeft: { readonly cost: number; readonly weeks: number };
+  readonly targets: Targets;
+}
+
+/** Stage 2's figures at playback week `week`. Throws before approval: there is no run to show. */
+export function deriveRun(state: Playthrough, week: number): RunFigures {
+  const plan = state.approved;
+  if (!plan) throw new Error('There is no run before the plan is approved');
+  const decisions = decisionsOf(state);
+  const policy = (_event: unknown, index: number) => decisions[index] ?? null;
+  const run = replay(plan, state.draws, policy);
+  const timeline = timelineAt(run, week);
+  const shown = replay(plan, state.draws, policy, { visibleAt: timeline.week });
+  const used = reserveUse(plan, shown);
+  return {
+    run,
+    timeline,
+    visible: { cost: shown.cost, week: shown.week },
+    reserveLeft: { cost: plan.reserve.cost - used.cost, weeks: plan.reserve.weeks - used.weeks },
+    targets: targets(),
   };
 }
