@@ -115,7 +115,7 @@ From the architecture spine (status final). There is no starter template: this i
 ### UX Design Requirements
 
 UX-DR1: Implement the `DESIGN.md` colour, type, radius and spacing tokens as CSS custom properties, replacing `styles.css` and the glass HUD. One fixed scheme, no light/dark switch: since 2026-12-07 the "Filmisk" direction (dark frame, cream cards; story 2.11), before that light mode only.
-UX-DR2: Persistent frame: top bar, step rail (220 px), main two-column grid (form 420 px + 3D card), adviser window (330 px) in a reserved bottom-right zone.
+UX-DR2: Persistent frame: top bar, step rail (220 px), main two-column grid (form 420 px + 3D card), adviser window (330 px) in a reserved bottom-right zone. *(Superseded by story 3.11: the adviser fills the full right column under the 3D card.)*
 UX-DR3: Key-figure cards per stage, with target, 4 px meter, band badge and a brief highlight on change.
 UX-DR4: Step rail per stage with done, current and upcoming states and rough time; upcoming steps clickable only when earlier steps are valid.
 UX-DR5: Floors slider with discrete stops, mirrored number field, arrow and Home/End keys. Values over the limit are selectable but block "Neste".
@@ -1060,7 +1060,7 @@ So that advice arrives at the right moment and never gets in the way.
 
 **Given** any surface after the start screen
 **When** it renders
-**Then** the window is open bottom-right, has no close or minimise control, and covers no figure or button
+**Then** the window is open bottom-right, has no close or minimise control, and covers no figure or button *(placement superseded by story 3.11: full right column under the 3D card)*
 
 **Given** the site office
 **When** the student arrives
@@ -1314,6 +1314,30 @@ So that I learn how a schedule is estimated and not just copy a number.
 **Given** a free-text question about a duration with a key
 **When** the language model answers
 **Then** it receives the same reasons and reference projects as facts, and the answer check (story 3.9) still rejects figures that are not among them
+
+### Story 3.11: Rådgiver teaches, in a larger window
+
+As a student,
+I want a large adviser window that explains why, not just what,
+So that I learn the principles behind the plan instead of copying answers.
+
+**Traces:** FR-16, FR-17, NFR-1, AD-12, AD-16. **Depends on:** Stories 2.13, 3.3, 3.5, 3.9. Asked for by Oskar on 2026-12-07.
+
+**Scope:** the adviser's place and size in the main grid (DESIGN.md, EXPERIENCE.md), the twelve non-term prepared answers and the model's system prompt. Each answer follows the pattern of the floor calculation (story 2.13): the principle and why it holds (a law, building practice or a reference project, named in words), the figures from the facts, and what the student should weigh. No new figures, facts, rules or parameters; reasons per duration stay in story 3.10.
+
+**Acceptance Criteria:**
+
+**Given** any stage 1 step at 1280 × 720
+**When** the frame renders
+**Then** the adviser fills the full width of the column under the 3D card, and its chips and input are visible without scrolling the page
+
+**Given** any non-term chip
+**When** it is answered with no key
+**Then** the answer gives a reason for its figures and ends with what the student should weigh, followed by the "Grunnlag: …" line
+
+**Given** a model answer
+**When** the server builds the prompt
+**Then** the system prompt asks for reasons and a trade-off, not a bare verdict, and every figure rule is unchanged
 
 ## Epic 4: Run the plan
 

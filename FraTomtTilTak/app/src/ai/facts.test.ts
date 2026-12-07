@@ -123,7 +123,9 @@ describe('factsFor (story 3.5)', () => {
     expect(text).toContain(`Du har ${open} åpne varsler.`);
     expect(facts.filter(f => f.id.startsWith('warning.'))).toHaveLength(open);
     const none = PREPARED.find(a => a.id === 'leggFrem-varsler')!.render(factsFor(planned(7, 'steel'), 'leggFrem'));
-    expect(none).toBe('Du har ingen åpne varsler.');
+    // Story 3.11: the count first, then what no warnings means and what to weigh.
+    expect(none).toMatch(/^Du har ingen åpne varsler\. /);
+    expect(none).not.toContain('Et varsel betyr');
   });
 });
 
