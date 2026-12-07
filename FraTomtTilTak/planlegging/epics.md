@@ -948,6 +948,38 @@ So that I understand why building higher is cheaper here even though each floor 
 **When** the student asks the same
 **Then** the calculation is the last allowed floor (6 → 7), and Rådgiver names the height limit
 
+### Story 2.14: The building takes shape step by step in the plan
+
+As a student,
+I want the 3D card to show my building only as far as I have decided it,
+So that each choice adds something I can see, and the finished look is earned and not given at the start.
+
+**Traces:** FR-6, NFR-5, AD-15, UX-DR22; Oskar's input (2026-12-07): «Det burde være at man ser et omriss av etasjer ved første valg, så kommer det til hvordan det skal se ut, med tre, mur eller stål osv. Slik skal det da gå steg for steg i bildene.» **Depends on:** Stories 2.5, 2.12. Stage 2 continues in story 4.10.
+
+**Scope:** what the 3D card shows in stage 1. The city block from story 2.12 stays as it is. Konsept starts with a preselected system (5 floors, cast-in-place concrete), so the preselection alone does not count as a choice.
+
+**Acceptance Criteria:**
+
+**Given** Oppdrag
+**When** the card renders
+**Then** it shows the empty plot with the dashed height limit, as now
+
+**Given** Konsept, before the student has chosen a structural system
+**When** the floors change
+**Then** the building shows as an outline: one thin slab and edge per floor, no facade, windows or material, so the number of floors and the height against the limit are what the student sees
+
+**Given** Konsept
+**When** the student chooses a system, or leaves Konsept with the preselected one
+**Then** the outline fills in with that system's facade and materials from story 2.12 (timber, concrete, steel and glass), and every later step in stage 1 shows the building in that look
+
+**Given** a change between outline and material, or of the system
+**When** it happens
+**Then** the change is a short transition of at most 0.5 s, and with `prefers-reduced-motion` it cuts
+
+**Given** a `SceneState`
+**When** a test runs without a DOM
+**Then** it shows which look (empty, outline or material) each stage 1 step gives, and `describeScene` says "omriss" for the outline, for example "Omriss av 7 etasjer, 28 m høyt, på en tomt på 548 m². Høydegrense 28 m."
+
 ## Epic 3: Plan with Rådgiver
 
 The adviser suggests, warns and answers, always, with or without a key. A key adds the language model and nothing else. Stories 3.6 and earlier need no server.
@@ -1559,7 +1591,7 @@ As a student,
 I want the building to rise as the weeks pass,
 So that the project feels real and events can be seen.
 
-**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24. **Depends on:** Stories 2.4, 4.6.
+**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24. **Depends on:** Stories 2.4, 2.14, 4.6.
 
 **Acceptance Criteria:**
 
@@ -1582,6 +1614,32 @@ So that the project feels real and events can be seen.
 **Given** a removed `scene/challenge`
 **When** events show
 **Then** nothing depends on it [ASSUMPTION: a re-keyed version to E1–E10 is optional and not in scope]
+
+The building comes up as a skeleton and is closed in part by part, not shown finished from week 0 (Oskar, 2026-12-07: «vil da at bygget kommer opp som et skjelett underveis, feks at man kun ser bæringen osv.»):
+
+**Given** week 0 of stage 2
+**When** the card renders
+**Then** the plot is empty except for a faint outline of the approved building (story 2.14), so the student sees what is to be built
+
+**Given** groundworks (Grunnarbeid)
+**When** the weeks pass
+**Then** the excavation and then the foundation and ground slab appear
+
+**Given** the frame (Råbygg)
+**When** the weeks pass
+**Then** only the load-bearing structure rises, floor by floor: columns, beams, floor slabs and the stair and lift cores, in the chosen system (steel sections, concrete columns and slabs, or timber posts and beams), with no facade or windows
+
+**Given** the envelope (Tett bygg)
+**When** the weeks pass
+**Then** the facade and windows close the skeleton floor by floor, from the bottom, in the look from story 2.12
+
+**Given** technical work and fit-out, and handover (Teknikk og innredning, Overlevering)
+**When** the weeks pass
+**Then** rooms light up gradually, and at handover the building looks as at the end of stage 1
+
+**Given** a `SceneState` for a week
+**When** a test runs without a DOM
+**Then** it checks how many floors of skeleton and of closed facade each week gives, from `timelineAt`
 
 ### Story 4.11: A working construction site in 3D
 
