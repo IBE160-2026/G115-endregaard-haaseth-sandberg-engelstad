@@ -19,7 +19,12 @@ export interface Effect {
   readonly cost: number;
   readonly idle: number;
   readonly work?: number;
+  /** The work mode the effect puts the part in (R20, R21), so later options know what may combine. */
+  readonly mode?: WorkMode;
 }
+
+/** A part's work mode in stage 2 (R20, R21). Overtime and hiring never combine on one part. */
+export type WorkMode = 'overtime' | 'heavyOvertime' | 'hire';
 
 /** The decision for each event, by index in firing order: an effect, or null while undecided. */
 export type Policy = (event: GameEvent, index: number) => Effect | null;
@@ -100,6 +105,13 @@ export function replay(
   const construction = PARTS.slice(1).reduce((sum, p) => sum + durations[p], 0);
   const cost = baseCost(plan.concept, construction) + plan.upfront + eventCost;
   return deepFreeze({ parts, events: fired, cost, week });
+}
+
+/** The work mode a run leaves a part in: the last decided effect at it that sets one, or null. */
+export function modeAt(run: Run, part: Part): WorkMode | null {
+  let mode: WorkMode | null = null;
+  for (const { event, effect } of run.events) if (event.part === part && effect?.mode) mode = effect.mode;
+  return mode;
 }
 
 export interface Timeline {
