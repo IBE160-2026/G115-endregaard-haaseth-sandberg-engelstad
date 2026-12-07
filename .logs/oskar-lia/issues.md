@@ -66,7 +66,7 @@
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — gruppa godkjenner PR #67 (filmisk retning B) og bestemmer tid på døgnet i 3D (dagslys eller kveldssol) (løst 2026-12-07: Oskar godkjente og flettet, ffad7fc; presenteres for gruppa)
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — etter godkjent PR #67: lage story for restyling (`styles.css`, egne fonter) og for 3D-scenen (fasader, nabolag, kran, folk og trafikk) (restylingen er story 2.11; 3D-scenen gjenstår) (løst 2026-12-07: story 2.11, 2.12 og 4.11)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: den filmiske retningen (PR #67, flettet av Oskar alene) og spørsmålet om dagslys eller kveldssol i 3D
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — sjekke stadium 2 (story 4.6) i nettleseren med `?ramme&seed=115`
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — sjekke stadium 2 (story 4.6) i nettleseren med `?ramme&seed=115` (løst 2026-12-07: virker; to UU-brudd funnet)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere 4.6-valgene for gruppa (start med knapp, 2 s per uke, reservevarsel ved 0) og rette uke 0-tallet i story 4.6 i `epics.md` (161,6 → 163,4 MNOK)
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU: kontrast på forsiden (dempede steg 2,1–2,6:1, bunntekst 4,34:1; krav 4,5) — fjern `color-contrast` fra `known` i `e2e/smoke.spec.ts` når rettet (løst 2026-12-07: PR #85)
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU: `<li>` utenfor liste i rammen etter Start (axe `listitem`) — fjern fra `known` i `e2e/smoke.spec.ts` når rettet (løst 2026-12-07: PR #85)
@@ -79,3 +79,7 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: PR #81 (Playwright/axe) og PR #85 (nye farger på forsiden, log-rollen flyttet i rådgiveren)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere 4.7-valgene for gruppa (ingen forhåndsvalg, endringen måles mot prognosen i toppen) og la gruppa lese hendelses- og valgtekstene i `content/events.ts`
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — stadium 2, mindre ting fra skjermbildene (4.8/4.9): Rådgiver viser spørsmålene fra stadium 1, det står et tomt felt nede til venstre, og «Pause»/«Hopp til neste hendelse» ser ut som lenker
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU stadium 2: «Rådgiver anbefaler» (`.badge-neutral`) har kontrast 4,21:1 (krav 4,5)
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU stadium 2: `.adviser-messages` ruller, men kan ikke nås med tastatur (axe `scrollable-region-focusable`)
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — e2e: test som spiller til stadium 2 og kjører axe der
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — rådgiverens chips i stadium 2 er fortsatt fra stadium 1; sjekk om en story dekker det
