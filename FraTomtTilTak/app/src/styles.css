@@ -1706,7 +1706,8 @@ body:has(.dialog-layer:not([hidden])) {
 
 /* Stage 2, the event card (story 4.7): radio rows with now, later and the change, the hire stepper */
 .badge-neutral {
-  color: var(--ink-secondary);
+  /* ink-secondary is 4.2:1 on neutral-subtle, below AA; body-muted is well above it. */
+  color: var(--ink-body-muted);
   background: var(--neutral-subtle);
 }
 
