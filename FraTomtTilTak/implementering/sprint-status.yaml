@@ -68,6 +68,7 @@ development_status:
   2-11-restyle-the-app-to-the-filmisk-direction: done
   2-12-a-real-looking-building-and-city-block-in-the-3d-card: done
   2-13-floor-calculation-with-height-premium: done
+  2-14-the-building-takes-shape-step-by-step: backlog
   epic-2-retrospective: optional
 
   epic-3: in-progress
@@ -95,6 +96,7 @@ development_status:
   4-9-milestone-status-during-the-run: done
   4-10-construction-progress-in-3d: backlog
   4-11-a-working-construction-site-in-3d: backlog
+  4-12-walk-around-the-site: backlog
   epic-4-retrospective: optional
 
   epic-5: in-progress

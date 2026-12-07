@@ -948,6 +948,38 @@ So that I understand why building higher is cheaper here even though each floor 
 **When** the student asks the same
 **Then** the calculation is the last allowed floor (6 → 7), and Rådgiver names the height limit
 
+### Story 2.14: The building takes shape step by step in the plan
+
+As a student,
+I want the 3D card to show my building only as far as I have decided it,
+So that each choice adds something I can see, and the finished look is earned and not given at the start.
+
+**Traces:** FR-6, NFR-5, AD-15, UX-DR22; Oskar's input (2026-12-07): «Det burde være at man ser et omriss av etasjer ved første valg, så kommer det til hvordan det skal se ut, med tre, mur eller stål osv. Slik skal det da gå steg for steg i bildene.» **Depends on:** Stories 2.5, 2.12. Stage 2 continues in story 4.10.
+
+**Scope:** what the 3D card shows in stage 1. The city block from story 2.12 stays as it is. Konsept starts with a preselected system (5 floors, cast-in-place concrete), so the preselection alone does not count as a choice.
+
+**Acceptance Criteria:**
+
+**Given** Oppdrag
+**When** the card renders
+**Then** it shows the empty plot with the dashed height limit, as now
+
+**Given** Konsept, before the student has chosen a structural system
+**When** the floors change
+**Then** the building shows as an outline: one thin slab and edge per floor, no facade, windows or material, so the number of floors and the height against the limit are what the student sees
+
+**Given** Konsept
+**When** the student chooses a system, or leaves Konsept with the preselected one
+**Then** the outline fills in with that system's facade and materials from story 2.12 (timber, concrete, steel and glass), and every later step in stage 1 shows the building in that look
+
+**Given** a change between outline and material, or of the system
+**When** it happens
+**Then** the change is a short transition of at most 0.5 s, and with `prefers-reduced-motion` it cuts
+
+**Given** a `SceneState`
+**When** a test runs without a DOM
+**Then** it shows which look (empty, outline or material) each stage 1 step gives, and `describeScene` says "omriss" for the outline, for example "Omriss av 7 etasjer, 28 m høyt, på en tomt på 548 m². Høydegrense 28 m."
+
 ## Epic 3: Plan with Rådgiver
 
 The adviser suggests, warns and answers, always, with or without a key. A key adds the language model and nothing else. Stories 3.6 and earlier need no server.
@@ -1559,7 +1591,7 @@ As a student,
 I want the building to rise as the weeks pass,
 So that the project feels real and events can be seen.
 
-**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24. **Depends on:** Stories 2.4, 4.6.
+**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24. **Depends on:** Stories 2.4, 2.14, 4.6.
 
 **Acceptance Criteria:**
 
@@ -1583,13 +1615,39 @@ So that the project feels real and events can be seen.
 **When** events show
 **Then** nothing depends on it [ASSUMPTION: a re-keyed version to E1–E10 is optional and not in scope]
 
+The building comes up as a skeleton and is closed in part by part, not shown finished from week 0 (Oskar, 2026-12-07: «vil da at bygget kommer opp som et skjelett underveis, feks at man kun ser bæringen osv.»):
+
+**Given** week 0 of stage 2
+**When** the card renders
+**Then** the plot is empty except for a faint outline of the approved building (story 2.14), so the student sees what is to be built
+
+**Given** groundworks (Grunnarbeid)
+**When** the weeks pass
+**Then** the excavation and then the foundation and ground slab appear
+
+**Given** the frame (Råbygg)
+**When** the weeks pass
+**Then** only the load-bearing structure rises, floor by floor: columns, beams, floor slabs and the stair and lift cores, in the chosen system (steel sections, concrete columns and slabs, or timber posts and beams), with no facade or windows
+
+**Given** the envelope (Tett bygg)
+**When** the weeks pass
+**Then** the facade and windows close the skeleton floor by floor, from the bottom, in the look from story 2.12
+
+**Given** technical work and fit-out, and handover (Teknikk og innredning, Overlevering)
+**When** the weeks pass
+**Then** rooms light up gradually, and at handover the building looks as at the end of stage 1
+
+**Given** a `SceneState` for a week
+**When** a test runs without a DOM
+**Then** it checks how many floors of skeleton and of closed facade each week gives, from `timelineAt`
+
 ### Story 4.11: A working construction site in 3D
 
 As a student,
 I want to see the site at work while the weeks pass,
 So that I can tell what phase the project is in by looking at it.
 
-**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24; `DESIGN.md` section "3D scene" (2026-12-07). **Depends on:** Stories 2.12, 4.10. Takes over the deferred un-parking of `scene/world`, `props` and `cast` (`deferred-work.md`, from story 2.4).
+**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24; `DESIGN.md` section "3D scene" (2026-12-07). **Depends on:** Stories 2.12, 4.7, 4.10. Takes over the deferred un-parking of `scene/world`, `props` and `cast` (`deferred-work.md`, from story 2.4).
 
 **Acceptance Criteria:**
 
@@ -1604,6 +1662,24 @@ So that I can tell what phase the project is in by looking at it.
 **Given** a running week
 **When** the card is visible
 **Then** workers in hard hats and hi-vis move on the site and the scaffolding, and they never stand where they hide the floor being built
+
+The workers show the crew the student has on site, and they call out what goes wrong (Oskar, 2026-12-07: «ser antall arbeidere på området, som det man faktisk har satt inn, bestiller man 10 fler, kommer det 10 fler inn fra sidelinjen»):
+
+**Given** the crew on the current part (`S27`) and any hired workers (`h`, story 4.3)
+**When** the site renders
+**Then** the number of workers on the plot equals `S27 + h`, and `describeScene` names the count, e.g. "28 arbeidere på plassen". On the lowest quality step one figure may stand for several workers, but the count in the text stays exact
+
+**Given** the student confirms "Leie inn arbeidere" with `h` workers on the event card (story 4.7)
+**When** the run continues
+**Then** `h` new workers walk in from the site gate to the part being built, and they walk out again when that part is done; with `prefers-reduced-motion` they appear and disappear without walking
+
+**Given** an event during the run
+**When** the run stops
+**Then** the person it concerns calls it out in a speech bubble in the scene before the event card opens: a worker near the spot for site risks (e.g. «Her er det forurenset masse!» in the excavation for E5, «Vinden er for sterk, vi stopper kranen» for E2), the client for change requests. The line is also read out in the live region, the card opens within 1.5 s (at once with `prefers-reduced-motion`), and the bubble never hides the floor being built
+
+**Given** each event id (E1–E10, O1, O2)
+**When** a test runs without a DOM
+**Then** every event has one call-out line and a speaker, and the lines follow the content rules (Norwegian, "du" where the student is addressed, no figures that differ from the card)
 
 **Given** `world.ts`, `props.ts` and `cast.ts`
 **When** they are un-parked
@@ -1620,6 +1696,34 @@ So that I can tell what phase the project is in by looking at it.
 **Given** a `SceneState` for a week
 **When** a test runs without a DOM
 **Then** it checks which site objects are present for each part, and `building.test.ts` covers the red floors over the limit, the limit line colour and the window counts (deferred from story 2.4)
+
+### Story 4.12: Walk around the site
+
+As a student,
+I want to walk around the construction site and look at it from the ground,
+So that the project feels like a real place where I lead the work.
+
+**Traces:** FR-18, NFR-4, NFR-5, UX-DR22. **Depends on:** Stories 4.10, 4.11. [ASSUMPTION: after the MVP; planned so the scene and the call-outs from 4.11 are built in a way that allows it]
+
+Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og ser seg rundt, når feks de starter graving vil en mann rope ut en av risikoen de treffer, feks forurensede masser, og du er nødt til å ta et valg for videre prosess.»
+
+**Acceptance Criteria:**
+
+**Given** the 3D card in stage 2
+**When** the student chooses "Gå rundt på plassen"
+**Then** the camera moves to eye height at the site gate, and the student walks with the arrow keys or WASD and looks around with the mouse or touch; "Tilbake til oversikt" returns to the overview camera
+
+**Given** walking mode
+**When** an event stops the run
+**Then** the camera turns towards the worker who calls it out (story 4.11) and the event card opens as usual, so the student never misses an event by looking the wrong way
+
+**Given** keyboard-only use or `prefers-reduced-motion`
+**When** the student walks
+**Then** every move has a key, focus never gets trapped in the canvas, and camera moves cut instead of glide
+
+**Given** a slower machine
+**When** walking mode runs
+**Then** it stays at 30 fps or more on the quality steps from story 2.12, or the button is hidden on the lowest step
 
 ## Epic 5: Understand the result
 
