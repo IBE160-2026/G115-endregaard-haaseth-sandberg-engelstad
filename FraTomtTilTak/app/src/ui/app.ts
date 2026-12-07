@@ -38,7 +38,7 @@ import {
   messageText,
 } from './adviserWindow';
 import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } from './dom';
-import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
+import { debriefFrameHtml, frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
@@ -53,6 +53,7 @@ import {
   conceptReason,
   consequenceHtml,
 } from './surfaces/concept';
+import { DEBRIEF_FIXTURE } from './surfaces/debrief.fixture';
 import { meetingHtml, meetingLineHtml, meetingNextLabel } from './surfaces/meeting';
 import { approvalBlockedReason, approvalDialogHtml, presentHtml } from './surfaces/present';
 import {
@@ -112,6 +113,14 @@ function wantsFrame(): boolean {
 }
 
 /**
+ * True when the URL also asks for the debrief preview (`?ramme&debrief`, decision 2026-12-07). Temporary:
+ * it goes when stage 2 hands over real data.
+ */
+function wantsDebrief(): boolean {
+  return new URLSearchParams(globalThis.location?.search ?? '').has('debrief');
+}
+
+/**
  * The seed from `?seed=`, or null when it is missing or not a plain decimal unsigned 32-bit integer
  * (no sign, spaces, decimals, exponent or hex).
  */
@@ -157,6 +166,11 @@ export function mountFrame(root: HTMLElement, handlers: ActionHandlers, view3d?:
 export function mountApp(root: HTMLElement, deps: AppDeps): void {
   if (!wantsFrame()) {
     mountLanding(root);
+    return;
+  }
+  if (wantsDebrief()) {
+    // Story 5.4: the debrief preview with examples (d) and (k); no playthrough, so no leave guard.
+    setHtml(root, debriefFrameHtml(DEBRIEF_FIXTURE));
     return;
   }
   // The leave guard stays off until a playthrough exists: it is switched on at Start.
