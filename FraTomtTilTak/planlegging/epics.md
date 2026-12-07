@@ -952,7 +952,11 @@ So that I have a sensible starting point and know why.
 
 **Given** 7 floors, comparing steel and CLT
 **When** closeness runs
-**Then** it recommends one firmly
+**Then** it says both work, with about 1 MNOK (example (k): 0.981 < S42 3.420)
+
+**Given** 5 floors, comparing precast and CLT
+**When** closeness runs
+**Then** it recommends precast firmly (example (k): 3.515 ≥ 3.420)
 
 ### Story 3.2: Warning rules with reference values
 

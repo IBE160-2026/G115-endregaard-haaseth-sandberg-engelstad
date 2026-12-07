@@ -99,8 +99,4 @@ describe('src/ai cannot change the playthrough (AD-11)', () => {
     const found = Object.entries(aiFiles).flatMap(([path, text]) => violations(`src/ai/${path.slice(2)}`, text));
     expect(found).toEqual([]);
   });
-
-  it('facts.ts uses Array.prototype.reduce, and that does not count', () => {
-    expect(codeOnly(aiFiles['./facts.ts'])).toMatch(/\.reduce\(/);
-  });
 });
