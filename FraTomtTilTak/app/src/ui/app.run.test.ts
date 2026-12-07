@@ -1,0 +1,547 @@
+// @vitest-environment jsdom
+// Stage 2, gjennomføring (stories 4.6, 4.7): the execution surface, playback and the event card, through the app with a fake
+// clock (one test per I/O row; the command rows are in engine/run.test.ts).
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+// reduce is wrapped (not replaced), so the tests can read the playthrough the app holds.
+vi.mock('../engine/playthrough', async importOriginal => {
+  const actual = await importOriginal<typeof import('../engine/playthrough')>();
+  return { ...actual, reduce: vi.fn(actual.reduce) };
+});
+
+import {
+  MILESTONES_RUN,
+  PATHS,
+  RESERVE_USED_UP,
+  RUN,
+  RUN_FIGURES,
+  reserveLeftText,
+  STAGE_LABELS,
+} from '../content/execution';
+import { CARD } from '../content/events';
+import { formatNokAsMnok, formatWeek } from '../content/format';
+import { MILESTONE_NAME } from '../content/schedule';
+import { BAND_NAME, withTarget } from '../content/frame';
+import { PARTS } from '../engine/concept';
+import type { Part } from '../engine/data/params';
+import { deriveCard, derivePaths, deriveRun, type PathFigures } from '../engine/derive';
+import { eventOptions, forecastOptions, maxHire, type Option } from '../engine/options';
+import { type Command, type Playthrough, pendingEvent, reduce, start } from '../engine/playthrough';
+import { knownRisks } from '../engine/risks';
+import { type AppDeps, mountApp } from './app';
+import { reserveUsedUp } from './surfaces/execution';
+
+const estimatesC: Record<Part, number> = { permit: 12, ground: 10, frame: 7, envelope: 8, interior: 8, handover: 4 };
+
+/** A fake clock: `tick()` calls the scheduled function while it runs. */
+function fakeClock() {
+  let fn: (() => void) | null = null;
+  const clock = {
+    running: false,
+    every: vi.fn((_ms: number, f: () => void) => {
+      fn = f;
+      clock.running = true;
+      return () => {
+        clock.running = false;
+      };
+    }),
+    /** One clock tick, only while the clock runs. */
+    tick(n = 1) {
+      for (let i = 0; i < n && clock.running; i++) fn?.();
+    },
+    /** Calls the last scheduled function even when stopped (a late interval). */
+    late: () => fn?.(),
+  };
+  return clock;
+}
+
+/** The playthrough the app holds now: the last accepted reduce result. */
+const current = () => vi.mocked(reduce).mock.results.at(-1)!.value as Playthrough;
+
+const q = <T extends HTMLElement = HTMLElement>(root: HTMLElement, s: string) => root.querySelector<T>(s)!;
+const figure = (root: HTMLElement, id: string) => q(root, `[data-figure="${id}"] .key-figure-value`).textContent;
+const week = (root: HTMLElement) => q(root, '[data-region="run-week"]').textContent;
+
+function change(el: HTMLInputElement, value?: string) {
+  if (value !== undefined) el.value = value;
+  else el.checked = true;
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+/**
+ * Plays stage 1 with example (c)'s plan and approves it; returns the root with "Start byggingen" showing.
+ * `frameWeek` types a week for Råbygg ferdig (story 4.9).
+ */
+function approvedC(seed: number, clock: ReturnType<typeof fakeClock>, frameWeek?: number): HTMLElement {
+  window.history.replaceState(null, '', `/?ramme&seed=${seed}`);
+  document.body.innerHTML = '<div id="app"></div>';
+  const root = q(document.body, '#app');
+  const deps: AppDeps = { now: () => 0, seed: () => seed, clock };
+  mountApp(root, deps);
+  q(root, '[data-action="start"]').click();
+  q(root, '[data-action="meetingSkip"]').click();
+  const slider = q<HTMLInputElement>(root, '#floors-slider');
+  slider.value = '7';
+  slider.dispatchEvent(new Event('input', { bubbles: true }));
+  change(q<HTMLInputElement>(root, 'input[data-input="system"][value="steel"]'));
+  q(root, '[data-action="conceptNext"]').click();
+  for (const part of PARTS) change(q<HTMLInputElement>(root, `#duration-${part}`), String(estimatesC[part]));
+  if (frameWeek !== undefined)
+    change(q<HTMLInputElement>(root, 'input[data-input="milestoneWeek"][data-part="frame"]'), String(frameWeek));
+  q(root, '[data-action="scheduleNext"]').click();
+  for (const cr of knownRisks({ floors: 7, system: 'steel' }))
+    change(q<HTMLInputElement>(root, `input[data-risk="${cr.risk.id}"][value="accept"]`));
+  change(q<HTMLInputElement>(root, '#reserve-weeks'), '4');
+  change(q<HTMLInputElement>(root, '#reserve-cost'), '3');
+  q(root, '[data-action="riskNext"]').click();
+  q(root, '[data-action="approve"]').click();
+  q(root, '[data-action="confirmApprove"]').click();
+  return root;
+}
+
+function running(seed = 115, frameWeek?: number) {
+  const clock = fakeClock();
+  const root = approvedC(seed, clock, frameWeek);
+  q(root, '[data-action="startRun"]').click();
+  return { root, clock };
+}
+
+/** Example (c)'s approved plan in the engine alone, to find a seed. */
+function engineC(seed: number): Playthrough {
+  const at = 0;
+  const commands: Command[] = [
+    { type: 'setFloors', at, floors: 7 },
+    { type: 'setSystem', at, system: 'steel' },
+    ...PARTS.map((part): Command => ({ type: 'setDuration', at, part, weeks: estimatesC[part] })),
+    ...knownRisks({ floors: 7, system: 'steel' }).map(
+      (cr): Command => ({ type: 'setResponse', at, risk: cr.risk.id, response: 'accept' }),
+    ),
+    { type: 'setReserveWeeks', at, weeks: 4 },
+    { type: 'setReserveCost', at, cost: 3_000_000 },
+    { type: 'approvePlan', at },
+  ];
+  return commands.reduce(reduce, start({ seed, difficulty: 'medium' }));
+}
+
+/** Selects an option on the open card. */
+function choose(root: HTMLElement, id: string) {
+  change(q<HTMLInputElement>(root, `input[data-input="eventOption"][value="${id}"]`));
+}
+
+/** Chooses `id`, presses "Bekreft valg", and skips to the next stop unless the next event is already waiting. */
+function decide(root: HTMLElement, id: string) {
+  choose(root, id);
+  q(root, '[data-action="confirmChoice"]').click();
+  // Story 4.8: the path comparison shows after each commit.
+  root.querySelector<HTMLElement>('[data-action="continueRun"]')?.click();
+}
+
+/** Skips to the next stop, unless a card is already open there. */
+function advance(root: HTMLElement) {
+  if (!root.querySelector('.event-card')) root.querySelector<HTMLElement>('[data-action="skipToEvent"]')?.click();
+}
+
+/** The options of the event the app waits at, at h. */
+function optionsNow(h?: number): Option[] {
+  const state = current();
+  const p = pendingEvent(state)!;
+  const plan = state.approved!;
+  return eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode, h });
+}
+
+/** The first seed (from 0) whose engine playthrough, deciding by `pick`, reaches an event that `want` accepts. */
+function findSeed(want: (state: Playthrough) => boolean, pick: (state: Playthrough) => string): number {
+  for (let seed = 0; seed < 1000; seed++) {
+    let state = reduce(engineC(seed), { type: 'startRun', at: 0 });
+    while (pendingEvent(state)) {
+      if (want(state)) return seed;
+      state = reduce(state, {
+        type: 'decideEvent',
+        at: 0,
+        index: pendingEvent(state)!.index,
+        option: pick(state) as Option['id'],
+      });
+    }
+  }
+  throw new Error('no seed found');
+}
+
+afterEach(() => {
+  vi.mocked(reduce).mockClear();
+});
+
+describe('story 4.6 the execution surface', () => {
+  it('"Start byggingen" opens stage 2: label, the three forecast cards, the rail at uke 0 and focus on the panel', () => {
+    const { root, clock } = running();
+    expect(current().stage).toBe('run');
+    expect(q(root, '.project-stage').textContent).toBe(STAGE_LABELS.run);
+    expect([...root.querySelectorAll('.key-figure-label')].map(l => l.textContent)).toEqual(Object.values(RUN_FIGURES));
+    expect(week(root)).toBe(RUN.week(0));
+    expect(root.querySelectorAll('.run-part')).toHaveLength(6);
+    expect(document.activeElement).toBe(q(root, '[data-region="form"] .step-title'));
+    expect(q(root, '[data-region="consequence"]').hidden).toBe(true);
+    expect(clock.running).toBe(true);
+  });
+
+  it('R34 example (c) at week 0: 163,4 MNOK and uke 49 against the targets, with all the reserve left', () => {
+    const { root } = running();
+    expect(figure(root, 'cost')).toBe(`${formatNokAsMnok(163_354_000)} / ${formatNokAsMnok(171_000_000)}`);
+    expect(figure(root, 'finish')).toBe('uke 49 / uke 67');
+    expect(figure(root, 'reserve')).toBe(reserveLeftText(3_000_000, 4));
+  });
+
+  it('each tick moves one week, and the rail and the cards follow deriveRun', () => {
+    const { root, clock } = running();
+    clock.tick(3);
+    expect(week(root)).toBe(RUN.week(3));
+    expect(q(root, '[data-part="permit"] .run-part-progress').textContent).toBe(
+      `${RUN.partProgress(3, 12)}, ${RUN.partState.active}`,
+    );
+    const f = deriveRun(current(), 3);
+    expect(figure(root, 'cost')).toBe(`${formatNokAsMnok(f.visible.cost)} / ${formatNokAsMnok(171_000_000)}`);
+  });
+
+  it('the run stops at the first undecided event: the clock stops, the card opens, and late ticks change nothing', () => {
+    const { root, clock } = running();
+    const first = deriveRun(current(), 0).run.events[0].week;
+    clock.tick(200);
+    expect(clock.running).toBe(false);
+    expect(week(root)).toBe(RUN.week(first));
+    expect(root.querySelector('.event-card')).not.toBeNull();
+    clock.late();
+    expect(week(root)).toBe(RUN.week(first));
+    // The cards show the visible forecast at the stop, as deriveRun does.
+    const f = deriveRun(current(), first);
+    expect(figure(root, 'finish')).toBe(`uke ${f.visible.week} / uke 67`);
+  });
+  it('Space pauses and resumes outside fields and controls, and does nothing in the adviser field or on a button', () => {
+    const { root, clock } = running();
+    const press = (target: EventTarget) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    press(document.body);
+    expect(clock.running).toBe(false);
+    expect(q(root, '[data-action="togglePlay"]').textContent).toBe(RUN.resume);
+    expect(q(root, '[data-region="run-status"]').textContent).toBe(RUN.paused);
+    press(q(root, '#adviser-question'));
+    press(q(root, '[data-action="skipToEvent"]'));
+    expect(clock.running).toBe(false);
+    press(q(root, '[data-region="form"] .step-title'));
+    expect(clock.running).toBe(true);
+    expect(q(root, '[data-action="togglePlay"]').textContent).toBe(RUN.pause);
+  });
+
+  it('"Hopp til neste hendelse" at week 0 goes straight to the first event', () => {
+    const { root } = running();
+    q(root, '[data-action="skipToEvent"]').click();
+    expect(week(root)).toBe(RUN.week(deriveRun(current(), 0).run.events[0].week));
+  });
+
+  it('R13 a used-up reserve turns the card to warning, with one Rådgiver note that is not repeated', () => {
+    let seed = 0;
+    while (seed < 1000 && !reserveUsedUp(deriveRun(engineC(seed), 999))) seed++;
+    expect(seed).toBeLessThan(1000);
+    const { root, clock } = running(seed);
+    expect(q(root, '[data-figure="reserve"]').dataset.state).toBeUndefined();
+    q(root, '[data-action="skipToEvent"]').click();
+    expect(q(root, '[data-figure="reserve"]').dataset.state).toBe('warning');
+    expect(figure(root, 'reserve')).toContain(RESERVE_USED_UP);
+    clock.late();
+    choose(root, q<HTMLInputElement>(root, 'input[data-input="eventOption"]').value);
+    expect(root.querySelectorAll('[data-kind="reserveUsedUp"]')).toHaveLength(1);
+  });
+});
+
+describe('story 4.7 the event card', () => {
+  const firstOption = (state: Playthrough) => {
+    const p = pendingEvent(state)!;
+    const plan = state.approved!;
+    return eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode })[0].id;
+  };
+  const isE1 = (state: Playthrough) => pendingEvent(state)?.event.id === 'E1' && pendingEvent(state)?.mode === null;
+
+  it('a stop opens the card: focus on the title, one row per option, one "Rådgiver anbefaler" tag and its Forslag', () => {
+    const seed = findSeed(isE1, firstOption);
+    const { root } = running(seed);
+    q(root, '[data-action="skipToEvent"]').click();
+    while (!isE1(current())) {
+      decide(root, firstOption(current()));
+      advance(root);
+    }
+    const title = q(root, '.event-card .event-title');
+    expect(document.activeElement).toBe(title);
+    expect([...root.querySelectorAll<HTMLElement>('.option-row')].map(r => r.dataset.option)).toEqual([
+      'delay',
+      'overtime',
+      'hire',
+    ]);
+    expect(root.querySelectorAll('.option-row .badge-neutral')).toHaveLength(1);
+    expect(q(root, '.option-row .badge-neutral').textContent).toBe(CARD.recommended);
+    expect(root.querySelectorAll('[data-kind="recommendation"]').length).toBeGreaterThan(0);
+    expect(q(root, '[data-action="confirmChoice"]').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('R34 each row\'s "senere" is the visible forecast from forecastOptions', () => {
+    const { root } = running();
+    q(root, '[data-action="skipToEvent"]').click();
+    const state = current();
+    const p = pendingEvent(state)!;
+    const forecasts = forecastOptions(state.approved!, state.draws, p.decisions, p.index, optionsNow(), p.week);
+    for (const f of forecasts) {
+      expect(q(root, `[data-option="${f.option.id}"] [data-cell="later"]`).textContent).toBe(
+        CARD.laterValue(f.visible.week, f.visible.cost),
+      );
+    }
+  });
+
+  it('R32 the stepper moves in steps of 4; at 16 plus is disabled with the note and one capacity message', () => {
+    const seed = findSeed(isE1, firstOption);
+    const { root } = running(seed);
+    q(root, '[data-action="skipToEvent"]').click();
+    while (!isE1(current())) {
+      decide(root, firstOption(current()));
+      advance(root);
+    }
+    const plus = q(root, '[data-action="hireStep"][data-step="1"]');
+    const minus = q(root, '[data-action="hireStep"][data-step="-1"]');
+    const before = q(root, '[data-option="hire"] [data-cell="now"]').textContent;
+    plus.click();
+    expect(q(root, '[data-region="hire-value"]').textContent).toBe(String(maxHire()));
+    expect(plus.getAttribute('aria-disabled')).toBe('true');
+    expect(q(root, '[data-region="hire-note"]').hidden).toBe(false);
+    expect(q(root, '[data-region="hire-note"]').textContent).toBe(CARD.capacity(40));
+    expect(q(root, '[data-option="hire"] [data-cell="now"]').textContent).not.toBe(before);
+    plus.click();
+    expect(root.querySelectorAll('[data-kind="capacity"]')).toHaveLength(1);
+    for (let i = 0; i < 5; i++) minus.click();
+    expect(q(root, '[data-region="hire-value"]').textContent).toBe('4');
+    expect(minus.getAttribute('aria-disabled')).toBe('true');
+    // The hire choice commits the stepper's h.
+    decide(root, 'hire');
+    const entry = current().log.at(-1)!;
+    expect(entry.kind === 'eventDecided' && entry.choice.h).toBe(4);
+  });
+
+  it('R20 heavy overtime shows the warning row and one Varsel, and is logged with its warning', () => {
+    const hasHeavy = (state: Playthrough) =>
+      eventOptions(pendingEvent(state)!.event, {
+        concept: state.approved!.concept,
+        choices: state.approved!.choices,
+        W: pendingEvent(state)!.W,
+        mode: pendingEvent(state)!.mode,
+      }).some(o => o.id === 'heavyOvertime');
+    const pickOvertime = (state: Playthrough) => {
+      const p = pendingEvent(state)!;
+      const plan = state.approved!;
+      const ids = eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode }).map(
+        o => o.id,
+      );
+      return ids.includes('overtime') ? 'overtime' : ids[0];
+    };
+    const seed = findSeed(hasHeavy, pickOvertime);
+    const { root } = running(seed);
+    q(root, '[data-action="skipToEvent"]').click();
+    while (!hasHeavy(current())) {
+      decide(root, pickOvertime(current()));
+      advance(root);
+    }
+    const warning = q(root, '[data-option="heavyOvertime"] [data-region="heavy-warning"]');
+    expect(warning.hidden).toBe(true);
+    choose(root, 'heavyOvertime');
+    expect(warning.hidden).toBe(false);
+    choose(root, 'heavyOvertime');
+    expect(root.querySelectorAll('[data-kind="overtimeCap"]')).toHaveLength(1);
+    q(root, '[data-action="confirmChoice"]').click();
+    expect(current().log.at(-1)).toMatchObject({ kind: 'eventDecided', warning: { ruleId: 'R20' } });
+  });
+
+  it("R33 an opportunity's saving shows in good", () => {
+    const isOpportunity = (state: Playthrough) => ['O1', 'O2'].includes(pendingEvent(state)!.event.id);
+    const seed = findSeed(isOpportunity, firstOption);
+    const { root } = running(seed);
+    q(root, '[data-action="skipToEvent"]').click();
+    while (!isOpportunity(current())) {
+      decide(root, firstOption(current()));
+      advance(root);
+    }
+    expect(q(root, '[data-option="take"] [data-cell="delta"]').dataset.tone).toBe('good');
+    expect(q(root, '[data-option="decline"] [data-cell="delta"]').dataset.tone).toBe('neutral');
+  });
+
+  it('"Bekreft valg" logs one entry and the run goes on past the event', () => {
+    const { root, clock } = running();
+    q(root, '[data-action="skipToEvent"]').click();
+    const card = deriveCard(current(), 12)!;
+    const id = card.rows[0].option.id;
+    const entries = current().log.length;
+    decide(root, id);
+    expect(current().log).toHaveLength(entries + 1);
+    expect(current().log.at(-1)).toMatchObject({
+      kind: 'eventDecided',
+      index: card.pending.index,
+      choice: { option: id },
+    });
+    expect(root.querySelector('.event-card')).toBeNull();
+    expect(clock.running).toBe(true);
+    clock.tick(1);
+    expect(week(root)).toBe(RUN.week(card.pending.week + 1));
+  });
+
+  it('a whole run decided by the first option reaches stage 3 with the final figures', () => {
+    for (const seed of [0, 115]) {
+      const { root, clock } = running(seed);
+      while (current().stage === 'run') {
+        advance(root);
+        if (current().stage !== 'run') break;
+        decide(root, firstOption(current()));
+      }
+      expect(current().log.filter(e => e.kind === 'eventDecided')).toHaveLength(
+        deriveRun(current(), 0).run.events.length,
+      );
+      expect(clock.running).toBe(false);
+      expect(q(root, '.project-stage').textContent).toBe(STAGE_LABELS.debrief);
+      const f = deriveRun(current(), 999);
+      expect(q(root, '[data-final="cost"]').textContent).toBe(formatNokAsMnok(f.run.cost));
+      expect(q(root, '[data-final="week"]').textContent).toBe(`uke ${f.run.week}`);
+    }
+  });
+});
+
+describe('R34 the rail shows the visible run', () => {
+  it("at week 3 every part that has not started shows the student's estimate", () => {
+    const { root, clock } = running(0);
+    clock.tick(3);
+    for (const part of ['ground', 'frame', 'envelope', 'interior', 'handover'] as const) {
+      expect(q(root, `[data-part="${part}"] .run-part-progress`).textContent).toBe(
+        `${RUN.partProgress(0, estimatesC[part])}, ${RUN.partState.waiting}`,
+      );
+    }
+  });
+});
+
+describe('story 4.8 path comparison', () => {
+  /** Opens the first card, chooses `pick` from its rows, and presses "Bekreft valg" (no Fortsett). */
+  function commit(root: HTMLElement, pick: (ids: string[], recommended: string) => string) {
+    advance(root);
+    const card = deriveCard(current(), 12)!;
+    const id = pick(
+      card.rows.map(r => r.option.id),
+      String(card.recommendation.values.option),
+    );
+    choose(root, id);
+    q(root, '[data-action="confirmChoice"]').click();
+    return { card, id };
+  }
+  const cell = (root: HTMLElement, path: string, name: string) =>
+    q(root, `[data-path="${path}"] [data-cell="${name}"]`).textContent;
+  const shows = (root: HTMLElement, path: string, p: PathFigures) => {
+    expect(cell(root, path, 'week')).toBe(`${withTarget(formatWeek(p.week), 'uke 67')} ${BAND_NAME[p.weekBand]}`);
+    expect(cell(root, path, 'cost')).toBe(
+      `${withTarget(formatNokAsMnok(p.cost), formatNokAsMnok(171_000_000))} ${BAND_NAME[p.costBand]}`,
+    );
+  };
+
+  it('R34 after a commit: two cards from the same state, focus on the title, the clock stopped, nothing logged', () => {
+    const { root, clock } = running();
+    const { card, id } = commit(root, ids => ids[0]);
+    const entries = current().log.length;
+    expect(document.activeElement).toBe(q(root, '.paths-panel .step-title'));
+    expect(clock.running).toBe(false);
+    const paths = derivePaths(current(), card.pending.index);
+    shows(root, 'mine', paths.student);
+    shows(root, 'ai', paths.ai);
+    // Din vei is the card's "Senere" for the committed option; AI-veien is the R25 record.
+    const row = card.rows.find(r => r.option.id === id)!;
+    expect([paths.student.cost, paths.student.week]).toEqual([row.later.cost, row.later.week]);
+    expect([paths.ai.cost, paths.ai.week]).toEqual([
+      card.recommendation.values.visibleCost,
+      card.recommendation.values.visibleWeek,
+    ]);
+    expect(current().log).toHaveLength(entries);
+  });
+
+  it('R25 when the student chooses as the AI did, both cards show the same figures', () => {
+    const { root } = running();
+    commit(root, (_ids, recommended) => recommended);
+    expect(cell(root, 'mine', 'week')).toBe(cell(root, 'ai', 'week'));
+    expect(cell(root, 'mine', 'cost')).toBe(cell(root, 'ai', 'cost'));
+    expect(q(root, '[data-path="mine"] .path-note').textContent).toBe(PATHS.same);
+  });
+
+  it('Space does nothing while comparing; "Fortsett byggingen" resumes playback', () => {
+    const { root, clock } = running();
+    commit(root, ids => ids[0]);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    expect(clock.running).toBe(false);
+    expect(root.querySelector('.paths-panel')).not.toBeNull();
+    q(root, '[data-action="continueRun"]').click();
+    expect(root.querySelector('.paths-panel')).toBeNull();
+    expect(clock.running || root.querySelector('.event-card') !== null).toBe(true);
+  });
+
+  it('a whole run: every comparison matches derivePaths at its index, and the run reaches stage 3', () => {
+    const { root } = running(1);
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      const { card } = commit(root, ids => ids[0]);
+      const paths = derivePaths(current(), card.pending.index);
+      shows(root, 'mine', paths.student);
+      shows(root, 'ai', paths.ai);
+      q(root, '[data-action="continueRun"]').click();
+    }
+    expect(current().stage).toBe('debrief');
+  });
+});
+
+describe('R31 milestone status in the rail (story 4.9)', () => {
+  /** Each milestone row as [name, week, state text]. */
+  const rows = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLElement>('.run-milestone')].map(r => [
+      r.querySelector('.run-milestone-name')!.textContent,
+      r.querySelector('.run-milestone-week')!.textContent,
+      r.querySelector('.badge')!.textContent,
+    ]);
+  /** What the rail should show: deriveRun's milestones at the week the rail shows. */
+  const expected = (root: HTMLElement) => {
+    const at = Number(week(root)!.replace(/\D/g, ''));
+    return deriveRun(current(), at).milestones.map(m => [
+      MILESTONE_NAME[m.part],
+      formatWeek(m.week),
+      MILESTONES_RUN.state[m.state],
+    ]);
+  };
+
+  it('R31 at week 0 the rail lists Råbygg ferdig and Tett bygg, each Planlagt in words', () => {
+    const { root } = running();
+    expect(q(root, '.run-milestones-title').textContent).toBe(MILESTONES_RUN.title);
+    expect(rows(root)).toEqual([
+      [MILESTONE_NAME.frame, formatWeek(29), MILESTONES_RUN.state.planned],
+      [MILESTONE_NAME.envelope, formatWeek(37), MILESTONES_RUN.state.planned],
+    ]);
+  });
+
+  it('R31 the rail follows playback and every decision, in words, through to stage 3', () => {
+    const { root, clock } = running(1);
+    clock.tick(5);
+    expect(rows(root)).toEqual(expected(root));
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      expect(rows(root)).toEqual(expected(root));
+      decide(root, optionsNow()[0].id);
+      expect(rows(root)).toEqual(expected(root));
+    }
+    for (const [, , state] of rows(root))
+      expect([MILESTONES_RUN.state.reached, MILESTONES_RUN.state.missed]).toContain(state);
+  });
+
+  it('R31 a part that finishes by its milestone week shows Nådd from the week it finishes', () => {
+    const { root } = running(1, 200);
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      decide(root, optionsNow()[0].id);
+    }
+    expect(rows(root)[0]).toEqual([MILESTONE_NAME.frame, formatWeek(200), MILESTONES_RUN.state.reached]);
+  });
+});

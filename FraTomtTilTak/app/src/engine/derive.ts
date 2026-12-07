@@ -19,7 +19,18 @@ import {
   zoningBreaches,
 } from './concept';
 import { type Part, params, type Risk } from './data/params';
-import type { Playthrough } from './playthrough';
+import { type Recommendation, recommend } from './adviser/recommend';
+import {
+  type CapacityRecord,
+  eventOptions,
+  forecastOptions,
+  hireOption,
+  isRefused,
+  maxHire,
+  type Option,
+} from './options';
+import { decisionsOf, type PendingEvent, type Playthrough, pendingEvent } from './playthrough';
+import { type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
 import { type Exposure, exposure, knownRisks } from './risks';
 import { type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
 
@@ -172,5 +183,167 @@ export function derive(state: Playthrough): Derived {
     bands: plan ? { cost: costBand(plan.cost, target), week: weekBand(plan.week, target) } : null,
     warnings,
     canApprove: plan !== null && breaches.length === 0,
+  };
+}
+
+/** What stage 2 shows at a playback week (story 4.6, FR-34, R13, R34). */
+export interface RunFigures {
+  /** The full run with the decisions so far (R24): playback moves over it. */
+  readonly run: Run;
+  /** The playback cursor over the run, stopped at the first undecided event. */
+  readonly timeline: Timeline;
+  /** The visible forecast at the cursor's week (R34): everything the student sees. */
+  readonly visible: { readonly cost: number; readonly week: number };
+  /** The visible run (R34) and its timeline: parts not started yet count at the student's estimate. The rail shows these. */
+  readonly visibleRun: Run;
+  readonly visibleTimeline: Timeline;
+  /** The plan reserve minus what the visible forecast uses (R13), in NOK and weeks. */
+  readonly reserveLeft: { readonly cost: number; readonly weeks: number };
+  readonly targets: Targets;
+  /** Each approved milestone with its R31 state at the cursor's week, in plan order (story 4.9). */
+  readonly milestones: readonly MilestoneStatus[];
+}
+
+/** R31's four states in stage 2: Planlagt, I fare, Nådd, Ikke nådd. */
+export type MilestoneState = 'planned' | 'atRisk' | 'reached' | 'missed';
+
+export interface MilestoneStatus {
+  readonly part: Part;
+  readonly week: number;
+  readonly state: MilestoneState;
+}
+
+/**
+ * R31 (FR-32): a milestone's state, checked in the rule's order. `finish` is the part's finish in the
+ * visible run (R34), `now` the playback week; the part has finished when `finish ≤ now`.
+ */
+export function milestoneState(milestoneWeek: number, finish: number, now: number): MilestoneState {
+  const finished = finish <= now;
+  if (finished && finish <= milestoneWeek) return 'reached';
+  if (finished || now > milestoneWeek) return 'missed';
+  return finish > milestoneWeek ? 'atRisk' : 'planned';
+}
+
+/** Stage 2's figures at playback week `week`. Throws before approval: there is no run to show. */
+export function deriveRun(state: Playthrough, week: number): RunFigures {
+  const plan = state.approved;
+  if (!plan) throw new Error('There is no run before the plan is approved');
+  const decisions = decisionsOf(state);
+  const policy = (_event: unknown, index: number) => decisions[index] ?? null;
+  const run = replay(plan, state.draws, policy);
+  const timeline = timelineAt(run, week);
+  const shown = replay(plan, state.draws, policy, { visibleAt: timeline.week });
+  const used = reserveUse(plan, shown);
+  return {
+    run,
+    timeline,
+    visible: { cost: shown.cost, week: shown.week },
+    visibleRun: shown,
+    visibleTimeline: timelineAt(shown, timeline.week),
+    reserveLeft: { cost: plan.reserve.cost - used.cost, weeks: plan.reserve.weeks - used.weeks },
+    targets: targets(),
+    milestones: plan.milestones.map(m => ({
+      ...m,
+      state: milestoneState(m.week, shown.parts[m.part].finish, timeline.week),
+    })),
+  };
+}
+
+/** One option row of the event card (story 4.7, FR-20): its effect now, the forecast later, and the change. */
+export interface CardRow {
+  readonly option: Option;
+  /** Now: the part's weeks with this option (work + idle) and the option's own cost. */
+  readonly now: { readonly weeks: number; readonly cost: number };
+  /** Later: the visible forecast (R34) with this option and no further events. */
+  readonly later: { readonly cost: number; readonly week: number };
+  /** Later minus the forecast shown before the decision. */
+  readonly delta: { readonly cost: number; readonly weeks: number };
+}
+
+export interface CardFigures {
+  readonly pending: PendingEvent;
+  readonly rows: readonly CardRow[];
+  /** R25 over the options at the default h (revision 11). */
+  readonly recommendation: Recommendation;
+  /** R32: the record that explains the cap, from one step past `maxHire()`. */
+  readonly capacity: CapacityRecord | null;
+}
+
+/** The event card for the pending event with the stepper at `h`, or null when nothing waits. */
+export function deriveCard(state: Playthrough, h: number): CardFigures | null {
+  const pending = pendingEvent(state);
+  const plan = state.approved;
+  if (!pending || !plan) return null;
+  const ctx = { concept: plan.concept, choices: plan.choices, W: pending.W, mode: pending.mode };
+  const options = eventOptions(pending.event, { ...ctx, h });
+  const forecasts = forecastOptions(plan, state.draws, pending.decisions, pending.index, options, pending.week);
+  const before = deriveRun(state, pending.week).visible;
+  const rows = forecasts.map(({ option, visible }) => ({
+    option,
+    // The part as decided so far (an earlier overtime or hire, earlier idle weeks), then this option on top.
+    now: {
+      weeks: (option.effect.work ?? pending.part.work) + pending.part.idle + option.effect.idle,
+      cost: option.effect.cost,
+    },
+    later: visible,
+    delta: { cost: visible.cost - before.cost, weeks: visible.week - before.week },
+  }));
+  const { record } = recommend(
+    plan,
+    state.draws,
+    state.difficulty,
+    pending.decisions,
+    pending.index,
+    eventOptions(pending.event, ctx),
+    pending.week,
+  );
+  const over = hireOption(pending.event.part, pending.W, maxHire() + params.S37.value, null);
+  return { pending, rows, recommendation: record, capacity: isRefused(over) ? over.refused : null };
+}
+
+/** One path after a decision (story 4.8, FR-22): the visible forecast (R34) against the targets, with R29 bands. */
+export interface PathFigures {
+  readonly cost: number;
+  readonly week: number;
+  readonly costBand: Band;
+  readonly weekBand: Band;
+}
+
+export interface PathsFigures {
+  readonly student: PathFigures;
+  readonly ai: PathFigures;
+  /** The AI's option id (R25), for the AI card's wording. */
+  readonly aiOption: string;
+  readonly targets: Targets;
+}
+
+/**
+ * Story 4.8: "Din vei" and "AI-veien" after the decision on event `index`, from the same state. The student's
+ * path is the replay with the decisions before it, the student's effect and no later events, visible at the
+ * event's week; the AI's is the R25 record's visible forecast, computed at commit. Read from the log only.
+ */
+export function derivePaths(state: Playthrough, index: number): PathsFigures {
+  const plan = state.approved;
+  const entry = state.log.find(e => e.kind === 'eventDecided' && e.index === index);
+  if (!plan || !entry || entry.kind !== 'eventDecided') throw new RangeError(`Event ${index} has no decision`);
+  const before = decisionsOf(state).slice(0, index);
+  const earlier = replay(plan, state.draws, (_e, i) => (i < index ? (before[i] ?? null) : null));
+  const visibleAt = earlier.events[index].week;
+  const policy = (_e: unknown, i: number) =>
+    i < index ? (before[i] ?? null) : i === index ? entry.choice.effect : null;
+  const mine = replay(plan, state.draws, policy, { visibleAt });
+  const target = targets();
+  const path = (cost: number, week: number): PathFigures => ({
+    cost,
+    week,
+    costBand: costBand(cost, target),
+    weekBand: weekBand(week, target),
+  });
+  const { values } = entry.recommendation;
+  return {
+    student: path(mine.cost, mine.week),
+    ai: path(Number(values.visibleCost), Number(values.visibleWeek)),
+    aiOption: String(values.option),
+    targets: target,
   };
 }

@@ -24,7 +24,10 @@
       // Build, deploy and test output; this part follows the root .gitignore.
       "!dist",
       "!.vercel",
-      "!coverage"
+      "!coverage",
+      "!test-results",
+      "!playwright-report",
+      "!.shots"
     ]
   },
   "formatter": {

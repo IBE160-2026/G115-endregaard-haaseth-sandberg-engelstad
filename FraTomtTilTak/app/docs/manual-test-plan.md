@@ -11,7 +11,7 @@ card shows the empty site; after 2.5, check each row with the Konsept step.
 | #   | Check                                            | Expected                                                                                                                                     |
 | --- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | The card loads                                   | "Laster 3D-visningen …" briefly, then the site in daylight; the landing page without `?ramme` loads no `three` (DevTools Network)            |
-| 2   | Empty site                                       | Gravel plot inside a white edge, dashed limit line at 28 m, text "Tom tomt på 2 000 m². Høydegrense 28 m."                                   |
+| 2   | Empty site                                       | Gravel plot inside a white edge, dashed limit line at 28 m, text "Tom tomt på 2 000 m² i et bykvartal ved en gate. Høydegrense 28 m."        |
 | 3   | Each system at 3–8 floors (after 2.5)            | Facade is the system's material: render (cast), concrete panels (precast), glass curtain wall (steel), timber (CLT); windows sit in the wall |
 | 4   | 8 floors                                         | The top floor red, the limit line red, badge "Over grensen", text "1 etasje over grensen."                                                   |
 | 5   | `?ramme&kvalitet=lav`                            | No ambient occlusion, pixel ratio 1, smaller shadows; still readable                                                                         |
@@ -19,7 +19,23 @@ card shows the empty site; after 2.5, check each row with the Konsept step.
 | 7   | WebGL off (`chrome://flags` or a VM without GPU) | Static drawing and the visible text, no error                                                                                                |
 | 8   | Reduced motion on (OS setting)                   | The camera does not drift; the skeleton does not pulse                                                                                       |
 | 9   | Scroll the card out of view                      | Rendering pauses (GPU use drops in Task Manager)                                                                                             |
-| 10  | Texture budget                                   | `dist/textures` + `dist/hdri` ≤ 15 MB                                                                                                        |
+| 10  | Texture budget                                   | `dist/textures` + `dist/hdri` + `dist/models` ≤ 15 MB                                                                                        |
+
+## City block (story 2.12)
+
+Open `?ramme`, Start, "Hopp over", then try each system at 3 and 8 floors in Konsept.
+
+| #   | Check                                                | Expected                                                                                                                                                |
+| --- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | First seconds after the card loads                   | The plain site of story 2.4 first; then the block appears: streets with raised pavements and kerbs, street lights, trees, neighbours of several heights |
+| 2   | Every system at 3 and 8 floors, watched for a minute | The camera sways slowly on the street side; no neighbour or tree ever hides the building or the dashed limit line                                       |
+| 3   | `?ramme&kvalitet=hoy`                                | People walk on the pavements and cars drive in both lanes of both streets, never on the plot; the facades are sharp (2K)                                |
+| 4   | Lit rooms (cast, precast, CLT)                       | About a third of the windows show a faint warm room; the same windows stay lit when you change floors                                                   |
+| 5   | `?ramme&kvalitet=middels`                            | No people or cars, no ambient occlusion; the block is still there                                                                                       |
+| 6   | `?ramme&kvalitet=lav`                                | As story 2.4's low step, with the block                                                                                                                 |
+| 7   | DevTools CPU 6× slowdown, no `kvalitet`              | The view steps down by itself (people and cars vanish first) and stays above 30 fps                                                                     |
+| 8   | Reduced motion on                                    | People, cars and the camera stand still                                                                                                                 |
+| 9   | DevTools Network: block `models/`                    | The plain scene stays, without error                                                                                                                    |
 
 ## Konsept step (story 2.5)
 
@@ -55,6 +71,18 @@ Open `?ramme`, press Start, "Hopp over", then "Neste: Tidsplan".
 | 11  | Type "012" or " 12 ", then Tab        | The field shows 12                                                                                       |
 | 12  | Window at 1280 px wide                | Gantt labels readable; the chart scrolls in its card rather than shrinking                               |
 | 13  | Long estimates (e.g. 40 weeks Råbygg) | The "mål uke 67" label and the last axis label are not cut off                                           |
+
+## Duration reasons (story 3.10)
+
+Open `?ramme`, Start, "Hopp over", choose 7 floors and steel, then "Neste: Tidsplan".
+
+| #   | Action                                                | Expected                                                                                                                                                                                                                                                      |
+| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Read Rådgiver's Forslag                               | The six weeks, then why: 12 weeks is the statutory processing time for a building permit (plan- og bygningsloven § 21-7); the frame is 7 × 1,2 weeks with its source and "anslag"; the four shares of 52 weeks from Elvebredden, "anslag"; "Grunnlag: …" last |
+| 2   | Back to Konsept, choose CLT, then Tidsplan            | The frame reason says 1,0 weeks per floor and mentions Valle Wood in Oslo                                                                                                                                                                                     |
+| 3   | "Bruk forslaget" on Råbygg                            | The note under the row: "Fra Rådgivers forslag (referanse … uker): … per etasje, anslag"                                                                                                                                                                      |
+| 4   | Chip "Hvor kommer referansevarighetene fra?" (no key) | The six weeks, the three reasons, the construction time in weeks and months, and Statens hus and Youngs gate to compare                                                                                                                                       |
+| 5   | With a key: "Hvorfor 12 uker for prosjektering?"      | The answer gives the reason; no figure outside the facts (otherwise a prepared answer replaces it)                                                                                                                                                            |
 
 ## Tidsplan milestones (story 2.7)
 
@@ -127,6 +155,29 @@ Open `?ramme` and go through every step to Legg frem.
 | 10  | Tidsplan and Legg frem: the line under the Gantt        | "kritisk linje" is underlined there, visible without opening "Vis som tabell"                                                               |
 | 11  | Scroll the page with a box open                         | The box closes rather than floating away                                                                                                    |
 
+## Filmisk look (story 2.11)
+
+Open `?ramme` in Chrome or Edge at 1440 × 900. Compare with variant B in `planlegging/ux-designs/ux-fra-tomt-til-tak-2026-10-31/.working/directions-filmisk.html`.
+
+| #   | Action                                          | Expected                                                                                                                                                   |
+| --- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Start screen                                    | Dark page, cream card, "Fra tomt til tak" in Instrument Serif, a dark pill "Start ny gjennomspilling"                                                      |
+| 2   | Start, then the meeting                         | Dark top bar and step rail; the project name in serif italic; "Møte på brakka" in serif; "Neste" a dark pill and "Hopp over" an underlined link            |
+| 3   | Konsept                                         | Cream form and consequence cards; "Konsept" in gold-brown serif italic in the form card; serif key figures with gold meters; dark 3D card; outlined badges |
+| 4   | 8 floors                                        | Red InfoBar and red row on cream; "Over grensen" outlined in light red in the 3D card, the top floor light red; "1 varsel" in the top bar                  |
+| 5   | Tab through the top bar, rail, form and adviser | The focus ring is gold on the dark frame and dark gold on the cream cards, visible everywhere                                                              |
+| 6   | Legg frem, then "Godkjenn planen"               | The dialog is cream over a darker scrim, its title in serif                                                                                                |
+| 7   | DevTools Network, filter "font"                 | Only `/node_modules/@fontsource/…` or `/assets/*.woff2` from the app; nothing from fonts.googleapis.com or fonts.gstatic.com                               |
+| 8   | The landing page without `?ramme`               | Looks exactly as before                                                                                                                                    |
+
+Round 1: 2026-12-07, Claude for Oskar Lia, build `9f21ff4` (`npm run dev`), headless Chrome at 1440 × 900 through the DevTools protocol, seed 42.
+All eight rows pass. Rows 1–4: screenshots of the start screen, the meeting, Konsept and 8 floors. Row 5: Tab reaches the
+rail, top bar, key figures, form, consequence card, chips and adviser; the ring is 2 px gold (#c8a96a) on the frame and
+dark gold (#8a6a2f) on the cream cards. Row 6: Konsept, Tidsplan ("Bruk alle forslag"), Risiko (one response per risk and a
+reserve), Legg frem; the dialog is cream over the dark scrim, its title in Instrument Serif italic, focus on "Gå tilbake".
+Row 7: eight font requests, all to `/node_modules/@fontsource/…`, none to Google. Row 8: the landing page renders as
+before (title in Instrument Serif, dark page, no frame). Not covered: a screen reader, and a real (non-headless) GPU.
+
 ## Deploy and local adviser (story 3.8)
 
 Rows 1–3 need a deploy without `FTTT_API_KEY`. That is Production, which runs the story 3.8 code only after the
@@ -134,6 +185,10 @@ merge, so run rows 1–3 on Production after the merge. Run row 4 with `vercel d
 `npx vercel env pull .env.local --environment=preview` (see "Kjøre lokalt" in the README), row 5 with `npm run dev`,
 and row 6 on the pull request's preview deploy. `<url>` is the deploy's address or `http://localhost:3000` for
 `vercel dev`. Never paste the key into a command, an issue or a log.
+
+**Note, 2026-12-07 (B7):** the key is now set for Production only, as a Secret, so `vercel env pull` no longer gives
+it, and previews run without it. Row 4 needs the key put in `.env.local` by hand (see "Kjøre lokalt"). Without a key,
+`vercel dev` gave `{"live":false}` on the status route, 503 on `POST /api/adviser` with `{}` and 405 on `GET`.
 
 | #   | Action                                                                                               | Expected                                                                                           |
 | --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -146,18 +201,23 @@ and row 6 on the pull request's preview deploy. `<url>` is the deploy's address 
 
 ## Live adviser (story 3.9)
 
-**Status: open.** Run on the pull request's preview deploy (the key is in Preview only) or with `npx vercel dev` and
-the pulled `.env.local`. Story 3.9 merged on the fake-`fetch` tests; this round stays open until it is run and
-recorded. Elisabeth owns the key; the cost cap is the prepaid credit. Open `<url>/?ramme` and press Start.
+**Status: partly run, 2026-12-07 (retro item B7).** Rows 1–4 pass, and the guard part of row 6 passes; row 5 is read (0,0017 USD,
+credit 5 USD). Only the two judges in row 6 are open. **Rerun after story 3.11:** rows 1–4 still pass (slowest 6,2 s),
+but the guard now discards 3 to 4 of 20 replies, so the student sees a prepared answer for them (F-6, F-7 in the
+record); the judges judge that rerun (round B). The record, with all 20 answers for the judges:
+`FraTomtTilTak/implementering/b7-sm5-live-round-2026-12-07.md`. It ran on **Production**: today the key is set for
+Production only, as a Secret, so Preview and `vercel dev` do not run live (follow-up F-3 in the record). Story 3.9
+merged on the fake-`fetch` tests. Elisabeth owns the key; the cost cap is the prepaid credit. Open `<url>/?ramme`
+and press Start.
 
-| #   | Action                                                                    | Expected                                                                                                              | Result |
-| --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | DevTools Network, then press Start                                        | Exactly one request to `/api/adviser/status`, answering `{"live":true}`; the header caption "Forberedte svar" is gone |        |
-| 2   | Ask "Hvorfor er stål dyrere enn tre?" on Konsept                          | _Du spurte_ at once, "Rådgiver skriver …" under the log, the field still usable; then a _Svar_ with "Grunnlag: …"     |        |
-| 3   | Time each of the 20 answers in row 6 (request duration in Network)        | Each under 7 s; the slowest: ___ s                                                                                    |        |
-| 4   | Ask more than 20 questions in one playthrough                             | From the 21st on, _Forberedt svar_ at once with no POST; the header says "Forberedte svar" again                      |        |
-| 5   | Cost: Claude Console usage before and after one full playthrough of row 6 | Cost per playthrough: ___ ; credit left: ___                                                                          |        |
-| 6   | The 20-question round below                                               | No answer shown has a figure outside the approved facts; at least 16 of 20 judged on topic and useful by both         |        |
+| #   | Action                                                                    | Expected                                                                                                              | Result                                                                                           |
+| --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | DevTools Network, then press Start                                        | Exactly one request to `/api/adviser/status`, answering `{"live":true}`; the header caption "Forberedte svar" is gone | Pass, 2026-12-07 (Playwright, Production)                                                        |
+| 2   | Ask "Hvorfor er stål dyrere enn tre?" on Konsept                          | _Du spurte_ at once, "Rådgiver skriver …" under the log, the field still usable; then a _Svar_ with "Grunnlag: …"     | Pass, answer after 3,0 s                                                                         |
+| 3   | Time each of the 20 answers in row 6 (request duration in Network)        | Each under 7 s; the slowest: 6,8 s (question 1, cold start); median 2,3 s                                             | Pass                                                                                             |
+| 4   | Ask more than 20 questions in one playthrough                             | From the 21st on, _Forberedt svar_ at once with no POST; the header says "Forberedte svar" again                      | Pass for no POST and _Forberedt svar_ (app client from Node); the header caption was not checked |
+| 5   | Cost: Claude Console usage before and after one full playthrough of row 6 | Cost per playthrough: 0,0017 USD (21 calls, all usage on 2026-12-07); credit left: 5 USD                              | Done, 2026-12-07 (Claude Console, read by Elisabeth)                                             |
+| 6   | The 20-question round below                                               | No answer shown has a figure outside the approved facts; at least 16 of 20 judged on topic and useful by both         | Figures: pass (0 of 20 outside, 0 discards). Judges: open                                        |
 
 The 20-question round (SM-5). Ask each question on the step named, in one playthrough. Two group members judge
 each answer independently: on topic and useful (yes/no), and any figure not in the step's facts (the facts are

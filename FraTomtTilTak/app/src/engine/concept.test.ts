@@ -8,6 +8,7 @@ import {
   estimateWarning,
   footprint,
   grossArea,
+  heightFactor,
   meetsTargets,
   netArea,
   planCost,
@@ -194,5 +195,24 @@ describe('R4–R9 edges', () => {
 
   it('R6 construction weeks are parts 2–6', () => {
     expect(constructionWeeks(referenceDurations({ floors: 7, system: 'steel' }))).toBe(46);
+  });
+});
+
+describe('R5 the S44 height premium (story 2.13)', () => {
+  it('R5 the height factor is (1 + P(n)) ÷ (1 + P(7)): 1 at the reference plan’s 7 floors, below 1 under it', () => {
+    const shown = [3, 4, 5, 6, 7].map(n => {
+      const { num, den } = heightFactor(n);
+      return Math.round((num / den) * 10_000) / 10_000;
+    });
+    expect(shown).toEqual([0.9653, 0.9733, 0.9819, 0.9909, 1]);
+    const seven = heightFactor(7);
+    expect(seven.num).toBe(seven.den);
+  });
+
+  it('R5 one and two floors carry no premium: their factor is 1 ÷ (1 + P(7))', () => {
+    for (const n of [1, 2]) {
+      const { num, den } = heightFactor(n);
+      expect(num * 1_460).toBe(den * 1_400);
+    }
   });
 });

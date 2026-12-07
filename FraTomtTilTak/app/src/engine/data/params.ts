@@ -39,7 +39,7 @@ export const fixed = {
   referenceConcept: param({ floors: 7, system: 'steel' as System }, 'concept', 'R14', 'design'),
 } as const;
 
-/** S1–S43, simulation rules §2.1. */
+/** S1–S44, simulation rules §2.1. */
 export const params = {
   S1: param(23, 'm² per workplace', 'P1', 'sourced'),
   S2: param(2_300, 'm² BTA', 'P1; S1 × workplaces (R1)', 'sourced'),
@@ -113,6 +113,12 @@ export const params = {
     'cost under overheadWeeks × S14, and delay under weeks×10',
     'Group decision 2026-11-18',
     'design',
+  ),
+  S44: param(
+    2,
+    '% more per m² for each floor up from the 3rd (floor k: S44 × (k − 2))',
+    'Currie & Brown 2006; RBA RDP 2020-04; SteelConstruction.info 2025; Picken & Ilozor 2003',
+    'estimate',
   ),
 } as const;
 
@@ -234,4 +240,34 @@ export const responses = {
   transfer: param({ premium: 125 }, '% of p × c', 'R11 table', 'design'),
   /** Avoid: upfront 50 % of I; the risk cannot occur. */
   avoid: param({ upfrontOfImpact: 50 }, '% of I', 'R11 table', 'design'),
+} as const;
+
+/** The two opportunities of R33 and the part each fires at. */
+export type OpportunityId = 'O1' | 'O2';
+
+/**
+ * Event selection's rule constants (R17–R19, R23, R33). Like `responses` they are rule constants, not
+ * S-values, so they live here (AD-5). The opportunities' savings are S39 and S40.
+ */
+export const eventRules = {
+  /** R17: at most two known risks occur through `u < p`. */
+  maxExternal: param(2, 'risks', 'R17', 'design'),
+  /** R33: with this many events no opportunity occurs; with one fewer it occurs when slot 15 < S38. */
+  maxEvents: param(4, 'events', 'R33', 'design'),
+  /** R20: heavy overtime (overtime chosen a second time on a part) is this many times S31's hours. */
+  heavyOvertimeMultiple: param(2, '× S31', 'R20', 'design'),
+  /** R22: an alternative that halves the delay gives ⌊delay ÷ this⌋ weeks. */
+  halvedDivisor: param(2, '÷', 'R22', 'design'),
+  /** R23: the change request fires at the start of part 5. */
+  changeRequestPart: param<Part>('interior', 'part', 'R23', 'design'),
+  /** R33: the opportunities in the order `floor(u × 2)` picks them, with the part each fires at. */
+  opportunities: param<readonly { readonly id: OpportunityId; readonly part: Part }[]>(
+    [
+      { id: 'O1', part: 'ground' },
+      { id: 'O2', part: 'envelope' },
+    ],
+    'opportunity and part',
+    'R33 table',
+    'design',
+  ),
 } as const;

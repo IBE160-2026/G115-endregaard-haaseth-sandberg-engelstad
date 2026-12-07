@@ -6,6 +6,7 @@ import {
   exposure,
   fullImpact,
   knownRisks,
+  reserveSharePercent,
   responseOutcomes,
   suggestedReserve,
   suggestedResponse,
@@ -105,6 +106,10 @@ describe('R12 suggested responses and reserve', () => {
 
   it('R12 example (a): reserve round(0.10 × 46 + 4.2) = 9 weeks and 0.300 × 9 + 0.735 = 3.435', () => {
     expect(suggestedReserve(steel7, suggestedResponses(steel7))).toEqual({ weeks: 9, cost: 3_435_000 });
+  });
+
+  it('R12 the reserve share is the mean of S24, 10 % (the 0.10 in example (a))', () => {
+    expect(reserveSharePercent()).toBe(10);
   });
 
   it('R11 a response that is not offered cannot be chosen', () => {

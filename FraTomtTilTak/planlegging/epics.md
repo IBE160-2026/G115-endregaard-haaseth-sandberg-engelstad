@@ -14,7 +14,7 @@ inputDocuments:
 
 ## Overview
 
-> **Figures in stories 1.1–1.5.** The worked examples in these stories were written before the fire rule changed on 2026-11-05 (targets are now week 67 and 171 MNOK). `simulation-rules.md` holds the current figures. Story 1.5 recomputes these examples.
+> **Figures in stories 1.1–1.5.** The worked examples in these stories were written before the fire rule changed on 2026-11-05 (targets are now week 67 and 171 MNOK). `simulation-rules.md` holds the current figures. Story 1.5 recomputes these examples. Example (g) in story 1.3 and the acceptance criteria of stories 1.13 and 5.1 now use the current figures (retro A3, 2026-12-07); the example (j) and (k) text in story 1.5 keeps the old figures as history. **Where a figure here differs from `simulation-rules.md`, the rules document wins.**
 
 This document breaks the PRD, the UX contract and the architecture spine for *Fra tomt til tak* into epics and stories. Each story is meant to fit one branch and one pull request.
 
@@ -114,8 +114,8 @@ From the architecture spine (status final). There is no starter template: this i
 
 ### UX Design Requirements
 
-UX-DR1: Implement the `DESIGN.md` colour, type, radius and spacing tokens as CSS custom properties, replacing `styles.css` and the glass HUD. Light mode only.
-UX-DR2: Persistent frame: top bar, step rail (220 px), main two-column grid (form 420 px + 3D card), adviser window (330 px) in a reserved bottom-right zone.
+UX-DR1: Implement the `DESIGN.md` colour, type, radius and spacing tokens as CSS custom properties, replacing `styles.css` and the glass HUD. One fixed scheme, no light/dark switch: since 2026-12-07 the "Filmisk" direction (dark frame, cream cards; story 2.11), before that light mode only.
+UX-DR2: Persistent frame: top bar, step rail (220 px), main two-column grid (form 420 px + 3D card), adviser window (330 px) in a reserved bottom-right zone. *(Superseded by story 3.11: the adviser fills the full right column under the 3D card.)*
 UX-DR3: Key-figure cards per stage, with target, 4 px meter, band badge and a brief highlight on change.
 UX-DR4: Step rail per stage with done, current and upcoming states and rough time; upcoming steps clickable only when earlier steps are valid.
 UX-DR5: Floors slider with discrete stops, mirrored number field, arrow and Home/End keys. Values over the limit are selectable but block "Neste".
@@ -286,7 +286,7 @@ So that not every event is bad news and the event count stays within FR-19.
 
 **A consequence accepted [CONFIRMED by the group 2026-11-18].** A student who avoids every risk and has no overrun gets two events (change request and opportunity), one short of FR-19's 3–4. Lifting the limit of one opportunity would conflict with FR-35, so this edge case stays.
 
-**Worked example (g), example (d) with slot 15 = 0.20 and slot 16 = 0.20:** n = 3 and 0.20 < 0.30, so an opportunity occurs; floor(0.40) = 0 gives O1. Taking it is 172.554 − 1.200 + 0.300 = **171.654**, week 70. Declining stays 172.554, week 69. The AI recommends taking it, so run 3 is 172.000 − 0.900 = **171.100**, week 68. The bridge is −7.446 + 4.800 + 4.746 + 0.554 = **+2.654** = 171.654 − 169.000 ✓.
+**Worked example (g), example (d) with slot 15 = 0.20 and slot 16 = 0.20:** n = 3 and 0.20 < 0.30, so an opportunity occurs; floor(0.40) = 0 gives O1. Taking it is 174.354 − 1.200 + 0.300 = **173.454**, week 70. Declining stays 174.354, week 69. The AI recommends taking it, so run 3 is 173.800 − 0.900 = **172.900**, week 68. The bridge is −7.646 + 4.800 + 4.746 + 0.554 = **+2.454** = 173.454 − 171.000 ✓. (Re-based to the 171 MNOK target as in `simulation-rules.md` example (g); retro A3.)
 
 **Acceptance Criteria:**
 
@@ -564,7 +564,7 @@ So that the order and the risk step rest on the same rules.
 
 **Given** the reference plan
 **When** targets are derived
-**Then** step 7 passes: week 67 and 169 MNOK, derived and not stored
+**Then** step 7 passes: week 67 and 171 MNOK, derived and not stored
 
 **Given** R14's table
 **When** all 20 concepts run with suggested responses and reserve
@@ -576,7 +576,7 @@ So that the order and the risk step rest on the same rules.
 
 **Given** example (j)
 **When** bands run
-**Then** every row matches, including 177.451 and week 72 as *Klart over*
+**Then** every row matches, including 179.551 and week 72 as *Klart over*
 
 ## Epic 2: Plan the project
 
@@ -836,6 +836,150 @@ So that I never have to guess what BTA or rigg og drift means.
 **When** the test scans them
 **Then** no listed abbreviation appears without its term markup on the first occurrence of each surface
 
+### Story 2.11: Restyle the app to the "Filmisk" direction
+
+As a student,
+I want the game to look like the landing page I came from,
+So that the site office feels like one product, while forms and tables stay easy to read.
+
+**Traces:** NFR-6, NFR-7, AD-16, UX-DR1, UX-DR2, UX-DR3, UX-DR4. **Depends on:** Story 2.2 and `DESIGN.md` revision 2026-12-07 (PR #67).
+
+**Scope:** colours, type, shapes and component styling only. The layout, the behaviour, the texts and the landing page stay as they are. The photoreal 3D scene (DESIGN.md section "3D scene") and the time of day in 3D are separate stories.
+
+**Acceptance Criteria:**
+
+**Given** `DESIGN.md`
+**When** `styles.css` is updated
+**Then** every colour, type, radius and spacing token has the value `DESIGN.md` gives it, and `styles.test.ts` checks the values and not only the names
+**And** the "light mode only" wording in `styles.css` and `styles.test.ts` is replaced; there is still no `prefers-color-scheme` rule and no glass or HUD
+
+**Given** the game in a browser
+**When** a step is shown
+**Then** the top bar, step rail, page background and 3D card use the dark frame tokens, and the form, consequence, event, path, Gantt, bridge and adviser cards are cream with dark text
+**And** light gold (`gold`) appears only on the frame, and the darker `accent` is used on cream
+
+**Given** the type tokens
+**When** the frame renders
+**Then** the step title, project name, adviser name, rail numbers and key-figure values use Instrument Serif, and forms, tables and messages use Inter, with tabular numerals for every figure
+**And** both fonts are served from the app with their SIL Open Font License files beside them, and the game makes no request to fonts.googleapis.com
+
+**Given** the components
+**When** they render
+**Then** primary buttons are pills (dark on cream, gold on the frame), "Tilbake" is an underlined text link, badges and chips are outlined pills, and card headers use the eyebrow style
+
+**Given** every text and background pair named in `DESIGN.md`
+**When** a test computes their contrast from the tokens
+**Then** text is at least 4.5:1 and controls and focus rings at least 3:1, on both the frame and the cream cards
+
+**Given** a warning (for example 8 floors over the height limit) and a disabled "Neste"
+**When** the screen renders
+**Then** the cream status colours are used in the form and the on-frame status colours in the top bar and the 3D card, and every status still has its text label
+
+**Given** the existing tests and the manual test plan
+**When** the restyle is done
+**Then** all tests pass, the click flows and keyboard order are unchanged, and the manual test plan rows for the frame are rerun with screenshots of Konsept, the warning state and Legg frem
+
+### Story 2.12: A real-looking building and city block in the 3D card
+
+As a student,
+I want my building to stand in a real-looking street,
+So that the plot feels like a real site in a real city and not a model on a table.
+
+**Traces:** FR-6, NFR-4, NFR-5, AD-15, UX-DR22; `DESIGN.md` section "3D scene" (2026-12-07). **Depends on:** Story 2.4.
+
+**Scope:** the building and the neighbourhood in stage 1. The working site (crane, scaffolding, machines, workers) is story 4.11. Open-world city games are a reference for how real it should look; no assets or style are taken from any game.
+
+**Acceptance Criteria:**
+
+**Given** each structural system
+**When** the building renders
+**Then** its facade uses a photo-scanned CC0 material at real resolution (render, precast concrete, glass curtain wall, timber cladding, brick where a system uses it), and windows have frames and depth, with some rooms lit and some dark
+
+**Given** the plot
+**When** the card renders
+**Then** it stands in a city block: neighbouring buildings of different heights and facades, streets with pavement and kerbs, street lights and trees, all placed so the student's building and the dashed height limit stay in clear view
+
+**Given** the street
+**When** the card is visible
+**Then** a few pedestrians walk and cars drive along fixed paths, and they never enter the plot or hide the building
+
+**Given** an ordinary student laptop and a gaming PC
+**When** the scene runs
+**Then** quality is chosen by itself in at least three steps (people and cars, texture resolution, shadows and reflections), the laptop stays at 30 fps or more (NFR-4), and the gaming PC gets the highest step
+
+**Given** the first visit
+**When** the game starts
+**Then** the scene's assets load after the frame is usable, the plain building from story 2.4 shows until they are ready, and `npm run check:bundle` still passes
+
+**Given** every texture, HDRI and model added
+**When** `assets/textures/SOURCES.md` (or a sibling `SOURCES.md`) is read
+**Then** each has its CC0 source, author and link, and no photo from a project website is used
+
+**Given** `prefers-reduced-motion`, a hidden card or no WebGL
+**When** the card renders
+**Then** people and cars stand still, the scene pauses when hidden as in story 2.4, and without WebGL the static drawing and the text alternative show
+**And** `describeScene` mentions the street only in one short clause, so the text alternative stays about the student's building
+
+**Given** the time of day
+**When** the group has decided between daylight and evening sun
+**Then** the lighting follows that decision; until then story 2.4's daylight stays
+
+### Story 2.13: Floor calculation with a height premium
+
+As a student,
+I want Rådgiver to work out with me whether one more floor pays,
+So that I understand why building higher is cheaper here even though each floor costs more to build.
+
+**Traces:** FR-4, FR-5, FR-14, FR-16, R2–R8, S44 (simulation rules, revision 12). **Depends on:** Stories 2.5, 3.5.
+
+**Scope:** each floor above the 2nd costs 2 % more per m² (S44), calibrated so the reference plan (7 floors, steel) and the targets do not change. The floor area stays fixed (100 workplaces), so no market value or revenue is modelled (Oskar, 2026-12-07).
+
+**Acceptance Criteria:**
+
+**Given** 7 floors and steel
+**When** the targets are derived
+**Then** they are 171 MNOK and week 67, as before
+
+**Given** any concept in Konsept
+**When** the student asks «Lønner det seg med én etasje til?», or asks in free text about selling, renting or what a floor costs
+**Then** Rådgiver explains that the area is fixed, sets the plot saved against the height premium, lifts and fire class, and the longer frame, gives the net figure and ends with "Grunnlag: …"
+
+**Given** 7 or 8 floors
+**When** the student asks the same
+**Then** the calculation is the last allowed floor (6 → 7), and Rådgiver names the height limit
+
+### Story 2.14: The building takes shape step by step in the plan
+
+As a student,
+I want the 3D card to show my building only as far as I have decided it,
+So that each choice adds something I can see, and the finished look is earned and not given at the start.
+
+**Traces:** FR-6, NFR-5, AD-15, UX-DR22; Oskar's input (2026-12-07): «Det burde være at man ser et omriss av etasjer ved første valg, så kommer det til hvordan det skal se ut, med tre, mur eller stål osv. Slik skal det da gå steg for steg i bildene.» **Depends on:** Stories 2.5, 2.12. Stage 2 continues in story 4.10.
+
+**Scope:** what the 3D card shows in stage 1. The city block from story 2.12 stays as it is. Konsept starts with a preselected system (5 floors, cast-in-place concrete), so the preselection alone does not count as a choice.
+
+**Acceptance Criteria:**
+
+**Given** Oppdrag
+**When** the card renders
+**Then** it shows the empty plot with the dashed height limit, as now
+
+**Given** Konsept, before the student has chosen a structural system
+**When** the floors change
+**Then** the building shows as an outline: one thin slab and edge per floor, no facade, windows or material, so the number of floors and the height against the limit are what the student sees
+
+**Given** Konsept
+**When** the student chooses a system, or leaves Konsept with the preselected one
+**Then** the outline fills in with that system's facade and materials from story 2.12 (timber, concrete, steel and glass), and every later step in stage 1 shows the building in that look
+
+**Given** a change between outline and material, or of the system
+**When** it happens
+**Then** the change is a short transition of at most 0.5 s, and with `prefers-reduced-motion` it cuts
+
+**Given** a `SceneState`
+**When** a test runs without a DOM
+**Then** it shows which look (empty, outline or material) each stage 1 step gives, and `describeScene` says "omriss" for the outline, for example "Omriss av 7 etasjer, 28 m høyt, på en tomt på 548 m². Høydegrense 28 m."
+
 ## Epic 3: Plan with Rådgiver
 
 The adviser suggests, warns and answers, always, with or without a key. A key adds the language model and nothing else. Stories 3.6 and earlier need no server.
@@ -864,7 +1008,11 @@ So that I have a sensible starting point and know why.
 
 **Given** 7 floors, comparing steel and CLT
 **When** closeness runs
-**Then** it recommends one firmly
+**Then** it says both work, with about 1 MNOK (example (k): 0.981 < S42 3.420)
+
+**Given** 5 floors, comparing precast and CLT
+**When** closeness runs
+**Then** it recommends precast firmly (example (k): 3.455 ≥ 3.420)
 
 ### Story 3.2: Warning rules with reference values
 
@@ -912,7 +1060,7 @@ So that advice arrives at the right moment and never gets in the way.
 
 **Given** any surface after the start screen
 **When** it renders
-**Then** the window is open bottom-right, has no close or minimise control, and covers no figure or button
+**Then** the window is open bottom-right, has no close or minimise control, and covers no figure or button *(placement superseded by story 3.11: full right column under the 3D card)*
 
 **Given** the site office
 **When** the student arrives
@@ -1138,6 +1286,58 @@ So that I can discuss and push back, without ever waiting long or seeing an erro
 **Given** the variables are not yet set
 **When** this story is reviewed
 **Then** it merges on the fake-`fetch` tests, and the live check stays open as a line in the manual test plan
+
+### Story 3.10: Rådgiver argues for each duration
+
+As a student,
+I want to know why the adviser suggests, for example, 12 weeks for design and permit,
+So that I learn how a schedule is estimated and not just copy a number.
+
+**Traces:** FR-9, FR-15, FR-16, NFR-1, NFR-2, AD-12, AD-16. **Depends on:** Stories 3.1, 3.5, 3.9. Asked for by Oskar on 2026-12-07.
+
+**Scope:** the six durations in Tidsplan. Each reason comes from the source column of `simulation-rules.md` (S20–S23) and the listed reference projects (`engine/data/references.ts`), and says plainly where a figure is an estimate. No new figures, rules or projects.
+
+**Acceptance Criteria:**
+
+**Given** the Tidsplan suggestion for a part
+**When** it shows
+**Then** it gives the number and a one- or two-sentence reason: for design and permit, the municipality's statutory 12-week processing time for a building permit; for the frame, floors × weeks per floor for the chosen system and where that rate comes from; for the other parts, their share of a 52-week reference period, from Elvebredden, said to be an estimate from one project
+
+**Given** the prepared question "Hvor kommer referansevarighetene fra?"
+**When** it is answered with no key and no network
+**Then** it gives the reason for each of the six parts and compares the total with at least two listed reference projects (their name, place and construction time)
+
+**Given** any reason text
+**When** tested
+**Then** every figure is filled from engine facts or `references.ts`, no project outside the list is named, and each message still ends in "Grunnlag: …"
+
+**Given** a free-text question about a duration with a key
+**When** the language model answers
+**Then** it receives the same reasons and reference projects as facts, and the answer check (story 3.9) still rejects figures that are not among them
+
+### Story 3.11: Rådgiver teaches, in a larger window
+
+As a student,
+I want a large adviser window that explains why, not just what,
+So that I learn the principles behind the plan instead of copying answers.
+
+**Traces:** FR-16, FR-17, NFR-1, AD-12, AD-16. **Depends on:** Stories 2.13, 3.3, 3.5, 3.9. Asked for by Oskar on 2026-12-07.
+
+**Scope:** the adviser's place and size in the main grid (DESIGN.md, EXPERIENCE.md), the twelve non-term prepared answers and the model's system prompt. Each answer follows the pattern of the floor calculation (story 2.13): the principle and why it holds (a law, building practice or a reference project, named in words), the figures from the facts, and what the student should weigh. No new figures, facts, rules or parameters; reasons per duration stay in story 3.10.
+
+**Acceptance Criteria:**
+
+**Given** any stage 1 step at 1280 × 720
+**When** the frame renders
+**Then** the adviser fills the full width of the column under the 3D card, and its chips and input are visible without scrolling the page
+
+**Given** any non-term chip
+**When** it is answered with no key
+**Then** the answer gives a reason for its figures and ends with what the student should weigh, followed by the "Grunnlag: …" line
+
+**Given** a model answer
+**When** the server builds the prompt
+**Then** the system prompt asks for reasons and a trade-off, not a bare verdict, and every figure rule is unchanged
 
 ## Epic 4: Run the plan
 
@@ -1415,7 +1615,7 @@ As a student,
 I want the building to rise as the weeks pass,
 So that the project feels real and events can be seen.
 
-**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24. **Depends on:** Stories 2.4, 4.6.
+**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24. **Depends on:** Stories 2.4, 2.14, 4.6.
 
 **Acceptance Criteria:**
 
@@ -1439,6 +1639,116 @@ So that the project feels real and events can be seen.
 **When** events show
 **Then** nothing depends on it [ASSUMPTION: a re-keyed version to E1–E10 is optional and not in scope]
 
+The building comes up as a skeleton and is closed in part by part, not shown finished from week 0 (Oskar, 2026-12-07: «vil da at bygget kommer opp som et skjelett underveis, feks at man kun ser bæringen osv.»):
+
+**Given** week 0 of stage 2
+**When** the card renders
+**Then** the plot is empty except for a faint outline of the approved building (story 2.14), so the student sees what is to be built
+
+**Given** groundworks (Grunnarbeid)
+**When** the weeks pass
+**Then** the excavation and then the foundation and ground slab appear
+
+**Given** the frame (Råbygg)
+**When** the weeks pass
+**Then** only the load-bearing structure rises, floor by floor: columns, beams, floor slabs and the stair and lift cores, in the chosen system (steel sections, concrete columns and slabs, or timber posts and beams), with no facade or windows
+
+**Given** the envelope (Tett bygg)
+**When** the weeks pass
+**Then** the facade and windows close the skeleton floor by floor, from the bottom, in the look from story 2.12
+
+**Given** technical work and fit-out, and handover (Teknikk og innredning, Overlevering)
+**When** the weeks pass
+**Then** rooms light up gradually, and at handover the building looks as at the end of stage 1
+
+**Given** a `SceneState` for a week
+**When** a test runs without a DOM
+**Then** it checks how many floors of skeleton and of closed facade each week gives, from `timelineAt`
+
+### Story 4.11: A working construction site in 3D
+
+As a student,
+I want to see the site at work while the weeks pass,
+So that I can tell what phase the project is in by looking at it.
+
+**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24; `DESIGN.md` section "3D scene" (2026-12-07). **Depends on:** Stories 2.12, 4.7, 4.10. Takes over the deferred un-parking of `scene/world`, `props` and `cast` (`deferred-work.md`, from story 2.4).
+
+**Acceptance Criteria:**
+
+**Given** `timelineAt` for a week in stage 2
+**When** the site renders
+**Then** what stands on the plot follows the current part: a site fence, containers and site huts from groundworks, excavators in groundworks, a tower crane and scaffolding during the frame and envelope, and none of them after handover
+
+**Given** the tower crane
+**When** the frame part runs
+**Then** it turns and lifts loads to the floor being built, and it is taken down before handover
+
+**Given** a running week
+**When** the card is visible
+**Then** workers in hard hats and hi-vis move on the site and the scaffolding, and they never stand where they hide the floor being built
+
+The workers show the crew the student has on site, and they call out what goes wrong (Oskar, 2026-12-07: «ser antall arbeidere på området, som det man faktisk har satt inn, bestiller man 10 fler, kommer det 10 fler inn fra sidelinjen»):
+
+**Given** the crew on the current part (`S27`) and any hired workers (`h`, story 4.3)
+**When** the site renders
+**Then** the number of workers on the plot equals `S27 + h`, and `describeScene` names the count, e.g. "28 arbeidere på plassen". On the lowest quality step one figure may stand for several workers, but the count in the text stays exact
+
+**Given** the student confirms "Leie inn arbeidere" with `h` workers on the event card (story 4.7)
+**When** the run continues
+**Then** `h` new workers walk in from the site gate to the part being built, and they walk out again when that part is done; with `prefers-reduced-motion` they appear and disappear without walking
+
+**Given** an event during the run
+**When** the run stops
+**Then** the person it concerns calls it out in a speech bubble in the scene before the event card opens: a worker near the spot for site risks (e.g. «Her er det forurenset masse!» in the excavation for E5, «Vinden er for sterk, vi stopper kranen» for E2), the client for change requests. The line is also read out in the live region, the card opens within 1.5 s (at once with `prefers-reduced-motion`), and the bubble never hides the floor being built
+
+**Given** each event id (E1–E10, O1, O2)
+**When** a test runs without a DOM
+**Then** every event has one call-out line and a speaker, and the lines follow the content rules (Norwegian, "du" where the student is addressed, no figures that differ from the card)
+
+**Given** `world.ts`, `props.ts` and `cast.ts`
+**When** they are un-parked
+**Then** they are off the parked list in `vite.config.ts`, `tsconfig.json` and `biome.jsonc`, they import nothing from removed v0.5 modules (`visuals` is replaced, mapped to the new `SceneState`), and they pass lint and tests
+
+**Given** the quality steps from story 2.12
+**When** a slower machine runs the site
+**Then** workers, machines and crane animation are reduced first, and the laptop stays at 30 fps or more
+
+**Given** `prefers-reduced-motion` or a stopped run
+**When** the site renders
+**Then** the crane, machines and workers stand still, and the site still shows the current phase
+
+**Given** a `SceneState` for a week
+**When** a test runs without a DOM
+**Then** it checks which site objects are present for each part, and `building.test.ts` covers the red floors over the limit, the limit line colour and the window counts (deferred from story 2.4)
+
+### Story 4.12: Walk around the site
+
+As a student,
+I want to walk around the construction site and look at it from the ground,
+So that the project feels like a real place where I lead the work.
+
+**Traces:** FR-18, NFR-4, NFR-5, UX-DR22. **Depends on:** Stories 4.10, 4.11. [ASSUMPTION: after the MVP; planned so the scene and the call-outs from 4.11 are built in a way that allows it]
+
+Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og ser seg rundt, når feks de starter graving vil en mann rope ut en av risikoen de treffer, feks forurensede masser, og du er nødt til å ta et valg for videre prosess.»
+
+**Acceptance Criteria:**
+
+**Given** the 3D card in stage 2
+**When** the student chooses "Gå rundt på plassen"
+**Then** the camera moves to eye height at the site gate, and the student walks with the arrow keys or WASD and looks around with the mouse or touch; "Tilbake til oversikt" returns to the overview camera
+
+**Given** walking mode
+**When** an event stops the run
+**Then** the camera turns towards the worker who calls it out (story 4.11) and the event card opens as usual, so the student never misses an event by looking the wrong way
+
+**Given** keyboard-only use or `prefers-reduced-motion`
+**When** the student walks
+**Then** every move has a key, focus never gets trapped in the canvas, and camera moves cut instead of glide
+
+**Given** a slower machine
+**When** walking mode runs
+**Then** it stays at 30 fps or more on the quality steps from story 2.12, or the button is hidden on the lowest step
+
 ## Epic 5: Understand the result
 
 The debrief is a pure function of plan, draws and log. It explains the result and ties it to the learning goals.
@@ -1455,11 +1765,11 @@ So that I can see what came from my plan, the events and my own decisions.
 
 **Given** example (d)
 **When** the bridge runs
-**Then** causes are −7.446, +4.800, +5.646, +0.554, summing to +3.554, with run 3 at 172.000 and week 67
+**Then** causes are −7.646, +4.800, +5.646, +0.554, summing to +3.354, with run 3 at 173.800 and week 67
 
 **Given** example (g)
 **When** the bridge runs
-**Then** the causes sum to +2.654
+**Then** the causes sum to +2.454
 
 **Given** many seeds and plans
 **When** the bridge runs

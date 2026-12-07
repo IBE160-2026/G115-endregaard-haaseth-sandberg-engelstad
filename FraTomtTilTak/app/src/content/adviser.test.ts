@@ -71,12 +71,27 @@ describe('adviser window texts (story 3.3)', () => {
     );
   });
 
-  it('Tidsplan lists the six reference durations', () => {
+  it('Tidsplan lists the six reference durations and says why (story 3.10)', () => {
     const t = forslag(7, 'tidsplan');
     expectHouseRules(t);
     expect(t?.text).toBe(
-      'Jeg foreslår disse varighetene: Prosjektering og tillatelse 12 uker, Grunnarbeid 13 uker, Råbygg 14 uker, Tett bygg 10 uker, Teknikk og innredning 10 uker og Overlevering 5 uker.',
+      'Jeg foreslår disse varighetene: Prosjektering og tillatelse 12 uker, Grunnarbeid 13 uker, Råbygg 14 uker, Tett bygg 10 uker, Teknikk og innredning 10 uker og Overlevering 5 uker. ' +
+        'Prosjektering og tillatelse tar 12 uker: det er kommunens lovfestede frist for å behandle en søknad om rammetillatelse (plan- og bygningsloven § 21-7). ' +
+        'Råbygg tar 7 etasjer × 2,0 uker = 14 uker: plasstøpt betong må forskales og støpes etasje for etasje; tallet er et anslag fra referanseprosjekter. ' +
+        'Grunnarbeid 13 uker (25 %), tett bygg 10 uker (20 %), teknikk og innredning 10 uker (20 %) og overlevering 5 uker (10 %) er andeler av en referansebyggetid på 52 uker. ' +
+        'Fordelingen er fra ett prosjekt, Elvebredden i Kongsvinger, så den er et anslag.',
     );
+  });
+
+  it('names the system and its rate in the frame reason, and Valle Wood for CLT (story 3.10)', () => {
+    const frame = (system: System) => {
+      const records = suggest(at(5, system), 'tidsplan');
+      return forslagText('tidsplan', records)?.text ?? '';
+    };
+    expect(frame('steel')).toContain('5 etasjer × 1,2 uker = 6 uker: stål med hulldekker');
+    expect(frame('precast')).toContain('× 1,5 uker');
+    expect(frame('clt')).toContain('Valle Wood i Oslo');
+    for (const s of ['cast', 'precast', 'steel', 'clt'] as const) expect(frame(s)).toMatch(/anslag/);
   });
 
   it('Risiko og reserve gives a response per known risk and the reserve', () => {

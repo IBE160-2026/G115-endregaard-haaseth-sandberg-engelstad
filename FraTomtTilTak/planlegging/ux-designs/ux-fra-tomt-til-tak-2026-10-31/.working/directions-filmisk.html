@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filmisk retning – to varianter av spillskjermen</title>
+<style>
+/* FILMISK RETNING (fra forsiden, src/landing.ts), samme oppsett som retning 2 / ?ramme / spill.
+   Felles:
+     Mørk flate     #0f0e0c (bakgrunn), #17150f (ramme), #1f1c16 (kort, A), linjer #2e2a22 / #3a352b
+     Lys tekst      #e9e2d6 (primær), #a7a197 (sekundær), #7d776c (dempet)
+     Gull           #c8a96a (aksent på mørkt), hover #d8bd84, tekst på gull #14120e
+     Krem           #ede6da (kort, B), linjer #d6cdbd, tekst #14120e / #3d3830 / #6b6458, gull-tekst på krem #8a6a2f
+     Font           Instrument Serif (titler, nøkkeltall), Inter / Segoe UI (skjema, tabeller), tall tabular-nums
+   Status på mørkt (A og rammen i B): god #7fcf72, varsel #e9b949, feil #ff8a7a (alle > 7:1 mot #17150f)
+   Status på krem (B-kortene):        god #2f6b26, varsel #7a4f00, feil #a52317
+*/
+*{box-sizing:border-box}
+body{margin:0;background:#0b0a08;color:#e9e2d6;font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;padding:36px 24px 72px}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+.page{max-width:1340px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#a7a197}
+h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:52px;line-height:1;margin:10px 0 6px}
+h1 em{color:#c8a96a}
+.lead{max-width:860px;color:#cfc7b9;font-size:16px;margin:0 0 12px}
+.variant-head{margin:64px 0 8px;display:flex;align-items:baseline;gap:16px}
+.variant-head h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:38px;margin:0}
+.variant-head h2 em{color:#c8a96a}
+.variant-head p{margin:0;color:#a7a197;font-size:14px;max-width:760px}
+
+/* Nettleserramme */
+.browser{border-radius:10px;overflow:hidden;border:1px solid #2e2a22;box-shadow:0 20px 60px rgba(0,0,0,.6);margin-top:14px}
+.chrome{background:#1a1813;height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #2e2a22}
+.chrome i{width:11px;height:11px;border-radius:50%;background:#3a352b;display:inline-block}
+.url{margin-left:16px;background:#0f0e0c;border:1px solid #2e2a22;color:#a7a197;font-size:12px;padding:3px 14px;border-radius:6px;flex:0 1 420px}
+
+/* Skjerm: felles oppsett */
+.screen{position:relative;height:780px;background:#0f0e0c;display:grid;grid-template-columns:220px 1fr;grid-template-rows:auto 1fr}
+.top{grid-column:1/3;display:flex;align-items:stretch;gap:12px;padding:12px 16px;background:#17150f;border-bottom:1px solid #2e2a22}
+.proj{padding:4px 8px 4px 4px;min-width:208px}
+.proj b{display:block;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-style:italic;font-size:22px;line-height:1.1}
+.proj span{font-size:12px;color:#a7a197}
+.kpi{border:1px solid #2e2a22;border-radius:4px;padding:8px 14px;min-width:210px;background:#1f1c16}
+.kpi .l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a7a197}
+.kpi .v{font-family:"Instrument Serif",Georgia,serif;font-size:28px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .v small{font-family:Inter,"Segoe UI",sans-serif;font-size:13px;color:#a7a197}
+.kpi .meter{height:3px;background:#2e2a22;margin-top:6px}
+.kpi .meter b{display:block;height:100%;background:#c8a96a}
+.sp{flex:1}
+.tools{display:flex;align-items:center;gap:8px;font-size:13px;color:#cfc7b9}
+.tools span.pill{border:1px solid #5a5246;border-radius:999px;padding:6px 14px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid currentColor}
+.d-ok{color:#7fcf72}.d-warn{color:#e9b949}.d-bad{color:#ff8a7a}.d-neu{color:#a7a197}
+
+.nav{padding:18px 12px;border-right:1px solid #2e2a22;background:#17150f}
+.nav h3{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#a7a197;font-weight:400;margin:0 6px 10px}
+.st{display:grid;grid-template-columns:30px 1fr;gap:6px;align-items:baseline;padding:10px 6px;border-top:1px solid #2e2a22;color:#7d776c;font-size:14px}
+.st:last-of-type{border-bottom:1px solid #2e2a22}
+.st .n{font-family:"Instrument Serif",Georgia,serif;font-size:20px}
+.st small{grid-column:2;font-size:12px;margin-top:-4px}
+.st.done{color:#a7a197}.st.done .n{color:#7fcf72}
+.st.now{color:#e9e2d6;border-top-color:#c8a96a}.st.now .n{color:#c8a96a;font-style:italic}
+.navfoot{margin:22px 6px 0;font-size:12px;color:#7d776c;line-height:1.5}
+
+.main{padding:18px 20px;display:grid;grid-template-columns:420px 1fr;gap:16px;align-content:start;overflow:hidden}
+.crumb{grid-column:1/3;display:flex;align-items:baseline;gap:14px}
+.crumb h2{margin:0;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:40px;line-height:1}
+.crumb h2 em{color:#c8a96a}
+.crumb span{font-size:13px;color:#a7a197}
+.card{border-radius:4px;padding:16px 18px}
+.card h4{margin:0 0 12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;display:flex;justify-content:space-between}
+.card h4 span{font-weight:400;letter-spacing:0;text-transform:none;font-size:12px}
+.fl{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:6px}
+.num{border-radius:4px;padding:1px 10px;font-weight:600;font-variant-numeric:tabular-nums}
+.slider{position:relative;height:24px}
+.slider .tr{position:absolute;left:0;right:0;top:11px;height:2px}
+.slider .fill{position:absolute;left:0;top:11px;height:2px}
+.slider .th{position:absolute;top:3px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#c8a96a;box-shadow:0 0 0 4px rgba(200,169,106,.25)}
+.ticks{display:flex;justify-content:space-between;font-size:12px}
+.radios{margin-top:16px}
+.radio{display:flex;align-items:center;gap:10px;font-size:14px;padding:7px 0}
+.radio i{width:16px;height:16px;border-radius:50%;flex:none}
+.radio em{margin-left:auto;font-style:normal;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:400;padding:6px 0}
+th:last-child,td:last-child{text-align:right}
+td{padding:7px 0}
+td.r{font-weight:600}
+.actions{display:flex;gap:16px;margin-top:16px;align-items:center}
+.btn{background:#c8a96a;color:#14120e;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:600}
+.btn.dis{background:#3a352b;color:#a7a197}
+.link{padding:4px 2px;font-size:14px}
+
+/* 3D-kort: alltid mørkt (scenen) */
+.view{grid-row:span 2;padding:0;overflow:hidden;display:flex;flex-direction:column;background:#17150f;border:1px solid #2e2a22;color:#e9e2d6}
+.view .vh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #2e2a22;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.view .vh span{letter-spacing:0;text-transform:none;font-size:12px;color:#a7a197}
+.view svg{display:block;width:100%;flex:1}
+.view .vf{display:flex;gap:18px;padding:10px 16px;border-top:1px solid #2e2a22;font-size:12px;color:#a7a197}
+.view .vf b{color:#e9e2d6;font-variant-numeric:tabular-nums}
+.view .ph{position:absolute}
+
+/* Rådgiver */
+.adv{position:absolute;right:20px;bottom:20px;width:330px;border-radius:4px;box-shadow:0 18px 48px rgba(0,0,0,.55)}
+.adv .hd{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.av{width:34px;height:34px;border-radius:50%;background:#c8a96a;color:#14120e;display:grid;place-items:center;font-family:"Instrument Serif",Georgia,serif;font-size:20px;font-style:italic;flex:none}
+.adv .nm{font-family:"Instrument Serif",Georgia,serif;font-size:20px;line-height:1}
+.adv .nm small{display:block;font-family:Inter,"Segoe UI",sans-serif;font-size:12px;margin-top:3px}
+.msgs{padding:12px}
+.msg{border-radius:4px;padding:10px 12px;font-size:14px;line-height:1.45}
+.msg .why{display:block;font-size:12px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;border-radius:999px;padding:4px 10px}
+.inp{display:flex;gap:8px;padding:10px 12px;align-items:center}
+.inp div{flex:1;border-radius:999px;padding:6px 12px;font-size:13px}
+.inp span{background:#c8a96a;color:#14120e;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+
+/* Varseltilstand */
+.state{margin:22px 0 6px;font-size:14px;color:#a7a197}
+.state b{color:#e9e2d6;font-weight:600}
+.variant{display:grid;grid-template-columns:420px 1fr 330px;gap:16px;background:#0f0e0c;border:1px solid #2e2a22;border-radius:10px;padding:16px}
+.variant .adv{position:static;width:auto;align-self:end;box-shadow:none}
+.infobar{display:flex;gap:10px;border-radius:4px;padding:10px 12px;font-size:14px;line-height:1.4;margin-bottom:12px}
+.infobar i{width:18px;height:18px;border-radius:50%;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:12px;flex:none;margin-top:1px}
+
+/* ===== Variant A: alt mørkt ===== */
+.A .card{background:#1f1c16;border:1px solid #2e2a22;color:#e9e2d6}
+.A .card h4{color:#a7a197}.A .card h4 span{color:#7d776c}
+.A .num{border:1px solid #5a5246;border-bottom:2px solid #c8a96a}
+.A .slider .tr{background:#3a352b}.A .slider .fill{background:#c8a96a}
+.A .ticks{color:#7d776c}.A .ticks .on{color:#c8a96a;font-weight:700}
+.A .radio{border-top:1px solid #2e2a22}
+.A .radio i{border:1px solid #7d776c}.A .radio.sel i{border:5px solid #c8a96a}
+.A .radio em{color:#a7a197}
+.A th{color:#a7a197;border-bottom:1px solid #3a352b}
+.A td{border-bottom:1px solid #2e2a22}
+.A .link{color:#e9e2d6;border-bottom:1px solid #5a5246}
+.A .adv{background:#1f1c16;border:1px solid #3a352b;color:#e9e2d6}
+.A .adv .hd{border-bottom:1px solid #2e2a22}.A .adv .nm small{color:#a7a197}
+.A .msg{background:#17150f;border:1px solid #2e2a22}.A .msg .why{color:#a7a197}
+.A .chip{border:1px solid #5a5246;color:#e9e2d6}
+.A .inp{border-top:1px solid #2e2a22}.A .inp div{border:1px solid #3a352b;color:#7d776c}
+.A .infobar{background:rgba(255,138,122,.08);border:1px solid #ff8a7a;color:#e9e2d6}
+.A .infobar i{background:#ff8a7a;color:#14120e}
+.A tr.bad td{color:#ff8a7a}
+.A .msg.warn{border-left:3px solid #ff8a7a;background:rgba(255,138,122,.06)}
+.A .badge.c-warn{color:#e9b949}.A .badge.c-bad{color:#ff8a7a}
+
+/* ===== Variant B: mørk ramme, kremkort ===== */
+.B .card{background:#ede6da;border:1px solid #d6cdbd;color:#14120e}
+.B .card h4{color:#6b6458}.B .card h4 span{color:#6b6458}
+.B .num{border:1px solid #b9ae9b;border-bottom:2px solid #8a6a2f;background:#f6f1e8}
+.B .slider .tr{background:#c9bfae}.B .slider .fill{background:#8a6a2f}
+.B .slider .th{background:#8a6a2f;box-shadow:0 0 0 4px rgba(138,106,47,.2)}
+.B .ticks{color:#6b6458}.B .ticks .on{color:#8a6a2f;font-weight:700}
+.B .radio{border-top:1px solid #d6cdbd}
+.B .radio i{border:1px solid #6b6458}.B .radio.sel i{border:5px solid #8a6a2f}
+.B .radio em{color:#6b6458}
+.B th{color:#6b6458;border-bottom:1px solid #14120e}
+.B td{border-bottom:1px solid #d6cdbd}
+.B .btn{background:#14120e;color:#ede6da}
+.B .btn.dis{background:#d6cdbd;color:#6b6458}
+.B .link{color:#14120e;border-bottom:1px solid #14120e}
+.B .adv{background:#ede6da;border:1px solid #d6cdbd;color:#14120e}
+.B .adv .hd{border-bottom:1px solid #d6cdbd}.B .adv .nm small{color:#6b6458}
+.B .av{background:#14120e;color:#c8a96a}
+.B .msg{background:#f6f1e8;border:1px solid #d6cdbd}.B .msg .why{color:#6b6458}
+.B .chip{border:1px solid #b9ae9b;color:#14120e}
+.B .inp{border-top:1px solid #d6cdbd}.B .inp div{border:1px solid #b9ae9b;color:#6b6458;background:#f6f1e8}
+.B .inp span{background:#14120e;color:#ede6da}
+.B .infobar{background:#fde7e9;border:1px solid #f4bfc4;color:#14120e}
+.B .infobar i{background:#a52317;color:#fff}
+.B tr.bad td{color:#a52317}
+.B .msg.warn{border-left:3px solid #a52317;background:#fbe9e6}
+.B .badge.c-warn{color:#7a4f00}.B .badge.c-bad{color:#a52317}
+.B .view .badge.c-bad{color:#ff8a7a}
+
+.notes{margin-top:72px;border-top:1px solid #2e2a22;padding-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:40px;font-size:14px;color:#cfc7b9}
+.notes h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:28px;margin:0 0 8px;color:#e9e2d6}
+.notes ul{margin:0;padding-left:18px}.notes li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="eyebrow">Fra tomt til tak · forslag til visuell retning · 2026-12-07</div>
+<h1>Filmisk, <em>med samme oppsett</em></h1>
+<p class="lead">Forsidens uttrykk (mørk flate, gull, Instrument Serif) brukt på spillskjermen, med samme oppsett som i dag: målene i toppfeltet, stegene til venstre, skjemaet i midten, 3D-kortet til høyre og Rådgiver nede i hjørnet. To varianter, samme innhold. 3D-kortet er bare en skisse her: det ekte bygget kommer med fotoskannede materialer, nabobygg, kran, folk og trafikk.</p>
+
+<!-- ================= VARIANT A ================= -->
+<div class="variant-head"><h2>A · <em>Alt mørkt</em></h2><p>Hele skjermen ligger på den mørke flaten, med lys tekst og gull som aksent. Kortene skiller seg fra bakgrunnen bare med en litt lysere flate og en tynn linje.</p></div>
+<div class="browser A">
+<div class="chrome"><i></i><i></i><i></i><div class="url">fra-tomt-til-tak · Stadium 1: Planlegging</div></div>
+<div class="screen">
+  <div class="top">
+    <div class="proj"><b>Kontorbygg, Oslo sentrum</b><span>100 arbeidsplasser · Stadium 1 av 3</span></div>
+    <div class="kpi"><div class="l">Budsjett · plan / mål</div><div class="v">150,4 <small>/ 171 MNOK</small></div><div class="meter"><b style="width:88%"></b></div></div>
+    <div class="kpi"><div class="l">Ferdig</div><div class="v">uke 67 <small>/ mål uke 67</small></div><div class="meter"><b style="width:100%;background:#e9b949"></b></div></div>
+    <div class="kpi"><div class="l">Risiko</div><div class="v" style="font-size:15px;padding-top:6px"><span class="badge d-neu">Ikke vurdert ennå</span></div></div>
+    <div class="sp"></div>
+    <div class="tools"><span class="badge d-ok">0 varsler</span><span class="pill">Beslutningslogg</span></div>
+  </div>
+  <nav class="nav">
+    <h3>Planlegging</h3>
+    <div class="st done"><span class="n">✓</span>Oppdrag<small>Fullført</small></div>
+    <div class="st now"><span class="n">2</span>Konsept<small>Pågår · ca. 3 min</small></div>
+    <div class="st"><span class="n">3</span>Tidsplan</div>
+    <div class="st"><span class="n">4</span>Risiko og reserve</div>
+    <div class="st"><span class="n">5</span>Legg frem</div>
+    <div class="navfoot">Du kan gå tilbake til alle steg før planen godkjennes.</div>
+  </nav>
+  <div class="main">
+    <div class="crumb"><h2><em>Konsept</em></h2><span>Velg høyde og bæresystem. Tallene oppdateres med en gang.</span></div>
+    <div class="card">
+      <h4>Bygget <span>Tomt: 140 000 kr/m² · maks 28 m</span></h4>
+      <div class="fl"><span>Antall etasjer</span><span class="num">7</span></div>
+      <div class="slider"><div class="tr"></div><div class="fill" style="width:80%"></div><div class="th" style="left:80%"></div></div>
+      <div class="ticks"><span>3</span><span>4</span><span>5</span><span>6</span><span class="on">7</span><span>8</span></div>
+      <div class="radios">
+        <div class="fl" style="margin:0 0 4px"><span>Bæresystem</span></div>
+        <div class="radio"><i></i>Plasstøpt betong</div>
+        <div class="radio"><i></i>Prefab betong</div>
+        <div class="radio sel"><i></i><b>Stål og hulldekker</b><em>valgt</em></div>
+        <div class="radio"><i></i>Massivtre</div>
+      </div>
+    </div>
+    <div class="card view">
+      <div class="vh">Byggeplassen <span>7 etasjer · stål · fotavtrykk 329 m²</span></div>
+      <svg viewBox="0 0 520 430" preserveAspectRatio="xMidYMid slice" aria-label="Skisse av byggeplassen i kveldslys">
+        <defs>
+          <linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2433"/><stop offset=".55" stop-color="#6b4a33"/><stop offset=".72" stop-color="#c88a52"/></linearGradient>
+          <pattern id="winA" width="18" height="24" patternUnits="userSpaceOnUse"><rect x="3" y="6" width="11" height="12" fill="#f2c779" opacity=".85"/></pattern>
+          <pattern id="winOff" width="18" height="24" patternUnits="userSpaceOnUse"><rect x="3" y="6" width="11" height="12" fill="#2a2a30"/></pattern>
+        </defs>
+        <rect width="520" height="310" fill="url(#skyA)"/>
+        <rect y="300" width="520" height="130" fill="#26231d"/>
+        <!-- nabobygg -->
+        <rect x="0" y="150" width="110" height="160" fill="#2f2a24"/><rect x="0" y="150" width="110" height="160" fill="url(#winOff)"/>
+        <rect x="8" y="174" width="11" height="12" fill="#f2c779"/><rect x="62" y="222" width="11" height="12" fill="#f2c779"/>
+        <rect x="410" y="120" width="110" height="190" fill="#332d26"/><rect x="410" y="120" width="110" height="190" fill="url(#winOff)"/>
+        <rect x="430" y="150" width="11" height="12" fill="#f2c779"/><rect x="466" y="198" width="11" height="12" fill="#f2c779"/><rect x="484" y="246" width="11" height="12" fill="#f2c779"/>
+        <!-- kran -->
+        <g stroke="#c8a96a" stroke-width="3" fill="none"><line x1="372" y1="300" x2="372" y2="58"/><line x1="230" y1="62" x2="440" y2="62"/><line x1="372" y1="58" x2="300" y2="62"/></g>
+        <line x1="268" y1="62" x2="268" y2="108" stroke="#a7a197" stroke-width="1"/><rect x="258" y="108" width="20" height="8" fill="#a7a197"/>
+        <!-- bygget -->
+        <rect x="170" y="128" width="150" height="176" fill="#4a4036"/>
+        <rect x="170" y="128" width="150" height="176" fill="url(#winA)"/>
+        <polygon points="320,304 352,288 352,112 320,128" fill="#3a322a"/>
+        <rect x="160" y="300" width="210" height="6" fill="#6b6458"/>
+        <!-- stillas og gjerde -->
+        <g stroke="#7d776c" stroke-width="1"><line x1="164" y1="128" x2="164" y2="304"/><line x1="160" y1="170" x2="170" y2="170"/><line x1="160" y1="214" x2="170" y2="214"/><line x1="160" y1="258" x2="170" y2="258"/></g>
+        <g stroke="#a7a197" stroke-dasharray="2 3"><line x1="140" y1="330" x2="400" y2="330"/></g>
+        <!-- gate, lys, folk, bil -->
+        <rect y="360" width="520" height="40" fill="#1a1813"/>
+        <g stroke="#7d776c" stroke-dasharray="14 10"><line x1="0" y1="380" x2="520" y2="380"/></g>
+        <circle cx="120" cy="336" r="10" fill="#f2c779" opacity=".18"/><line x1="120" y1="336" x2="120" y2="360" stroke="#5a5246"/>
+        <circle cx="430" cy="336" r="10" fill="#f2c779" opacity=".18"/><line x1="430" y1="336" x2="430" y2="360" stroke="#5a5246"/>
+        <g fill="#e9e2d6"><rect x="200" y="318" width="3" height="9"/><rect x="214" y="320" width="3" height="8"/><rect x="300" y="316" width="3" height="10"/></g>
+        <rect x="60" y="366" width="40" height="11" rx="3" fill="#8a3b2e"/><circle cx="96" cy="371" r="2" fill="#f2c779"/>
+        <!-- høydegrense -->
+        <line x1="140" y1="128" x2="400" y2="128" stroke="#e9b949" stroke-dasharray="4 4"/>
+        <text x="146" y="122" font-size="11" fill="#e9b949" font-family="Segoe UI">grense 28 m</text>
+        <text x="16" y="420" font-size="11" fill="#7d776c" font-family="Segoe UI">Skisse. Ekte 3D: fotoskannet tegl og glass, nabobygg, kran som løfter, arbeidere, biler.</text>
+      </svg>
+      <div class="vf"><span>Høyde <b>28 m</b></span><span>Fotavtrykk <b>329 m²</b></span><span>BTA <b>2 300 m²</b></span></div>
+    </div>
+    <div class="card">
+      <h4>Konsekvens <span>mot målene</span></h4>
+      <table>
+        <tr><th>Post</th><th>Verdi</th></tr>
+        <tr><td>Tomteareal</td><td class="r">548 m²</td></tr>
+        <tr><td>Tomtekostnad</td><td class="r">76,7 MNOK</td></tr>
+        <tr><td>Byggekostnad</td><td class="r">73,7 MNOK</td></tr>
+        <tr><td>Ferdig</td><td class="r">uke 67 <span class="badge c-warn">på grensen</span></td></tr>
+      </table>
+      <div class="actions"><span class="btn">Neste: Tidsplan</span><span class="link">Tilbake</span></div>
+    </div>
+  </div>
+  <div class="adv">
+    <div class="hd"><div class="av">R</div><div class="nm">Rådgiver<small>Forslag</small></div></div>
+    <div class="msgs">
+      <div class="msg">Stål og massivtre gir nesten samme resultat; forskjellen er rundt 1 MNOK. Velg ut fra tid og risiko.<span class="why">Grunnlag: byggeklosmodellen, regel R30</span></div>
+      <div class="chips"><span class="chip">Hvorfor koster færre etasjer mer?</span><span class="chip">Hva er rigg og drift?</span></div>
+    </div>
+    <div class="inp"><div>Still et spørsmål …</div><span>Send</span></div>
+  </div>
+</div>
+</div>
+<p class="state"><b>Varsel:</b> 8 etasjer gir 32 m, og tomta tillater 28 m. «Neste» er sperret, og grunnen står ved siden av.</p>
+<div class="variant A">
+  <div class="card">
+    <div class="infobar"><i>!</i><div><b>Over høydegrensen.</b> 8 etasjer gir 32 m; tomta tillater maks 28 m.</div></div>
+    <table><tr class="bad"><td>Høyde</td><td class="r">32 m (maks 28)</td></tr><tr><td>Tomtekostnad</td><td class="r">67,1 MNOK</td></tr></table>
+    <div class="actions"><span class="btn dis">Neste: Tidsplan</span><span style="font-size:12px;color:#a7a197">Fjern én etasje for å gå videre.</span></div>
+  </div>
+  <div class="card view" style="grid-row:auto;min-height:170px">
+    <div class="vh">Byggeplassen <span class="badge c-bad">Over grensen</span></div>
+    <svg viewBox="0 0 520 150" aria-label="Øverste etasje over grensen"><rect width="520" height="150" fill="#1d1a15"/><rect x="190" y="30" width="140" height="120" fill="#4a4036"/><rect x="190" y="30" width="140" height="22" fill="#ff8a7a" opacity=".55"/><line x1="150" y1="52" x2="370" y2="52" stroke="#ff8a7a" stroke-width="1.5" stroke-dasharray="6 4"/><text x="376" y="56" font-size="12" fill="#ff8a7a" font-family="Segoe UI">28 m</text></svg>
+  </div>
+  <div class="adv"><div class="hd"><div class="av">R</div><div class="nm">Rådgiver<small>Varsel</small></div></div><div class="msgs"><div class="msg warn">Med 7 etasjer er du akkurat innenfor grensen.<span class="why">Grunnlag: reguleringsgrense, 4 m per etasje</span></div></div></div>
+</div>
+
+<!-- ================= VARIANT B ================= -->
+<div class="variant-head"><h2>B · <em>Mørk ramme, kremkort</em></h2><p>Toppfeltet, steglinjen og bakgrunnen er mørke. Skjemaet, tabellene og Rådgiver ligger på kremfargede kort med mørk tekst, som avsnittet «Tre stadier» på forsiden. 3D-kortet er mørkt, slik at kveldsscenen gløder.</p></div>
+<div class="browser B">
+<div class="chrome"><i></i><i></i><i></i><div class="url">fra-tomt-til-tak · Stadium 1: Planlegging</div></div>
+<div class="screen">
+  <div class="top">
+    <div class="proj"><b>Kontorbygg, Oslo sentrum</b><span>100 arbeidsplasser · Stadium 1 av 3</span></div>
+    <div class="kpi"><div class="l">Budsjett · plan / mål</div><div class="v">150,4 <small>/ 171 MNOK</small></div><div class="meter"><b style="width:88%"></b></div></div>
+    <div class="kpi"><div class="l">Ferdig</div><div class="v">uke 67 <small>/ mål uke 67</small></div><div class="meter"><b style="width:100%;background:#e9b949"></b></div></div>
+    <div class="kpi"><div class="l">Risiko</div><div class="v" style="font-size:15px;padding-top:6px"><span class="badge d-neu">Ikke vurdert ennå</span></div></div>
+    <div class="sp"></div>
+    <div class="tools"><span class="badge d-ok">0 varsler</span><span class="pill">Beslutningslogg</span></div>
+  </div>
+  <nav class="nav">
+    <h3>Planlegging</h3>
+    <div class="st done"><span class="n">✓</span>Oppdrag<small>Fullført</small></div>
+    <div class="st now"><span class="n">2</span>Konsept<small>Pågår · ca. 3 min</small></div>
+    <div class="st"><span class="n">3</span>Tidsplan</div>
+    <div class="st"><span class="n">4</span>Risiko og reserve</div>
+    <div class="st"><span class="n">5</span>Legg frem</div>
+    <div class="navfoot">Du kan gå tilbake til alle steg før planen godkjennes.</div>
+  </nav>
+  <div class="main">
+    <div class="crumb"><h2><em>Konsept</em></h2><span>Velg høyde og bæresystem. Tallene oppdateres med en gang.</span></div>
+    <div class="card">
+      <h4>Bygget <span>Tomt: 140 000 kr/m² · maks 28 m</span></h4>
+      <div class="fl"><span>Antall etasjer</span><span class="num">7</span></div>
+      <div class="slider"><div class="tr"></div><div class="fill" style="width:80%"></div><div class="th" style="left:80%"></div></div>
+      <div class="ticks"><span>3</span><span>4</span><span>5</span><span>6</span><span class="on">7</span><span>8</span></div>
+      <div class="radios">
+        <div class="fl" style="margin:0 0 4px"><span>Bæresystem</span></div>
+        <div class="radio"><i></i>Plasstøpt betong</div>
+        <div class="radio"><i></i>Prefab betong</div>
+        <div class="radio sel"><i></i><b>Stål og hulldekker</b><em>valgt</em></div>
+        <div class="radio"><i></i>Massivtre</div>
+      </div>
+    </div>
+    <div class="card view">
+      <div class="vh">Byggeplassen <span>7 etasjer · stål · fotavtrykk 329 m²</span></div>
+      <svg viewBox="0 0 520 430" preserveAspectRatio="xMidYMid slice" aria-label="Skisse av byggeplassen i kveldslys">
+        <rect width="520" height="310" fill="url(#skyA)"/>
+        <rect y="300" width="520" height="130" fill="#26231d"/>
+        <rect x="0" y="150" width="110" height="160" fill="#2f2a24"/><rect x="0" y="150" width="110" height="160" fill="url(#winOff)"/>
+        <rect x="8" y="174" width="11" height="12" fill="#f2c779"/><rect x="62" y="222" width="11" height="12" fill="#f2c779"/>
+        <rect x="410" y="120" width="110" height="190" fill="#332d26"/><rect x="410" y="120" width="110" height="190" fill="url(#winOff)"/>
+        <rect x="430" y="150" width="11" height="12" fill="#f2c779"/><rect x="466" y="198" width="11" height="12" fill="#f2c779"/>
+        <g stroke="#c8a96a" stroke-width="3" fill="none"><line x1="372" y1="300" x2="372" y2="58"/><line x1="230" y1="62" x2="440" y2="62"/><line x1="372" y1="58" x2="300" y2="62"/></g>
+        <line x1="268" y1="62" x2="268" y2="108" stroke="#a7a197" stroke-width="1"/><rect x="258" y="108" width="20" height="8" fill="#a7a197"/>
+        <rect x="170" y="128" width="150" height="176" fill="#4a4036"/><rect x="170" y="128" width="150" height="176" fill="url(#winA)"/>
+        <polygon points="320,304 352,288 352,112 320,128" fill="#3a322a"/>
+        <rect y="360" width="520" height="40" fill="#1a1813"/><g stroke="#7d776c" stroke-dasharray="14 10"><line x1="0" y1="380" x2="520" y2="380"/></g>
+        <g fill="#e9e2d6"><rect x="200" y="318" width="3" height="9"/><rect x="214" y="320" width="3" height="8"/><rect x="300" y="316" width="3" height="10"/></g>
+        <rect x="60" y="366" width="40" height="11" rx="3" fill="#8a3b2e"/>
+        <line x1="140" y1="128" x2="400" y2="128" stroke="#e9b949" stroke-dasharray="4 4"/>
+        <text x="146" y="122" font-size="11" fill="#e9b949" font-family="Segoe UI">grense 28 m</text>
+        <text x="16" y="420" font-size="11" fill="#7d776c" font-family="Segoe UI">Skisse. Ekte 3D: fotoskannet tegl og glass, nabobygg, kran som løfter, arbeidere, biler.</text>
+      </svg>
+      <div class="vf"><span>Høyde <b>28 m</b></span><span>Fotavtrykk <b>329 m²</b></span><span>BTA <b>2 300 m²</b></span></div>
+    </div>
+    <div class="card">
+      <h4>Konsekvens <span>mot målene</span></h4>
+      <table>
+        <tr><th>Post</th><th>Verdi</th></tr>
+        <tr><td>Tomteareal</td><td class="r">548 m²</td></tr>
+        <tr><td>Tomtekostnad</td><td class="r">76,7 MNOK</td></tr>
+        <tr><td>Byggekostnad</td><td class="r">73,7 MNOK</td></tr>
+        <tr><td>Ferdig</td><td class="r">uke 67 <span class="badge c-warn">på grensen</span></td></tr>
+      </table>
+      <div class="actions"><span class="btn">Neste: Tidsplan</span><span class="link">Tilbake</span></div>
+    </div>
+  </div>
+  <div class="adv">
+    <div class="hd"><div class="av">R</div><div class="nm">Rådgiver<small>Forslag</small></div></div>
+    <div class="msgs">
+      <div class="msg">Stål og massivtre gir nesten samme resultat; forskjellen er rundt 1 MNOK. Velg ut fra tid og risiko.<span class="why">Grunnlag: byggeklosmodellen, regel R30</span></div>
+      <div class="chips"><span class="chip">Hvorfor koster færre etasjer mer?</span><span class="chip">Hva er rigg og drift?</span></div>
+    </div>
+    <div class="inp"><div>Still et spørsmål …</div><span>Send</span></div>
+  </div>
+</div>
+</div>
+<p class="state"><b>Varsel:</b> samme tilstand, med feilfargene for krem (mørkere rødt).</p>
+<div class="variant B">
+  <div class="card">
+    <div class="infobar"><i>!</i><div><b>Over høydegrensen.</b> 8 etasjer gir 32 m; tomta tillater maks 28 m.</div></div>
+    <table><tr class="bad"><td>Høyde</td><td class="r">32 m (maks 28)</td></tr><tr><td>Tomtekostnad</td><td class="r">67,1 MNOK</td></tr></table>
+    <div class="actions"><span class="btn dis">Neste: Tidsplan</span><span style="font-size:12px;color:#6b6458">Fjern én etasje for å gå videre.</span></div>
+  </div>
+  <div class="card view" style="grid-row:auto;min-height:170px">
+    <div class="vh">Byggeplassen <span class="badge c-bad">Over grensen</span></div>
+    <svg viewBox="0 0 520 150" aria-label="Øverste etasje over grensen"><rect width="520" height="150" fill="#1d1a15"/><rect x="190" y="30" width="140" height="120" fill="#4a4036"/><rect x="190" y="30" width="140" height="22" fill="#ff8a7a" opacity=".55"/><line x1="150" y1="52" x2="370" y2="52" stroke="#ff8a7a" stroke-width="1.5" stroke-dasharray="6 4"/><text x="376" y="56" font-size="12" fill="#ff8a7a" font-family="Segoe UI">28 m</text></svg>
+  </div>
+  <div class="adv"><div class="hd"><div class="av">R</div><div class="nm">Rådgiver<small>Varsel</small></div></div><div class="msgs"><div class="msg warn">Med 7 etasjer er du akkurat innenfor grensen.<span class="why">Grunnlag: reguleringsgrense, 4 m per etasje</span></div></div></div>
+</div>
+
+<div class="notes">
+  <div><h3>A · Alt mørkt</h3><ul>
+    <li>Henger mest sammen med forsiden. Kveldsscenen i 3D og grensesnittet glir over i hverandre.</li>
+    <li>Status får egne, lysere farger på mørkt (grønn #7fcf72, gul #e9b949, rød #ff8a7a).</li>
+    <li>Tabeller og skjema blir svakere i kontrast. Lange økter kan bli tunge for øynene.</li>
+  </ul></div>
+  <div><h3>B · Mørk ramme, kremkort</h3><ul>
+    <li>Tall og tabeller er lettest å lese, med mørk tekst på krem, nesten som i dag.</li>
+    <li>3D-kortet skiller seg ut som et vindu ut mot byggeplassen.</li>
+    <li>Trenger to sett statusfarger (på mørkt og på krem) og to gullnyanser (#c8a96a og #8a6a2f).</li>
+  </ul></div>
+</div>
+</div>
+</body>
+</html>

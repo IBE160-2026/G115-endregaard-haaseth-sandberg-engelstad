@@ -8,6 +8,10 @@ import { type Part, params, RESPONSES, type Response, type Risk, risks, type Sys
 import { type WarningKey, warn, warningKey } from './adviser/warn';
 import { derive } from './derive';
 import { type Draws, drawAll } from './draws';
+import { type Recommendation, recommend } from './adviser/recommend';
+import { type GameEvent, selectEvents } from './events';
+import { type CapWarning, eventOptions, maxHire, type OptionId } from './options';
+import { type Effect, modeAt, replay, type WorkMode } from './replay';
 import { type Choices, knownRisks, responseOutcomes } from './risks';
 import type { Plan } from './targets';
 import { NOK_STEP } from './units';
@@ -19,7 +23,7 @@ export type Difficulty = keyof typeof params.S35.value;
 export type Step = 'oppdrag' | 'konsept' | 'tidsplan' | 'risiko' | 'leggFrem';
 export const STEP_ORDER: readonly Step[] = Object.freeze(['oppdrag', 'konsept', 'tidsplan', 'risiko', 'leggFrem']);
 
-/** Stays 'plan' after approval; Epic 4 moves it on. */
+/** 'plan' until "Start byggingen" (`startRun`), 'run' in stage 2, 'debrief' once the run is finished (`finishRun`). */
 export type Stage = 'plan' | 'run' | 'debrief';
 
 /**
@@ -77,6 +81,21 @@ export type LogEntry =
       readonly warnings: readonly WarningKey[];
     };
 
+/** Story 4.7: a stage 2 decision (AD-8). The only record of it: `decisionsOf` and the replay read it from here. */
+export interface EventDecided {
+  readonly at: number;
+  readonly kind: 'eventDecided';
+  /** The event's index in firing order. */
+  readonly index: number;
+  readonly event: GameEvent;
+  readonly choice: { readonly option: OptionId; readonly h?: number; readonly effect: Effect };
+  /** R25: what the AI recommended for this event, from the same state. */
+  readonly recommendation: Recommendation;
+  /** R20: the cap warning of heavy overtime, when that was chosen. */
+  readonly warning: CapWarning | null;
+  readonly warnings: readonly WarningKey[];
+}
+
 export interface Playthrough {
   readonly id: string;
   readonly seed: number;
@@ -86,7 +105,7 @@ export interface Playthrough {
   readonly draws: Draws;
   readonly draft: DraftPlan;
   readonly approved: ApprovedPlan | null;
-  readonly log: readonly LogEntry[];
+  readonly log: readonly (LogEntry | EventDecided)[];
 }
 
 /** Commands: plain objects with a camelCase `type` and `at`, the wall-clock time in ms. */
@@ -104,7 +123,19 @@ export type Command =
   | { readonly type: 'setReserveWeeks'; readonly at: number; readonly weeks: number | null }
   | { readonly type: 'setReserveCost'; readonly at: number; readonly cost: number | null }
   | { readonly type: 'leaveStep'; readonly at: number; readonly step: Step }
-  | { readonly type: 'approvePlan'; readonly at: number };
+  | { readonly type: 'approvePlan'; readonly at: number }
+  /** Story 4.6: "Start byggingen" after approval opens stage 2. */
+  | { readonly type: 'startRun'; readonly at: number }
+  /** Story 4.6: the playback reached the last week with every event decided; stage 3 opens. */
+  | { readonly type: 'finishRun'; readonly at: number }
+  /** Story 4.7: "Bekreft valg" on the event card; `h` is the hire stepper's workers. */
+  | {
+      readonly type: 'decideEvent';
+      readonly at: number;
+      readonly index: number;
+      readonly option: OptionId;
+      readonly h?: number;
+    };
 
 /** The floors a student can choose. */
 const FLOORS = { min: 3, max: 8 } as const;
@@ -139,6 +170,94 @@ export function parseMnok(text: string): number | null | undefined {
   if (!match || (match[1] === '' && match[2] === undefined)) return undefined;
   const nok = Number(match[1]) * 1_000_000 + Number((match[2] ?? '').padEnd(3, '0')) * NOK_STEP;
   return nok <= MAX_RESERVE_COST ? nok : undefined;
+}
+
+/**
+ * The decided effect of each event of the approved plan, in firing order, or null while undecided (AD-8:
+ * decisions exist only in the log). Story 4.7 logs them; until then every event is undecided. Empty
+ * before approval.
+ */
+export function decisionsOf(state: Playthrough): readonly (Effect | null)[] {
+  if (!state.approved) return [];
+  const decided = new Map(
+    state.log.flatMap(e => (e.kind === 'eventDecided' ? [[e.index, e.choice.effect] as const] : [])),
+  );
+  return selectEvents(state.approved, state.draws).events.map((_e, i) => decided.get(i) ?? null);
+}
+
+/** The event the run waits at in stage 2, with what its options need (story 4.7). */
+export interface PendingEvent {
+  readonly index: number;
+  readonly event: GameEvent;
+  /** The week it fires: the start of its part in the run so far. */
+  readonly week: number;
+  /** The part's uncompressed work weeks (`selectEvents` actual). */
+  readonly W: number;
+  readonly mode: WorkMode | null;
+  /** The part's work and idle weeks with the decisions before this event (not this one). */
+  readonly part: { readonly work: number; readonly idle: number };
+  /** The effects of the events before it. */
+  readonly decisions: readonly Effect[];
+}
+
+/** The first undecided event in stage 2, or null (not running, or every event decided). */
+export function pendingEvent(state: Playthrough): PendingEvent | null {
+  const plan = state.approved;
+  if (!plan || state.stage !== 'run') return null;
+  const all = decisionsOf(state);
+  const index = all.indexOf(null);
+  if (index < 0) return null;
+  const { actual, events } = selectEvents(plan, state.draws);
+  const run = replay(plan, state.draws, (_e, i) => all[i] ?? null);
+  const event = events[index];
+  return {
+    index,
+    event,
+    week: run.events[index].week,
+    W: actual[event.part],
+    mode: modeAt(run, event.part),
+    part: { work: run.parts[event.part].work, idle: run.parts[event.part].idle },
+    decisions: all.slice(0, index) as Effect[],
+  };
+}
+
+/** A stepper value `decideEvent` takes: S32's minimum up to `maxHire()` in steps of S37. */
+const validHire = (h: number) =>
+  Number.isSafeInteger(h) &&
+  h >= params.S32.value.min &&
+  h <= maxHire() &&
+  (h - params.S32.value.min) % params.S37.value === 0;
+
+/** Story 4.7: `decideEvent`, accepted only for the pending event and an option it offers. */
+function decide(state: Playthrough, command: Extract<Command, { type: 'decideEvent' }>): Playthrough {
+  const pending = pendingEvent(state);
+  const plan = state.approved;
+  if (!pending || !plan || command.index !== pending.index) return state;
+  if (command.h !== undefined && !validHire(command.h)) return state;
+  const ctx = { concept: plan.concept, choices: plan.choices, W: pending.W, mode: pending.mode };
+  const option = eventOptions(pending.event, { ...ctx, h: command.h }).find(o => o.id === command.option);
+  if (!option) return state;
+  // R25 ranks the options at the default h (revision 11), from the same state as the student.
+  const { record } = recommend(
+    plan,
+    state.draws,
+    state.difficulty,
+    pending.decisions,
+    pending.index,
+    eventOptions(pending.event, ctx),
+    pending.week,
+  );
+  const entry: EventDecided = {
+    at: command.at,
+    kind: 'eventDecided',
+    index: pending.index,
+    event: pending.event,
+    choice: { option: option.id, ...(option.h === undefined ? {} : { h: option.h }), effect: option.effect },
+    recommendation: record,
+    warning: option.warning ?? null,
+    warnings: [],
+  };
+  return deepFreeze({ ...state, log: [...state.log, entry] });
 }
 
 /** A new draft: a neutral middle concept, nothing estimated, chosen or reserved. */
@@ -218,6 +337,16 @@ function withEntry(state: Playthrough, changes: Partial<Playthrough>, entry: Log
  * throw: an unknown system, part, risk, response or step, a risk the concept lacks, or an unoffered response.
  */
 export function reduce(state: Playthrough, command: Command): Playthrough {
+  // Stage moves (story 4.6) come after approval and log nothing.
+  if (command.type === 'startRun') {
+    return state.approved && state.stage === 'plan' ? deepFreeze({ ...state, stage: 'run' }) : state;
+  }
+  if (command.type === 'finishRun') {
+    return state.stage === 'run' && decisionsOf(state).every(d => d !== null)
+      ? deepFreeze({ ...state, stage: 'debrief' })
+      : state;
+  }
+  if (command.type === 'decideEvent') return decide(state, command);
   if (state.approved !== null) return state;
   const { draft } = state;
   switch (command.type) {

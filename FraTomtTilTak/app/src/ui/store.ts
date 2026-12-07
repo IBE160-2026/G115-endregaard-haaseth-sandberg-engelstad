@@ -4,7 +4,10 @@
 // has come, the adviser's messages) never feeds a calculation.
 
 import type { Fact } from '../ai/contract';
+import { params } from '../engine/data/params';
+import type { Recommendation } from '../engine/adviser/recommend';
 import type { Suggestion } from '../engine/adviser/suggest';
+import type { CapacityRecord, CapWarning, OptionId } from '../engine/options';
 import type { Warning, WarningKey } from '../engine/adviser/warn';
 import { type Command, type Playthrough, reduce, type Step } from '../engine/playthrough';
 import type { Band } from '../engine/targets';
@@ -33,7 +36,13 @@ export type AdviserMessage =
   | { readonly kind: 'steer'; readonly step: Step }
   // Story 3.9: a language-model answer to free text that passed the figure check. Like the question, it
   // holds text, since the model wrote it; `basis` names the facts it rests on.
-  | { readonly kind: 'modelSvar'; readonly text: string; readonly basis: string };
+  | { readonly kind: 'modelSvar'; readonly text: string; readonly basis: string }
+  // Story 4.6: the reserve card reached 0 in stage 2; posted once per playthrough.
+  | { readonly kind: 'reserveUsedUp' }
+  // Story 4.7: the event card's messages, each posted once per event.
+  | { readonly kind: 'recommendation'; readonly record: Recommendation }
+  | { readonly kind: 'capacity'; readonly record: CapacityRecord }
+  | { readonly kind: 'overtimeCap'; readonly record: CapWarning };
 
 export interface UiState {
   /** The step that is open in stage 1. */
@@ -46,6 +55,22 @@ export interface UiState {
   readonly messages: readonly AdviserMessage[];
   /** The keys of the warn() records open on the last render, so a Varsel is posted only when a warning opens. */
   readonly openWarnings: readonly WarningKey[];
+  /** Story 4.6: the playback cursor in stage 2, in weeks (AD-6). Never feeds a calculation, only picks the week shown. */
+  readonly week: number;
+  /** Story 4.6: the run advances by itself (false while paused). */
+  readonly playing: boolean;
+  /** Story 4.6: Rådgiver has noted that the reserve is used up. */
+  readonly reserveNoted: boolean;
+  /** Story 4.7: the event index the card is open for, or null. */
+  readonly cardFor: number | null;
+  /** Story 4.7: the option selected on the card, not yet committed. */
+  readonly chosen: OptionId | null;
+  /** Story 4.7: the hire stepper's workers. */
+  readonly hire: number;
+  /** Story 4.7: the card notes posted for the open event ('capacity', 'overtimeCap'). */
+  readonly cardNotes: readonly string[];
+  /** Story 4.8: the event index whose path comparison is shown, or null. */
+  readonly comparing: number | null;
 }
 
 /** A new playthrough opens on the first meeting line. */
@@ -55,6 +80,14 @@ export const INITIAL_UI: UiState = Object.freeze({
   seenLines: 1,
   messages: Object.freeze([]),
   openWarnings: Object.freeze([]),
+  week: 0,
+  playing: false,
+  reserveNoted: false,
+  cardFor: null,
+  chosen: null,
+  hire: params.S32.value.start,
+  cardNotes: Object.freeze([]),
+  comparing: null,
 });
 
 export interface Store {

@@ -17,6 +17,10 @@ import {
   modelBasis,
   MESSAGE_LABEL,
   NO_PREPARED_ANSWER,
+  reserveUsedUpText,
+  recommendationText,
+  capacityText,
+  overtimeCapText,
   PREPARED_LABEL,
   steerText,
   varselText,
@@ -51,7 +55,7 @@ export function adviserWindowHtml(): string {
           <p class="adviser-status" data-region="${ADVISER_STATUS}">${ADVISER.status}</p>
         </div>
       </div>
-      <ol class="adviser-messages" data-region="${ADVISER_MESSAGES}" role="log" aria-live="polite" aria-label="${ADVISER.messages}"></ol>
+      <div class="adviser-log" role="log" aria-live="polite" aria-label="${ADVISER.messages}"><ol class="adviser-messages" data-region="${ADVISER_MESSAGES}" tabindex="0"></ol></div>
       <p class="adviser-typing" data-region="${ADVISER_TYPING}" role="status" hidden>${ADVISER.typing}</p>
       <div class="adviser-chips" data-region="${ADVISER_CHIPS}" role="group" aria-label="${CHIPS_LABEL}"></div>
       <div class="adviser-ask">
@@ -91,6 +95,14 @@ function textOf(m: AdviserMessage): AdviserText | null {
       return steerText(m.step);
     case 'modelSvar':
       return { text: m.text, basis: modelBasis(m.basis) };
+    case 'reserveUsedUp':
+      return reserveUsedUpText();
+    case 'recommendation':
+      return recommendationText(m.record);
+    case 'capacity':
+      return capacityText(m.record);
+    case 'overtimeCap':
+      return overtimeCapText(m.record);
     case 'question':
       return null;
   }
@@ -126,7 +138,11 @@ export function adviserMessageHtml(m: AdviserMessage): string {
         ? ''
         : m.kind === 'modelSvar'
           ? MESSAGE_LABEL.svar
-          : MESSAGE_LABEL[m.kind];
+          : m.kind === 'reserveUsedUp' || m.kind === 'capacity' || m.kind === 'overtimeCap'
+            ? MESSAGE_LABEL.varsel
+            : m.kind === 'recommendation'
+              ? MESSAGE_LABEL.forslag
+              : MESSAGE_LABEL[m.kind];
   const label = caption ? `<p class="adviser-message-label">${caption}</p>` : '';
   // Text the student or the model wrote is escaped; the model's basis too.
   const text = m.kind === 'svar' || m.kind === 'modelSvar' ? escapeHtml(said.text) : said.text;

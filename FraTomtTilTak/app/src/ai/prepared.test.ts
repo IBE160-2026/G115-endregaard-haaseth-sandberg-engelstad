@@ -76,3 +76,25 @@ describe('isOffTopic (story 3.6)', () => {
     expect(isOffTopic(question, PREPARED)).toBe(false);
   });
 });
+
+describe('story 2.13 free text about one more floor', () => {
+  it.each([
+    'jo, men hvis 1 ekstra etasje koster 1 million, vil jo det være veldig gunstig med tanke på å selge eller leie ut, sant?',
+    'Lønner det seg å bygge en etasje til?',
+    'hvor mange etasjer bør jeg velge i forhold til byggekostnad og salg?',
+  ])('«%s» gets the floor calculation, not the off-topic answer', question => {
+    expect(isOffTopic(question, PREPARED)).toBe(false);
+    expect(nearestPrepared(question, 'konsept', PREPARED)?.id).toBe('konsept-lonner');
+  });
+});
+
+describe('story 2.13 the new keywords leave the other Konsept answers in place', () => {
+  it.each([
+    ['Hvorfor kan jeg ikke bygge høyere enn sju etasjer?', 'konsept-etasjer'],
+    ['Hva skiller bæresystemene?', 'konsept-system'],
+    ['Hva betyr BRA?', 'term-bra'],
+    ['Hva betyr %BYA?', 'term-bya'],
+  ])('«%s» still gets %s', (question, id) => {
+    expect(nearestPrepared(question, 'konsept', PREPARED)?.id).toBe(id);
+  });
+});

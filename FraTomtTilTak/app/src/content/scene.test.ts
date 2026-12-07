@@ -21,7 +21,7 @@ describe('3D card text (story 2.4)', () => {
 
   it('the text alternative names height, footprint, plot and limit', () => {
     expect(describeScene(steel7)).toBe(
-      '7 etasjer i stål, 28 m høyt, fotavtrykk 329 m² på en tomt på 548 m². Høydegrense 28 m.',
+      '7 etasjer i stål, 28 m høyt, fotavtrykk 329 m² på en tomt på 548 m² i et bykvartal ved en gate. Høydegrense 28 m.',
     );
   });
 
@@ -41,7 +41,9 @@ describe('3D card text (story 2.4)', () => {
 
   it('the empty site', () => {
     const empty = { kind: 'empty', plotM2: 2_000, heightLimitM: 28 } as const;
-    expect(describeScene(empty)).toBe(`Tom tomt på ${formatInt(2_000)} m². Høydegrense 28 m.`);
+    expect(describeScene(empty)).toBe(
+      `Tom tomt på ${formatInt(2_000)} m² i et bykvartal ved en gate. Høydegrense 28 m.`,
+    );
     expect(sceneHeader(empty)).toBe('Tom tomt');
   });
 });

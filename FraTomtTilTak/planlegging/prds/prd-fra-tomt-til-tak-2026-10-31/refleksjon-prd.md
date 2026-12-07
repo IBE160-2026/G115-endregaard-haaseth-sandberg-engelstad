@@ -2,7 +2,7 @@
 title: "Reflection: answers to Bård's PRD feedback, §7"
 status: draft
 created: 2026-11-18
-updated: 2026-11-24
+updated: 2026-12-07
 answers: tilbakemelding-prd.md §7 (2026-11-12)
 ---
 
@@ -14,8 +14,8 @@ answers: tilbakemelding-prd.md §7 (2026-11-12)
 
 | Member | Input added (section "Input from the group") | Read and approved the final answers |
 |---|---|---|
-| Trond Engelstad | [x] | [x] |
-| Oskar Lia | [ ] | [ ] |
+| Trond Engelstad | [x] | [ ] |
+| Oskar Lia | [x] | [ ] |
 | Hedda Endregaard | [x] | [ ] |
 | Elisabeth Sandberg | [ ] | [ ] |
 
@@ -38,10 +38,10 @@ Facts for both answers. Check that your own row is right.
 
 | Who | What the logs show | Source |
 |---|---|---|
-| **Trond** | Built ByggAPP v0.1–v0.5 with Claude Code (game, 3D site, AI roles), including three test rounds with comments. Made the two earlier ideas: the brief of 29 Oct and AI_BYGGplant v0.1–v0.5. Restructured the repo (29 Oct and 18 Nov). Approved PR #2 and #3, and the R30 fix on 18 Nov. On 22 Nov: built story 1.6 (removed the v0.5 code, with a review by three AI reviewers) and wrote the draft `save-code-context.md` (what a playthrough code must hold). | `.logs/trond-engelstad/` 984–999, `brief-G115-2026-10-29/.memlog.md` |
-| **Oskar** | Proposed the three stages (plan → execute → debrief) and carried out "Fra tomt til tak" with Claude Code: brief, research, PRD, simulation rules, UX, architecture and epics. The product decisions in them were made by the group in its weekly meetings; Oskar brought them into the sessions, which is why the memlogs record them as "Source: Oskar" (23 in the brief, 27 in the PRD, 7 in UX). Challenged the AI on the fire rule and the 30 % warning threshold. Answered Bård's feedback (PR #3). | `.logs/oskar-lia/` 994–999, the `.memlog.md` files; Oskar's input below |
-| **Hedda** | Wrote the PRD for ByggAPP (3 Nov) with 22 proposals (P-1 to P-22) and a decisions overview for the group to decide, ahead of the group meeting on 5 Nov. Wrote a PRD draft for AI_BYGGplant (5 Nov). Built stories 1.3 (R33 opportunities, PR #10) and 1.4 (R34 visible forecast, PR #11) with Claude Code (23–24 Nov). | `.logs/hedda-endregaard/` 997–999, git commits `f754068` and `e03ab85` |
-| **Elisabeth** | Set up the deploy on Vercel (3, 5 and 11 Nov) and is assumed to own the Claude key and spend limit (to be confirmed). | `.logs/elisabeth-sandberg/`, architecture `.memlog.md` |
+| **Trond** | Built ByggAPP v0.1–v0.5 with Claude Code (game, 3D site, AI roles), including three test rounds with comments. Made the two earlier ideas: the brief of 29 Oct and AI_BYGGplant v0.1–v0.5. Restructured the repo (29 Oct and 18 Nov). Approved PR #2 and #3, and the R30 fix on 18 Nov. On 22 Nov: built story 1.6 (removed the v0.5 code, with a review by three AI reviewers) and wrote the draft `save-code-context.md` (what a playthrough code must hold). Since then: marked story 3.9 done (6 Dec), and on 7 Dec built story 5.4 with Claude Code: the first three debrief sections (*Resultat*, *Budsjettbroen*, *Det som betydde mest*) against fixed data from worked examples (d) and (k), with three AI reviewers; 18 findings, 9 fixed. On branch `feat/5-4-debrief`, not merged yet: it must be brought up to date with `main` and use the real bridge and ranking from stories 5.1 and 5.3. | `.logs/trond-engelstad/` 980–999, `brief-G115-2026-10-29/.memlog.md` |
+| **Oskar** | Proposed the three stages (plan → execute → debrief) and carried out "Fra tomt til tak" with Claude Code: brief, research, PRD, simulation rules, UX, architecture and epics. The product decisions in them were made by the group in its weekly meetings; Oskar brought them into the sessions, which is why the memlogs record them as "Source: Oskar" (23 in the brief, 27 in the PRD, 7 in UX). Challenged the AI on the fire rule and the 30 % warning threshold. Answered Bård's feedback (PR #3). From 30 Nov to 7 Dec Oskar built stories 1.9–1.13 (units, seeded draws, worked examples as tests, the building-block model, risks and bands), 2.4 (the 3D card), 2.11–2.13 (the "Filmisk" restyle, a real-looking building and city block, the floor calculation), 3.10–3.11 (Rådgiver argues for each duration and teaches in a larger window) and 4.1–4.9 (all of stage 2: events, replay and forecasts, overtime and hiring, options, the AI path, the execution surface, the event card, path comparison, milestone status). He also ran the epic 3 retrospective, wrote rules revisions 10 and 11, and brought the figures in `epics.md` to the 171 MNOK target. | `.logs/oskar-lia/`, the `.memlog.md` files, git history; Oskar's input below |
+| **Hedda** | Wrote the PRD for ByggAPP (3 Nov) with 22 proposals (P-1 to P-22) and a decisions overview for the group to decide, ahead of the group meeting on 5 Nov. Wrote a PRD draft for AI_BYGGplant (5 Nov). Built stories 1.3 (R33 opportunities, PR #10) and 1.4 (R34 visible forecast, PR #11) with Claude Code (23–24 Nov). Since then: stories 1.7 and 1.8 (Biome linter and CI on every pull request, 29 Nov), 3.1–3.4 and 3.6 (Rådgiver's suggestion and warning rules, the adviser window, "Bruk forslaget", free text without a server, 1–6 Dec) and 5.1–5.3 (the budget bridge, AI trust and learning goals, and the decision-impact ranking, 7 Dec). | `.logs/hedda-endregaard/`, git history |
+| **Elisabeth** | Set up the deploy on Vercel (3, 5 and 11 Nov). Owns the Claude key, set on Vercel with prepaid credit as the cost cap (25 Nov). Built stories 1.1, 1.2 and 1.5 (rules R31, R32 and worked examples), 2.1–2.3 and 2.5–2.10 (the playthrough state and decision log, the app frame, the start screen and meeting, and every stage 1 step through Legg frem and term explanations), 3.5 and 3.7–3.9 (prepared answers, the adviser server function, Vercel services and the live adviser), ran the epic 1 retrospective (30 Nov) and the SM-5 live round of the adviser (7 Dec). | `.logs/elisabeth-sandberg/`, architecture `.memlog.md`, git history |
 | **The group** | Meets every week; all four take part and make the decisions together. Chose "Fra tomt til tak" as the only project, keeping the good parts of the earlier ideas. Confirmed the four PR #3 points on 18 Nov. | `G115_Dilemmas.md`; Oskar's input below |
 
 **What the logs do not show:** the meetings themselves, because only the sessions are logged. Oskar's input confirms that the decisions on the `forslag/tre-stadier` branch were made in the weekly meetings with all four. The others can add how they saw it under their own names.
@@ -64,13 +64,17 @@ Facts for both answers. Check that your own row is right.
 
 **Bård's question:** *FR-32 to FR-37 were added after a review against the assignment text. What in them came from you and what from the AI, and how did you check that they serve the thesis and do not just cover the assignment?*
 
-> Honestly, mostly from the AI. Oskar asked Claude Code to check the PRD against the assignment text, and it found gaps: milestones, resource capacity, a cost forecast during stage 2, and resource allocation as a guaranteed decision (`reconcile-research-and-course.md`, A1–A5). It drafted FR-32 to FR-37 and NFR-10 as proposals, and Oskar approved all of them in one decision. What came from us was the decision to keep the whole assignment in scope instead of cutting it, and much of the content: overtime, hiring with crowding, opportunities and the forecast come from Trond's v0.5 game, revised over three test rounds.
+> Honestly, a lot came from the AI, simply because we had no input values for the project. We had to make a great many choices long before we knew what the work involved, so in the beginning the AI made many of them. Oskar asked Claude Code to check the PRD against the assignment text, and it found gaps: milestones, resource capacity, a cost forecast during stage 2, and resource allocation as a guaranteed decision (`reconcile-research-and-course.md`, A1–A5). It drafted FR-32 to FR-37 and NFR-10 as proposals, and Oskar approved all of them in one decision.
 >
-> At first we did not check them against the thesis, and your feedback showed it: one sentence each, no testable consequences. Since then:
-> - each has rules and worked examples (R31–R34), which the group confirmed point by point on 18 Nov, for example at most 40 workers on site;
+> Later we got a clear line on what we wanted and how it should be done, and changed large parts of the thinking behind the game, but we still had to keep within some of the frames set early. What came from us was the decision to keep the whole assignment in scope instead of cutting it, and much of the content: overtime, hiring with crowding, opportunities and the forecast come from Trond's v0.5 game, revised over three test rounds.
+>
+> We judged the requirements by what we want a player to be left with, and by what the game is meant to make clearer. At first we did not do this, and your feedback showed it: one sentence each, no testable consequences. Since then:
 > - each ties back to a learning goal: capacity to "resources have limits", the forecast to "time costs money";
+> - FR-32 to FR-35 have rules and worked examples (R31–R34), which the group confirmed together with three other points from PR #3 on 18 Nov; FR-36 became adviser warning rules with tests (story 3.2), and FR-37 is the coverage table in §13;
 > - they are prioritised as *should* or *could* (§8.2), so they can never push out the core of the game;
 > - while working the forecast we found it gave away the overrun from week 0 and changed it (R34), and while working the ranking we found estimates counted as zero and fixed R30.
+>
+> We have probably not hit everything we first pictured. Oskar first pictured a general tool to use on real projects: fetch material prices, set up proposals, have the AI point out known pitfalls and help find solutions when problems occur. The assignment asked for a game, so we built a simulator with fixed rules instead, and kept the AI as an adviser within approved facts.
 >
 > Our lesson: the AI is good at finding gaps against a checklist, but the group has to ask whether each addition serves the thesis before approving it, not after.
 
@@ -90,12 +94,16 @@ Write a few lines under your name: what you did, what you think of the AI's role
 
 ### Oskar
 
-*Added 2026-11-22, word for word from a Claude Code session. Question 3 (FR-32 to FR-37) is still open: Oskar wants to see the requirements listed before he comments.*
+*Added 2026-11-22 and 2026-12-07, word for word from Claude Code sessions. Text outside quotation marks is context added by Claude Code.*
 
 - **On his row in "Who did what":** "Nei vi gjorde det gjennom møter og jeg utførte bare."
 - **Why free text became must-have (answer 1):** "For å ha klar linje, hele hensikten med KI er jo å bruke det, derfor er det et must å kunne bruke det i spillet. Grunnen til vi rotet med dette i starten, var for det var dårøig beskrevet i oppgaven og vi trodde det var negativt, fremofor positivt."
 - **Who took part in the decisions:** "ja alle er med i øtene ukentlig og tar beslutninger ssmmen."
 - **The AI's role overall:** "Fordeler og ulemper, i starten visste vi ikke noen ting om faget eller hvordan det skulle gjøres før vi bestemte oppgave og startet arbeidet. Det skapte derfor mye kløning for oss og kommunikasjon med KI. Det positive med ki-rns rolle er at den utypder valg og vurdering, som gjør at man får en fortåelse og kan ta valg sammen."
+- **Why hiring costs what it does (added 2026-12-07, rules revision 11):** "behold det som idg, i refleksjonen begrunner vi det med hoteller og overnattinger, verktøy og utstyr osv, du ser tegningen". The AI had proposed raising the cost for hired workers, as Oskar asked on 2026-11-25. Oskar kept the figure and gave the reason above. The prompt and reply are in `G115_Dilemmas.md`.
+- **FR-32 to FR-37, what came from the AI (answer 2, added 2026-12-07):** "ja mye kom fra Ki, enkelt på grunn av at vi ikke hadde inngangsverdier til prosjektet. Jeg følte at vi måtte gjøre en hel masse valg, lenge før vi visste hva det gikk ut på. Det gjorde at KI sto for mange valg i starten. Senere fikk vi en klar linje hva vi tenker, og hvordan det skal gjøres. Derav endret vi store deler av tanken bak spillet, men måtte likevell holde oss til noen av rammene."
+- **How we checked them against the thesis (answer 2):** "Vi vurderte de ut fra hvilke læring vi ønsker at man sitter igjen med, hva som er tanken at \"spillet\" skal gjøre tydeligere. Likevel har vi nok ikke truffet 100% av hva jeg kanskje så for meg, men det har med at vi måtte lage et spill, kontra min tanke på å lage en universell side som kan brukes til å holde i ulike prosjekter. Feks hente inn priser på materialer, sette opp forslag,at ai forteller om kjente fallgruver, ai kan hjelpe oss til løsninger, når problemer skjer osv."
+- **The draft of answer 2:** "tilpass svaret ette hva jeg har skrevet over." Claude Code rewrote answer 2 from the two points above.
 
 ### Hedda
 

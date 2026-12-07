@@ -2,7 +2,7 @@
 title: "EXPERIENCE: Fra tomt til tak"
 status: draft
 created: 2026-10-31
-updated: 2026-11-18
+updated: 2026-12-07
 sources:
   - ../../prds/prd-fra-tomt-til-tak-2026-10-31/prd.md
   - ../../briefs/brief-G115-tre-stadier-2026-10-29/brief.md
@@ -36,7 +36,7 @@ Every surface after the start screen shares one frame (layout in `DESIGN.md` Lay
 | Top bar | Project ("Kontorbygg, Oslo sentrum"), stage ("Stadium 1 av 3: Planlegging"), key-figure cards, warning count, "Beslutningslogg" | Targets always visible. Stage 1 cards: *Budsjett (plan / mål)*, *Ferdigstillelse (plan / mål)*, *Risikoeksponering*. Stage 2 cards: *Prognose sluttkostnad*, *Prognose ferdig*, *Reserve igjen* (FR-34). Stage 3 cards: final cost and final week with their band. |
 | Step rail | Where the student is | Stage 1: Oppdrag · Konsept · Tidsplan · Risiko og reserve · Legg frem, each with status and rough time. Stage 2: current week, the six main parts with progress, milestones with status. Stage 3: anchors to the debrief sections. [ASSUMPTION for stages 2 and 3] |
 | Main area | Form or decision column + 3D card + consequence card | Changes per surface. |
-| Adviser window | Rådgiver | Always open, bottom-right corner, never minimised or closed, present on every surface including the site office and the debrief. |
+| Adviser window | Rådgiver | Always open, never minimised or closed, present on every surface including the site office and the debrief. It fills the whole right column under the 3D card (about half the height) and is always on screen: the page does not scroll, the form column does (story 3.11; Oskar, 2026-12-07: the corner window was too small to notice). |
 
 ### Surfaces
 
@@ -168,7 +168,7 @@ Desktop only (NFR-7). Minimum 1280 × 720; below that width a notice says "Fra t
 - **Rejected — the v0.5 walking game:** no avatar, no WASD, no walking to events. The 3D view is an instrument.
 - **Rejected — glass HUD over full-screen 3D:** contrast risk; replaced by a framed 3D card.
 - **Rejected — pass/fail on exact figures:** results are bands, because the targets are a guide (FR-1, FR-38).
-- **Rejected — a minimisable chatbot bubble:** Rådgiver is a permanent colleague in the corner, not a support widget.
+- **Rejected — a minimisable chatbot bubble:** Rådgiver is a permanent colleague with a large window under the 3D card, not a support widget.
 
 ## Key Flows
 

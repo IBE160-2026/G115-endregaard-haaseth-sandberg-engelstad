@@ -7,9 +7,10 @@ import { params, type System } from '../../engine/data/params';
 import { FACADE, type Materials, metricBox, metricPlane, SURFACE } from './materials';
 import type { SceneState } from './sceneState';
 
-/** Colours from DESIGN.md's status tokens: warning for the limit line, bad for floors over it. */
-const WARNING = 0x9d5d00;
-const BAD = 0xc42b1c;
+/** Colours from DESIGN.md's on-frame status tokens (the 3D card is dark, story 2.11): warning-on-frame for the
+ * limit line, bad-on-frame for floors over it. */
+const WARNING = 0xe9b949;
+const BAD = 0xff8a7a;
 
 /** The whole site (S10) as a rectangle of the same aspect as the plots, metres. */
 export function siteSize(): [number, number] {
@@ -55,6 +56,15 @@ const WINDOWS: Partial<Record<System, { w: number; h: number; bay: number }>> = 
   precast: { w: 1.7, h: 2.0, bay: 3.0 },
   clt: { w: 1.9, h: 2.4, bay: 2.6 },
 };
+
+/**
+ * Whether the room behind a window is lit (story 2.12): about a third are, in a fixed pattern per
+ * side, floor and bay, so the same building always shows the same rooms lit.
+ */
+export function isLit(side: number, floor: number, bay: number): boolean {
+  const h = Math.sin(side * 127.1 + floor * 311.7 + bay * 74.7) * 43_758.5453;
+  return h - Math.floor(h) < 0.32;
+}
 
 /** A dashed rectangle at the height limit, red when the building breaks it. */
 function limitLine(width: number, depth: number, y: number, over: boolean): THREE.Line {
@@ -135,14 +145,43 @@ export function buildScene(state: SceneState, mats: Materials): THREE.Group {
       [D, Math.PI / 2, W / 2, 0],
       [D, -Math.PI / 2, -W / 2, 0],
     ];
-    const count = sides.reduce((n, [len]) => n + Math.floor(len / win.bay) * floors, 0);
-    const frames = new THREE.InstancedMesh(
+    // Each window: its frame, and its pane as dark glass or as a lit room (story 2.12).
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const one = new THREE.Vector3(1, 1, 1);
+    const framesAt: THREE.Matrix4[] = [];
+    const dark: THREE.Matrix4[] = [];
+    const lit: THREE.Matrix4[] = [];
+    sides.forEach(([len, rot, x, z], side) => {
+      const n = Math.floor(len / win.bay);
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot);
+      for (let f = 0; f < floors; f++) {
+        for (let k = 0; k < n; k++) {
+          const along = -len / 2 + (k + 0.5) * (len / n);
+          const local = new THREE.Vector3(along, f * FH + FH / 2, 0.06).applyQuaternion(q);
+          framesAt.push(m.compose(new THREE.Vector3(x + local.x, local.y, z + local.z), q, one).clone());
+          const pane = new THREE.Vector3(along, f * FH + FH / 2, 0.1).applyQuaternion(q);
+          (isLit(side, f, k) ? lit : dark).push(
+            m.compose(new THREE.Vector3(x + pane.x, pane.y, z + pane.z), q, one).clone(),
+          );
+        }
+      }
+    });
+    const instanced = (geometry: THREE.BufferGeometry, material: THREE.Material, at: THREE.Matrix4[]) => {
+      const mesh = new THREE.InstancedMesh(geometry, material, at.length);
+      at.forEach((matrix, i) => {
+        mesh.setMatrixAt(i, matrix);
+      });
+      return mesh;
+    };
+    const frames = instanced(
       new THREE.BoxGeometry(win.w + 0.14, win.h + 0.14, 0.12),
       new THREE.MeshStandardMaterial({ color: system === 'clt' ? 0x3b3f42 : 0x5c6166, metalness: 0.6, roughness: 0.4 }),
-      count,
+      framesAt,
     );
-    const panes = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(win.w, win.h, 0.04),
+    const pane = new THREE.BoxGeometry(win.w, win.h, 0.04);
+    const glass = instanced(
+      pane,
       new THREE.MeshPhysicalMaterial({
         color: 0x223040,
         metalness: 0.1,
@@ -150,30 +189,23 @@ export function buildScene(state: SceneState, mats: Materials): THREE.Group {
         clearcoat: 1,
         envMapIntensity: 1.4,
       }),
-      count,
+      dark,
     );
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const one = new THREE.Vector3(1, 1, 1);
-    let i = 0;
-    for (const [len, rot, x, z] of sides) {
-      const n = Math.floor(len / win.bay);
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot);
-      for (let f = 0; f < floors; f++) {
-        for (let k = 0; k < n; k++) {
-          const along = -len / 2 + (k + 0.5) * (len / n);
-          const local = new THREE.Vector3(along, f * FH + FH / 2, 0.06).applyQuaternion(q);
-          m.compose(new THREE.Vector3(x + local.x, local.y, z + local.z), q, one);
-          frames.setMatrixAt(i, m);
-          const pane = new THREE.Vector3(along, f * FH + FH / 2, 0.1).applyQuaternion(q);
-          m.compose(new THREE.Vector3(x + pane.x, pane.y, z + pane.z), q, one);
-          panes.setMatrixAt(i, m);
-          i++;
-        }
-      }
-    }
+    // A lit room: warm light behind the glass, still with the glass's reflection on top.
+    const rooms = instanced(
+      pane.clone(),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x3d3529,
+        emissive: 0xffc070,
+        emissiveIntensity: 0.16,
+        roughness: 0.2,
+        clearcoat: 1,
+        envMapIntensity: 0.6,
+      }),
+      lit,
+    );
     frames.castShadow = true;
-    group.add(frames, panes);
+    group.add(frames, glass, rooms);
   }
 
   // Roof: parapet and a plant room.

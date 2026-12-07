@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import rules from '../../../../planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/simulation-rules.md?raw';
 import { roundDiv } from '../units';
-import { fixed, type Part, params, responses, risks, type System } from './params';
+import { eventRules, fixed, type Part, params, responses, risks, type System } from './params';
 
 /** The text of the rules from `from` up to `to`, failing clearly if either heading is gone. */
 function section(from: string, to: string): string {
@@ -163,5 +163,34 @@ describe('R14 the reference plan', () => {
     const table = section('**R11. Responses and risk exposure**', '**R12.');
     expect(table).toContain('| Accept | 0 | d weeks, c |');
     expect(table).toContain('Not offered when c = 0');
+  });
+});
+
+describe('event selection constants', () => {
+  it('the event rule constants match the text of R17, R20, R22, R23 and R33', () => {
+    expect(section('**R17. External risk events**', '**R18.')).toContain('At most two occur');
+    expect(section('**R23. Change request (E8)**', '**R33.')).toContain('at the start of part 5');
+    const r33 = section('**R33. Opportunities**', '**R24.');
+    expect(r33).toContain('If `n = 4`, no opportunity occurs. If `n = 3`');
+    expect(r33).toContain('`floor(u × 2)` with slot 16: 0 gives O1, 1 gives O2');
+    expect(r33).toContain('| O1 | *Gjenbruk av steinmasser* | Part 2, groundworks |');
+    expect(r33).toContain('| O2 | *Rabatt mot senere fasadeleveranse* | Part 4, envelope |');
+    expect(eventRules.maxExternal.value).toBe(2);
+    expect(eventRules.heavyOvertimeMultiple.value).toBe(2);
+    expect(eventRules.halvedDivisor.value).toBe(2);
+    expect(section('**R22. External risk event options**', '**R23.')).toContain('"Delay halved" means ⌊delay ÷ 2⌋');
+    expect(section('**R20. Overtime**', '**R21.')).toContain(
+      'choosing overtime a second time for the same part makes it 12.5 h a week',
+    );
+    expect(eventRules.maxEvents.value).toBe(4);
+    expect(eventRules.changeRequestPart.value).toBe('interior');
+    expect(eventRules.opportunities.value).toEqual([
+      { id: 'O1', part: 'ground' },
+      { id: 'O2', part: 'envelope' },
+    ]);
+    for (const [id, p] of Object.entries(eventRules)) {
+      expect(p.source, id).not.toBe('');
+      expect(flags, id).toContain(p.flag);
+    }
   });
 });

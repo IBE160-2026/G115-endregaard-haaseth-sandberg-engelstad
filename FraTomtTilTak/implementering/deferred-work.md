@@ -33,50 +33,101 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: On Windows, `npm run lint` reports about 47 format errors and `src/lint.test.ts` fails 4 tests, because git checks files out with CRLF (core.autocrlf=true) while Biome expects LF.
   evidence: Found on 2026-11-30 on `main` (fdc5021) without story 1.9's changes; an LF checkout of the same commit lints clean. A root `.gitattributes` with `* text=auto eol=lf` would fix it for every Windows member. CI on Linux is not affected.
+  status: resolved 2026-11-30 (PR #23: root `.gitattributes` with `* text=auto eol=lf`; checked again 2026-12-07, retro A9)
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: `src/lint.test.ts` expects `src/quotes.ts` and `src/indent.ts` in Biome's output, but on Windows Biome prints `src\quotes.ts`, so two tests fail there even with LF files.
   evidence: Seen in an LF checkout on Windows on 2026-11-30; normalising `\` to `/` in the test's output check would make it pass on both systems.
+  status: resolved 2026-11-30 (PR #23: `lint.test.ts` turns `\` into `/` in the output; retro A9)
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: Free-text S-values in rules §2.1 (e.g. S20, S23, S28) are not compared with `params.ts` by value; only R10 is.
   evidence: Review of story 1.9 showed a wrong unit conversion would pass; the §2.1 Value column is prose, so story 1.11's worked-example tests should pin each value they use.
+  owner: Oskar (retro A9)
+  target: story 6.3, or an own PR before it: a value check in `params.test.ts` for each free-text S-value
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: `references.ts` lacks citation metadata the adviser needs: the floor size behind Elvebredden's 3 weeks per floor (~1,400 m²), and whether `areaM2` is BRA or gross.
   evidence: Research [R2] §D rule 3 says per-floor figures must be scaled when sizes differ; settle it in the adviser citation story.
+  status: partly resolved: `areaM2` now says BRA for Statens hus and gross for the rest (`references.ts:15`). Open: the floor size behind Elvebredden's 3 weeks per floor.
+  owner: Oskar (retro A9)
+  target: the first story whose adviser text cites Elvebredden's frame time; none does today
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: Story 1.10's purity and import scan over `src/engine` must skip `*.test.ts`, because the data tests import `simulation-rules.md` and the addendum with `?raw`.
   evidence: `src/engine/data/params.test.ts` and `references.test.ts` import `../../../../planlegging/...md?raw` by design.
+  status: resolved 2026-11-30 (story 1.10: `engine/purity.test.ts` skips `*.test.*`; retro A9)
 - source_spec: `FraTomtTilTak/implementering/spec-1-11-worked-examples-as-tests.md`
   summary: When a story turns the `it.todo` answers in `worked-examples.test.ts` into tests, it must give each rule a literal title (`it('R3 example (a): …')`); a template title like `${a.rule} …` is not seen by `rule-coverage.test.ts`.
   evidence: The coverage scan reads test source text, and a title starting with `${` cannot be matched to a rule id.
 - source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
   summary: Confirm or change the R30 stage 1 closeness pair (retro action A8). Story 3.1 builds option A as a proposal (Hedda, 2026-12-01): at the student's floors, the best system by suggested plan against the second best.
   evidence: `app/src/engine/adviser/suggest.ts` ranks the four systems by week band, plan cost, plan week and R10 order, and compares the first two. The code comment marks it as a proposal; `simulation-rules.md` and example (k) are unchanged.
+  owner: the group (decide, retro A8)
+  target: the next group meeting; the Konsept advice in stage 1 shows option A until then (epic 3 retro B2)
 - source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
   summary: The AC in `epics.md` story 3.1, "7 floors, steel and CLT → recommends one firmly", contradicts example (k) (0.981 → both work).
   evidence: The rules win (epic 1 context); `suggest.test.ts` and `worked-examples.test.ts` follow example (k). The AC needs an edit in `epics.md` through its own change.
+  status: resolved 2026-12-07 (epic 3 retro: the AC now says both work at 7 floors, and a 5-floor precast vs CLT AC recommends firmly, as in example (k))
 - source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
   summary: S42 = 2 % (3.420 MNOK) is larger than the gap between the two best systems at every allowed height, so under option A the Konsept adviser never recommends a system firmly.
-  evidence: Option A gives 3 floors cast vs precast 2.228, 4 cast vs precast 1.928, 5 precast vs steel 2.534, 6 steel vs CLT 0.981, 7 steel vs CLT 0.981, all in the same week band (`suggest.test.ts`). Lower S42, a different pair, or accepting "both work" everywhere are the group's options.
+  evidence: Option A gives 3 floors cast vs precast 2.228, 4 cast vs precast 1.928, 5 precast vs steel 2.534, 6 steel vs CLT 0.981, 7 steel vs CLT 0.981, all in the same week band (`suggest.test.ts`). Figures before revision 12 (height premium, story 2.13); after it they are 2.135, 1.856, 2.510, 0.962 and 0.981, still all close. Lower S42, a different pair, or accepting "both work" everywhere are the group's options.
+  owner: the group (decide with A8 above)
+  target: the same decision as A8
 - source_spec: `FraTomtTilTak/implementering/spec-3-2-warning-rules.md`
   summary: Citations for the R9 schedule warning are split out of story 3.2 (Hedda, 2026-12-01). The group must decide which project and figure each main part cites per system, including precast (not named in the rules), add TU 2015 to `references.ts` as the generic cast-in-place source, and give Elvebredden its floor size (~1,400 m²) and whether `areaM2` is BRA or gross.
   evidence: `app/src/engine/adviser/warn.ts` returns R9 records with `estimate` and `reference` only, no citation field. The two epic AC "steel or CLT cites a project" and "cast-in-place: generic reference with its source" are not met until this follow-up adds a `citation` to the shared record in `adviser/record.ts`.
+  owner: the group (decide which project each part cites), Hedda (build)
+  target: before story 5.5 resurfaces past warnings in the debrief (epic 3 retro B1)
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: Clean up and un-park the v0.5 scene files `src/ui/scene/world.ts`, `props.ts` and `cast.ts` (remove imports from removed v0.5 modules) as their own story, before 2.3 (meeting people) and 4.10 (site props) need them.
   evidence: Split from story 2.4 on 2026-11-30 (Oskar chose to split; the spec was about 2,800 tokens against the 1,600 limit). 2.4 builds its own plot and ground and imports none of them.
+  owner: Oskar (retro A9)
+  target: story 4.11 (a working construction site in 3D); story 2.3 was built without them
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: The un-park story for `world.ts` and `props.ts` must also replace `./visuals`, which story 2.4 deleted: they import `PIT`, `SPOTS`, `FLOOR_H`, `FLOORS`, `TOWER` and the v0.5 `SceneState` from it.
   evidence: Review of story 2.4. The constants can be restored from git tag `v0.5` (`ByggAPP/src/ui/scene/visuals.ts`), but the v0.5 `SceneState` has a different shape from `ui/scene/sceneState.ts`; map to the new one rather than bring the old one back.
+  owner: Oskar (retro A9)
+  target: the same un-park story as the item above
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: Add `src/ui/scene/building.test.ts` for the 3D rules once story 2.5 feeds a concept: the red tint of height floorsOverLimit × floor height, the limit line's colour (bad vs warning), and the window counts.
   evidence: Review of story 2.4; today they are checked only by the manual test plan, because `buildScene` needs the texture loader (a DOM) for its materials.
+  owner: Oskar (retro A9)
+  target: story 4.11 (a working construction site in 3D), whose acceptance criteria include it
 - source_spec: `FraTomtTilTak/implementering/spec-3-3-adviser-window.md`
   summary: Story 3.3 part 2: make `warn()` the one source for the top-bar warning count, yellow InfoBars (R9 in Tidsplan, FR-36 in Risiko og reserve), the approval dialog and the decision log (`warnings`/`openWarnings` as `warn()` keys, logged once), and post a *Varsel* for R9 and FR-36.
   evidence: Split from story 3.3 by Hedda (2026-12-06) because the full spec was about 2,400 tokens. Today the count, dialog and log use `derive().warnings` (four codes), so R9 and FR-36 warnings from story 3.2 are neither shown, counted nor logged; `app.test.ts:1623` and `:1683` and the playthrough log tests change with it. Epic AC left for this part: "non-blocking warning: yellow InfoBar, count rises, Neste enabled, logged once" and "the dialog lists every open warning".
+  status: resolved 2026-12-06 (story 3.3 part 2, PR #54)
 
 - source_spec: `FraTomtTilTak/implementering/spec-3-8-vercel-services-and-local-proxy.md`
   summary: Check that `npx vercel link` and `npx vercel dev` work when run from `FraTomtTilTak/app` while the Vercel project's Root Directory is `FraTomtTilTak/app`, and fix the README's "Kjøre lokalt" folder if not.
   evidence: Review finding (maybe-false): the CLI may append the Root Directory to the current path and fail with "path does not exist". Settled by the manual 3.8 row for `vercel dev`.
+  owner: Elisabeth (holds the key)
+  target: story 6.3, first manual test round (epic 3 retro B7)
+  status: resolved 2026-12-07 (B7): the finding is false. `vercel link` and `vercel dev` both work from `FraTomtTilTak/app` (Root Directory `FraTomtTilTak/app`), so the README folder stays. On Windows `vercel dev` needs Developer Mode (symlink EPERM without it). Live `vercel dev` is blocked by the key being Production-only (F-3, F-4 in `b7-sm5-live-round-2026-12-07.md`).
 
 - source_spec: `FraTomtTilTak/implementering/spec-3-5-suggested-questions-and-prepared-answers.md`
   summary: Read the reserve share in `ai/facts.ts` (`reserveShare`) from an engine export instead of recomputing the average of S24, so the prepared answer follows `suggestedReserve` if the rule changes.
   evidence: Review finding: `facts.ts` repeats `suggestedReserve`'s average in `engine/risks.ts`; a rule change would leave the answer on the old share, and guard cannot see it.
+  status: resolved 2026-12-07 (epic 3 retro: `facts.ts` reads `reserveSharePercent()` from `engine/risks.ts`)
+
+- source_spec: `FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md`
+  summary: When an Epic 4 story removes the `?ramme` switch, delete `app/assets/spill/` and the three `spill/` links in `app/src/landing.ts` in the same change.
+  evidence: Retro A5 (decided by Oskar 2026-12-07): keep the /spill prototype, labelled not authoritative, only while the real game is behind `?ramme`. The comment at the top of `assets/spill/index.html` and in `src/ui/app.ts` says the same.
+  owner: whoever builds the story that removes `?ramme` (retro A9)
+  target: story 4.6 (execution surface and playback)
+- source_spec: `FraTomtTilTak/implementering/spec-5-1-budget-bridge-calculation.md`
+  summary: Worked examples (d) and (g) in `simulation-rules.md` give run 3 as 173.800 / 172.900, but R26 as written ("each event as the AI recommended in that run") gives 173.690 / 172.790, because in the AI's own run E5's overtime option is heavy overtime (R20, story 4.4); causes 3 and 4 move by 0.110 MNOK. Group point (Hedda's proposal, 2026-12-07): correct the examples in a document PR.
+  evidence: `engine/adviser/aiPath.ts` and `engine/debrief/bridge.ts` follow R26; at E5 in the AI's run heavy overtime forecasts 171.090/week 65 against the alternative 171.200/week 65. The (d) table ranks E5 from the student's state. Causes 1, 2 and the total match the document; the document's run 3 and cause 3/4 values stay uncomputed fixture rows in `worked-examples.test.ts` and `it.todo` in `bridge.test.ts`/`aiPath.test.ts`; the R26 reading is pinned by its own test. Owner: the group (decide), Hedda (document PR). Target: before story 5.4 shows the bridge.
+- source_spec: `FraTomtTilTak/implementering/spec-5-2-ai-trust-and-learning-goals.md`
+  summary: R27's "right" test swaps one decision and keeps the student's other decisions, but does not say what happens when the swapped state no longer offers a later choice (e.g. overtime on a part the AI's swapped option hired). Story 5.2 uses the event's first option (the delay or the impact) then. Group point (proposal, Hedda 2026-12-07).
+  evidence: `engine/debrief/trust.ts` `studentSteps(..., swap)` re-resolves later choices by option id; overtime and heavy overtime are treated as one choice. Owner: the group. Target: before story 5.6 shows the trust figures.
+- source_spec: `FraTomtTilTak/implementering/spec-5-3-decision-impact.md`
+  summary: R30 lists the reserve as a decision to rank, but its impact is always 0, because unused reserve is not spent (R13) and the replay never reads the reserve. The group may drop the reserve row from R30, or measure it another way (e.g. against the reserve line of the bridge).
+  evidence: `engine/debrief/impact.ts` follows R30 as written; example (k) already says "the reserve is also 0". Owner: the group. Target: before story 5.4 shows "what mattered most".
+- source_spec: `FraTomtTilTak/implementering/spec-5-3-decision-impact.md`
+  summary: Story 5.3's readings of R30 are proposals for the group — ties: a response sorts with its risk's part, decisions without a part first; responses and reserve are compared with the R12 suggestion for the student's own concept; a floors/system swap keeps the student's estimates and carries responses (R12 for a new risk); an event survives a stage 1 swap only with the same id and part.
+  evidence: Listed in the spec's Implementation Notes and the PR. Owner: the group. Target: before story 5.4.
+
+- source_spec: `FraTomtTilTak/implementering/spec-2-12-a-real-looking-building-and-city-block-in-the-3d-card.md`
+  summary: Replace `THREE.PCFSoftShadowMap` in `ui/scene/view3d.ts` (deprecated in three 0.186, which falls back to `PCFShadowMap` with a console warning).
+  evidence: Seen in the e2e web-server log during story 2.12; the setting dates from story 2.4. Check the soft shadows still look right after the change.
+- source_spec: `implementering/spec-3-11-radgiver-teaches-in-a-larger-window.md`
+  summary: The system prompt now lets the model name a law, practice or reference project in words, and the guard checks only digits, so a wrong source named in words is not caught.
+  evidence: Unverified (maybe-false, medium if true). To settle it, check the 20 questions in the live round (B7) for sources not in the facts or not real. If any turn up, add a fixed list of allowed source names to the facts.
