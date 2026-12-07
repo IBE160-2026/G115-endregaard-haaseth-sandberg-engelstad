@@ -51,5 +51,5 @@ Stage 2 of the game. The approved plan runs week by week. 3–4 events, fixed by
 ## Cross-Story Dependencies
 
 - 4.1 → 4.2 (replay folds over the selected events) → 4.3 and 4.4 (options) → 4.5 (AI ranks them) → 4.7 → 4.8. 4.6 needs 2.9 and 4.2. 4.9 needs 2.7 and 4.6. 4.10 needs 2.4 and 4.6.
-- R13 is settled: "the reserve ran out" is judged on the final result (rules revision 10, Oskar 2026-12-07). Still open from retro A8: R27 (hiring with h ≠ 12) and the R21 hiring cost revision are needed before 4.3 and 4.7.
+- R13 is settled: "the reserve ran out" is judged on the final result (rules revision 10, Oskar 2026-12-07). R21 and R27 are settled too (revision 11): the hiring cost stays as it is, any hire counts as following an AI hire recommendation, and the card follows the stepper's h while the AI ranks at 12.
 - Epic 5 (bridge, trust, impact) reuses `replay` and the decision log, so nothing in Epic 4 may keep its own counters.

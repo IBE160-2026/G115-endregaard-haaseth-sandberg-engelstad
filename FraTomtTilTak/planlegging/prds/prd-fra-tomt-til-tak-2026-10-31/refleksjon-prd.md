@@ -92,6 +92,7 @@ Write a few lines under your name: what you did, what you think of the AI's role
 - **Why free text became must-have (answer 1):** "For å ha klar linje, hele hensikten med KI er jo å bruke det, derfor er det et must å kunne bruke det i spillet. Grunnen til vi rotet med dette i starten, var for det var dårøig beskrevet i oppgaven og vi trodde det var negativt, fremofor positivt."
 - **Who took part in the decisions:** "ja alle er med i øtene ukentlig og tar beslutninger ssmmen."
 - **The AI's role overall:** "Fordeler og ulemper, i starten visste vi ikke noen ting om faget eller hvordan det skulle gjøres før vi bestemte oppgave og startet arbeidet. Det skapte derfor mye kløning for oss og kommunikasjon med KI. Det positive med ki-rns rolle er at den utypder valg og vurdering, som gjør at man får en fortåelse og kan ta valg sammen."
+- **Why hiring costs what it does (added 2026-12-07, rules revision 11):** "behold det som idg, i refleksjonen begrunner vi det med hoteller og overnattinger, verktøy og utstyr osv, du ser tegningen". The AI had proposed raising the cost for hired workers, as Oskar asked on 2026-11-25. Oskar kept the figure and gave the reason above. The prompt and reply are in `G115_Dilemmas.md`.
 
 ### Hedda
 
