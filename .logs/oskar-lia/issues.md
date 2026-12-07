@@ -77,3 +77,4 @@
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.11: kjør seksjonen «Filmisk look» i testplanen i en vanlig nettleser (tastaturfokus, Legg frem og dialogen, Network uten Google Fonts) (løst 2026-12-07: runde 1, alle åtte rader bestått i headless Chrome)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `api/_lib/deploy.test.js` feilet én gang i en full kjøring og besto alene; følg med om den er ustabil
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: PR #81 (Playwright/axe) og PR #85 (nye farger på forsiden, log-rollen flyttet i rådgiveren)
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere 4.7-valgene for gruppa (ingen forhåndsvalg, endringen måles mot prognosen i toppen) og la gruppa lese hendelses- og valgtekstene i `content/events.ts`
