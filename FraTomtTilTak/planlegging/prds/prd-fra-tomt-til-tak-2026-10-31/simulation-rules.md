@@ -35,6 +35,8 @@ Simplicity beats precision (PRD SM-C3). Every value is either sourced or marked 
 
 **Revision 9 (R19 order, decided by Oskar 2026-12-07, story 4.1; to be presented to the group):** two external risks at the same part come in R10's table order. This happens in about 1 in 8 playthroughs. It changes no final cost or week, only which card comes first and which reliability draw each event uses (R25). No example changes.
 
+**Revision 10 (R13 timing, decided by Oskar 2026-12-07; to be presented to the group):** "the reserve ran out" is judged once, on the final result, not at the moment the visible forecast passes the reserve. That moment can come at a part's start, before the student has decided anything (example (c): week 55 against plan 49 and a reserve of 4 weeks). Example (d) already judges it on the final result, so no example changes.
+
 Sources:
 
 - **P1–P17**: parameter table in `../../research/research-fra-tomt-til-tak-2026-10-31/research.md`.
@@ -305,6 +307,7 @@ For a risk with probability p, delay d weeks and cost c, the **full impact** is 
 - Cost reserve used = `min(reserveCost, max(0, forecastCost − planCostExclReserve))`.
 - Time reserve used = `min(reserveWeeks, max(0, forecastWeek − Σ estimates))`.
 - The reserve **runs out** when either overrun is larger than its reserve. Unused reserve is not spent: the final cost is what was actually spent.
+- **When it is judged.** "The reserve ran out" (R28 and the debrief's reserve line) is judged once, on the final result: the final cost and week, where R34 = R24. During stage 2 the *Reserve igjen* card shows what is left, week by week, but a moment when the card reaches 0 does not count by itself. [Decided by Oskar 2026-12-07, to be presented to the group.]
 
 **R14. Targets** (FR-1)
 
