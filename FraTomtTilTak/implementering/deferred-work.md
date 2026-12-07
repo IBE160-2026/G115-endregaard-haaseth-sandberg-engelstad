@@ -100,7 +100,7 @@
   evidence: Review finding (maybe-false): the CLI may append the Root Directory to the current path and fail with "path does not exist". Settled by the manual 3.8 row for `vercel dev`.
   owner: Elisabeth (holds the key)
   target: story 6.3, first manual test round (epic 3 retro B7)
-  status: resolved 2026-12-07 (B7): the finding is false. `vercel link` works from `FraTomtTilTak/app` and `vercel dev` raised no Root Directory error, but did not start on Windows without Developer Mode (symlink EPERM). Live `vercel dev` is blocked by the key being Production-only (F-3, F-4 in `b7-sm5-live-round-2026-12-07.md`).
+  status: resolved 2026-12-07 (B7): the finding is false. `vercel link` and `vercel dev` both work from `FraTomtTilTak/app` (Root Directory `FraTomtTilTak/app`), so the README folder stays. On Windows `vercel dev` needs Developer Mode (symlink EPERM without it). Live `vercel dev` is blocked by the key being Production-only (F-3, F-4 in `b7-sm5-live-round-2026-12-07.md`).
 
 - source_spec: `FraTomtTilTak/implementering/spec-3-5-suggested-questions-and-prepared-answers.md`
   summary: Read the reserve share in `ai/facts.ts` (`reserveShare`) from an engine export instead of recomputing the average of S24, so the prepared answer follows `suggestedReserve` if the rule changes.

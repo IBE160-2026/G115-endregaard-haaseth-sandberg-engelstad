@@ -192,15 +192,20 @@ Pass: at least 16 of 20 judged on topic and useful by both, and no figure outsid
 
 ## The `vercel dev` Root Directory check (story 3.8, `deferred-work.md`)
 
-Run from `FraTomtTilTak/app` on Windows 11, Vercel CLI 68.7.0, logged in as the project owner.
+Run from `FraTomtTilTak/app` on Windows 11, Vercel CLI 68.7.0, logged in as the project owner. The project's Root
+Directory is `FraTomtTilTak/app` (`vercel project inspect`).
 
 | Step | Result |
 | --- | --- |
-| `npx vercel link --yes --project g115-endregaard-haaseth-sandberg-engelstad` | **Works** from `FraTomtTilTak/app`. No "path does not exist" error, so the README's folder is right. |
+| `npx vercel link --yes --project g115-endregaard-haaseth-sandberg-engelstad` | **Works** from `FraTomtTilTak/app`. No "path does not exist" error. |
 | `npx vercel env pull .env.local --environment=preview` | Runs, but **`FTTT_API_KEY` is not in the file**: the key is set for Production only and is a *Secret*, which `env pull` never writes. |
-| `npx vercel dev` | **Did not start on this machine:** `EPERM: operation not permitted, symlink …` while the CLI installed its builders. Windows needs Developer Mode (or an admin shell) for the CLI to make symlinks. It failed after it had read the project, with no Root Directory error. |
+| `npx vercel dev` (first try) | **Did not start:** `EPERM: operation not permitted, symlink …` while the CLI installed its builders. Windows needs Developer Mode for the CLI to make symlinks. |
+| `npx vercel dev --listen 3123` (Developer Mode on) | **Works.** "Ready! Available at http://localhost:3123", with Vite as the dev command. `/` gives 200; `GET /api/adviser/status` gives `{"live":false}` (no key in `.env.local`); `POST /api/adviser` with `{}` gives 503; `GET /api/adviser` gives 405, as rows 1–3 of story 3.8 expect for a deploy with no key. |
 
-**Verdict:** the Root Directory finding (maybe-false) is **settled as false**: `link` and `dev` take `FraTomtTilTak/app` as it is. `vercel dev` with a live key is still not proven, for two other reasons (F-3, F-4).
+**Verdict:** the Root Directory finding (maybe-false) is **settled as false**. `vercel link` and `vercel dev` both work
+from `FraTomtTilTak/app` with Root Directory `FraTomtTilTak/app`, so the README's folder under "Kjøre lokalt" is right
+and needs no change. Two other README fixes remain: the key line (F-3) and the Windows Developer Mode note (F-4).
+`vercel dev` with a live key is not proven, because the key cannot be pulled today (F-3).
 
 `vercel link` also wrote `FraTomtTilTak/app/.gitignore` with `.vercel` and `.env*`. That file was deleted again: the root `.gitignore` already covers both, and `.env*` would also hide `.env.example`.
 
