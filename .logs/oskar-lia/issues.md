@@ -87,8 +87,8 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.12: kjør seksjonen «City block» i testplanen i en vanlig nettleser med GPU (`?ramme&kvalitet=hoy`): bevegelse, ytelse og automatisk nedtrapping
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — PR #94 (3D steg for steg: ny story 2.14, skjelett i 4.10, arbeidere og utrop i 4.11, gåmodus 4.12) presenteres for gruppa og flettes
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `DESIGN.md` «3D scene»: linje om omriss (2.14) og skjelett (4.10) når de bygges
-- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver-vinduet større og tydeligere på skjermen (ikke i hjørnet nederst)
-- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver skal lære bort og begrunne, ikke svare regelstyrt (forberedte svar og modellinstruksen)
+- [x] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver-vinduet større og tydeligere på skjermen (ikke i hjørnet nederst) (løst 2026-12-07: story 3.11, PR #99)
+- [x] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver skal lære bort og begrunne, ikke svare regelstyrt (forberedte svar og modellinstruksen) (løst 2026-12-07: story 3.11, PR #99)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — appen må virke under 1280 px CSS-bredde (bærbar PC med skalering)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — stadium 2: se byggeplassen og bygget vokse, og at problemer oppstår (story 4.10/4.11)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — presentere revisjon 12 (høydepremie, story 2.13) for gruppa; vurder oppføring i `G115_Dilemmas.md`
@@ -99,3 +99,5 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.14: spec (på `feat/2-14-building-step-by-step`) venter på godkjenning, bygging gjenstår
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 3.11 (`feat/adviser-panel-and-teaching` i `wt-adv`) har ucommittede endringer og er ikke logget; må tas opp neste økt
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 4.10 og 4.11 venter (Oskar); sjekk prototypen av 4.12 (utkast-PR fra `-26`) før de startes
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — presentere story 3.11 for gruppa (ny Rådgiver-layout, lærings-mønster i svarene, 150 ord)
+- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — live-runden (B7): sjekk om modellen nevner kilder som ikke finnes (guard sjekker bare tall)
