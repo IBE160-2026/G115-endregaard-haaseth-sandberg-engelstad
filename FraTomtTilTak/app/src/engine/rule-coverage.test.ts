@@ -12,10 +12,6 @@ import rules from '../../../planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/sim
 const pending = [
   // Epics 2–5: stage 2 (R13 is the reserve used during stage 2, story 4.2), the adviser and the debrief
   'R13',
-  'R16',
-  'R17',
-  'R18',
-  'R19',
   'R20',
   'R21',
   'R22',
@@ -27,12 +23,11 @@ const pending = [
   'R28',
   'R31',
   'R32',
-  'R33',
   'R34',
 ];
 
 /** The size of `pending` when it was last changed. Lower it when a rule leaves; it never grows. */
-const PENDING_CEILING = 18;
+const PENDING_CEILING = 13;
 
 // This file is left out: its planted snippets are not tests.
 const srcTests = import.meta.glob(['../**/*.test.ts', '!./rule-coverage.test.ts'], {

@@ -235,3 +235,29 @@ export const responses = {
   /** Avoid: upfront 50 % of I; the risk cannot occur. */
   avoid: param({ upfrontOfImpact: 50 }, '% of I', 'R11 table', 'design'),
 } as const;
+
+/** The two opportunities of R33 and the part each fires at. */
+export type OpportunityId = 'O1' | 'O2';
+
+/**
+ * Event selection's rule constants (R17–R19, R23, R33). Like `responses` they are rule constants, not
+ * S-values, so they live here (AD-5). The opportunities' savings are S39 and S40.
+ */
+export const eventRules = {
+  /** R17: at most two known risks occur through `u < p`. */
+  maxExternal: param(2, 'risks', 'R17', 'design'),
+  /** R33: with this many events no opportunity occurs; with one fewer it occurs when slot 15 < S38. */
+  maxEvents: param(4, 'events', 'R33', 'design'),
+  /** R23: the change request fires at the start of part 5. */
+  changeRequestPart: param<Part>('interior', 'part', 'R23', 'design'),
+  /** R33: the opportunities in the order `floor(u × 2)` picks them, with the part each fires at. */
+  opportunities: param<readonly { readonly id: OpportunityId; readonly part: Part }[]>(
+    [
+      { id: 'O1', part: 'ground' },
+      { id: 'O2', part: 'envelope' },
+    ],
+    'opportunity and part',
+    'R33 table',
+    'design',
+  ),
+} as const;

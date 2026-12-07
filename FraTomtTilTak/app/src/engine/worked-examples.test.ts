@@ -30,8 +30,10 @@ import {
 import { closeness } from './adviser/closeness';
 import type { Part, System } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
+import { type EventPlan, type Selection, selectEvents } from './events';
 import { exposure, knownRisks, responseOutcomes, suggestedReserve, suggestedResponses } from './risks';
 import { type Band, bandLimits, costBand, suggestedPlan, targets, weekBand } from './targets';
+import { drawTable } from '../../test/draws';
 
 const steel = (floors: number): Concept => ({ floors, system: 'steel' });
 const durations = (floors: number) => {
@@ -121,6 +123,29 @@ const planC = {
   responses: { E4: 'accept', E5: 'accept', E2: 'accept', E3: 'accept' },
   reserve: { weeks: wk(4), cost: mnok('3.000') },
 };
+
+/** The playthrough of (c), (d) and (g) as event selection reads it (the estimates are the plan's durations). */
+const eventPlanC = {
+  concept: steel(7),
+  durations: estimatesC,
+  choices: planC.responses,
+} as EventPlan;
+/**
+ * (c), (d), (g) state the seed's results, not its numbers: the deviations of (c), only E5 occurring (d),
+ * and slots 15–16 (d: ≥ 0.30, so none; g: 0.20 and 0.20). This builds a draw table that gives them.
+ */
+const tableCD = (opportunity?: [number, number]) =>
+  drawTable({ deviations: [20, 10, 0, 30, -10], risk: [0.9, 0.1, 0.9, 0.9], opportunity });
+/** Example (i): the reference plan (suggested responses), optionally with E5 avoided. */
+const planI = (avoidE5 = false): EventPlan => {
+  const plan = suggestedPlan(steel(7));
+  return avoidE5 ? { ...plan, choices: { ...plan.choices, E5: 'avoid' } } : plan;
+};
+const knownIds = new Set<string>(knownRisks(steel(7)).map(r => r.risk.id));
+const risksOf = (s: Selection) => s.events.filter(e => knownIds.has(e.id)).map(e => e.id);
+const overrunOf = (s: Selection) => s.events.find(e => e.id === 'E1')?.part;
+const opportunityOf = (s: Selection) => s.events.find(e => e.id === 'O1' || e.id === 'O2')?.id ?? false;
+const orderOf = (s: Selection) => s.events.map(e => `${e.id} at ${e.part}`);
 
 const examples: Example[] = [
   {
@@ -320,8 +345,14 @@ const examples: Example[] = [
         rule: 'R16',
         what: 'actual durations 12, 16, 9, 10, 13, 5',
         value: Object.values(actualC),
+        actual: () => PARTS.map(p => selectEvents(eventPlanC, tableCD()).actual[p]),
       },
-      { rule: 'R18', what: 'the overrun hits groundworks (largest gap, 6 weeks)', value: 'ground' },
+      {
+        rule: 'R18',
+        what: 'the overrun hits groundworks (largest gap, 6 weeks)',
+        value: 'ground',
+        actual: () => overrunOf(selectEvents(eventPlanC, tableCD())),
+      },
       { rule: 'R24', what: 'take the delay: 168.154, week 65', value: [mnok('168.154'), wk(65)] },
       { rule: 'R20', what: 'overtime: 14 weeks for 0.546', value: [wk(14), mnok('0.546')] },
       { rule: 'R24', what: 'overtime: 168.100, week 63', value: [mnok('168.100'), wk(63)] },
@@ -342,6 +373,12 @@ const examples: Example[] = [
       student: { E1: 'take the delay', E5: 'take the impact', E8: 'later' },
     },
     answers: [
+      {
+        rule: 'R19',
+        what: 'E1 at groundworks, E5 at groundworks after E1, E8 at technical and interior',
+        value: ['E1 at ground', 'E5 at ground', 'E8 at interior'],
+        actual: () => orderOf(selectEvents(eventPlanC, tableCD())),
+      },
       {
         rule: 'R22',
         what: 'E5 alternative: 2 weeks, 2.500; forecast 171.254 (week 67) against 171.354 (week 69)',
@@ -441,7 +478,12 @@ const examples: Example[] = [
     inputs: { ...planC, actual: actualC, student: { E1: 'take the delay', E5: 'take the impact', E8: 'later' } },
     draws: { 15: 0.2, 16: 0.2 },
     answers: [
-      { rule: 'R33', what: 'n = 3 and slot 15 0.20 < 0.30: O1 occurs at groundworks', value: 'O1' },
+      {
+        rule: 'R33',
+        what: 'n = 3 and slot 15 0.20 < 0.30: O1 occurs at groundworks',
+        value: 'O1',
+        actual: () => opportunityOf(selectEvents(eventPlanC, tableCD([0.2, 0.2]))),
+      },
       { rule: 'R24', what: 'take it: 170.454, week 70', value: [mnok('170.454'), wk(70)] },
       { rule: 'R24', what: 'decline: 171.354, week 69', value: [mnok('171.354'), wk(69)] },
       { rule: 'R25', what: 'the AI recommends taking it', value: 'take' },
@@ -513,13 +555,34 @@ const examples: Example[] = [
         rule: 'R16',
         what: 'deviations 0, +30, +30, 0, +10 %; actual 13, 10, 13, 10, 6',
         value: [wk(13), wk(10), wk(13), wk(10), wk(6)],
+        actual: () => PARTS.slice(1).map(p => selectEvents(planI(), drawAll(115)).actual[p]),
       },
-      { rule: 'R17', what: 'only E5 occurs (0.0470 < 0.40)', value: ['E5'] },
-      { rule: 'R18', what: 'the overrun hits the envelope (gaps 0, 2, 3, 0, 1)', value: 'envelope' },
+      {
+        rule: 'R17',
+        what: 'only E5 occurs (0.0470 < 0.40)',
+        value: ['E5'],
+        actual: () => risksOf(selectEvents(planI(), drawAll(115))),
+      },
+      {
+        rule: 'R18',
+        what: 'the overrun hits the envelope (gaps 0, 2, 3, 0, 1)',
+        value: 'envelope',
+        actual: () => overrunOf(selectEvents(planI(), drawAll(115))),
+      },
       { rule: 'R25', what: 'event order E5, E1, E8; medium best each time', value: ['best', 'best', 'best'] },
       { rule: 'R25', what: 'hard: second-best, best, second-best', value: ['second', 'best', 'second'] },
-      { rule: 'R33', what: 'n = 3 and 0.5104 ≥ 0.30: no opportunity', value: false },
-      { rule: 'R17', what: 'if E5 is avoided, E2 occurs (u ÷ p 1.362 < 2.282 < 3.199)', value: ['E2'] },
+      {
+        rule: 'R33',
+        what: 'n = 3 and 0.5104 ≥ 0.30: no opportunity',
+        value: false,
+        actual: () => opportunityOf(selectEvents(planI(), drawAll(115))),
+      },
+      {
+        rule: 'R17',
+        what: 'if E5 is avoided, E2 occurs (u ÷ p 1.362 < 2.282 < 3.199)',
+        value: ['E2'],
+        actual: () => risksOf(selectEvents(planI(true), drawAll(115))),
+      },
     ],
   },
   {
@@ -694,7 +757,25 @@ function checkRule(rule: string): void {
 }
 
 /** Rules with worked-example answers built so far (story 1.12: R2–R9; R1 has none, it is tested in concept.test.ts). */
-const built = ['R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R11', 'R12', 'R14', 'R29'];
+const built = [
+  'R2',
+  'R3',
+  'R4',
+  'R5',
+  'R6',
+  'R7',
+  'R8',
+  'R9',
+  'R11',
+  'R12',
+  'R14',
+  'R16',
+  'R17',
+  'R18',
+  'R19',
+  'R29',
+  'R33',
+];
 
 describe('R2–R14 and R29 worked examples: the building-block model, risks, targets and bands', () => {
   it('every answer of a built rule is computed, not left as a todo', () => {
@@ -718,6 +799,14 @@ describe('R2–R14 and R29 worked examples: the building-block model, risks, tar
     checkRule('R12'));
   it('R14 example (a): plan week 67 and cost 170.229, targets week 67 and 171 MNOK', () => checkRule('R14'));
   it('R29 examples (d), (g), (j): limits 179.550 and week 71, and every band', () => checkRule('R29'));
+});
+
+describe('R16–R19 and R33 worked examples: event selection (story 4.1)', () => {
+  it('R16 examples (c), (i): actual durations 12, 16, 9, 10, 13, 5 and 13, 10, 13, 10, 6', () => checkRule('R16'));
+  it('R17 example (i): only E5 occurs, and E2 occurs instead when E5 is avoided', () => checkRule('R17'));
+  it('R18 examples (c), (i): the overrun hits groundworks, and the envelope', () => checkRule('R18'));
+  it('R19 example (d): E1 and E5 at groundworks, then E8 at technical and interior', () => checkRule('R19'));
+  it('R33 examples (g), (i): O1 occurs with slot 15 at 0.20, none at 0.5104', () => checkRule('R33'));
 });
 
 // R30 is only partly built: its stage 1 closeness answers are computed, while the debrief ranking stays
