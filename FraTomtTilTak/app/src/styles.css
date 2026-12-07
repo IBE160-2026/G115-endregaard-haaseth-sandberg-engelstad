@@ -1656,3 +1656,110 @@ body:has(.dialog-layer:not([hidden])) {
     transition: none;
   }
 }
+
+/* Stage 2, the event card (story 4.7): radio rows with now, later and the change, the hire stepper */
+.badge-neutral {
+  color: var(--ink-secondary);
+  background: var(--neutral-subtle);
+}
+
+.app-frame .event-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.app-frame .event-text {
+  margin: 0;
+}
+
+.app-frame .event-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app-frame .event-options legend {
+  margin-bottom: var(--space-2);
+  font: var(--type-card-title);
+}
+
+.app-frame .option-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.app-frame .option-row:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.app-frame .option-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.app-frame .option-name {
+  font: var(--type-card-title);
+}
+
+.app-frame .option-figures {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px var(--space-3);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .option-figures dt {
+  color: var(--ink-secondary);
+}
+
+.app-frame .option-figures dd {
+  margin: 0;
+}
+
+.app-frame .option-delta {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.app-frame .option-delta[data-tone="good"] {
+  color: var(--good);
+}
+
+.app-frame .hire-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.app-frame .stepper-button {
+  min-width: 32px;
+}
+
+.app-frame .stepper-button[aria-disabled="true"] {
+  background: var(--disabled-fill);
+  color: var(--ink-disabled);
+  cursor: default;
+}
+
+.app-frame .stepper-value {
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .stepper-note {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}

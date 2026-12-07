@@ -1,13 +1,16 @@
 // Student-facing text for the adviser (AD-16): the window's messages (story 3.3) and the free-text
 // answers' fallback lines. Norwegian.
 
+import type { Recommendation } from '../engine/adviser/recommend';
 import type { Suggestion } from '../engine/adviser/suggest';
+import type { CapacityRecord, CapWarning, OptionId } from '../engine/options';
 import type { Warning } from '../engine/adviser/warn';
 import type { Part, Response, Risk, System } from '../engine/data/params';
 import type { Step } from '../engine/playthrough';
 import type { Band } from '../engine/targets';
 import { SYSTEM_LABEL } from './concept';
 import { formatInt, formatNokAsMnok, formatNokAsMnokFine, formatWeek, formatWeeks } from './format';
+import { CARD, OPTION_NAME } from './events';
 import { BAND_NAME, STEPS } from './frame';
 import { RESPONSE_NAME, RISK_NAME } from './risk';
 import { PART_NAME } from './schedule';
@@ -102,6 +105,10 @@ export const BASIS = {
   approval: basis('slik godkjenningen virker i spillet'),
   // Story 4.6: the reserve note in stage 2.
   forecast: basis('prognosen for byggingen og reserven i planen'),
+  // Story 4.7: the event card's messages.
+  options: basis('prognosen for hvert valg, regnet etter simuleringsreglene'),
+  capacity: basis('plassen på byggeplassen i simuleringsreglene'),
+  overtime: basis('grensen for overtid i simuleringsreglene'),
   // Story 3.6: the fixed line when no prepared answer fits.
   prepared: basis('de forberedte svarene for dette steget'),
 } as const;
@@ -144,6 +151,28 @@ export const openWarningsPhrase = (n: number) =>
 export const reserveUsedUpText = (): AdviserText => ({
   text: 'Reserven er brukt opp. Nye forsinkelser og kostnader går nå rett ut over målene for kostnad og ferdig uke.',
   basis: BASIS.forecast,
+});
+
+/** Story 4.7 (R25): the AI's pick for the event on the card, with its forecast as the card shows it. */
+export const recommendationText = (r: Recommendation): AdviserText => ({
+  text: `Jeg anbefaler «${OPTION_NAME[r.values.option as OptionId]}». Med det viser prognosen ferdig ${formatWeek(Number(r.values.visibleWeek))} og ${formatNokAsMnok(Number(r.values.visibleCost))}.`,
+  basis: BASIS.options,
+});
+
+/** Story 4.7 (R32, FR-33): why the hire stepper stops. */
+export const capacityText = (r: CapacityRecord): AdviserText => {
+  const crew = Number(r.values.crew);
+  const capacity = Number(r.values.capacity);
+  return {
+    text: `Det er plass til ${capacity} arbeidere på byggeplassen samtidig. Dere er ${crew} fra før, så du kan leie inn høyst ${capacity - crew}.`,
+    basis: BASIS.capacity,
+  };
+};
+
+/** Story 4.7 (R20): heavy overtime breaks the overtime cap. */
+export const overtimeCapText = (r: CapWarning): AdviserText => ({
+  text: CARD.heavyWarning(Number(r.values.hours), Number(r.values.cap)),
+  basis: BASIS.overtime,
 });
 
 export const greetingText = (): AdviserText => ({ text: ADVISER.greeting, basis: BASIS.greeting });

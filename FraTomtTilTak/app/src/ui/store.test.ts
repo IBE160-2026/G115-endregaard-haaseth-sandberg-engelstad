@@ -71,6 +71,10 @@ describe('createStore', () => {
       week: 0,
       playing: false,
       reserveNoted: false,
+      cardFor: null,
+      chosen: null,
+      hire: 12,
+      cardNotes: [],
     });
     expect(store.getUi()).toBe(INITIAL_UI);
   });
