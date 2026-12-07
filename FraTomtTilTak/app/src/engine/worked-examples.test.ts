@@ -29,6 +29,7 @@ import {
 } from './concept';
 import { closeness } from './adviser/closeness';
 import { recommend } from './adviser/recommend';
+import { bridge } from './debrief/bridge';
 import type { Part, System } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
 import { type EventPlan, type Selection, selectEvents } from './events';
@@ -221,6 +222,23 @@ const ranksI = (difficulty: 'medium' | 'hard') => {
     decisions.push(options[0].effect);
     return record.values.rank;
   });
+};
+/** R26: the bridge of (d) and (g), the student's effects in event order (E1, E5, [O1,] E8), on easy. */
+const bridgeD = () =>
+  bridge(replayPlanC, tableCD(), 'easy', [stateD[0], stateD[1], { cost: mnok('3.000'), idle: 0 }], exampleTargets);
+const bridgeG = () =>
+  bridge(
+    replayPlanC,
+    tableCD([0.2, 0.2]),
+    'easy',
+    [stateD[0], stateD[1], opportunityOptions('O1')[0].effect, { cost: mnok('3.000'), idle: 0 }],
+    exampleTargets,
+  );
+const runOf = ({ cost, week }: { cost: number; week: number }) => [cost, week];
+/** R26: causes 1 and 2 and the sum of all four, as (d) and (g) state them. */
+const causesOf = (b: ReturnType<typeof bridge>) => {
+  const [plan, estimate] = b.causes.map(c => c.cost);
+  return [plan, estimate, b.causes.reduce((sum, c) => sum + c.cost, 0)];
 };
 const knownIds = new Set<string>(knownRisks(steel(7)).map(r => r.risk.id));
 const risksOf = (s: Selection) => s.events.filter(e => knownIds.has(e.id)).map(e => e.id);
@@ -510,14 +528,35 @@ const examples: Example[] = [
         value: [mnok('173.954'), wk(71), mnok('174.354'), wk(69)],
         actual: () => optionForecasts(2, changeRequestOptions()).flatMap(([, cost, week]) => [cost, week]),
       },
-      { rule: 'R26', what: 'plan run: 163.354, week 49', value: [mnok('163.354'), wk(49)] },
-      { rule: 'R26', what: 'run 2: 168.154, week 65', value: [mnok('168.154'), wk(65)] },
-      { rule: 'R26', what: 'run 3 (AI choices): 173.800, week 67', value: [mnok('173.800'), wk(67)] },
-      { rule: 'R26', what: 'run 4 (student): 174.354, week 69', value: [mnok('174.354'), wk(69)] },
       {
         rule: 'R26',
-        what: 'bridge −7.646, +4.800, +5.646, +0.554, sum +3.354',
-        value: [mnok('-7.646'), mnok('4.800'), mnok('5.646'), mnok('0.554'), mnok('3.354')],
+        what: 'plan run: 163.354, week 49',
+        value: [mnok('163.354'), wk(49)],
+        actual: () => runOf(bridgeD().runs.plan),
+      },
+      {
+        rule: 'R26',
+        what: 'run 2: 168.154, week 65',
+        value: [mnok('168.154'), wk(65)],
+        actual: () => runOf(bridgeD().runs.estimate),
+      },
+      { rule: 'R26', what: 'run 3 (AI choices): 173.800, week 67', value: [mnok('173.800'), wk(67)] },
+      {
+        rule: 'R26',
+        what: 'run 4 (student): 174.354, week 69',
+        value: [mnok('174.354'), wk(69)],
+        actual: () => runOf(bridgeD().runs.final),
+      },
+      {
+        rule: 'R26',
+        what: 'bridge causes 1 and 2: −7.646, +4.800; sum +3.354',
+        value: [mnok('-7.646'), mnok('4.800'), mnok('3.354')],
+        actual: () => causesOf(bridgeD()),
+      },
+      {
+        rule: 'R26',
+        what: 'bridge causes 3 and 4: +5.646, +0.554',
+        value: [mnok('5.646'), mnok('0.554')],
       },
       {
         rule: 'R13',
@@ -645,12 +684,23 @@ const examples: Example[] = [
           recommend(replayPlanC, tableCD([0.2, 0.2]), 'easy', stateD, 2, opportunityOptions('O1'), 12).record.values
             .option,
       },
-      { rule: 'R26', what: 'student takes it: 173.454, week 70', value: [mnok('173.454'), wk(70)] },
+      {
+        rule: 'R26',
+        what: 'student takes it: 173.454, week 70',
+        value: [mnok('173.454'), wk(70)],
+        actual: () => runOf(bridgeG().runs.final),
+      },
       { rule: 'R26', what: 'run 3: 172.900, week 68', value: [mnok('172.900'), wk(68)] },
       {
         rule: 'R26',
-        what: 'bridge −7.646, +4.800, +4.746, +0.554, sum +2.454',
-        value: [mnok('-7.646'), mnok('4.800'), mnok('4.746'), mnok('0.554'), mnok('2.454')],
+        what: 'bridge causes 1 and 2: −7.646, +4.800; sum +2.454',
+        value: [mnok('-7.646'), mnok('4.800'), mnok('2.454')],
+        actual: () => causesOf(bridgeG()),
+      },
+      {
+        rule: 'R26',
+        what: 'bridge causes 3 and 4: +4.746, +0.554',
+        value: [mnok('4.746'), mnok('0.554')],
       },
       {
         rule: 'R29',
@@ -1045,6 +1095,14 @@ describe('R16–R19 and R33 worked examples: event selection (story 4.1)', () =>
   it('R18 examples (c), (i): the overrun hits groundworks, and the envelope', () => checkRule('R18'));
   it('R19 example (d): E1 and E5 at groundworks, then E8 at technical and interior', () => checkRule('R19'));
   it('R33 examples (g), (i): O1 occurs with slot 15 at 0.20, none at 0.5104', () => checkRule('R33'));
+});
+
+// R26 is only partly built: the plan run, run 2, the student's run, causes 1 and 2 and the sum are computed.
+// Run 3 and causes 3 and 4 in (d) and (g) stay todos: the document ranks E5 from the student's state (the
+// alternative), while in the AI's own run E5 also offers heavy overtime, which R25 ranks best (story 5.1
+// spec, Decision; the document's figures are a group point). So R26 is not in `built`.
+describe('R26 examples (d), (g): the budget bridge runs (story 5.1)', () => {
+  it('R26 examples (d), (g): runs 1, 2 and 4, causes 1 and 2, and the sums +3.354 and +2.454', () => checkRule('R26'));
 });
 
 // R30 is only partly built: its stage 1 closeness answers are computed, while the debrief ranking stays
