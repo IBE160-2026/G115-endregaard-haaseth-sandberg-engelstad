@@ -37,6 +37,8 @@ Simplicity beats precision (PRD SM-C3). Every value is either sourced or marked 
 
 **Revision 10 (R13 timing, decided by Oskar 2026-12-07; to be presented to the group):** "the reserve ran out" is judged once, on the final result, not at the moment the visible forecast passes the reserve. That moment can come at a part's start, before the student has decided anything (example (c): week 55 against plan 49 and a reserve of 4 weeks). Example (d) already judges it on the final result, so no example changes.
 
+**Revision 11 (hiring, decided by Oskar 2026-12-07; to be presented to the group):** R21's cost for hiring stays as it is. Its rationale now also names lodging, travel, tools and equipment, and the event card follows the stepper's `h` while the AI ranks at 12. R27 counts any hire as following an AI hire recommendation. The higher hiring cost raised on 2026-11-25 is dropped. No figure or example changes.
+
 Sources:
 
 - **P1–P17**: parameter table in `../../research/research-fra-tomt-til-tak-2026-10-31/research.md`.
@@ -383,7 +385,8 @@ One pseudo-random stream gives numbers u in [0, 1); the architecture picks the g
 - Extra cost = the unproductive half of the hired hours: `h × 37.5 × 650 × 0.5 = h × 12,187.5 NOK` per week, times D (rounded at the end).
 - **With `h = 12`** (the default) the effective crew is 30, output ×1.25, `D = round(W × 0.8)`, and the extra cost is `146,250 NOK` = **0.14625 MNOK per week**. This is the rule before revision 6, so example (c) does not change. Example (f) shows every `h`.
 - Overtime costs about 6 × 0.039 = 0.234 MNOK per week saved, less than the site overhead of 0.300, so it usually pays off. Hiring costs about 0.585 MNOK per week saved at any `h` before rounding (at 12: 4 × 0.14625): it is faster, but rarely pays off. More hired workers save more weeks at about the same price per week; rounding decides the rest (example (f)).
-- **Which `h` each rule uses.** The AI (R25) ranks the hire option at the default `h = 12`, because it compares listed options. R27, R28 and R30 use the `h` the student chose.
+- **Which `h` each rule uses.** The AI (R25) ranks the hire option at the default `h = 12`, because it compares listed options. R27, R28 and R30 use the `h` the student chose. The event card's hire option shows the forecast and the delta for the `h` on the stepper, and they update when it moves (epics story 4.7). Only the AI's ranking stays at 12. [Confirmed by Oskar 2026-12-07.]
+- **Why hiring costs what it does.** The extra cost stays as above, with no premium added [decided by Oskar 2026-12-07]. Besides the crowding, the figure also stands for what a hired crew brings with it: hotels and lodging, travel, tools and equipment. Hiring is already the dearest way to save a week (about 0.585 MNOK per week saved against 0.300 of site overhead). A higher figure would make it an option nobody should take, and the trade-off would be lost: hiring is the fastest option, and it can save the target week.
 
 **R32. Site capacity** (FR-33)
 
@@ -461,6 +464,7 @@ The forecast has two views of one replay. R24 is the **full forecast** and knows
 **R27. "Right" recommendations** (FR-28)
 
 - **Stage 2:** a recommendation is right when the final cost with it is **equal to or lower than** with the student's option. Only that one decision is swapped; the student's other decisions and all future events stay the same.
+- **Hiring with another `h`.** When the AI recommends hiring, a student who hires has followed it, whatever `h` they chose: the recommendation is the option, and `h` is the student's fine-tuning within site capacity (R32). The "right" test swaps in the AI's option at `h = 12`, as R25 ranks it. [Decided by Oskar 2026-12-07.]
 - **Stage 1:** a duration suggestion is right when `|actual − suggestion| ≤ 0.20 × suggestion`. It counts as followed when the estimate equals the suggestion.
 - The debrief shows: the number of recommendations, the number followed, the number right, and the number of right ones not followed.
 
