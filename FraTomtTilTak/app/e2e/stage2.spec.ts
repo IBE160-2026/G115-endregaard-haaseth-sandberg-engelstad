@@ -17,7 +17,8 @@ async function setField(page: Page, selector: string, value?: string): Promise<v
 
 /** Plays stage 1 with plan (c): 7 floors in steel, the estimates, every known risk accepted, 4 weeks and 3 MNOK. */
 async function approvePlanC(page: Page): Promise<void> {
-  await page.goto('/?ramme&seed=115');
+  // Low 3D quality: this test is about the panel and the top bar, and the city block (2.12) is slow in software WebGL.
+  await page.goto('/?ramme&seed=115&kvalitet=lav');
   await page.locator('[data-action="start"]').click();
   await page.locator('[data-action="meetingSkip"]').click();
   await setField(page, '#floors-slider', '7');
