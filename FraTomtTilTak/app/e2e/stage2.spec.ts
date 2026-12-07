@@ -5,6 +5,10 @@ import { expectNoSeriousA11y, watchErrors } from './helpers';
 // then the run. The game is desktop only, so the phone project skips this file.
 test.skip(({ isMobile }) => isMobile, 'the game shows a desktop notice on phones');
 
+// No WebGL: the 3D card falls back to its static illustration (story 2.4). In CI, software WebGL made stage 1
+// alone take most of the time limit, and this test is about the panel and the top bar, not the 3D card.
+test.use({ launchOptions: { args: ['--disable-3d-apis'] } });
+
 /** Sets a field the way a user's edit does, firing input and change. */
 async function setField(page: Page, selector: string, value?: string): Promise<void> {
   await page.locator(selector).evaluate((el: HTMLInputElement, v) => {
@@ -17,8 +21,7 @@ async function setField(page: Page, selector: string, value?: string): Promise<v
 
 /** Plays stage 1 with plan (c): 7 floors in steel, the estimates, every known risk accepted, 4 weeks and 3 MNOK. */
 async function approvePlanC(page: Page): Promise<void> {
-  // Low 3D quality: this test is about the panel and the top bar, and the city block (2.12) is slow in software WebGL.
-  await page.goto('/?ramme&seed=115&kvalitet=lav');
+  await page.goto('/?ramme&seed=115');
   await page.locator('[data-action="start"]').click();
   await page.locator('[data-action="meetingSkip"]').click();
   await setField(page, '#floors-slider', '7');
@@ -33,6 +36,9 @@ async function approvePlanC(page: Page): Promise<void> {
   for (const risk of new Set(risks)) await setField(page, `input[data-risk="${risk}"][value="accept"]`);
   await setField(page, '#reserve-weeks', '4');
   await setField(page, '#reserve-cost', '3');
+  // Plan (c) in full gives this plan (stage 1 counts the reserve in); a field that did not take shows here.
+  await expect(page.locator('[data-region="top-bar"]')).toContainText('166,4 MNOK / 171,0 MNOK');
+  await expect(page.locator('[data-region="top-bar"]')).toContainText('uke 53 / uke 67');
   await page.locator('[data-action="riskNext"]').click();
   await page.locator('[data-action="approve"]').click();
   await page.locator('[data-action="confirmApprove"]').click();
