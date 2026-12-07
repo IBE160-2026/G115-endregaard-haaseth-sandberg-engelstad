@@ -16,9 +16,9 @@
 - Gjennomgang: tre lag, 18 funn. 8 rettet; viktigst at «riktig»-sjekken regnet studentens senere valg feil etter et bytte (tung overtid). 10 avvist med begrunnelse i specens triagelogg.
 - Ny lesning (forslag til gruppen): når et senere valg ikke finnes etter byttet, brukes hendelsens første alternativ. Ført i `deferred-work.md`.
 - Verifisert: `npm test` 1056 tester grønne og 17 todo, `npm run build` og `npm run lint` rene.
-- Sprintstatus: 5.2 → `review`. Commit `368f9de`. Grenen `feat/5-2-ai-trust-and-goals` er pushet (2026-12-07), og Claude har skrevet tittel og beskrivelse på norsk til PR-en mot `feat/5-1-budget-bridge`; Hedda oppretter den.
+- Sprintstatus: 5.2 → `review`. Commit `368f9de`. Grenen `feat/5-2-ai-trust-and-goals` er pushet (2026-12-07), og Hedda opprettet [PR #77](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/77) mot `feat/5-1-budget-bridge`. PR-en er åpen og ikke merget.
 
 ### Åpne punkter
-- Opprette PR-en for 5.2 mot `feat/5-1-budget-bridge` (lenke: https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/compare/feat/5-1-budget-bridge...feat/5-2-ai-trust-and-goals?expand=1). Sjekk at base er `feat/5-1-budget-bridge`.
+- Gruppen ser gjennom [PR #77](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/77) etter PR #76; etter merge settes 5.2 til `done`.
 - Gruppen bekrefter lesningen av R27 når et senere valg ikke finnes etter byttet (`deferred-work.md`), før 5.6 viser tillitstallene.
 - 5.2 merges etter PR #76 (5.1).
