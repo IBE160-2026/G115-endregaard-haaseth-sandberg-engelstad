@@ -16,9 +16,9 @@
 - Gjennomgang: tre lag, 13 funn. 7 rettet (fryste reserveobjektet til den som kalte, delt logikk, tester for systembytte, innleie, tung overtid, reservealternativet og grensene for «liten betydning», hendelsesindeks), 6 avvist med begrunnelse i specens triagelogg.
 - Til gruppen (i `deferred-work.md`): reserveraden i R30 blir alltid 0, og fem lesninger av R30 er forslag.
 - Verifisert: `npm test` 1073 tester grønne og 13 todo, `npm run build` og `npm run lint` rene.
-- Sprintstatus: 5.3 → `review`. Commit `c58d5a1`. Grenen `feat/5-3-decision-impact` er pushet (2026-12-07), og Claude har skrevet tittel og beskrivelse på norsk til PR-en mot `feat/5-2-ai-trust-and-goals`; Hedda oppretter den.
+- Sprintstatus: 5.3 → `review`. Commit `c58d5a1`. Grenen `feat/5-3-decision-impact` er pushet (2026-12-07), og Hedda opprettet [PR #78](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/78) mot `feat/5-2-ai-trust-and-goals`. PR-en er åpen og ikke merget.
 
 ### Åpne punkter
-- Opprette PR-en for 5.3 mot `feat/5-2-ai-trust-and-goals` (lenke: https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/compare/feat/5-2-ai-trust-and-goals...feat/5-3-decision-impact?expand=1). Sjekk at base er `feat/5-2-ai-trust-and-goals`.
+- Gruppen ser gjennom [PR #78](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/78) etter PR #76 og #77; etter merge settes 5.3 til `done`.
 - Gruppen tar stilling til reserveraden i R30 (alltid 0) og lesningene av R30, før 5.4 viser «det som betydde mest».
 - 5.3 merges etter PR #76 (5.1) og PR #77 (5.2).
