@@ -28,6 +28,7 @@ import {
   zoningBreaches,
 } from './concept';
 import { closeness } from './adviser/closeness';
+import { recommend } from './adviser/recommend';
 import type { Part, System } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
 import { type EventPlan, type Selection, selectEvents } from './events';
@@ -42,8 +43,9 @@ import {
   forecastOptions,
   opportunityOptions,
   riskOptions,
+  eventOptions,
 } from './options';
-import { type Effect, type Policy, type ReplayPlan, replay, reserveUse } from './replay';
+import { type Effect, type Policy, type ReplayPlan, replay, reserveUse, modeAt } from './replay';
 import { exposure, knownRisks, responseOutcomes, suggestedReserve, suggestedResponses } from './risks';
 import { type Band, bandLimits, costBand, suggestedPlan, targets, weekBand } from './targets';
 import { drawTable } from '../../test/draws';
@@ -205,6 +207,21 @@ const optionForecasts = (index: number, options: Option[], opportunity?: [number
     f.full.cost,
     f.full.week,
   ]);
+/** R25: the AI's rank ('best' or 'second') at every event of seed 115 on the reference plan, each event decided as its first option. */
+const ranksI = (difficulty: 'medium' | 'hard') => {
+  const plan = suggestedPlan(steel(7));
+  const draws = drawAll(115);
+  const { actual, events } = selectEvents(plan, draws);
+  const decisions: Effect[] = [];
+  return events.map((event, index) => {
+    const run = replay(plan, draws, (_e, i) => decisions[i] ?? null);
+    const ctx = { concept: plan.concept, choices: plan.choices, W: actual[event.part], mode: modeAt(run, event.part) };
+    const options = eventOptions(event, ctx);
+    const { record } = recommend(plan, draws, difficulty, decisions, index, options, run.events[index].week);
+    decisions.push(options[0].effect);
+    return record.values.rank;
+  });
+};
 const knownIds = new Set<string>(knownRisks(steel(7)).map(r => r.risk.id));
 const risksOf = (s: Selection) => s.events.filter(e => knownIds.has(e.id)).map(e => e.id);
 const overrunOf = (s: Selection) => s.events.find(e => e.id === 'E1')?.part;
@@ -450,7 +467,13 @@ const examples: Example[] = [
         value: [mnok('169.155'), wk(62)],
         actual: () => forecastC(hireC(12).effect),
       },
-      { rule: 'R25', what: 'the AI recommends overtime', value: 'overtime' },
+      {
+        rule: 'R25',
+        what: 'the AI recommends overtime',
+        value: 'overtime',
+        actual: () =>
+          recommend(replayPlanC, tableCD(), 'easy', [], 0, overrunOptions('ground', 16, null), 12).record.values.option,
+      },
       { rule: 'R28', what: 'taking the delay misses "time costs money" (0.546 < 0.600)', value: true },
     ],
   },
@@ -614,7 +637,14 @@ const examples: Example[] = [
         value: [mnok('171.354'), wk(69)],
         actual: () => optionForecasts(2, opportunityOptions('O1'), [0.2, 0.2])[1].slice(1),
       },
-      { rule: 'R25', what: 'the AI recommends taking it', value: 'take' },
+      {
+        rule: 'R25',
+        what: 'the AI recommends taking it',
+        value: 'take',
+        actual: () =>
+          recommend(replayPlanC, tableCD([0.2, 0.2]), 'easy', stateD, 2, opportunityOptions('O1'), 12).record.values
+            .option,
+      },
       { rule: 'R26', what: 'student takes it: 173.454, week 70', value: [mnok('173.454'), wk(70)] },
       { rule: 'R26', what: 'run 3: 172.900, week 68', value: [mnok('172.900'), wk(68)] },
       {
@@ -729,8 +759,18 @@ const examples: Example[] = [
         value: 'envelope',
         actual: () => overrunOf(selectEvents(planI(), drawAll(115))),
       },
-      { rule: 'R25', what: 'event order E5, E1, E8; medium best each time', value: ['best', 'best', 'best'] },
-      { rule: 'R25', what: 'hard: second-best, best, second-best', value: ['second', 'best', 'second'] },
+      {
+        rule: 'R25',
+        what: 'event order E5, E1, E8; medium best each time',
+        value: ['best', 'best', 'best'],
+        actual: () => ranksI('medium'),
+      },
+      {
+        rule: 'R25',
+        what: 'hard: second-best, best, second-best',
+        value: ['second', 'best', 'second'],
+        actual: () => ranksI('hard'),
+      },
       {
         rule: 'R33',
         what: 'n = 3 and 0.5104 ≥ 0.30: no opportunity',
@@ -939,6 +979,7 @@ const built = [
   'R22',
   'R23',
   'R24',
+  'R25',
   'R29',
   'R32',
   'R33',
@@ -978,6 +1019,11 @@ describe('R24 and R34 worked examples: replay and the visible forecast (stories 
     checkRule('R24'));
   it('R34 example (h): week 0, and at week 12 every overrun option 3.000 and 10 weeks below R24, same order', () =>
     checkRule('R34'));
+});
+
+describe('R25 worked examples: the AI recommendation (story 4.5)', () => {
+  it('R25 examples (c), (g), (i): overtime, taking O1, and the ranks on medium and hard for seed 115', () =>
+    checkRule('R25'));
 });
 
 describe('R22 and R23 worked examples: risk and change-request options (story 4.4)', () => {

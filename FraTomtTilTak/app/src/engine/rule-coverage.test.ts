@@ -10,8 +10,7 @@ import rules from '../../../planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/sim
 
 /** Rules without a real test yet, by the story or epic that builds them. */
 const pending = [
-  // Epics 4–5: the AI recommendation (4.5), milestones in the run (4.9) and the debrief
-  'R25',
+  // Epics 4–5: milestones in the run (4.9) and the debrief (Epic 5)
   'R26',
   'R27',
   'R28',
@@ -19,7 +18,7 @@ const pending = [
 ];
 
 /** The size of `pending` when it was last changed. Lower it when a rule leaves; it never grows. */
-const PENDING_CEILING = 5;
+const PENDING_CEILING = 4;
 
 // This file is left out: its planted snippets are not tests.
 const srcTests = import.meta.glob(['../**/*.test.ts', '!./rule-coverage.test.ts'], {
