@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 12-06-2026 23:33
+last_updated: 12-07-2026 09:25
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -76,7 +76,7 @@ development_status:
   3-6-free-text-without-a-server: done
   3-7-adviser-server-function: done
   3-8-vercel-services-and-local-proxy: done
-  3-9-live-adviser-client: review
+  3-9-live-adviser-client: done
   epic-3-retrospective: optional
 
   epic-4: backlog
