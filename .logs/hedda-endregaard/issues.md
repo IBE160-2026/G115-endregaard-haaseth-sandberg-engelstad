@@ -54,3 +54,4 @@
 - [x] 2026-12-07 [story-5-2-ai-tillit-og-laeringsmal](986-2026-12-07-13-47-42-story-5-2-ai-tillit-og-laeringsmal.md) — opprette PR for 5.2 mot `feat/5-1-budget-bridge` (grenen er pushet); merges etter PR #76 (løst 2026-12-07: PR #77 opprettet, base `feat/5-1-budget-bridge`)
 - [ ] 2026-12-07 [story-5-2-ai-tillit-og-laeringsmal](986-2026-12-07-13-47-42-story-5-2-ai-tillit-og-laeringsmal.md) — gruppen ser gjennom [PR #77](https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/pull/77) etter PR #76; etter merge settes 5.2 til `done`
 - [ ] 2026-12-07 [story-5-3-beslutningsbetydning](985-2026-12-07-14-01-37-story-5-3-beslutningsbetydning.md) — gruppen tar stilling til reserveraden i R30 (alltid 0) og lesningene av R30 (deferred-work), før 5.4
+- [ ] 2026-12-07 [story-5-3-beslutningsbetydning](985-2026-12-07-14-01-37-story-5-3-beslutningsbetydning.md) — opprette PR for 5.3 mot `feat/5-2-ai-trust-and-goals` (grenen er pushet); merges etter PR #76 og #77
