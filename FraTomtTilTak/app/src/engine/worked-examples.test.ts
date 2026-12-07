@@ -31,6 +31,7 @@ import { closeness } from './adviser/closeness';
 import { recommend } from './adviser/recommend';
 import { bridge } from './debrief/bridge';
 import { type Goal, goals } from './debrief/goals';
+import { impact } from './debrief/impact';
 import { type StudentChoice, trust } from './debrief/trust';
 import type { Part, System } from './data/params';
 import { DRAW_COUNT, drawAll, SLOTS, slots } from './draws';
@@ -239,6 +240,13 @@ const bridgeG = () =>
 /** R27, R28: the student's choices in (d), as option ids in event order (E1, E5, E8). */
 const choicesD: StudentChoice[] = [{ option: 'delay' }, { option: 'impact' }, { option: 'later' }];
 const trustD = () => trust(replayPlanC, tableCD(), 'easy', choicesD);
+/** R30: example (k), the ranked impact rows of the (d) playthrough. */
+const impactK = () => impact(replayPlanC, tableCD(), 'easy', choicesD);
+/** [cost, weeks] of each of rows `from`–`to` (1-based ranks) of (k). */
+const impactRows = (from: number, to: number) =>
+  impactK()
+    .slice(from - 1, to)
+    .flatMap(r => [r.cost, r.weeks]);
 /** [recommendations, followed, right] of one stage of a trust count. */
 const trustStage = (t: ReturnType<typeof trust>, stage: 1 | 2) => {
   const r = t.records.filter(x => x.stage === stage);
@@ -940,6 +948,7 @@ const examples: Example[] = [
         rule: 'R30',
         what: 'ranked impacts: ground +1.800/+6, interior +1.500/+5, E5 response −0.960/−2, frame +0.600/+2',
         value: [mnok('1.800'), wk(6), mnok('1.500'), wk(5), mnok('-0.960'), wk(-2), mnok('0.600'), wk(2)],
+        actual: () => impactRows(1, 4),
       },
       {
         rule: 'R30',
@@ -958,9 +967,31 @@ const examples: Example[] = [
           mnok('-0.054'),
           wk(-2),
         ],
+        actual: () => impactRows(5, 10),
       },
-      { rule: 'R30', what: 'rows 4–10 are small (under 0.900 and under 3 weeks)', value: [4, 10] },
-      { rule: 'R30', what: 'estimate rows sum to 4.800 and 16 weeks (bridge cause 2)', value: [mnok('4.800'), wk(16)] },
+      {
+        rule: 'R30',
+        what: 'rows 4–10 are small (under 0.900 and under 3 weeks)',
+        value: [4, 10],
+        actual: () => {
+          const small = impactK()
+            .slice(0, 10)
+            .filter(r => r.small)
+            .map(r => r.rank);
+          // Contiguous: the first and last small rank, and exactly the rows between them.
+          const [first, last] = [small[0], small[small.length - 1]];
+          return small.length === last - first + 1 ? [first, last] : small;
+        },
+      },
+      {
+        rule: 'R30',
+        what: 'estimate rows sum to 4.800 and 16 weeks (bridge cause 2)',
+        value: [mnok('4.800'), wk(16)],
+        actual: () => {
+          const rows = impactK().filter(r => r.kind === 'estimate');
+          return [rows.reduce((s, r) => s + r.cost, 0), rows.reduce((s, r) => s + r.weeks, 0)];
+        },
+      },
       {
         rule: 'R30',
         what: 'closeness at 7 floors: steel 170.229 and CLT 171.210 differ 0.981, both work',
@@ -1092,6 +1123,7 @@ const built = [
   'R27',
   'R28',
   'R29',
+  'R30',
   'R32',
   'R33',
   'R34',
@@ -1173,10 +1205,8 @@ describe('R26 examples (d), (g): the budget bridge runs (story 5.1)', () => {
   it('R26 examples (d), (g): runs 1, 2 and 4, causes 1 and 2, and the sums +3.354 and +2.454', () => checkRule('R26'));
 });
 
-// R30 is only partly built: its stage 1 closeness answers are computed, while the debrief ranking stays
-// a todo for story 5.3, so R30 is not in `built` (checkRule checks only computed answers).
-describe('R30 example (k): stage 1 closeness', () => {
-  it('R30 example (k): 7 floors 0.981 both work, 5 floors 3.515 precast, 6 floors 2.534 firmly', () =>
+describe('R30 example (k): decision impact ranking (story 5.3) and stage 1 closeness', () => {
+  it('R30 example (k): the ten ranked impacts, rows 4–10 small, estimates 4.800 and 16 weeks; closeness 0.981 both, 3.515 precast, 2.534 firmly', () =>
     checkRule('R30'));
 });
 
