@@ -79,7 +79,8 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere for gruppa: PR #81 (Playwright/axe) og PR #85 (nye farger på forsiden, log-rollen flyttet i rådgiveren)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere 4.7-valgene for gruppa (ingen forhåndsvalg, endringen måles mot prognosen i toppen) og la gruppa lese hendelses- og valgtekstene i `content/events.ts`
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — stadium 2, mindre ting fra skjermbildene (4.8/4.9): Rådgiver viser spørsmålene fra stadium 1, det står et tomt felt nede til venstre, og «Pause»/«Hopp til neste hendelse» ser ut som lenker
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU stadium 2: «Rådgiver anbefaler» (`.badge-neutral`) har kontrast 4,21:1 (krav 4,5)
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU stadium 2: `.adviser-messages` ruller, men kan ikke nås med tastatur (axe `scrollable-region-focusable`)
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — e2e: test som spiller til stadium 2 og kjører axe der
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU stadium 2: «Rådgiver anbefaler» (`.badge-neutral`) har kontrast 4,21:1 (krav 4,5) (løst 2026-12-07: PR #90)
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — UU stadium 2: `.adviser-messages` ruller, men kan ikke nås med tastatur (axe `scrollable-region-focusable`) (løst 2026-12-07: PR #90)
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — e2e: test som spiller til stadium 2 og kjører axe der (løst 2026-12-07: PR #90)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — rådgiverens chips i stadium 2 er fortsatt fra stadium 1; sjekk om en story dekker det
+- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 3D steg for steg (Oskars innspill): omriss av etasjer ved første valg, så utseende etter system (tre/mur/stål), så reises bygget i stadium 2 — avgjør om det skal inn i story 4.10/2.12 i `epics.md`
