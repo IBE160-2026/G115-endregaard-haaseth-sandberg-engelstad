@@ -20,6 +20,8 @@ export default defineConfig({
       'three',
       'three/examples/jsm/environments/RoomEnvironment.js',
       'three/examples/jsm/loaders/HDRLoader.js',
+      'three/examples/jsm/loaders/GLTFLoader.js',
+      'three/examples/jsm/geometries/RoundedBoxGeometry.js',
       'three/examples/jsm/postprocessing/EffectComposer.js',
       'three/examples/jsm/postprocessing/RenderPass.js',
       'three/examples/jsm/postprocessing/GTAOPass.js',

@@ -44,7 +44,9 @@ test('the static prototype under /spill/ loads without errors', async ({ page })
 
 test('the frame starts a playthrough with a fixed seed and passes axe', async ({ page, isMobile }) => {
   const errors = watchErrors(page);
-  await page.goto('/?ramme&seed=1');
+  // The low 3D step (story 2.12): headless Chromium draws WebGL in software, and this test is about the
+  // flow and axe, not the 3D card (e2e/city.spec.ts).
+  await page.goto('/?ramme&seed=1&kvalitet=lav');
   if (isMobile) {
     // The game needs a desktop screen; a phone gets the notice instead of the start screen.
     await expect(page.locator('.desktop-notice')).toBeVisible();

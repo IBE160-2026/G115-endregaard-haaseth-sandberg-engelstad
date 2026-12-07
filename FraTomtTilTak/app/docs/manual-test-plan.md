@@ -11,7 +11,7 @@ card shows the empty site; after 2.5, check each row with the Konsept step.
 | #   | Check                                            | Expected                                                                                                                                     |
 | --- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | The card loads                                   | "Laster 3D-visningen …" briefly, then the site in daylight; the landing page without `?ramme` loads no `three` (DevTools Network)            |
-| 2   | Empty site                                       | Gravel plot inside a white edge, dashed limit line at 28 m, text "Tom tomt på 2 000 m². Høydegrense 28 m."                                   |
+| 2   | Empty site                                       | Gravel plot inside a white edge, dashed limit line at 28 m, text "Tom tomt på 2 000 m² i et bykvartal ved en gate. Høydegrense 28 m."        |
 | 3   | Each system at 3–8 floors (after 2.5)            | Facade is the system's material: render (cast), concrete panels (precast), glass curtain wall (steel), timber (CLT); windows sit in the wall |
 | 4   | 8 floors                                         | The top floor red, the limit line red, badge "Over grensen", text "1 etasje over grensen."                                                   |
 | 5   | `?ramme&kvalitet=lav`                            | No ambient occlusion, pixel ratio 1, smaller shadows; still readable                                                                         |
@@ -19,7 +19,23 @@ card shows the empty site; after 2.5, check each row with the Konsept step.
 | 7   | WebGL off (`chrome://flags` or a VM without GPU) | Static drawing and the visible text, no error                                                                                                |
 | 8   | Reduced motion on (OS setting)                   | The camera does not drift; the skeleton does not pulse                                                                                       |
 | 9   | Scroll the card out of view                      | Rendering pauses (GPU use drops in Task Manager)                                                                                             |
-| 10  | Texture budget                                   | `dist/textures` + `dist/hdri` ≤ 15 MB                                                                                                        |
+| 10  | Texture budget                                   | `dist/textures` + `dist/hdri` + `dist/models` ≤ 15 MB                                                                                        |
+
+## City block (story 2.12)
+
+Open `?ramme`, Start, "Hopp over", then try each system at 3 and 8 floors in Konsept.
+
+| #   | Check                                                | Expected                                                                                                                                                |
+| --- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | First seconds after the card loads                   | The plain site of story 2.4 first; then the block appears: streets with raised pavements and kerbs, street lights, trees, neighbours of several heights |
+| 2   | Every system at 3 and 8 floors, watched for a minute | The camera sways slowly on the street side; no neighbour or tree ever hides the building or the dashed limit line                                       |
+| 3   | `?ramme&kvalitet=hoy`                                | People walk on the pavements and cars drive in both lanes of both streets, never on the plot; the facades are sharp (2K)                                |
+| 4   | Lit rooms (cast, precast, CLT)                       | About a third of the windows show a faint warm room; the same windows stay lit when you change floors                                                   |
+| 5   | `?ramme&kvalitet=middels`                            | No people or cars, no ambient occlusion; the block is still there                                                                                       |
+| 6   | `?ramme&kvalitet=lav`                                | As story 2.4's low step, with the block                                                                                                                 |
+| 7   | DevTools CPU 6× slowdown, no `kvalitet`              | The view steps down by itself (people and cars vanish first) and stays above 30 fps                                                                     |
+| 8   | Reduced motion on                                    | People, cars and the camera stand still                                                                                                                 |
+| 9   | DevTools Network: block `models/`                    | The plain scene stays, without error                                                                                                                    |
 
 ## Konsept step (story 2.5)
 
