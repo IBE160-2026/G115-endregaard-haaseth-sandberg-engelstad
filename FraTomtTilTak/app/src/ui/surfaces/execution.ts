@@ -59,9 +59,11 @@ export function runFiguresHtml(f: RunFigures): string {
 
 /** The inside of the rail in stages 2 and 3: the week, then each main part with weeks done and its state in words. */
 export function runRailHtml(f: RunFigures): string {
+  // The visible run (R34): a part that has not started shows the student's estimate, never its actual weeks.
   const parts = PARTS.map(part => {
-    const { done, of } = f.timeline.parts[part];
-    const state = done >= of ? 'done' : done > 0 || f.run.parts[part].start === f.timeline.week ? 'active' : 'waiting';
+    const { done, of } = f.visibleTimeline.parts[part];
+    const started = done > 0 || f.visibleRun.parts[part].start === f.visibleTimeline.week;
+    const state = done >= of ? 'done' : started ? 'active' : 'waiting';
     const percent = of === 0 ? 100 : Math.round((done * 100) / of);
     return `
         <li class="run-part" data-part="${part}" data-state="${state}">
