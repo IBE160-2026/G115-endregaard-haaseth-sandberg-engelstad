@@ -9,7 +9,7 @@ import { apiKey, handleAdviser } from '../api/_lib/adviser.js';
 import { createLimiter } from '../api/_lib/ratelimit.js';
 import { preparedAnswer } from '../src/ai/ask.ts';
 import { ADVISER_PATH, CLIENT_LIMITS } from '../src/ai/contract.ts';
-import { factsFor } from '../src/ai/facts.ts';
+import { contextFactsFor, factsFor } from '../src/ai/facts.ts';
 import { unknownFigures } from '../src/ai/guard.ts';
 import { isOffTopic } from '../src/ai/prepared.ts';
 import { PREPARED, preparedById } from '../src/content/prepared.ts';
@@ -121,8 +121,8 @@ export function fetchFor(mode, env, deps = {}) {
 }
 
 /**
- * The body `createAdviser` sends (src/ai/ask.ts): the step's facts at playback week `week`, the last six
- * turns, `v: 1`.
+ * The body `createAdviser` sends (src/ai/ask.ts, src/ui/adviser.ts): the whole plan's facts for the step at
+ * playback week `week` (`contextFactsFor`, story 3.14), the last six turns, `v: 1`.
  * @param {State} state
  * @param {EvalQuestion} question
  * @param {Turn[]} history
@@ -136,7 +136,7 @@ export function requestFor(state, question, history, id, week = 0) {
     step: question.step,
     question: question.question.slice(0, CLIENT_LIMITS.questionChars),
     history: history.slice(-CLIENT_LIMITS.historyItems),
-    facts: factsFor(state, question.step, week),
+    facts: contextFactsFor(state, question.step, week),
   };
 }
 

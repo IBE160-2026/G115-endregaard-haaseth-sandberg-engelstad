@@ -31,7 +31,13 @@ export type Answer =
 export interface Question {
   step: string;
   question: string;
+  /** The step's own facts: the prepared answer is rendered and checked with them. */
   facts: Fact[];
+  /**
+   * Story 3.14: the facts the model gets and its reply is checked with, the whole plan (`contextFactsFor`).
+   * Without them the model gets `facts`.
+   */
+  contextFacts?: Fact[];
   history?: Turn[];
 }
 
@@ -155,13 +161,15 @@ export function createAdviser(deps: AdviserDeps): AdviserSession {
     if (calls >= maxCalls) return prepared(q, 'limit');
     calls++;
 
+    // The guard checks the reply against exactly the facts sent; a fallback uses the step's own.
+    const sent = q.contextFacts ?? q.facts;
     const body: AdviserRequest = {
       v: 1,
       playthroughId: deps.playthroughId,
       step: q.step,
       question: q.question.slice(0, CLIENT_LIMITS.questionChars),
       history: (q.history ?? []).slice(-CLIENT_LIMITS.historyItems),
-      facts: q.facts,
+      facts: sent,
     };
 
     let res: Response;
@@ -185,7 +193,7 @@ export function createAdviser(deps: AdviserDeps): AdviserSession {
     }
     if (!isReply(reply)) return prepared(q, 'unavailable');
 
-    if (!guard([reply.answer, reply.basis], q.facts)) {
+    if (!guard([reply.answer, reply.basis], sent)) {
       discards++;
       return prepared(q, 'guard');
     }

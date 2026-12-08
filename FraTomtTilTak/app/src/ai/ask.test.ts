@@ -80,6 +80,39 @@ describe('createAdviser', () => {
     expect(adviser.stats()).toEqual({ calls: 1, discards: 1 });
   });
 
+  describe('story 3.14: context facts', () => {
+    const other: Fact = { id: 'interiorHigh', label: 'Lengste anslag, innredning', value: '12 uker' };
+    const withContext: Question = { ...q, contextFacts: [...facts, other] };
+
+    it('sends the context facts and checks the reply against them', async () => {
+      const f = fakeFetch(true, () => json({ ...goodReply, answer: 'Innredningen kan ta 12 uker, råbygget 18 uker.' }));
+      const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p' });
+      expect(await adviser.ask(withContext)).toMatchObject({ source: 'model' });
+      const post = f.mock.calls.find(c => String(c[0]) === '/api/adviser');
+      const init = post?.[1] as RequestInit | undefined;
+      expect(JSON.parse(String(init?.body)).facts).toEqual(withContext.contextFacts);
+      // The same reply with only the step's facts is discarded: 12 is not among them.
+      expect(await createAdviser({ fetch: f, prepared, playthroughId: 'p' }).ask(q)).toMatchObject({
+        source: 'prepared',
+        reason: 'guard',
+      });
+    });
+
+    it('a figure in none of the context facts is discarded, and the fallback is the same as without them', async () => {
+      const f = fakeFetch(true, () => json({ ...goodReply, answer: 'Typisk 9999 uker.' }));
+      const a = await createAdviser({ fetch: f, prepared, playthroughId: 'p' }).ask(withContext);
+      const b = await createAdviser({ fetch: f, prepared, playthroughId: 'p' }).ask(q);
+      expect(a).toMatchObject({ source: 'prepared', reason: 'guard', text: 'Råbygget tok 18 uker.' });
+      expect(a).toEqual(b);
+    });
+
+    it('a fallback without the model is rendered from the step facts', async () => {
+      const f = fakeFetch(true, () => json({ error: 502 }, 502));
+      const a = await createAdviser({ fetch: f, prepared, playthroughId: 'p' }).ask(withContext);
+      expect(a).toEqual(preparedAnswer(q, prepared, 'unavailable'));
+    });
+  });
+
   it('discards a reply whose basis has a wrong figure', async () => {
     const f = fakeFetch(true, () => json({ ...goodReply, basis: 'Bygger på 5 prosjekter.' }));
     const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p' });

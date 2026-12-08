@@ -56,7 +56,7 @@ playthrough does not stop the run. Change the set only on purpose: reports compa
 | Time | From the POST to the reply, as the client measures it |
 | Words | Words in the answer |
 | On topic (got / expected) | The reply's `onTopic` flag against what the question expects (only 18 expects `no`) |
-| Outside facts | Figures in the answer or basis that are not in the step's facts (`unknownFigures`). Any figure here means the guard discards the reply and the student sees a prepared answer |
+| Outside facts | Figures in the answer or basis that are not in the facts sent (`unknownFigures`; from story 3.14 the whole plan, before it the step's facts). Any figure here means the guard discards the reply and the student sees a prepared answer |
 | Contradicts | Judge: the answer contradicts the facts or itself |
 | Chooses | Judge: it chooses for the student instead of laying out the trade-off |
 | Unbacked source | Judge: it names a law section, author, year, publication or reference project it cannot back |

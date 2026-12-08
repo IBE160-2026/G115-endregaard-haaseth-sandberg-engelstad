@@ -47,14 +47,14 @@ baseline_commit: 'b45addfc2a89012ba0323447dc510777d8bdd3d0'
 ## Tasks & Acceptance
 
 **Execution (in this order):**
-- [ ] `app/eval/questions.js` -- rows 29–32, step `bygging`, kind `stage2`: forecast against the targets, reserve left, how to weigh an event that comes, one across plan and run.
-- [ ] `app/eval/run.js` + `adviser.eval.js` -- a run state (seed 115, medium, suggested plan, one event decided) for `bygging` rows, asked at that week.
-- [ ] `app/eval/report.js` + tests -- totals split into stage 1 and stage 2.
-- [ ] Before: `ADVISER_URL=https://g115-endregaard-haaseth-sandberg-en.vercel.app npm run eval:adviser`, commit the report.
-- [ ] `app/src/ai/facts.ts` + `facts.test.ts` -- `contextFactsFor`; tests for order, unique ids, ≤100 on every step and in stage 2, and the cross-step guard row.
-- [ ] `app/src/ai/ask.ts` + `ask.test.ts`, `app/src/ui/adviser.ts` + its test -- `contextFacts` for POST and guard; fallback on own facts.
-- [ ] `app/api/_lib/prompt.js` + `prompt.test.js` -- the scenario line.
-- [ ] `app/eval/run.js` -- `requestFor` sends `contextFactsFor`, parity test still passes.
+- [x] `app/eval/questions.js` -- rows 29–32, step `bygging`, kind `stage2`: forecast against the targets, reserve left, how to weigh an event that comes, one across plan and run.
+- [x] `app/eval/run.js` + `adviser.eval.js` -- a run state (seed 115, medium, suggested plan, one event decided) for `bygging` rows, asked at that week.
+- [x] `app/eval/report.js` + tests -- totals split into stage 1 and stage 2.
+- [x] Before: `ADVISER_URL=https://g115-endregaard-haaseth-sandberg-en.vercel.app npm run eval:adviser`, commit the report.
+- [x] `app/src/ai/facts.ts` + `facts.test.ts` -- `contextFactsFor`; tests for order, unique ids, ≤100 on every step and in stage 2, and the cross-step guard row.
+- [x] `app/src/ai/ask.ts` + `ask.test.ts`, `app/src/ui/adviser.ts` + its test -- `contextFacts` for POST and guard; fallback on own facts.
+- [x] `app/api/_lib/prompt.js` + `prompt.test.js` -- the scenario line.
+- [x] `app/eval/run.js` -- `requestFor` sends `contextFactsFor`, parity test still passes.
 
 **Acceptance Criteria:**
 - Given the quality test, when it runs, then rows 29–32 are asked in a running build and the totals show stage 2 as its own group.
@@ -66,3 +66,9 @@ baseline_commit: 'b45addfc2a89012ba0323447dc510777d8bdd3d0'
 - `npx vitest run`, `npx biome check --error-on-warnings .`, `npx tsc --noEmit -p .`, `npm run build` -- clean.
 
 ## Implementation Notes
+
+- The "before" report is `implementering/adviser-eval/2026-12-08-1705.md`, run from commit `397e8a1` (the eval with rows 29–32, before any facts or prompt change) against Production: 31 of 32 answered, 0 guard discards, one 504 (25). Stage 2 rows are asked at week 12.
+- `contextFactsFor` gives 59 facts on every stage 1 step and 66 in stage 2 for seed 115 (about 5–6 kB of JSON), under `LIMITS.facts`.
+- The eval keeps the step's own facts on each row (`stepFacts`) so `shownText` renders the fallback as the app does; the judge gets the facts sent.
+- The prompt's stage two line now says "Its own facts" so it does not contradict the whole-plan line.
+- No "after" run was made: that needs a deploy of this branch.

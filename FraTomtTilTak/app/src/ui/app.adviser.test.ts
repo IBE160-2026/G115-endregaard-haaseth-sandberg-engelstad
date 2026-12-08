@@ -30,7 +30,7 @@ import {
 import { chipsFor, PREPARED } from '../content/prepared';
 import { createAdviser, preparedAnswer } from '../ai/ask';
 import { CLIENT_LIMITS } from '../ai/contract';
-import { factsFor } from '../ai/facts';
+import { contextFactsFor, factsFor } from '../ai/facts';
 import { guard } from '../ai/guard';
 import { referenceDurations } from '../engine/concept';
 import { suggest } from '../engine/adviser/suggest';
@@ -988,7 +988,9 @@ describe('live adviser client (story 3.9)', () => {
     const { root } = await startedLive(f);
     expect(caption(root).hidden).toBe(true);
     skipButton(root).click();
-    const facts = factsFor(current(), 'konsept');
+    // Story 3.14: the whole plan goes with the question, Konsept's own facts first.
+    const facts = contextFactsFor(current(), 'konsept');
+    expect(facts.slice(0, 3)).toEqual(factsFor(current(), 'konsept').slice(0, 3));
     const before = items(root).length;
     ask(root, 'Hvorfor er stål dyrere enn tre?');
     expect(offlineKinds(root, before)).toEqual(['question']);
@@ -998,7 +1000,7 @@ describe('live adviser client (story 3.9)', () => {
     expect(field(root).disabled).toBe(false);
     expect(document.activeElement).toBe(field(root));
     await settle();
-    // The step's facts from derive go with the question, and nothing about the reply is streamed.
+    // The facts from derive go with the question, and nothing about the reply is streamed.
     expect(post.mock.calls[0][0]).toMatchObject({ step: 'konsept', facts, history: [] });
     reply(json({ answer: `Det handler om ${facts[0].value} <b>her</b>.`, basis: `${facts[0].label}.`, onTopic: true }));
     await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
@@ -1088,6 +1090,31 @@ describe('live adviser client (story 3.9)', () => {
     expect(post).toHaveBeenCalledTimes(1);
   });
 
+  it('story 3.14: a reply on Konsept that names a Tidsplan figure passes; a figure in no step gets the prepared answer', async () => {
+    const replies: { answer: string; basis: string; onTopic: boolean }[] = [];
+    let n = 0;
+    const post = vi.fn<Post>(() => Promise.resolve(json(replies[n++])));
+    const f = fakeFetch(true, post);
+    const { root } = await startedLive(f);
+    skipButton(root).click();
+    const longest = factsFor(current(), 'tidsplan').find(x => x.id === 'interiorHigh')!;
+    replies.push(
+      { answer: `Innredningen kan ta ${longest.value} uten varsel.`, basis: `${longest.label}.`, onTopic: true },
+      { answer: 'Innredningen kan ta 9999 uker.', basis: 'Ingen.', onTopic: true },
+    );
+    expect(guard([replies[0].answer], factsFor(current(), 'konsept'))).toBe(false);
+    const before = items(root).length;
+    ask(root, 'Hvor lang tid tar innredningen?');
+    await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
+    expect(items(root).at(-1)!.dataset.kind).toBe('modelSvar');
+    expect(text(items(root).at(-1)!)).toBe(replies[0].answer);
+    ask(root, 'Hvor lang tid tar innredningen?');
+    await vi.waitFor(() => expect(items(root).length).toBe(before + 4));
+    const last = items(root).at(-1)!;
+    expect(last.dataset.kind).not.toBe('modelSvar');
+    expect(text(last)).not.toContain('9999');
+  });
+
   it('a step change while waiting: the answer uses the step it was asked on and is appended to the log', async () => {
     let reply: (r: Response) => void = () => {};
     const post = vi.fn<Post>(
@@ -1099,7 +1126,7 @@ describe('live adviser client (story 3.9)', () => {
     const f = fakeFetch(true, post);
     const { root } = await startedLive(f);
     skipButton(root).click();
-    const konseptFacts = factsFor(current(), 'konsept');
+    const konseptFacts = contextFactsFor(current(), 'konsept');
     const before = items(root).length;
     ask(root, 'hvem vant fotballkampen?');
     await settle();

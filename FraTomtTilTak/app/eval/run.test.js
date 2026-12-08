@@ -2,7 +2,7 @@
 // handler wired as in api/_lib/endToEnd.test.js. No model is called.
 import { describe, expect, it } from 'vitest';
 import { createAdviser } from '../src/ai/ask.ts';
-import { factsFor } from '../src/ai/facts.ts';
+import { contextFactsFor, factsFor } from '../src/ai/facts.ts';
 import { formatWeek } from '../src/content/format.ts';
 import { PREPARED, preparedById } from '../src/content/prepared.ts';
 import { decisionsOf, pendingEvent } from '../src/engine/playthrough.ts';
@@ -38,7 +38,7 @@ const modelSays = text => () => ({
 });
 
 describe('requestFor', () => {
-  it('has the shape createAdviser sends: v 1, the step facts, the last six turns', () => {
+  it('has the shape createAdviser sends: v 1, the whole plan for the step, the last six turns', () => {
     const history = Array.from({ length: 8 }, (_, i) => ({ role: i % 2 ? 'adviser' : 'user', text: `t${i}` }));
     const body = requestFor(state, q1, history, 'eval-1');
     expect(body).toEqual({
@@ -47,7 +47,7 @@ describe('requestFor', () => {
       step: 'oppdrag',
       question: q1.question,
       history: history.slice(-6),
-      facts: factsFor(state, 'oppdrag'),
+      facts: contextFactsFor(state, 'oppdrag'),
     });
   });
 
@@ -160,9 +160,12 @@ describe('judge', () => {
 });
 
 describe('parity with the app', () => {
-  it('sends the body createAdviser sends for the same step, question, history, facts and id', async () => {
+  it.each([
+    ['stage 1', q1],
+    ['stage 2', QUESTIONS[28]],
+  ])('%s: sends the body createAdviser sends with the facts the adviser window gives it', async (_, q) => {
     const history = Array.from({ length: 8 }, (_, i) => ({ role: i % 2 ? 'adviser' : 'user', text: `t${i}` }));
-    const facts = factsFor(state, q1.step);
+    const { state: s, week } = playthroughFor(q.step);
     let sent = null;
     const fake = async (url, init) => {
       if (url === '/api/adviser/status') return new Response('{"live":true}', { status: 200 });
@@ -170,8 +173,16 @@ describe('parity with the app', () => {
       return new Response(okBody('Målet er 171,0 MNOK.'), { status: 200 });
     };
     const adviser = createAdviser({ fetch: fake, prepared: PREPARED, playthroughId: 'eval-1' });
-    await adviser.ask({ step: q1.step, question: q1.question, facts, history });
-    expect(sent).toEqual(requestFor(state, q1, history, 'eval-1'));
+    // As src/ui/adviser.ts asks: the step's own facts for a fallback, the whole plan for the model.
+    const facts = factsFor(s, q.step, week);
+    await adviser.ask({
+      step: q.step,
+      question: q.question,
+      facts,
+      contextFacts: contextFactsFor(s, q.step, week),
+      history,
+    });
+    expect(sent).toEqual(requestFor(s, q, history, 'eval-1', week));
   });
 });
 
@@ -212,7 +223,7 @@ describe('shownText', () => {
     const f = fetchFor('local', { FTTT_API_KEY: 'k' }, { makeClient: modelSays(okBody('Typisk 14 uker.')) });
     const a = await askOne(q, { fetch: f, now: clock(), state, history: [], playthroughId: 'eval-1' });
     expect(a.unknownFigures).toEqual([14]);
-    expect(shownText(q, a)).toBe(preparedById('oppdrag-maal')?.render(a.facts));
+    expect(shownText(q, a)).toBe(preparedById('oppdrag-maal')?.render(a.stepFacts));
   });
 });
 
