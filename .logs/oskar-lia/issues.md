@@ -128,3 +128,4 @@
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — Dommeren i kvalitetstesten (3.13) har aldri kjørt: trenger nøkkelen (Elisabeth) for å måle motsigelser, valg for studenten og oppdiktede kilder
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — 4 av 28 svar i grunnmålingen fikk 504 (serverens 7 s-grense): tas i 3.17, vurder å flytte tidsgrensen tidligere
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — Neste Rådgiver-story: 3.14, hele planen som fakta og stadium 2-spørsmål i kvalitetstesten (mål før endringen)
+- [ ] 2026-12-08 [6-1-klikkflyt-sara](983-2026-12-08-17-16-00-6-1-klikkflyt-sara.md) — utvid app.flow.test.ts med debrief-seksjonene fra 5.4 og 5.6 når de er i main
