@@ -2,7 +2,7 @@
 title: "Reflection: answers to Bård's PRD feedback, §7"
 status: draft
 created: 2026-11-18
-updated: 2026-12-07
+updated: 2026-12-08
 answers: tilbakemelding-prd.md §7 (2026-11-12)
 ---
 
@@ -14,7 +14,7 @@ answers: tilbakemelding-prd.md §7 (2026-11-12)
 
 | Member | Input added (section "Input from the group") | Read and approved the final answers |
 |---|---|---|
-| Trond Engelstad | [x] | [ ] |
+| Trond Engelstad | [x] | [x] |
 | Oskar Lia | [x] | [ ] |
 | Hedda Endregaard | [x] | [ ] |
 | Elisabeth Sandberg | [ ] | [ ] |
@@ -86,11 +86,12 @@ Write a few lines under your name: what you did, what you think of the AI's role
 
 ### Trond
 
-*Added 2026-11-22, word for word from a Claude Code session.*
+*Added 2026-11-22 and 2026-12-08, word for word from Claude Code sessions.*
 
 - **On his row in "Who did what":** "ja, det stemmer."
 - **The AI's role:** "foreløpig mye avklaringer å lite bruk i selve utviklingen. men i utviklingen av "regjeringskvartelet" ble jeg imponert over hva som ble generert og hvor bra agentene fungerte. Bmad og skills er definitivft en claude styrke."
 - **Keeping control of the AI:** "venner meg til å bruke visual studio code, som jeg syntes gir meg lettere og bedre kontroll over hva AIen gjør ved å se i koder, ha filtrer oppe etc."
+- **The draft answers (8 Dec, after reading answer 2 as rewritten on 7 Dec):** "godkjent. kryss av."
 
 ### Oskar
 
