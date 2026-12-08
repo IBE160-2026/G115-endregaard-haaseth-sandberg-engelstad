@@ -2,6 +2,8 @@
 // the tower crane, the scaffolding and the workers, following the run. What stands on the plot is plain
 // data (`siteState`), tested without a DOM; the parts themselves are the walk-around prototype's
 // (ui/walk/world.ts, story 4.12), placed so the building sits at the card's origin as story 4.10 draws it.
+// Oskar 2026-12-08: the trucks and the concrete pump come along, and people are the CC0 figures
+// (ui/walk/people.ts, loaded by the view), which changes choice A of story 2.12 for people.
 
 import * as THREE from 'three';
 import type { Concept } from '../../engine/concept';
@@ -14,10 +16,14 @@ import {
   createCrane,
   createExcavator,
   createFigure,
+  createPump,
+  createTruck,
   disposeGeometry,
   type Excavator,
   type Figure,
   Palette,
+  type Pump,
+  type Truck,
 } from '../walk/world';
 import type { BuildProgress } from './sceneState';
 import {
@@ -32,7 +38,26 @@ import {
 } from './siteState';
 
 /** Names of the site's groups, so tests and the view can find them. */
-export const SITE_PARTS = { crane: 'crane', excavator: 'excavator', scaffold: 'scaffold', workers: 'workers' } as const;
+export const SITE_PARTS = {
+  crane: 'crane',
+  excavator: 'excavator',
+  scaffold: 'scaffold',
+  workers: 'workers',
+  pump: 'pump',
+  tipper: 'tipper',
+  mixer: 'mixer',
+  flatbed: 'flatbed',
+} as const;
+
+type TruckKind = 'dump' | 'mixer' | 'flatbed';
+
+/** Which trucks drive to the site in a week: tippers while the pit is dug, the mixer for the frame, a flatbed after. */
+export function trucksFor(progress: BuildProgress): TruckKind[] {
+  if (progress.step === 'ground') return progress.ground === 'pit' ? ['dump'] : [];
+  if (progress.step === 'frame') return ['mixer'];
+  if (progress.step === 'envelope' || progress.step === 'interior') return ['flatbed'];
+  return [];
+}
 
 /** Walking speed on the site, m/s. */
 const WALK = 1.2;
@@ -50,8 +75,13 @@ interface Worker {
 
 export interface Site {
   readonly group: THREE.Group;
-  /** Shows the site for a week. `perFigure` is the quality step's workers per figure. */
-  set(site: CardSite, progress: BuildProgress, perFigure: number): void;
+  /**
+   * Shows the site for a week. `perFigure` is the quality step's workers per figure; `motion` is false on the
+   * low step and under reduced motion, where people appear and go instead of walking.
+   */
+  set(site: CardSite, progress: BuildProgress, perFigure: number, motion?: boolean): void;
+  /** Poses every figure once (after the CC0 bodies arrive, so a still card shows them standing). */
+  pose(): void;
   /** Moves the crane, the excavator and the workers `dt` seconds on (only while it may move). */
   animate(dt: number): void;
   dispose(): void;
@@ -68,6 +98,23 @@ export function createSite(concept: Concept): Site {
   const crane: Crane = createCrane(l, pal);
   const excavator: Excavator = createExcavator(pal);
   excavator.group.position.set(l.pit.x0 + 4, 0, (l.pit.z0 + l.pit.z1) / 2 + 2);
+  const pump: Pump = createPump(l, pal);
+  pump.group.name = SITE_PARTS.pump;
+  const cx = (l.building.x0 + l.building.x1) / 2;
+  const front = l.building.z1;
+  const trucks: { kind: TruckKind; truck: Truck }[] = [
+    { kind: 'dump', truck: createTruck(l, pal, 'dump', { x: l.pit.x0 + 3, z: l.pit.z1 + 4 }, 0) },
+    { kind: 'dump', truck: createTruck(l, pal, 'dump', { x: l.pit.x0 + 3, z: l.pit.z1 + 4 }, 0.5) },
+    { kind: 'mixer', truck: createTruck(l, pal, 'mixer', { x: cx + 6, z: front + 4.5 }, 0.2) },
+    { kind: 'flatbed', truck: createTruck(l, pal, 'flatbed', { x: cx - 7, z: front + 5 }, 0.6) },
+  ];
+  const truckName: Record<TruckKind, string> = {
+    dump: SITE_PARTS.tipper,
+    mixer: SITE_PARTS.mixer,
+    flatbed: SITE_PARTS.flatbed,
+  };
+  for (const t of trucks) t.truck.group.name = truckName[t.kind];
+  let driving: TruckKind[] = [];
   let scaffold = new THREE.Group();
   let scaffoldKey = '';
   const scaffolding = new THREE.Group();
@@ -76,7 +123,7 @@ export function createSite(concept: Concept): Site {
   excavator.group.name = SITE_PARTS.excavator;
   scaffolding.name = SITE_PARTS.scaffold;
   people.name = SITE_PARTS.workers;
-  group.add(fixed, crane.group, excavator.group, scaffolding, people);
+  group.add(fixed, crane.group, excavator.group, pump.group, scaffolding, people, ...trucks.map(t => t.truck.group));
   const workers: Worker[] = [];
   let slabTop = 0;
   let floorsUp = 0;
@@ -99,17 +146,28 @@ export function createSite(concept: Concept): Site {
     [w.x, w.z, w.y] = target(w);
     if (w.phase === 'arrive') w.phase = 'work';
     place(w);
+    // A still card shows the figure in its pose (a CC0 body is otherwise in its T-pose).
+    w.fig.animate(0, 0, w.spot.kind === 'top');
   }
 
   return {
     group,
-    set(site, progress, perFigure) {
+    set(site, progress, perFigure, motion = true) {
       group.visible = site.open;
       crane.group.visible = site.crane;
       excavator.group.visible = site.excavator;
       floorsUp = progress.skeleton;
       slabTop = progress.skeleton * l.fh;
-      moving = site.active;
+      moving = site.active && motion;
+      // The pump stands by the frame; the trucks of the week take their place on their loop.
+      pump.group.visible = site.open && progress.step === 'frame';
+      if (pump.group.visible) pump.update(0, slabTop);
+      driving = site.open ? trucksFor(progress) : [];
+      for (const t of trucks) {
+        if (driving.includes(t.kind)) t.truck.update(0);
+        else t.truck.group.visible = false;
+      }
+      if (site.crane) crane.update(0, slabTop);
       const key = `${progress.step}:${progress.skeleton}:${Math.round(progress.percent / 10)}`;
       if (key !== scaffoldKey) {
         scaffoldKey = key;
@@ -146,6 +204,8 @@ export function createSite(concept: Concept): Site {
       if (!moving) return;
       crane.update(dt, slabTop);
       excavator.update(dt);
+      if (pump.group.visible) pump.update(dt, slabTop);
+      for (const t of trucks) if (driving.includes(t.kind)) t.truck.update(dt);
       const length = ringLength(b);
       for (const w of [...workers]) {
         if (w.phase === 'work' && w.spot.kind === 'ring') w.spot = { kind: 'ring', t: (w.spot.t + WALK * dt) % length };
@@ -170,6 +230,9 @@ export function createSite(concept: Concept): Site {
         place(w);
         w.fig.animate(dt, w.spot.kind === 'top' ? 0 : WALK, w.spot.kind === 'top');
       }
+    },
+    pose() {
+      for (const w of workers) w.fig.animate(0, 0, w.spot.kind === 'top');
     },
     dispose() {
       disposeGeometry(group);

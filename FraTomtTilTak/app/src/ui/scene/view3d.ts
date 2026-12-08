@@ -19,6 +19,8 @@ import { Materials } from './materials';
 import { type SceneState, type View3d, wipes } from './sceneState';
 import { createSun, loadSky } from './sky';
 import { createSite, type Site } from './site';
+import { loadPeople } from '../walk/people';
+import { usePeople } from '../walk/world';
 import { createTraffic, type Traffic } from './traffic';
 import { fixedStep, STEP_SETTINGS, type Step, startStep, stepDown } from './quality';
 
@@ -156,7 +158,12 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       siteKey = key;
       scene.add(site.group);
     }
-    site.set(state.site, state.progress, STEP_SETTINGS[step].siteFigures);
+    site.set(
+      state.site,
+      state.progress,
+      STEP_SETTINGS[step].siteFigures,
+      STEP_SETTINGS[step].siteMotion && !reducedMotion,
+    );
   }
   /** Applies a quality step: pixel ratio, ambient occlusion, shadow size, people and cars, 2K facades. */
   function apply(next: Step): void {
@@ -280,6 +287,17 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   }
 
   // Story 2.12: the city block replaces the plain surroundings once all its files have loaded.
+  // Story 4.11: the CC0 people (Quaternius) replace the site's simple figures once they load, whatever the city
+  // does; if they fail, the simple figures stay.
+  loadPeople()
+    .then(people => {
+      if (disposed) return;
+      usePeople(people);
+      site?.pose();
+      renderIfStill();
+    })
+    .catch(() => {});
+
   const layout = cityLayout(...siteSize());
   loadCityAssets(mats)
     .then(assets => {
