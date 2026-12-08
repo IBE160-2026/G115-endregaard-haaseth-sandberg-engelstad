@@ -97,7 +97,7 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — innleie går i steg på 4 (`S37`, maks 40 på plassen `S36`), så «10 fler» blir 8 eller 12. Gruppa avgjør om steget skal endres
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — del skissene (https://claude.ai/artifact/GB6ZjeFhKfi93hnJah6W8a) med gruppa før PR #94 presenteres
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.14: spec (på `feat/2-14-building-step-by-step`) venter på godkjenning, bygging gjenstår (løst 2026-12-07: bygget, `f649f63`)
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 3.11 (`feat/adviser-panel-and-teaching` i `wt-adv`) har ucommittede endringer og er ikke logget; må tas opp neste økt
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 3.11 (`feat/adviser-panel-and-teaching` i `wt-adv`) har ucommittede endringer og er ikke logget; må tas opp neste økt (løst 2026-12-08: merget som PR #99)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — 4.10 og 4.11 venter (Oskar); sjekk prototypen av 4.12 (utkast-PR fra `-26`) før de startes
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — presentere story 3.11 for gruppa (ny Rådgiver-layout, lærings-mønster i svarene, 150 ord)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — live-runden (B7): sjekk om modellen nevner kilder som ikke finnes (guard sjekker bare tall)
