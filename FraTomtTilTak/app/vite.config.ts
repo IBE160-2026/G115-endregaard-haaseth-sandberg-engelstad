@@ -30,10 +30,11 @@ export default defineConfig({
     ],
   },
   // three.js alone is about 600 kB; the game is one screen, so one chunk is fine.
-  // The walk-around prototype (story 4.12) is a second page, /byggeplass.html, beside the game.
+  // The landing page is / (index.html) and the game /spill/ (spill/index.html); both load src/main.ts, which
+  // picks one by path. The walk-around prototype (story 4.12) is a third page, /byggeplass.html.
   build: {
     chunkSizeWarningLimit: 900,
-    rolldownOptions: { input: { main: 'index.html', byggeplass: 'byggeplass.html' } },
+    rolldownOptions: { input: { main: 'index.html', spill: 'spill/index.html', byggeplass: 'byggeplass.html' } },
   },
   test: {
     // api/ holds the server function (plain JS, see api/_lib/contract.js).

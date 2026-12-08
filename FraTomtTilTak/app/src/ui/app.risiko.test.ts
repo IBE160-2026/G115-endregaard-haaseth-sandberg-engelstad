@@ -47,7 +47,7 @@ describe('Risiko og reserve step', () => {
 
   /** Starts, picks the system (default cast), fills Tidsplan and opens Risiko og reserve. */
   function risiko(system?: string, floors?: number): HTMLElement {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, flowDeps);
     startPlaythrough(root);
@@ -279,7 +279,7 @@ describe('Risiko og reserve step', () => {
   });
 
   it('the top bar shows no exposure before Risiko og reserve opens', () => {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, flowDeps);
     startPlaythrough(root);

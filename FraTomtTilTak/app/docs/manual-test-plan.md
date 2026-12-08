@@ -5,16 +5,16 @@ Run before a release and after any change to the 3D view. Epic 6 (story 6.3) ext
 
 ## 3D card (story 2.4)
 
-Open `npm run dev`, then `http://localhost:5173/?ramme`. A concept is not chosen until story 2.5, so the
+Open `npm run dev`, then `http://localhost:5173/spill/`. A concept is not chosen until story 2.5, so the
 card shows the empty site; after 2.5, check each row with the Konsept step.
 
 | #   | Check                                            | Expected                                                                                                                                     |
 | --- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The card loads                                   | "Laster 3D-visningen …" briefly, then the site in daylight; the landing page without `?ramme` loads no `three` (DevTools Network)            |
+| 1   | The card loads                                   | "Laster 3D-visningen …" briefly, then the site in daylight; the landing page at `/` loads no `three` (DevTools Network)                      |
 | 2   | Empty site                                       | Gravel plot inside a white edge, dashed limit line at 28 m, text "Tom tomt på 2 000 m² i et bykvartal ved en gate. Høydegrense 28 m."        |
 | 3   | Each system at 3–8 floors (after 2.5)            | Facade is the system's material: render (cast), concrete panels (precast), glass curtain wall (steel), timber (CLT); windows sit in the wall |
 | 4   | 8 floors                                         | The top floor red, the limit line red, badge "Over grensen", text "1 etasje over grensen."                                                   |
-| 5   | `?ramme&kvalitet=lav`                            | No ambient occlusion, pixel ratio 1, smaller shadows; still readable                                                                         |
+| 5   | `/spill/?kvalitet=lav`                           | No ambient occlusion, pixel ratio 1, smaller shadows; still readable                                                                         |
 | 6   | DevTools CPU 4× slowdown                         | After about 7 s the view drops to low quality by itself and stays above 30 fps                                                               |
 | 7   | WebGL off (`chrome://flags` or a VM without GPU) | Static drawing and the visible text, no error                                                                                                |
 | 8   | Reduced motion on (OS setting)                   | The camera does not drift; the skeleton does not pulse                                                                                       |
@@ -23,16 +23,16 @@ card shows the empty site; after 2.5, check each row with the Konsept step.
 
 ## City block (story 2.12)
 
-Open `?ramme`, Start, "Hopp over", then try each system at 3 and 8 floors in Konsept.
+Open `/spill/`, Start, "Hopp over", then try each system at 3 and 8 floors in Konsept.
 
 | #   | Check                                                | Expected                                                                                                                                                |
 | --- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | First seconds after the card loads                   | The plain site of story 2.4 first; then the block appears: streets with raised pavements and kerbs, street lights, trees, neighbours of several heights |
 | 2   | Every system at 3 and 8 floors, watched for a minute | The camera sways slowly on the street side; no neighbour or tree ever hides the building or the dashed limit line                                       |
-| 3   | `?ramme&kvalitet=hoy`                                | People walk on the pavements and cars drive in both lanes of both streets, never on the plot; the facades are sharp (2K)                                |
+| 3   | `/spill/?kvalitet=hoy`                               | People walk on the pavements and cars drive in both lanes of both streets, never on the plot; the facades are sharp (2K)                                |
 | 4   | Lit rooms (cast, precast, CLT)                       | About a third of the windows show a faint warm room; the same windows stay lit when you change floors                                                   |
-| 5   | `?ramme&kvalitet=middels`                            | No people or cars, no ambient occlusion; the block is still there                                                                                       |
-| 6   | `?ramme&kvalitet=lav`                                | As story 2.4's low step, with the block                                                                                                                 |
+| 5   | `/spill/?kvalitet=middels`                           | No people or cars, no ambient occlusion; the block is still there                                                                                       |
+| 6   | `/spill/?kvalitet=lav`                               | As story 2.4's low step, with the block                                                                                                                 |
 | 7   | DevTools CPU 6× slowdown, no `kvalitet`              | The view steps down by itself (people and cars vanish first) and stays above 30 fps                                                                     |
 | 8   | Reduced motion on                                    | People, cars and the camera stand still                                                                                                                 |
 | 9   | DevTools Network: block `models/`                    | The plain scene stays, without error                                                                                                                    |
@@ -50,7 +50,7 @@ automatic step down (row 7), which needs a real GPU to mean anything.
 
 ## Building step by step (story 2.14)
 
-Open `?ramme`, Start, "Hopp over". Konsept opens with 5 floors cast-in-place preselected.
+Open `/spill/`, Start, "Hopp over". Konsept opens with 5 floors cast-in-place preselected.
 
 | #   | Check                                            | Expected                                                                                                     |
 | --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
@@ -77,7 +77,7 @@ when it runs (`wipes` in `sceneState.test.ts`); how it looks needs a real GPU.
 
 ## Konsept step (story 2.5)
 
-Open `http://localhost:5173/?ramme`, press Start, then "Hopp over".
+Open `http://localhost:5173/spill/`, press Start, then "Hopp over".
 
 | #   | Check                                 | Expected                                                                                                      |
 | --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -92,7 +92,7 @@ Open `http://localhost:5173/?ramme`, press Start, then "Hopp over".
 
 ## Tidsplan step (story 2.6)
 
-Open `?ramme`, press Start, "Hopp over", then "Neste: Tidsplan".
+Open `/spill/`, press Start, "Hopp over", then "Neste: Tidsplan".
 
 | #   | Check                                 | Expected                                                                                                 |
 | --- | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -112,7 +112,7 @@ Open `?ramme`, press Start, "Hopp over", then "Neste: Tidsplan".
 
 ## Duration reasons (story 3.10)
 
-Open `?ramme`, Start, "Hopp over", choose 7 floors and steel, then "Neste: Tidsplan".
+Open `/spill/`, Start, "Hopp over", choose 7 floors and steel, then "Neste: Tidsplan".
 
 | #   | Action                                                | Expected                                                                                                                                                                                                                                                      |
 | --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -132,7 +132,7 @@ has the keys and runs it.
 
 ## Tidsplan milestones (story 2.7)
 
-Open `?ramme`, go to Tidsplan and fill the six estimates (12, 13, 8, 10, 10, 5).
+Open `/spill/`, go to Tidsplan and fill the six estimates (12, 13, 8, 10, 10, 5).
 
 | #   | Check                             | Expected                                                                                      |
 | --- | --------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -148,7 +148,7 @@ Open `?ramme`, go to Tidsplan and fill the six estimates (12, 13, 8, 10, 10, 5).
 
 ## Risiko og reserve step (story 2.8)
 
-Open `?ramme`, go through Konsept (5 etasjer, plasstøpt) and Tidsplan (12, 13, 8, 10, 10, 5), then "Neste: Risiko og reserve".
+Open `/spill/`, go through Konsept (5 etasjer, plasstøpt) and Tidsplan (12, 13, 8, 10, 10, 5), then "Neste: Risiko og reserve".
 
 | #   | Check                                                   | Expected                                                                                                                                                    |
 | --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -166,7 +166,7 @@ Open `?ramme`, go through Konsept (5 etasjer, plasstøpt) and Tidsplan (12, 13, 
 
 ## Legg frem and plan approval (story 2.9)
 
-Open `?ramme`, finish Konsept, Tidsplan and Risiko og reserve, then press "Neste: Legg frem".
+Open `/spill/`, finish Konsept, Tidsplan and Risiko og reserve, then press "Neste: Legg frem".
 
 | #   | Action                                                  | Expected                                                                                                                                                                                        |
 | --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -185,7 +185,7 @@ Open `?ramme`, finish Konsept, Tidsplan and Risiko og reserve, then press "Neste
 
 ## Term explanations (story 2.10)
 
-Open `?ramme` and go through every step to Legg frem.
+Open `/spill/` and go through every step to Legg frem.
 
 | #   | Action                                                  | Expected                                                                                                                                    |
 | --- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -203,7 +203,7 @@ Open `?ramme` and go through every step to Legg frem.
 
 ## Filmisk look (story 2.11)
 
-Open `?ramme` in Chrome or Edge at 1440 × 900. Compare with variant B in `planlegging/ux-designs/ux-fra-tomt-til-tak-2026-10-31/.working/directions-filmisk.html`.
+Open `/spill/` in Chrome or Edge at 1440 × 900. Compare with variant B in `planlegging/ux-designs/ux-fra-tomt-til-tak-2026-10-31/.working/directions-filmisk.html`.
 
 | #   | Action                                          | Expected                                                                                                                                                   |
 | --- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -214,7 +214,7 @@ Open `?ramme` in Chrome or Edge at 1440 × 900. Compare with variant B in `planl
 | 5   | Tab through the top bar, rail, form and adviser | The focus ring is gold on the dark frame and dark gold on the cream cards, visible everywhere                                                              |
 | 6   | Legg frem, then "Godkjenn planen"               | The dialog is cream over a darker scrim, its title in serif                                                                                                |
 | 7   | DevTools Network, filter "font"                 | Only `/node_modules/@fontsource/…` or `/assets/*.woff2` from the app; nothing from fonts.googleapis.com or fonts.gstatic.com                               |
-| 8   | The landing page without `?ramme`               | Looks exactly as before                                                                                                                                    |
+| 8   | The landing page at `/`                         | Looks as before, apart from the "Start spillet" buttons and the status line under the closing button                                                       |
 
 Round 1: 2026-12-07, Claude for Oskar Lia, build `9f21ff4` (`npm run dev`), headless Chrome at 1440 × 900 through the DevTools protocol, seed 42.
 All eight rows pass. Rows 1–4: screenshots of the start screen, the meeting, Konsept and 8 floors. Row 5: Tab reaches the
@@ -226,7 +226,7 @@ before (title in Instrument Serif, dark page, no frame). Not covered: a screen r
 
 ## Laptops with display scaling (2026-12-08)
 
-On a real Windows laptop, open `?ramme` in Chrome or Edge with Windows display scaling at 125 % and 150 %
+On a real Windows laptop, open `/spill/` in Chrome or Edge with Windows display scaling at 125 % and 150 %
 (`ms-settings:display`), the browser at 100 % zoom and the window maximised. `e2e/adviser-layout.spec.ts` covers
 1024 × 600 and 1280 × 720 headless.
 
@@ -240,7 +240,7 @@ On a real Windows laptop, open `?ramme` in Chrome or Edge with Windows display s
 
 ## Stage 2 polish (2026-12-08)
 
-Open `?ramme&seed=115`, play plan (c) (7 floors steel, estimates 12/10/7/8/8/4, accept every risk, reserve 4 weeks and
+Open `/spill/?seed=115`, play plan (c) (7 floors steel, estimates 12/10/7/8/8/4, accept every risk, reserve 4 weeks and
 3 MNOK), approve and press "Start byggingen".
 
 | #   | Action                                  | Expected                                                                                                             |
@@ -265,7 +265,18 @@ Play the stage 2 polish round above to the end, choosing the first option at eve
 | 5   | Click each link in the rail   | The page scrolls to that section                                                              |
 | 6   | Look right                    | The 3D card shows the finished building and Rådgiver is still open                            |
 | 7   | "Last ned beslutningsloggen"  | One CSV file, as in story 5.7                                                                 |
-| 8   | Open `?ramme&debrief`         | The start screen: the fixture preview is gone                                                 |
+| 8   | Open `/spill/?debrief`        | The start screen: the fixture preview is gone                                                 |
+
+## The game at /spill/ (the `?ramme` switch removed, 2026-12-08)
+
+On the deployed site, in Chrome on a laptop at 1440 × 900.
+
+| #   | Action                                           | Expected                                                 |
+| --- | ------------------------------------------------ | -------------------------------------------------------- |
+| 1   | Open `/`, click "Spill" in the top bar           | The start screen at `/spill/`                            |
+| 2   | Back to `/`, click "Start spillet" in the hero   | The start screen at `/spill/`                            |
+| 3   | Back to `/`, click "Start spillet" at the bottom | The start screen at `/spill/`                            |
+| 4   | Open `/?ramme&seed=115`                          | The address becomes `/spill/?seed=115`; the start screen |
 
 ## Deploy and local adviser (story 3.8)
 
@@ -343,8 +354,8 @@ the step without new figures.
 Automated: `src/ui/a11y.test.ts` runs axe-core on 13 surfaces of a click flow (the term popover open) and fails on any
 serious or critical finding. Moderate and minor findings are pinned by rule and element: a new one fails, and so does
 a fixed one until it is taken off the test's list and the table below. `src/styles.test.ts` checks the DESIGN.md colour pairs against WCAG 2.2 AA (4.5:1 text, 3:1 controls).
-What they cannot reach is below. Use Chrome on a laptop at 100 % zoom, `npm run dev`, `http://localhost:5173/?ramme`
-(`?ramme` opens the game frame; without it the landing page shows).
+What they cannot reach is below. Use Chrome on a laptop at 100 % zoom, `npm run dev`, `http://localhost:5173/spill/`
+(`/spill/` is the game; `/` is the landing page, and an old `?ramme` link is sent on to `/spill/`).
 
 Keyboard only (no mouse from start to the downloaded log):
 

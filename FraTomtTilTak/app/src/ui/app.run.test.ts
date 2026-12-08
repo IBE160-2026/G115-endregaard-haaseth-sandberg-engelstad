@@ -84,7 +84,7 @@ function approvedC(
   frameWeek?: number,
   extra: Partial<AppDeps> = {},
 ): HTMLElement {
-  window.history.replaceState(null, '', `/?ramme&seed=${seed}`);
+  window.history.replaceState(null, '', `/spill/?seed=${seed}`);
   document.body.innerHTML = '<div id="app"></div>';
   const root = q(document.body, '#app');
   const deps: AppDeps = { now: () => 0, seed: () => seed, clock, ...extra };

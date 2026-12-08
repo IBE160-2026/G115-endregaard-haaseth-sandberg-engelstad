@@ -241,10 +241,13 @@ const sources = import.meta.glob(['./**/*.ts', '!./**/landing*.ts', '!./**/*.tes
 describe('fonts (story 2.11)', () => {
   it('loads nothing from Google Fonts outside the landing page', () => {
     const offenders = Object.keys(sources).filter(file => sources[file].includes('fonts.googleapis.com'));
-    const html = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8');
     expect(Object.keys(sources).length).toBeGreaterThan(20);
     expect(offenders).toEqual([]);
-    expect(html).not.toContain('fonts.googleapis.com');
+    // The landing page (/) and the game (/spill/) each have their own HTML page.
+    for (const page of ['../index.html', '../spill/index.html']) {
+      const html = readFileSync(fileURLToPath(new URL(page, import.meta.url)), 'utf8');
+      expect(html, page).not.toContain('fonts.googleapis.com');
+    }
   });
 
   it('imports both fonts from @fontsource in the entry point', () => {

@@ -50,7 +50,7 @@ describe('Legg frem step', () => {
 
   /** A complete plan (5 cast, the given estimates, all accepted, reserve 2 weeks and 4,5 MNOK) on Legg frem. */
   function leggFrem(weeks: Record<string, number> = WEEKS, floors?: number): HTMLElement {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, flowDeps);
     startPlaythrough(root);

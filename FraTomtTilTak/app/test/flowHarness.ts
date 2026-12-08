@@ -62,9 +62,9 @@ export function fakeClock() {
 }
 export type FakeClock = ReturnType<typeof fakeClock>;
 
-/** Mounts the app at `/?ramme&seed=…` in a fresh body and returns its root. */
+/** Mounts the game at `/spill/?seed=…` in a fresh body and returns its root. */
 export function mount(deps: AppDeps, seed: number): HTMLElement {
-  window.history.replaceState(null, '', `/?ramme&seed=${seed}`);
+  window.history.replaceState(null, '', `/spill/?seed=${seed}`);
   document.body.innerHTML = '<div id="app"></div>';
   const root = q(document.body, '#app');
   mountApp(root, deps);

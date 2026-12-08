@@ -15,7 +15,7 @@ describe('quality steps (story 2.12)', () => {
 
   it('starts at the step the URL asks for, otherwise high', () => {
     expect(startStep('')).toBe('high');
-    expect(startStep('?ramme&kvalitet=middels')).toBe('medium');
+    expect(startStep('?seed=1&kvalitet=middels')).toBe('medium');
     expect(startStep('?kvalitet=lav')).toBe('low');
     expect(startStep('?kvalitet=noe')).toBe('high');
     expect(startStep('?kvalitet=hoy')).toBe('high');
@@ -24,7 +24,7 @@ describe('quality steps (story 2.12)', () => {
   it('keeps a step named in the URL (no automatic drop), and drops automatically otherwise', () => {
     expect(fixedStep('?kvalitet=hoy')).toBe(true);
     expect(fixedStep('?kvalitet=lav')).toBe(true);
-    expect(fixedStep('?ramme')).toBe(false);
+    expect(fixedStep('?seed=1')).toBe(false);
     expect(fixedStep('?kvalitet=noe')).toBe(false);
     expect(fixedStep('?kvalitet=toString')).toBe(false);
     expect(startStep('?kvalitet=toString')).toBe('high');

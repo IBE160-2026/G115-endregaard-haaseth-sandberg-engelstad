@@ -77,7 +77,7 @@ describe('term explanations', () => {
   const popover = (root: HTMLElement) => q(root, '#term-popover');
 
   it('every card of every stage 1 step and the dialog passes the scan, also after re-renders', () => {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, flowDeps);
     startPlaythrough(root);
@@ -125,7 +125,7 @@ describe('term explanations', () => {
   });
 
   it('a re-render keeps the marks and does not rewrite consequence rows whose text is unchanged', () => {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, flowDeps);
     startPlaythrough(root);
@@ -147,7 +147,7 @@ describe('term explanations', () => {
   });
 
   it('CLT in the system option: clicking it never changes the system; focusing the option shows it', () => {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, flowDeps);
     startPlaythrough(root);
@@ -168,7 +168,7 @@ describe('term explanations', () => {
 
   it('closing the dialog closes a box opened on one of its terms', () => {
     const root = (() => {
-      setUrl('?ramme');
+      setUrl('/spill/');
       const r = newRoot();
       mountApp(r, flowDeps);
       startPlaythrough(r);
@@ -191,7 +191,7 @@ describe('term explanations', () => {
   });
 
   it('hover and focus open the explanation; Esc closes it and keeps an open dialog open', () => {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, flowDeps);
     startPlaythrough(root);

@@ -17,7 +17,7 @@ function change(el: HTMLInputElement, value?: string) {
 }
 
 function mounted() {
-  window.history.replaceState(null, '', '/?ramme&seed=1');
+  window.history.replaceState(null, '', '/spill/?seed=1');
   document.body.innerHTML = '<div id="app"></div>';
   const root = q(document.body, '#app');
   const save = vi.fn();

@@ -14,7 +14,7 @@ test.describe.configure({ mode: 'serial' });
  * step only) are covered by city.test.ts and the manual test plan.
  */
 async function openKonsept(page: Page): Promise<void> {
-  await page.goto('/?ramme&seed=1&kvalitet=lav');
+  await page.goto('/spill/?seed=1&kvalitet=lav');
   await page.locator('[data-action="start"]').click();
   await page.locator('[data-action="meetingSkip"]').click();
   await expect(page.locator('.view-stage[data-mode="3d"] canvas')).toBeVisible({ timeout: 30_000 });

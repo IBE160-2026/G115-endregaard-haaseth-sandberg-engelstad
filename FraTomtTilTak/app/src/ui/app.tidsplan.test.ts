@@ -45,7 +45,7 @@ describe('Tidsplan step', () => {
 
   /** Starts a playthrough, skips the meeting and goes on from Konsept, so Tidsplan is open. */
   function tidsplan(d: AppDeps = flowDeps): HTMLElement {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, d);
     startPlaythrough(root);
@@ -394,7 +394,7 @@ describe('Tidsplan milestones', () => {
   const WEEKS = [12, 13, 8, 10, 10, 5];
 
   function tidsplan(): HTMLElement {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, flowDeps);
     startPlaythrough(root);

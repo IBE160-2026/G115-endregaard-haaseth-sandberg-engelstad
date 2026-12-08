@@ -17,7 +17,7 @@ import { DIFFICULTIES, START } from '../content/start';
 import { fixed } from '../engine/data/params';
 import { reduce, start } from '../engine/playthrough';
 import { mountLanding } from '../landing';
-import { mountApp, mountFrame, seedFromUrl } from './app';
+import { GAME_PATH, legacyFrameUrl, mountApp, mountFrame, seedFromUrl } from './app';
 import { setLeaveGuard } from './leaveGuard';
 import {
   current,
@@ -42,7 +42,7 @@ import {
 
 useAppHooks();
 
-describe('mountApp without ?ramme', () => {
+describe('mountApp at / (the landing page)', () => {
   it('shows the landing page in the given root', () => {
     const root = newRoot();
     mountApp(root, deps);
@@ -52,16 +52,61 @@ describe('mountApp without ?ramme', () => {
   });
 
   it('ignores the old v0.5 URL parameters (?uke, ?scene)', () => {
-    setUrl('?uke=12&scene=walk');
+    setUrl('/?uke=12&scene=walk');
     const root = newRoot();
     mountApp(root, deps);
     expect(mountLanding).toHaveBeenCalledTimes(1);
     expect(mountLanding).toHaveBeenCalledWith(root);
   });
+
+  it.each(['/spillere', '/spill.html', '/spill-x'])('shows the landing page at %s (not the game)', path => {
+    setUrl(path);
+    const root = newRoot();
+    mountApp(root, deps);
+    expect(mountLanding).toHaveBeenCalledWith(root);
+    expect(root.querySelector('[data-action="start"]')).toBeNull();
+  });
 });
 
-describe('mountApp with ?ramme', () => {
-  beforeEach(() => setUrl('?ramme'));
+describe('old ?ramme links (the switch is gone, epic 1 retro A5)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('replaces /?ramme&seed=115 by the game address with ?seed=115, without mounting anything', () => {
+    // jsdom cannot navigate, so the test hands mountApp a location that records the replace.
+    const replace = vi.fn();
+    vi.stubGlobal('location', { pathname: '/', search: '?ramme&seed=115', hash: '', replace });
+    const root = newRoot();
+    mountApp(root, deps);
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(replace).toHaveBeenCalledWith('/spill/?seed=115');
+    expect(mountLanding).not.toHaveBeenCalled();
+    expect(root.innerHTML).toBe('');
+  });
+
+  it.each([
+    ['/', '?ramme', '', GAME_PATH],
+    ['/', '?ramme&seed=115', '', '/spill/?seed=115'],
+    ['/', '?seed=115&ramme&kvalitet=lav', '', '/spill/?seed=115&kvalitet=lav'],
+    ['/', '?ramme=1', '#x', '/spill/#x'],
+    ['/index.html', '?ramme&debrief', '', '/spill/?debrief'],
+    ['/spillere', '?ramme&seed=115', '', '/spill/?seed=115'],
+    ['/spill.html', '?ramme', '', GAME_PATH],
+  ])('legacyFrameUrl(%s, %s, %s) is %s', (path, search, hash, target) => {
+    expect(legacyFrameUrl(path, search, hash)).toBe(target);
+  });
+
+  it.each([
+    ['/', ''],
+    ['/', '?seed=115'],
+    ['/spill/', '?ramme&seed=115'],
+    ['/spill', '?ramme'],
+  ])('legacyFrameUrl(%s, %s) is null: nothing to redirect', (path, search) => {
+    expect(legacyFrameUrl(path, search)).toBeNull();
+  });
+});
+
+describe('mountApp at /spill/ (the game)', () => {
+  beforeEach(() => setUrl('/spill/'));
 
   it('renders the frame instead of the landing page', () => {
     const root = newRoot();
@@ -231,9 +276,9 @@ describe('setLeaveGuard', () => {
   });
 });
 
-describe('mountApp with ?ramme: the 3D card (story 2.4)', () => {
+describe('mountApp at /spill/: the 3D card (story 2.4)', () => {
   it('without a 3D factory the card shows the empty site as a drawing and text', () => {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, deps);
     startPlaythrough(root);
@@ -243,7 +288,7 @@ describe('mountApp with ?ramme: the 3D card (story 2.4)', () => {
   });
 
   it('with WebGL, the factory from deps gets the card host that holds the canvas', async () => {
-    setUrl('?ramme');
+    setUrl('/spill/');
     // jsdom has no WebGL: pretend it does, so the card asks for the view.
     const getContext = vi
       .spyOn(HTMLCanvasElement.prototype, 'getContext')
@@ -261,8 +306,8 @@ describe('mountApp with ?ramme: the 3D card (story 2.4)', () => {
   });
 });
 
-describe('start screen (?ramme)', () => {
-  beforeEach(() => setUrl('?ramme'));
+describe('start screen (/spill/)', () => {
+  beforeEach(() => setUrl('/spill/'));
 
   it('shows the start screen, not the frame, with Middels checked', () => {
     const root = newRoot();
@@ -313,19 +358,33 @@ describe('seed from the URL', () => {
     ['0', 0],
     ['4294967295', 4_294_967_295],
   ])('uses ?seed=%s', (raw, seed) => {
-    started(`?ramme&seed=${raw}`);
+    started(`?seed=${raw}`);
     expect(start).toHaveBeenCalledWith({ seed, difficulty: 'medium' });
   });
 
+  it('reads ?seed= beside ?kvalitet= at /spill/', () => {
+    started('?seed=7&kvalitet=lav');
+    expect(start).toHaveBeenCalledWith({ seed: 7, difficulty: 'medium' });
+  });
+
+  it('opens the game at /spill without the trailing slash too', () => {
+    setUrl('/spill?seed=42');
+    const root = newRoot();
+    mountApp(root, flowDeps);
+    expect(mountLanding).not.toHaveBeenCalled();
+    startPlaythrough(root);
+    expect(start).toHaveBeenCalledWith({ seed: 42, difficulty: 'medium' });
+  });
+
   it.each(['', '-1', '4294967296', '1.5', '1e3', '0x2A', 'abc', '%2042', '+42'])('ignores ?seed=%s', raw => {
-    started(`?ramme&seed=${raw}`);
+    started(`?seed=${raw}`);
     expect(start).toHaveBeenCalledWith({ seed: 115, difficulty: 'medium' });
   });
 
   it('seedFromUrl accepts only 1 to 10 decimal digits up to 2^32 − 1', () => {
     expect(seedFromUrl('?seed=007')).toBe(7);
     expect(seedFromUrl('?seed=12345678901')).toBeNull();
-    expect(seedFromUrl('?ramme')).toBeNull();
+    expect(seedFromUrl('?kvalitet=lav')).toBeNull();
   });
 });
 

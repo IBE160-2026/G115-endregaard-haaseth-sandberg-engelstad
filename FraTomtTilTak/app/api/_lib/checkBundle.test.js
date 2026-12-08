@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { PATTERNS, scan } from '../../scripts/check-bundle.mjs';
+import { checkPages, PATTERNS, scan } from '../../scripts/check-bundle.mjs';
 
 const script = fileURLToPath(new URL('../../scripts/check-bundle.mjs', import.meta.url));
 /** @type {string[]} */
@@ -21,6 +21,10 @@ function bundle(/** @type {Record<string, string>} */ files) {
   return dir;
 }
 
+/** Both pages the build must emit, each with its module script. */
+const PAGE = '<!doctype html><script type="module" crossorigin src="/assets/main.js"></script>';
+const pages = { 'index.html': PAGE, 'spill/index.html': PAGE };
+
 const run = (/** @type {string} */ dir) => spawnSync(process.execPath, [script, dir], { encoding: 'utf8' });
 
 afterEach(() => {
@@ -29,8 +33,9 @@ afterEach(() => {
 
 describe('check:bundle', () => {
   it('passes a clean bundle', () => {
-    const dir = bundle({ 'index.html': '<!doctype html>', 'assets/index.js': 'fetch("/api/adviser")' });
+    const dir = bundle({ ...pages, 'assets/index.js': 'fetch("/api/adviser")' });
     expect(scan(dir)).toEqual([]);
+    expect(checkPages(dir)).toEqual([]);
     expect(run(dir).status).toBe(0);
   });
 
@@ -59,5 +64,19 @@ describe('check:bundle', () => {
     const result = run(missing);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('run npm run build first');
+  });
+
+  it('exits 1 when the game page spill/index.html is missing', () => {
+    const dir = bundle({ 'index.html': PAGE, 'assets/index.js': '' });
+    expect(checkPages(dir)).toEqual([`${join('spill', 'index.html')}: missing`]);
+    const result = run(dir);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('spill');
+  });
+
+  it('exits 1 when a page has no module script', () => {
+    const dir = bundle({ 'index.html': '<!doctype html>', 'spill/index.html': PAGE });
+    expect(checkPages(dir)).toEqual(['index.html: no module script']);
+    expect(run(dir).status).toBe(1);
   });
 });

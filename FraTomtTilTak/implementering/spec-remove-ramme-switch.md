@@ -2,7 +2,7 @@
 title: 'Remove the ?ramme switch and the /spill prototype'
 type: 'chore'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 'ec1e2a7b3a500824d85f686131d03ad377af070b'
@@ -64,13 +64,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `app/spill/index.html`, `app/vite.config.ts` -- add the game page and its build input -- serves `/spill/` in dev and on Vercel.
-- [ ] `app/assets/spill/` -- delete -- retro A5.
-- [ ] `app/src/ui/app.ts` -- path check, `?ramme` redirect, new header comment -- the switch is gone.
-- [ ] `app/src/landing.ts` -- labels and status line -- links describe the real game.
-- [ ] `app/test/*Harness.ts`, `app/src/ui/app*.test.ts` -- move to `/spill/`; test the I/O matrix (landing, game, seed, redirect keeps `seed`).
-- [ ] `app/e2e/*.ts`, `app/scripts/shot.mjs` -- new addresses; landing smoke clicks "Start spillet" and sees the start screen.
-- [ ] `app/docs/manual-test-plan.md`, `implementering/deferred-work.md`, `implementering/sprint-status.yaml` -- addresses, A5 resolved, epic 1 retro A5 item done.
+- [x] `app/spill/index.html`, `app/vite.config.ts` -- add the game page and its build input -- serves `/spill/` in dev and on Vercel.
+- [x] `app/assets/spill/` -- delete -- retro A5.
+- [x] `app/src/ui/app.ts` -- path check, `?ramme` redirect, new header comment -- the switch is gone.
+- [x] `app/src/landing.ts` -- labels and status line -- links describe the real game.
+- [x] `app/test/*Harness.ts`, `app/src/ui/app*.test.ts` -- move to `/spill/`; test the I/O matrix (landing, game, seed, redirect keeps `seed`).
+- [x] `app/e2e/*.ts`, `app/scripts/shot.mjs` -- new addresses; landing smoke clicks "Start spillet" and sees the start screen.
+- [x] `app/docs/manual-test-plan.md`, `implementering/deferred-work.md`, `implementering/sprint-status.yaml` -- addresses, A5 resolved, epic 1 retro A5 item done.
 
 **Acceptance Criteria:**
 - Given the built site (`npm run build && npm run preview`), when the user opens `/` and clicks any "Spill" link, then the start screen shows and no request goes to the old prototype.
@@ -79,9 +79,34 @@ context:
 
 ## Implementation Notes
 
+- `legacyFrameUrl(pathname, search, hash)` in `app.ts` is the pure redirect rule; it keeps the other parameters as written (`?ramme&debrief` → `/spill/?debrief`, not `debrief=`). Any non-game path with `ramme` is redirected, not only `/`.
+- `/spill` without the slash also opens the game (`pathname.startsWith('/spill')`).
+- `biome.jsonc`: `!assets/spill` replaced by `!spill/index.html`; `styles.test.ts` font check reads both HTML pages.
+- `sprint-status.yaml`: the epic 1 retro A5 item was already `done`; left as is.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Pass 1 (2026-12-08): blind hunter, edge case hunter, verification gap.
+
+| # | Layer | Finding | Verdict | Route |
+|---|-------|---------|---------|-------|
+| 1 | edge, blind, vgap | `isGamePath` uses `startsWith('/spill')`, so `/spillere`, `/spill.html` mount the game | low: real, direct correction | patch |
+| 2 | vgap, blind | Nothing checks that the build emits `dist/spill/index.html`; Playwright uses the dev server and the page no longer comes from publicDir | medium: a dropped build input would ship a site whose links 404 with CI green | patch (`check-bundle.mjs`) |
+| 3 | blind | Dated round records in `manual-test-plan.md` (Playwright round line, live-round line) rewritten to a URL they never used | medium: the test record misstates history | patch (restore those two) |
+| 4 | blind | No manual check for the landing links and the `?ramme` redirect on the deployed site | low: real, one doc row | patch |
+| 5 | blind | E2E redirect test lacks `watchErrors` | low: direct addition | patch |
+| 6 | blind | `save-code-context.md` point 5 still calls `/spill/` the prototype | low: now false | patch |
+| 7 | blind | `debrief.fixture.ts:7` comment no longer reads correctly | low | patch |
+| 8 | blind | `biome.jsonc` comment calls `spill/index.html` placeholder markup | low | patch |
+| 9 | edge, blind | `/spill` without slash only proven in jsdom | low: Vercel serves a directory index at `/spill` and `/spill/` by default, and every link uses `spill/`; preview served both | reject |
+| 10 | edge | Phones tapping "Start spillet" see the desktop notice, the old prototype was phone-playable | low: desktop-only is the game's design (EXPERIENCE.md, desktop notice) | reject |
+| 11 | blind | New status line claims more than is built | low: the round is playable start to debrief on main; wording flagged to Trond | reject |
+| 12 | blind | `spill/index.html` duplicates `index.html` with nothing keeping them in step | low: rare edits, fix adds a test | reject |
+| 13 | blind | `GAME_PATH` absolute while links are relative; breaks if `base` changes | low: `base` is `/` (Vercel root) | reject |
+| 14 | blind | Spec task names `sprint-status.yaml`, which needed no change | fix edits the spec | reject |
+| 15 | blind | Smoke test clicks only the first "Start spillet" link, no history-entry check | low: all three links share `href="spill/"`; `replace` is unit-tested | reject |
 
 ## Verification
 

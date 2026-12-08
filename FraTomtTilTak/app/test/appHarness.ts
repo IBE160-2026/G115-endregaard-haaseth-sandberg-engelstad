@@ -19,8 +19,9 @@ import { setLeaveGuard } from '../src/ui/leaveGuard';
 
 export const deps: AppDeps = { now: () => 0, seed: () => 115 };
 
-export function setUrl(search: string) {
-  window.history.replaceState(null, '', `/${search}`);
+/** Sets the URL: a path with any query, e.g. `/` (landing page) or `/spill/?seed=1` (the game). */
+export function setUrl(url: string) {
+  window.history.replaceState(null, '', url);
 }
 
 export function newRoot(): HTMLElement {
@@ -47,7 +48,7 @@ export function useAppHooks() {
     vi.mocked(reduce).mockClear();
   });
   afterEach(() => {
-    setUrl('');
+    setUrl('/');
     setLeaveGuard(window, false);
   });
 }
@@ -65,8 +66,9 @@ export function current(): Playthrough {
 
 export const stepLefts = (step: string) => current().log.filter(e => e.kind === 'stepLeft' && e.step === step);
 
-export function started(search = '?ramme'): HTMLElement {
-  setUrl(search);
+/** Opens the game at `/spill/` plus `search` (e.g. `?seed=42`) and presses Start. */
+export function started(search = ''): HTMLElement {
+  setUrl(`/spill/${search}`);
   const root = newRoot();
   mountApp(root, flowDeps);
   startPlaythrough(root);

@@ -1,8 +1,8 @@
 // The app's single entry point (AD-17). main.ts passes the real dependencies;
-// tests pass fakes. The published site still shows the landing page; the start screen and everything
-// after it show only with `?ramme` in the URL. That switch is temporary: it stays until stage 2 exists
-// (decision in story 2.9), and Epic 4 removes it. The same change deletes the /spill prototype
-// (assets/spill/) and the landing page's links to it (epic 1 retro, A5).
+// tests pass fakes. The front door `/` shows the landing page; the game (the start screen and everything
+// after it) lives at `/spill/`, the old prototype's address, so the landing page's links and old bookmarks
+// reach it. The temporary `?ramme` switch is gone (story 2.9, epic 1 retro A5): a link that still carries
+// it is replaced by the game's address with its other parameters.
 import type { AdviserSession } from '../ai/ask';
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
@@ -162,10 +162,28 @@ function saveFile(filename: string, text: string): void {
 /** The largest seed mulberry32 takes, 2^32 − 1. */
 const MAX_SEED = 4_294_967_295;
 
-/** True when the URL asks for the new frame (`?ramme`) instead of the landing page. */
-function wantsFrame(): boolean {
-  const search = globalThis.location?.search ?? '';
-  return new URLSearchParams(search).has('ramme');
+/** The game's address (app/spill/index.html). */
+export const GAME_PATH = '/spill/';
+
+/** True for the game's path (`/spill/…`, also `/spill` without the slash); anything else is the landing page. */
+function isGamePath(pathname: string): boolean {
+  return pathname === '/spill' || pathname.startsWith('/spill/');
+}
+
+/**
+ * Where an old `?ramme` link goes now: the game's address with the same parameters (minus `ramme`) and hash.
+ * Null when the path is the game's already or the URL carries no `ramme`.
+ */
+export function legacyFrameUrl(pathname: string, search: string, hash = ''): string | null {
+  if (isGamePath(pathname)) return null;
+  if (!new URLSearchParams(search).has('ramme')) return null;
+  // The other parameters are kept as written (URLSearchParams would turn `debrief` into `debrief=`).
+  const rest = search
+    .replace(/^\?/, '')
+    .split('&')
+    .filter(pair => pair !== '' && new URLSearchParams(pair).keys().next().value !== 'ramme')
+    .join('&');
+  return `${GAME_PATH}${rest ? `?${rest}` : ''}${hash}`;
 }
 
 /**
@@ -212,7 +230,14 @@ export function mountFrame(root: HTMLElement, handlers: ActionHandlers, view3d?:
 }
 
 export function mountApp(root: HTMLElement, deps: AppDeps): void {
-  if (!wantsFrame()) {
+  const loc = globalThis.location;
+  const redirect = loc ? legacyFrameUrl(loc.pathname, loc.search, loc.hash) : null;
+  if (redirect) {
+    // Replace, not assign: the old address leaves no history entry to come back to.
+    loc.replace(redirect);
+    return;
+  }
+  if (!isGamePath(loc?.pathname ?? '/')) {
     mountLanding(root);
     return;
   }

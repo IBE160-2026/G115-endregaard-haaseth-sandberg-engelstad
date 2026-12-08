@@ -37,7 +37,7 @@ for (const [width, height] of [
 
     test('the adviser is on screen under the 3D card in Konsept and Tidsplan', async ({ page }) => {
       const errors = watchErrors(page);
-      await page.goto('/?ramme&seed=115');
+      await page.goto('/spill/?seed=115');
       await page.locator('[data-action="start"]').click();
       await page.locator('[data-action="meetingSkip"]').click();
 
@@ -90,7 +90,7 @@ for (const [width, height] of [
 
 test('below 1024 px the desktop notice replaces the frame', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 700 });
-  await page.goto('/?ramme&seed=115');
+  await page.goto('/spill/?seed=115');
   await expect(page.locator('.desktop-notice').first()).toBeVisible();
   await expect(page.locator('[data-action="start"]')).toBeHidden();
 });

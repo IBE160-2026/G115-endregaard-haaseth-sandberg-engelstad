@@ -4,7 +4,7 @@
 //   / +0.554, final 174.354 at week 69 against week 67, all 3.000 of the reserve used.
 // - (k) ranking table: ten rows, rows 4–10 small.
 // The figures follow the simulation rules, not epics.md story 5.1 (stale, see epic-5-context.md).
-// When `derive` returns a DebriefView this stays as test data; the `?ramme&debrief` switch goes.
+// It stays test data until `derive` returns a DebriefView; no URL opens it (the old `debrief` switch is gone).
 import type { DebriefView, ImpactRow } from '../../engine/debrief/types';
 import { costBand, targets, weekBand } from '../../engine/targets';
 

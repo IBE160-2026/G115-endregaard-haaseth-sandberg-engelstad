@@ -231,11 +231,11 @@ describe('accessibility', () => {
   });
 });
 
-describe('the retired ?ramme&debrief switch', () => {
+describe('the retired debrief URL switch', () => {
   afterEach(() => window.history.replaceState(null, '', '/'));
 
-  it('opens the start screen like ?ramme: the debrief needs a finished playthrough', () => {
-    window.history.replaceState(null, '', '/?ramme&debrief');
+  it('/spill/?debrief opens the start screen: the debrief needs a finished playthrough', () => {
+    window.history.replaceState(null, '', '/spill/?debrief');
     const root = render('');
     mountApp(root, { now: () => 0, seed: () => 115 });
     expect(root.querySelector('.debrief')).toBeNull();

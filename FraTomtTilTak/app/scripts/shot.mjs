@@ -1,9 +1,9 @@
 // Screenshots of the running app, for checking a design change by eye (npm run shot).
 // Starts its own Vite dev server, opens each path in Chromium at desktop and mobile size, and writes
 // PNGs to .shots/ (git-ignored).
-//   npm run shot                         -> /, /spill/ and /?ramme&seed=1
-//   npm run shot -- "/?ramme&seed=7"     -> just that path
-//   npm run shot -- --start "/?ramme"    -> clicks Start first, to see the game screen
+//   npm run shot                         -> / and /spill/?seed=1
+//   npm run shot -- "/spill/?seed=7"     -> just that path
+//   npm run shot -- --start "/spill/"    -> clicks Start first, to see the game screen
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
@@ -11,7 +11,7 @@ import { createServer } from 'vite';
 const args = process.argv.slice(2);
 const clickStart = args.includes('--start');
 const paths = args.filter(a => a !== '--start');
-if (paths.length === 0) paths.push('/', '/spill/', '/?ramme&seed=1');
+if (paths.length === 0) paths.push('/', '/spill/?seed=1');
 
 const sizes = {
   desktop: { width: 1440, height: 900 },

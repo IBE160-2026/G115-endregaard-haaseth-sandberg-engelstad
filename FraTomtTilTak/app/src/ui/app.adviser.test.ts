@@ -109,7 +109,7 @@ describe('adviser window', () => {
   }
 
   it('the start screen has no adviser window', () => {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, flowDeps);
     expect(root.querySelector('[data-region="adviser"]')).toBeNull();
@@ -925,7 +925,7 @@ describe('live adviser client (story 3.9)', () => {
     extra: { timeoutMs?: number; maxCalls?: number } = {},
     clock?: AppDeps['clock'],
   ) {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     const adviser = vi.fn(() =>
       createAdviser({ fetch: f as unknown as typeof fetch, prepared: PREPARED, playthroughId: 't', ...extra }),

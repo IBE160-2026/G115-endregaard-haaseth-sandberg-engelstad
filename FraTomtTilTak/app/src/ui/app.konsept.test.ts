@@ -38,7 +38,7 @@ useAppHooks();
 describe('Konsept step', () => {
   /** Starts a playthrough and skips the meeting, so Konsept is open. */
   function konsept(d: AppDeps = flowDeps): HTMLElement {
-    setUrl('?ramme');
+    setUrl('/spill/');
     const root = newRoot();
     mountApp(root, d);
     startPlaythrough(root);
