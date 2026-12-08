@@ -92,3 +92,26 @@ Oskar satte grensen for flere hendelser på byggeplassen og ville heller ha et m
 
 ### Åpne punkter
 - Ekte mennesker og maskinmodeller: Oskar avgjør om valg A fra story 2.12 skal endres, og om det skal brukes Mixamo eller CC0-figurer (står i `issues.md`).
+
+## 2026-12-08 kl. 14:30 — Oskar Lia
+
+### Oppgave
+Oskar valgte CC0-figurer, men bare i prototypen: «la meg se hvordan det ser ut før du innfører noe». Han lastet selv ned Quaternius sine gratispakker til Nedlastinger, fordi itch.io og OpenGameArt ikke kan lastes ned automatisk.
+
+### Plan
+- Pakke ut i scratchpad, kontrollere lisensen (CC0 i begge `License.txt`) og at skjelettene passer (65 knokler med like navn).
+- Gjøre filene mindre: teksturer i 1024 px, og 8 av 43 bevegelser uten fingre.
+- Kle de nakne kroppene i kode, og bytte ut figurene uten å endre resten av prototypen.
+
+### Resultat
+- Commit `9692c67` er pushet til `proto/4-12-walk-around-the-site`:
+  - `assets/models/quaternius/` (6,5 MB) med `SOURCES.md`.
+  - `src/ui/walk/people.ts` kler kroppene etter T-stillingen: bukser, skjorte, refleksvest med bånd, hansker og støvler. Byggherren og fotgjengerne får kåpe. Hjelm og hår sitter på hodeknokkelen.
+  - Bevegelsene er stå, gå, arbeide (tre varianter), kjøre, knele og snakke.
+  - `world.ts` bytter alle figurer, også sjåfører, arkeologer og fotgjengere, når filene er lastet. `?folk=enkle` viser de gamle.
+- `biome`, `tsc`, 1217 enhetstester, bygget, `check:bundle` og Playwright går gjennom. Bildene fra nettleseren er uten feil.
+- PR #101 og bildesiden (før og etter) er oppdatert.
+
+### Åpne punkter
+- Oskar ser på figurene og avgjør om de skal inn i spillet. Det krever i så fall at valg A fra story 2.12 («alt i kode») endres.
+- Kåpene er malt på kroppen og ser ut som heldrakter. Ekte klær krever klesmodeller, og de finnes ikke i gratisversjonen.
