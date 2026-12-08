@@ -90,6 +90,7 @@ context:
 
 - Implemented and reviewed in this session without subagents (Oskar merges his own PRs on 2026-12-08). Claimed first as draft PR #124 (B5). The other sessions were told; the message to session "-cb" expired unread.
 - **New `src/ai/termFacts.ts`:** 13 facts, the 8 popover terms and then the 5 `ADVISER_TERMS`. `factsFor` appends them after the targets (one line).
+- **Merge with 3.14 (PR #120):** since 3.14 the model gets `contextFactsFor` (the whole plan), so the terms are appended there too, after the targets. Three of 3.14's order tests now expect the targets and then the terms at the end. Its worst-case test (at most 100 facts) still passes with the 13 term facts added.
 - **Content:** the response texts follow R11 (`params.ts` `responses`):
   - reduce: the delay and the cost are about halved
   - transfer: the cost moves to others, but the delay still hits you

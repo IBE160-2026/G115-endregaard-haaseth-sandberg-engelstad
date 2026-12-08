@@ -9,8 +9,9 @@ import { type Command, type Playthrough, reduce, STEP_ORDER, start } from '../en
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { reserveLeftText } from '../content/execution';
 import { deriveRun } from '../engine/derive';
-import { factsFor } from './facts';
+import { contextFactsFor, factsFor } from './facts';
 import { guard } from './guard';
+import { termFacts } from './termFacts';
 
 const at = 0;
 const run = (state: Playthrough, commands: Command[]) => commands.reduce(reduce, state);
@@ -306,5 +307,112 @@ describe('the targets on every step (story 3.12)', () => {
   it("Konsept's height over the limit says it is over the limit (SM-5 follow-up F-1)", () => {
     const over = factsFor(fresh(5, 'cast'), 'konsept').find(f => f.id === 'overHeight');
     expect(over?.label).toBe('Høyde med én etasje over høydegrensen');
+  });
+});
+
+describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
+  const TARGET_IDS = ['targetCost', 'targetCostKr', 'targetWeek', 'bandShare'];
+  const ids = (facts: { id: string }[]) => facts.map(f => f.id);
+  /** Story 3.16: the term explanations follow the targets on every step. */
+  const TERM_FACT_IDS = termFacts().map(f => f.id);
+  const TAIL = [...TARGET_IDS, ...TERM_FACT_IDS];
+  /** The ids of `facts` not in `before`, in order. */
+  const missingIds = (facts: { id: string }[], before: Set<string>) => ids(facts).filter(id => !before.has(id));
+  const running = (state: Playthrough) => reduce(state, { type: 'startRun', at });
+
+  it("Risiko: Risiko's facts, then Oppdrag, Konsept, Tidsplan, Legg frem, then the targets; each id once", () => {
+    const state = planned(7, 'steel');
+    const got = ids(contextFactsFor(state, 'risiko'));
+    const expected: string[] = [];
+    const seen = new Set<string>();
+    const add = (list: string[]) => {
+      for (const id of list) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        expected.push(id);
+      }
+    };
+    const own = (step: Parameters<typeof factsFor>[1]) => ids(factsFor(state, step)).filter(id => !TAIL.includes(id));
+    for (const step of ['risiko', 'oppdrag', 'konsept', 'tidsplan', 'leggFrem'] as const) add(own(step));
+    add(TARGET_IDS);
+    add(TERM_FACT_IDS);
+    expect(got).toEqual(expected);
+    expect(new Set(got).size).toBe(got.length);
+    // The topic's own facts come first, as factsFor has them.
+    expect(got.slice(0, own('risiko').length)).toEqual(own('risiko'));
+    expect(got.slice(-TAIL.length)).toEqual(TAIL);
+    expect(missingIds(factsFor(state, 'tidsplan'), new Set(got))).toEqual([]);
+  });
+
+  it.each(cases)('%s: unique ids, at most 100, on every step and in stage 2', (_, state) => {
+    const topics = state.approved ? [...STEP_ORDER, 'bygging' as const] : STEP_ORDER;
+    const s = state.approved ? running(state) : state;
+    for (const topic of topics) {
+      for (const week of topic === 'bygging' ? [0, 12, 30] : [0]) {
+        const facts = contextFactsFor(s, topic, week);
+        expect(new Set(ids(facts)).size, topic).toBe(facts.length);
+        expect(facts.length, `${topic}: ${facts.length}`).toBeLessThanOrEqual(100);
+        // Every step's facts are there, so no figure of the plan is missing.
+        for (const step of STEP_ORDER) expect(missingIds(factsFor(s, step), new Set(ids(facts))), step).toEqual([]);
+      }
+    }
+  });
+
+  it('the most open warnings: a height breach, estimates missing or far off, no responses, no reserve, still at most 100', () => {
+    const parts = Object.keys(referenceDurations({ floors: 8, system: 'steel' })) as Part[];
+    const worst = [1, 999, null].map(weeks =>
+      run(fresh(8, 'steel'), [
+        ...parts.map((part): Command => ({ type: 'setDuration', at, part, weeks })),
+        { type: 'setReserveWeeks', at, weeks: 0 },
+        { type: 'setReserveCost', at, cost: 0 },
+      ]),
+    );
+    expect(Math.max(...worst.map(state => warn(state).length))).toBeGreaterThan(5);
+    for (const state of worst) {
+      for (const topic of STEP_ORDER) {
+        const facts = contextFactsFor(state, topic);
+        expect(new Set(ids(facts)).size, topic).toBe(facts.length);
+        expect(facts.length, `${topic}: ${facts.length}`).toBeLessThanOrEqual(100);
+      }
+    }
+  });
+
+  it('a fact id shared by two steps has the same value on both, so keeping the first loses nothing', () => {
+    for (const [, state] of cases) {
+      const values = new Map<string, string>();
+      for (const step of STEP_ORDER) {
+        for (const f of factsFor(state, step)) {
+          if (values.has(f.id)) expect(f.value, f.id).toBe(values.get(f.id));
+          else values.set(f.id, f.value);
+        }
+      }
+    }
+  });
+
+  it('a reply on Konsept that names a Tidsplan duration passes the guard; a figure in no step fails', () => {
+    const state = fresh(5, 'cast');
+    const longest = factValue(factsFor(state, 'tidsplan'), 'interiorHigh');
+    const reply = `Innredningen kan ta ${longest} uten varsel.`;
+    expect(guard([reply], factsFor(state, 'konsept'))).toBe(false);
+    expect(guard([reply], contextFactsFor(state, 'konsept'))).toBe(true);
+    expect(guard(['Innredningen kan ta 9999 uker.'], contextFactsFor(state, 'konsept'))).toBe(false);
+  });
+
+  it("stage 2: the run's facts first, then the plan's steps, then the targets and the terms", () => {
+    const state = running(planned(7, 'steel', true));
+    const got = ids(contextFactsFor(state, 'bygging', 12));
+    const run = ids(factsFor(state, 'bygging', 12)).filter(id => !TAIL.includes(id));
+    expect(got.slice(0, run.length)).toEqual(run);
+    const oppdrag = ids(factsFor(state, 'oppdrag')).filter(id => !TAIL.includes(id));
+    expect(got.slice(run.length, run.length + oppdrag.length)).toEqual(oppdrag);
+    expect(got.slice(-TAIL.length)).toEqual(TAIL);
+    expect(got).toContain('reference.interior');
+    expect(got).toContain('planStatus');
+  });
+
+  it('the stage 1 facts are not changed: factsFor stays the own step, the targets and the terms', () => {
+    const state = planned(7, 'steel');
+    expect(ids(factsFor(state, 'konsept')).length).toBeLessThan(ids(contextFactsFor(state, 'konsept')).length);
+    expect(ids(factsFor(state, 'oppdrag'))).toEqual(['workplaces', 'mnok', ...TARGET_IDS, ...TERM_FACT_IDS]);
   });
 });

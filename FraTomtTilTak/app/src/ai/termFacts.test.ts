@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ADVISER_TERMS, TERMS } from '../content/terms';
 import { STEP_ORDER, start } from '../engine/playthrough';
-import { factsFor } from './facts';
+import { contextFactsFor, factsFor } from './facts';
 import { termFacts } from './termFacts';
 
 /** The server's limits (api/_lib/contract.js LIMITS; src may not import api, see architecture.test.ts). */
@@ -36,6 +36,10 @@ describe('the term explanations as facts (story 3.16)', () => {
     for (const step of STEP_ORDER) {
       const facts = factsFor(state, step);
       expect(facts.filter(f => f.id.startsWith('term.'))).toHaveLength(13);
+      expect(
+        contextFactsFor(state, step).filter(f => f.id.startsWith('term.')),
+        step,
+      ).toHaveLength(13);
       expect(facts.length).toBeLessThanOrEqual(LIMITS.facts);
       for (const f of facts)
         expect(Math.max(f.label.length, f.value.length), f.id).toBeLessThanOrEqual(LIMITS.factChars);

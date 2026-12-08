@@ -20,3 +20,22 @@ Oskar vil at Rådgiver skal kunne resonnere, snakke fritt og vurdere innenfor ta
 - Dommeren har aldri kjørt: trenger nøkkelen (Elisabeth) for å måle om svarene motsier faktaene, velger for studenten eller finner på kilder.
 - 4 av 28 svar fikk 504 (7 s-grensen på serveren): tas i 3.17, vurder å flytte tidsgrensen tidligere.
 - Neste story: 3.14 (hele planen som fakta + stadium 2-spørsmål i testen, mål før endringen).
+
+## 2026-12-08 kl. 17:28 — Oskar Lia
+
+### Oppgave
+«kjør»: story 3.14, Rådgiver ser hele planen, med stadium 2-spørsmål i kvalitetstesten (Oskar: «legg til stadium 2-spørsmål i 3.14»).
+
+### Plan
+- bmad-build, [spec](../../FraTomtTilTak/implementering/spec-3-14-radgiver-sees-the-whole-plan.md): først fire stadium 2-spørsmål i testen og en «før»-måling mot Production, så endringen.
+
+### Resultat
+- PR #120 merget (`3ec49db`). `contextFactsFor` gir modellen og guarden fakta fra alle steg (studentens steg eller byggingen først, så resten, så målene): 59 i stadium 1, 66 i stadium 2, maks 100 testet på verste plan. Ferdigskrevne svar og chips er uendret. Prompten sier at faktaene dekker hele planen.
+- «Før»-måling (`implementering/adviser-eval/2026-12-08-1705.md`, 32 spørsmål): 31 besvart, 0 forkastet, 1 tidsavbrudd (25), spørsmål 20 («rigg og drift») feilmerket utenfor tema.
+- Gjennomgang: 6 rettet, 3 utsatt. Vitest 1508, biome, tsc, build, Playwright grønne.
+- Vercel feilet på PR-en: «Deployment rate limited — retry in 24 hours» (byggekvoten på gratisplanen). Production er derfor ikke oppdatert med 3.14, og «etter»-målingen kan ikke kjøres før neste deploy.
+
+### Åpne punkter
+- Vercel-kvoten: Production har ikke 3.14 (eller andre merger i dag etter kvoten) før neste deploy etter at grensen er nullstilt. Sjekk at main deployer, ev. «Redeploy» i Vercel.
+- «Etter»-måling for 3.14 mot Production når den er deployet; sammenlign med 2026-12-08-1705.
+- Stadium 2 mangler fakta om hendelsen som venter (spørsmål 31), og testen mangler feller i stadium 2 (`deferred-work.md`).

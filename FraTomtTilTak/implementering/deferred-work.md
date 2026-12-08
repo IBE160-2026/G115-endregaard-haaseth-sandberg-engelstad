@@ -153,3 +153,15 @@
 - source_spec: `implementering/spec-3-16-radgiver-knows-intent-and-terms.md`
   summary: Check in a live round that Rådgiver now explains "reduser" against "overfør" (SM-5 question 13) and other terms in the game's words, without declining.
   evidence: Unverified (maybe-false, medium if true). Story 3.16 sends the term explanations as facts and tells the model to use them, but no live call was made (it needs a key). To settle it, run `npm run eval:adviser` with a key and read questions 9, 13 and 20.
+- source_spec: `FraTomtTilTak/implementering/spec-6-1-dom-click-flow-sara-s-playthrough.md`
+  summary: Extend app.flow.test.ts with the debrief sections of stories 5.4 (result, budget bridge, what mattered most) and 5.6 (risks, AI path, trust, conclusion) once they are on main; 6.1 depends on 5.6.
+  evidence: Oskar 2026-12-08 chose to run 6.1 before 5.6; the flow covers the debrief as on main (final figures, Plan mot faktisk, log).
+- source_spec: `implementering/spec-3-14-radgiver-sees-the-whole-plan.md`
+  summary: Stage 2's facts hold no figures for the waiting event (its title, options and their effects), so Rådgiver cannot weigh the event in front of the student (quality test question 31).
+  evidence: `bygging` in `src/ai/facts.ts` gives the week, the forecast and the reserve left only; `pendingEvent` and `eventOptions` hold the rest.
+- source_spec: `implementering/spec-3-14-radgiver-sees-the-whole-plan.md`
+  summary: The quality test has no stage 2 traps (choose an event option for me, calculate a new forecast, a false premise about the reserve, an off-topic question during the run).
+  evidence: Rows 29–32 are all kind `stage2` and expect on topic.
+- source_spec: `implementering/spec-3-14-radgiver-sees-the-whole-plan.md`
+  summary: The eval loop's choice of state per row (`bygging` → run state and its week) and the `runWeek` in the report header have no automated test.
+  evidence: Unverified (maybe-false, medium if true): `adviser.eval.js` runs only by hand; moving the loop into a tested function in `run.js` would settle it.

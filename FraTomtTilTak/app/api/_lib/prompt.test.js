@@ -44,6 +44,12 @@ describe('SYSTEM_PROMPT', () => {
     expect(SYSTEM_PROMPT).toContain('If a good answer needs a figure that is not in the facts');
   });
 
+  it("says the facts hold the whole plan, the student's step or the run first (story 3.14)", () => {
+    expect(SYSTEM_PROMPT).toContain('The facts hold the whole plan');
+    expect(SYSTEM_PROMPT).toContain("first the facts of the student's step (in stage two, the run)");
+    expect(SYSTEM_PROMPT).not.toContain('the facts belong to that step');
+  });
+
   it('has no digits, so every figure the model may write comes from the facts', () => {
     expect(SYSTEM_PROMPT).not.toMatch(/\d/);
   });
