@@ -61,22 +61,23 @@ function quietRange(reference: number): { low: number; high: number } {
   return { low, high };
 }
 
-/** The targets in the meeting's format, and the week target as a week. */
+/**
+ * The targets from Oppdrag, on every step (story 3.12): the adviser ties its answers to them, and the
+ * guard checks a reply only against its own step's facts. The cost target also in kroner.
+ */
 function targetFacts(state: Playthrough): Fact[] {
   const { targets } = derive(state);
   return [
     fact('targetCost', 'Målet for budsjett', formatNokAsMnok(targets.cost)),
+    fact('targetCostKr', 'Målet for budsjett i kroner', `${formatInt(targets.cost)} kr`),
     fact('targetWeek', 'Målet for ferdigstillelse', formatWeek(targets.week)),
+    fact('bandShare', 'Litt over: opptil så mye over målet', percent(params.S41.value)),
   ];
 }
 
-const bandShare = () => fact('bandShare', 'Litt over: opptil så mye over målet', percent(params.S41.value));
-
-function oppdrag(state: Playthrough): Fact[] {
+function oppdrag(): Fact[] {
   return [
     fact('workplaces', 'Arbeidsplasser', formatInt(fixed.workplaces.value)),
-    ...targetFacts(state),
-    bandShare(),
     fact('mnok', 'Kroner i én MNOK', `${formatNokAsMnok(NOK_PER_MNOK)} = ${formatInt(NOK_PER_MNOK)} kr`),
   ];
 }
@@ -89,7 +90,7 @@ function konsept(state: Playthrough): Fact[] {
     fact('maxHeight', 'Høydegrense', metres(params.S9.value)),
     fact('floorHeight', 'Høyde per etasje', metres(params.S4.value)),
     fact('maxFloors', 'Flest etasjer innenfor høydegrensen', formatInt(most)),
-    fact('overHeight', 'Høyde med én etasje til', metres((most + 1) * params.S4.value)),
+    fact('overHeight', 'Høyde med én etasje over høydegrensen', metres((most + 1) * params.S4.value)),
     fact('maxPlot', 'Største tomteareal', `${formatInt(params.S10.value)} m²`),
     ...SYSTEMS.flatMap(system => {
       const c = { floors: concept.floors, system };
@@ -166,7 +167,6 @@ function tidsplan(state: Playthrough): Fact[] {
       'Rigg og drift per byggeuke',
       formatNokAsMnokFine(derive(state).concept.siteOverheadPerWeek),
     ),
-    ...targetFacts(state).filter(f => f.id === 'targetWeek'),
   ];
 }
 
@@ -195,8 +195,6 @@ function leggFrem(state: Playthrough): Fact[] {
   const limits = bandLimits(targets);
   const open = warn(state);
   return [
-    ...targetFacts(state),
-    bandShare(),
     fact('costLimit', 'Grensen for Litt over, budsjett', formatNokAsMnokFine(limits.cost)),
     fact('weekLimit', 'Grensen for Litt over, ferdigstillelse', formatWeek(limits.week)),
     fact('openWarnings', 'Åpne varsler', openWarningsPhrase(open.length)),
@@ -205,11 +203,15 @@ function leggFrem(state: Playthrough): Fact[] {
   ];
 }
 
-/** The approved facts for a stage 1 step's prepared answers. */
+/** The approved facts for a stage 1 step: the step's own, then the targets. */
 export function factsFor(state: Playthrough, step: Step): Fact[] {
+  return [...stepFacts(state, step), ...targetFacts(state)];
+}
+
+function stepFacts(state: Playthrough, step: Step): Fact[] {
   switch (step) {
     case 'oppdrag':
-      return oppdrag(state);
+      return oppdrag();
     case 'konsept':
       return konsept(state);
     case 'tidsplan':
