@@ -9,6 +9,7 @@ import { meetingLines } from '../content/meeting';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
 import { LOG_TEXT, logCsv, logRows } from '../content/decisionLog';
+import { CALL_OUT } from '../content/callOut';
 import { eventText } from '../content/events';
 import { EVENTS_SO_FAR, RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
@@ -39,7 +40,7 @@ import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtm
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
 import { buildProgress, type SceneState, sceneLook, sceneState } from './scene/sceneState';
-import { siteState } from './scene/siteState';
+import { SPEAKER_AT, siteState } from './scene/siteState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
   blocked,
@@ -125,7 +126,17 @@ export interface AppDeps {
   clock?: { every(ms: number, fn: () => void): () => void };
   /** Story 5.7: saves a text file on the student's machine (the decision log). Tests pass a spy; the default downloads it. */
   save?: (filename: string, text: string) => void;
+  /**
+   * Story 4.11 part B: calls fn once after ms, until the returned function cancels it. main.ts passes setTimeout;
+   * without it (tests), or under prefers-reduced-motion, the event card opens at once after the call-out.
+   */
+  delay?: (ms: number, fn: () => void) => () => void;
 }
+
+/** Story 4.11 part B: the event card opens this long after the call-out. */
+export const CALL_OUT_MS = 1_500;
+
+const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** Story 5.7: the default save: a Blob behind a temporary [download]. Nothing leaves the browser. */
 function saveFile(filename: string, text: string): void {
@@ -238,6 +249,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   // Story 4.7: what the form column holds in stages 2 and 3: 'panel', 'card:<index>' or 'debrief'.
   let shownForm = '';
   let stopClock: (() => void) | null = null;
+  /** Story 4.11 part B: the pending call-out timer, for one event index. */
+  let callOutTimer: { index: number; cancel: () => void } | null = null;
 
   /** The surface a step mounts into the form region. */
   function surface(step: Step, meetingLine: number): string {
@@ -317,10 +330,13 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     );
     const active = running && ui.playing && !isWaiting(f) && ui.comparing === null;
     const site = running ? siteState(progress, hired, active) : undefined;
-    const key = JSON.stringify({ facts, progress, site });
+    // Story 4.11 part B: the person the event concerns calls it out while the run waits (not over a path comparison).
+    const id = pending && ui.comparing === null ? pending.event.id : null;
+    const callOut = id ? { ...CALL_OUT[id], at: SPEAKER_AT[id] } : undefined;
+    const key = JSON.stringify({ facts, progress, site, callOut });
     if (!card || key === shownScene) return;
     shownScene = key;
-    card.update(sceneState({ ...facts, progress, ...(site ? { site } : {}) }));
+    card.update(sceneState({ ...facts, progress, ...(site ? { site } : {}), ...(callOut ? { callOut } : {}) }));
   }
 
   /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */
@@ -557,7 +573,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     // recommendation; storing them renders again, so this render stops here.
     // Story 4.8: the path comparison comes first; the next card waits until "Fortsett byggingen".
     const comparing = state.stage === 'run' ? ui.comparing : null;
-    const card = comparing === null && state.stage === 'run' && isWaiting(f) ? deriveCard(state, ui.hire) : null;
+    // Story 4.11 part B: a new event's card waits for its call-out (1.5 s); until then the panel stays.
+    const waiting = comparing === null && state.stage === 'run' && isWaiting(f) ? deriveCard(state, ui.hire) : null;
+    const card = waiting && callOutDone(waiting.pending.index) ? waiting : null;
     if (card && ui.cardFor !== card.pending.index) {
       store.setUi({
         cardFor: card.pending.index,
@@ -608,6 +626,24 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       stopClock();
       stopClock = null;
     }
+  }
+
+  /**
+   * Story 4.11 part B: true once event `index`'s call-out has had its CALL_OUT_MS, or at once without a delay
+   * (tests) or under reduced motion. Otherwise starts the timer (once per event) and returns false.
+   */
+  function callOutDone(index: number): boolean {
+    const ui = store.getUi();
+    if (ui.cardFor === index || ui.calledOut === index || !deps.delay || reducedMotion()) return true;
+    if (callOutTimer?.index !== index) {
+      callOutTimer?.cancel();
+      const cancel = deps.delay(CALL_OUT_MS, () => {
+        callOutTimer = null;
+        if (root.isConnected) store.setUi({ calledOut: index });
+      });
+      callOutTimer = { index, cancel };
+    }
+    return false;
   }
 
   /** The open card's figures, stepper and warnings, updated in place so the radios keep focus. */

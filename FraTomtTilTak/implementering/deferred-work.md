@@ -134,6 +134,7 @@
 - source_spec: none
   summary: Story 4.11 part B, the event call-outs: the person an event concerns calls it out in a speech bubble before the card opens (1.5 s, at once under reduced motion), read out in the live region, with one line and speaker per event (E1–E10, O1, O2) tested against the content rules.
   evidence: Split from 4.11 on 2026-12-08 at Oskar's choice («Del: A+C nå, B etterpå»). It ships on its own and builds on the workers from 4.11 A. The prototype in PR #101 has three lines written (E5, E1, E8).
+  status: resolved 2026-12-08 (story 4.11 part B, `spec-4-11b-event-call-outs.md`)
 - source_spec: `implementering/spec-4-11-a-working-construction-site-in-3d.md`
   summary: Measure the 3D card's frame rate with the working site in stage 2 on a laptop (target 30 fps or more).
   evidence: Unverified (maybe-false, medium if true). The automatic quality drop and the reduced site on medium and low should hold it. Story 6.5 (performance) should run it on the group's slowest laptop.

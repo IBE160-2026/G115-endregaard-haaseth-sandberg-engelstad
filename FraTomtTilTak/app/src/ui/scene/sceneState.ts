@@ -7,7 +7,7 @@ import { params, type System } from '../../engine/data/params';
 import type { Step } from '../../engine/playthrough';
 import { PARTS } from '../../engine/concept';
 import type { Part } from '../../engine/data/params';
-import type { CardSite } from './siteState';
+import type { CardSite, SceneCallOut } from './siteState';
 
 /**
  * How far the building is drawn (story 2.14): as an outline of its floors until the student has
@@ -27,6 +27,8 @@ export interface ConceptFacts {
   readonly progress?: BuildProgress;
   /** Story 4.11: the working site around it in stage 2. */
   readonly site?: CardSite;
+  /** Story 4.11 part B: who calls out the event the run waits at, until the student decides. */
+  readonly callOut?: SceneCallOut;
 }
 
 /**
@@ -106,6 +108,8 @@ export interface BuildingState {
   readonly progress?: BuildProgress;
   /** Story 4.11: absent in stage 1 and stage 3. */
   readonly site?: CardSite;
+  /** Story 4.11 part B: the call-out while the run waits at an event. */
+  readonly callOut?: SceneCallOut;
 }
 
 /** No concept chosen yet: the empty site (S10) and the height limit. */
@@ -164,6 +168,7 @@ export function sceneState(facts: ConceptFacts | null): SceneState {
     heightLimitM,
     ...(facts.progress ? { progress: facts.progress } : {}),
     ...(facts.site ? { site: facts.site } : {}),
+    ...(facts.callOut ? { callOut: facts.callOut } : {}),
   };
 }
 

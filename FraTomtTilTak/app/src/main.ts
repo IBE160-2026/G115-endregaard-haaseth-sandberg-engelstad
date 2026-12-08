@@ -22,6 +22,11 @@ const realDeps: AppDeps = {
       return () => clearInterval(id);
     },
   },
+  // Story 4.11 part B: the event card opens 1.5 s after the call-out.
+  delay(ms, fn) {
+    const id = setTimeout(fn, ms);
+    return () => clearTimeout(id);
+  },
   view3d: host => import('./ui/scene/view3d').then(m => m.createView3d(host)),
   // Story 3.9: one adviser session per playthrough. It talks only to /api/adviser on this site and holds no
   // key; with no key the status route says not live and every answer is prepared.

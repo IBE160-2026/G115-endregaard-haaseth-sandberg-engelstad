@@ -25,7 +25,7 @@ function drawn(step: BuildProgress['step'], hired = 0, perFigure = 1, skeleton =
   const part = (name: string) => site.group.getObjectByName(name) as THREE.Group;
   const [crane, excavator, people] = [part(SITE_PARTS.crane), part(SITE_PARTS.excavator), part(SITE_PARTS.workers)];
   const out = {
-    open: site.group.visible,
+    open: part(SITE_PARTS.plot).visible,
     crane: crane.visible,
     excavator: excavator.visible,
     figures: people.children.length,
@@ -81,14 +81,54 @@ describe('the site in the 3D card, without WebGL (story 4.11)', () => {
   });
 });
 
+describe('who calls out an event in the card (story 4.11 part B)', () => {
+  const callOut = (at: 'pit' | 'crane' | 'hut' | 'gate' | 'front') => ({ who: 'X', line: 'Y.', at });
+
+  it('a speaker stands at the spot, arm raised, and goes when the call-out does', () => {
+    const site = createSite({ floors: 7, system: 'steel' });
+    const p = progress('ground');
+    const speaker = () => (site.group.getObjectByName(SITE_PARTS.speaker) as THREE.Group).children;
+    site.set(siteState(p, 0, false), p, 1, true, callOut('pit'));
+    expect(speaker()).toHaveLength(1);
+    const head = site.anchor()!;
+    expect(head.y).toBeGreaterThan(1.5);
+    site.set(siteState(p, 0, false), p, 1);
+    expect(speaker()).toHaveLength(0);
+    expect(site.anchor()).toBeNull();
+    site.dispose();
+  });
+
+  it('the crane driver has no figure: the bubble points at the cab', () => {
+    const site = createSite({ floors: 7, system: 'steel' });
+    const p = progress('frame', 3);
+    site.set(siteState(p, 0, false), p, 1, true, callOut('crane'));
+    expect((site.group.getObjectByName(SITE_PARTS.speaker) as THREE.Group).children).toHaveLength(0);
+    expect(site.anchor()).not.toBeNull();
+    site.dispose();
+  });
+
+  it('a call-out on a closed plot (Prosjektering) shows the speaker but not the plot', () => {
+    const site = createSite({ floors: 7, system: 'steel' });
+    const p = progress('permit');
+    site.set(siteState(p, 0, false), p, 1, true, callOut('hut'));
+    expect(site.group.visible).toBe(true);
+    expect(site.group.getObjectByName(SITE_PARTS.plot)!.visible).toBe(false);
+    site.dispose();
+  });
+});
+
 describe('story 4.11 trucks, the pump and the low step (Oskar 2026-12-08)', () => {
   const shown = (step: BuildProgress['step'], ground: BuildProgress['ground'] = 'foundation') => {
     const site = createSite({ floors: 7, system: 'steel' });
     const p = { ...progress(step, 3), ground };
     site.set(siteState(p, 0, false), p, 1);
     // A truck is "there" when its group is part of the week (it may be off the plot on its loop).
-    const there = (name: string) => site.group.children.some(c => c.name === name && c.visible);
-    const parked = (name: string) => site.group.children.filter(c => c.name === name).every(c => !c.visible);
+    const kids = () => site.group.getObjectByName(SITE_PARTS.plot)!.children;
+    const there = (name: string) => kids().some(c => c.name === name && c.visible);
+    const parked = (name: string) =>
+      kids()
+        .filter(c => c.name === name)
+        .every(c => !c.visible);
     return { site, there, parked, pump: site.group.getObjectByName(SITE_PARTS.pump)?.visible ?? false };
   };
 

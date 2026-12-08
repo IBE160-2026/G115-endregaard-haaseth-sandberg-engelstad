@@ -19,6 +19,7 @@ import {
   reserveLeftText,
   STAGE_LABELS,
 } from '../content/execution';
+import { CALL_OUT, callOutText } from '../content/callOut';
 import { CARD, eventText } from '../content/events';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { PLAN_ACTUAL } from '../content/debriefPlan';
@@ -31,7 +32,7 @@ import { deriveCard, derivePaths, deriveRun, type PathFigures } from '../engine/
 import { eventOptions, forecastOptions, maxHire, type Option } from '../engine/options';
 import { type Command, type Playthrough, pendingEvent, reduce, start } from '../engine/playthrough';
 import { knownRisks } from '../engine/risks';
-import { type AppDeps, mountApp } from './app';
+import { type AppDeps, CALL_OUT_MS, mountApp } from './app';
 import { buildProgress } from './scene/sceneState';
 import { chipsFor } from '../content/prepared';
 import { eventsSoFar, reserveUsedUp } from './surfaces/execution';
@@ -77,11 +78,16 @@ function change(el: HTMLInputElement, value?: string) {
  * Plays stage 1 with example (c)'s plan and approves it; returns the root with "Start byggingen" showing.
  * `frameWeek` types a week for Råbygg ferdig (story 4.9).
  */
-function approvedC(seed: number, clock: ReturnType<typeof fakeClock>, frameWeek?: number): HTMLElement {
+function approvedC(
+  seed: number,
+  clock: ReturnType<typeof fakeClock>,
+  frameWeek?: number,
+  extra: Partial<AppDeps> = {},
+): HTMLElement {
   window.history.replaceState(null, '', `/?ramme&seed=${seed}`);
   document.body.innerHTML = '<div id="app"></div>';
   const root = q(document.body, '#app');
-  const deps: AppDeps = { now: () => 0, seed: () => seed, clock };
+  const deps: AppDeps = { now: () => 0, seed: () => seed, clock, ...extra };
   mountApp(root, deps);
   q(root, '[data-action="start"]').click();
   q(root, '[data-action="meetingSkip"]').click();
@@ -104,9 +110,9 @@ function approvedC(seed: number, clock: ReturnType<typeof fakeClock>, frameWeek?
   return root;
 }
 
-function running(seed = 115, frameWeek?: number) {
+function running(seed = 115, frameWeek?: number, extra: Partial<AppDeps> = {}) {
   const clock = fakeClock();
-  const root = approvedC(seed, clock, frameWeek);
+  const root = approvedC(seed, clock, frameWeek, extra);
   q(root, '[data-action="startRun"]').click();
   return { root, clock };
 }
@@ -689,5 +695,61 @@ describe('story 4.11 the working site follows the crew', () => {
     }
     expect(text(root)).not.toContain('36 arbeidere');
     expect(text(root)).toMatch(/24 arbeidere på plassen\.|bygget er ferdig/);
+  });
+});
+
+describe('story 4.11 part B the call-out before the event card', () => {
+  const status = (root: HTMLElement) => q(root, '[data-region="view3d"] [data-part="callout"]').textContent ?? '';
+  /** A fake delay: holds the scheduled function until `fire()`. */
+  function fakeDelay() {
+    let fn: (() => void) | null = null;
+    const delay = vi.fn((_ms: number, f: () => void) => {
+      fn = f;
+      return () => {
+        fn = null;
+      };
+    });
+    return { delay, fire: () => fn?.() };
+  }
+
+  it('the run stops: the line is read out at once, the card opens only after 1.5 s', () => {
+    const d = fakeDelay();
+    const { root } = running(115, undefined, { delay: d.delay });
+    q(root, '[data-action="skipToEvent"]').click();
+    const id = pendingEvent(current())!.event.id;
+    expect(status(root)).toBe(callOutText(CALL_OUT[id]));
+    expect(root.querySelector('.event-card')).toBeNull();
+    expect(d.delay).toHaveBeenCalledWith(CALL_OUT_MS, expect.any(Function));
+    d.fire();
+    expect(root.querySelector('.event-card')).not.toBeNull();
+    expect(status(root)).toBe(callOutText(CALL_OUT[id]));
+  });
+
+  it('without a delay (or under reduced motion) the card opens at once, and the line still shows', () => {
+    const { root } = running();
+    q(root, '[data-action="skipToEvent"]').click();
+    expect(root.querySelector('.event-card')).not.toBeNull();
+    expect(status(root)).toBe(callOutText(CALL_OUT[pendingEvent(current())!.event.id]));
+  });
+
+  it('under prefers-reduced-motion the card opens at once even with a delay', () => {
+    const d = fakeDelay();
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce') }));
+    try {
+      const { root } = running(115, undefined, { delay: d.delay });
+      q(root, '[data-action="skipToEvent"]').click();
+      expect(root.querySelector('.event-card')).not.toBeNull();
+      expect(d.delay).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('after the decision the line is gone', () => {
+    const { root } = running();
+    advance(root);
+    choose(root, optionsNow()[0].id);
+    q(root, '[data-action="confirmChoice"]').click();
+    expect(status(root)).toBe('');
   });
 });
