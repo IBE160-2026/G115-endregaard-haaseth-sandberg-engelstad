@@ -117,3 +117,5 @@
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 4.11 venter på prototypen (PR #101); avgjør retning (3D-kortet eller prototypens byggeplass) og ta del B (utrop) etterpå
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — kjør «Laptops with display scaling» i testplanen på en ekte bærbar med 125 % og 150 % skalering
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — ved 1024 × 600 viser Rådgivers logg rundt to linjer over chipsene; følg med på om det er godt nok
+- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Trond: når 5.4 merges, sett inn 5.5-seksjonen (debriefPlanHtml) som seksjon 4 i debriefHtml
+- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — B1: legg R9-kilden inn i Plan mot faktisk når gruppa har valgt referanseprosjekter
