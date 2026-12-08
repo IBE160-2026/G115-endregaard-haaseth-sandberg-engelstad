@@ -1367,6 +1367,110 @@ So that a good answer is not swapped for a prepared one just because it named a 
 **When** its facts are built
 **Then** the height one floor over the limit is labelled as over the height limit, not as one more floor than the concept
 
+### Rådgiver reasons (stories 3.13–3.17)
+
+Chosen by Oskar on 2026-12-08: Rådgiver should reason, speak freely and weigh options within the figures and the game's intent: wiser, never misleading about the assignment. The control moves from what the model may say to what it may claim: every figure is still a fact or a figure the game computed. The model stays `claude-haiku-5-5`, the limit stays 20 calls per playthrough, and each story is measured with the quality test from story 3.13 before and after. Order: 3.13 first, then 3.14 and 3.15, then 3.16 and 3.17. Stage 2 already has its own adviser topic, "bygging", with chips and run facts (PR #114, stage 2 polish); stories 3.14–3.17 cover it as well as the stage 1 steps.
+
+### Story 3.13: Rådgiver's quality test
+
+As the group,
+I want a fixed set of questions run against the live adviser with a report,
+So that we can see whether a change makes Rådgiver wiser without making it mislead.
+
+**Traces:** FR-17, NFR-10, SM-5. **Depends on:** Story 3.12.
+
+**Scope:** a script run by hand (`npm run eval:adviser`), not in CI. The set holds the 20 questions of the SM-5 round and traps: asking the adviser to choose, to calculate, to name a section of a law, to give a source with author and year, a false premise, and a question across steps. The report counts guard discards, off-topic flags against what is expected, word counts and times, and with a key a judge model marks each answer for contradicting the facts, choosing for the student and naming a source it cannot back.
+
+**Acceptance Criteria:**
+
+**Given** the address of a deployed adviser, or a key
+**When** the script runs
+**Then** every question is asked with the facts the app would send, and a dated report in `implementering/adviser-eval/` holds the totals, one row per question and the raw replies
+
+**Given** a reply with a figure outside the facts
+**When** the report is written
+**Then** the row names the figure, as the guard would discard the reply
+
+### Story 3.14: Rådgiver sees the whole plan
+
+As a student,
+I want Rådgiver to know my whole plan, not just the step I am on,
+So that it can connect the concept, the schedule and the risks in one answer.
+
+**Traces:** FR-17, AD-12. **Depends on:** Story 3.13.
+
+**Scope:** `factsFor` sends the facts of every stage 1 step, once each, and marks the step the student is on; the guard checks against all of them. Prepared answers keep their own step. The quality test from story 3.13 gains stage 2 questions on "bygging" (the forecast against the targets, the reserve left, how to weigh a waiting event, and one across the plan and the run), asked in a run with a decided event, so the measure covers stage 2 before and after.
+
+**Acceptance Criteria:**
+
+**Given** any stage 1 step
+**When** a question is sent
+**Then** the facts hold every step's facts once each, and the step the student is on is named; in stage 2 the run facts come with the approved plan
+
+**Given** a reply that uses a figure from another step
+**When** the guard checks it
+**Then** it passes
+
+**Given** the quality test
+**When** it runs
+**Then** it asks the stage 2 questions in a running build, and the report shows them as their own group
+
+### Story 3.15: Rådgiver can calculate
+
+As a student,
+I want Rådgiver to compare options with real differences and sums,
+So that it can reason with figures instead of only repeating them.
+
+**Traces:** FR-17, AD-11, AD-12. **Depends on:** Story 3.14.
+
+**Scope:** the model gets a calculation tool over the facts: sum, difference, share and ratio of named facts. The server computes each result, and the reply carries the calculations so the client can compute them again and accept their results as figures. The prompt allows calculation through the tool only.
+
+**Acceptance Criteria:**
+
+**Given** a question that needs a difference between two facts
+**When** the model answers
+**Then** the reply states the difference, and the guard passes it because the client computed the same figure
+
+**Given** a figure in a reply that no fact or listed calculation gives
+**When** the guard checks it
+**Then** it fails as before
+
+### Story 3.16: Rådgiver knows the game's intent and terms
+
+As a student,
+I want Rådgiver to know what the game is meant to teach and what its terms mean,
+So that it explains terms as the game does and steers me towards what matters in each step.
+
+**Traces:** FR-16, FR-17. **Depends on:** Story 3.13. Follow-up F-2 of the SM-5 round.
+
+**Scope:** the system prompt states the learning goals and the trade-off each step is about; each step's term explanations from story 2.10 are sent as facts.
+
+**Acceptance Criteria:**
+
+**Given** a question about a term the step explains
+**When** the model answers
+**Then** the term explanation is among the facts it gets
+
+### Story 3.17: Rådgiver corrects itself once
+
+As a student,
+I want a reply that failed the figure check to be tried again before I get a prepared answer,
+So that I seldom get an answer that misses my question.
+
+**Traces:** FR-17, AD-12. **Depends on:** Story 3.15.
+
+**Scope:** when the guard discards a reply, the client asks once more and names the figures that were not allowed; the retry counts as a call. The student waits at most about 15 seconds, and "Rådgiver skriver …" shows while they wait.
+
+**Acceptance Criteria:**
+
+**Given** a reply with a figure outside the facts
+**When** the retry passes the guard
+**Then** the student sees the retry, and both calls count towards the limit
+
+**Given** a retry that fails too, or no answer within the time limit
+**When** the client gives up
+**Then** the student sees the prepared answer as today
+
 ## Epic 4: Run the plan
 
 The approved plan runs, events force decisions, and the student sees their path next to the AI's.

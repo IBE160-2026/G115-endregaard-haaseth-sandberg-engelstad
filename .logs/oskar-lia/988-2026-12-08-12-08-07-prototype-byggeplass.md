@@ -212,3 +212,18 @@ Oskar ba meg pushe, lage PR og flette. Det viste seg at en annen økt allerede h
 ### Åpne punkter
 - Bildefrekvensen må fortsatt måles på en ekte bærbar (står i `issues.md`).
 - DESIGN.md «3D scene»: legg inn en linje om at menneskene er CC0-figurer.
+
+## 2026-12-08 kl. 16:30 — Oskar Lia
+
+### Oppgave
+Oskar ba meg legge inn linja om CC0-figurene i DESIGN.md.
+
+### Plan
+- Legge inn én punktlinje i `DESIGN.md`, avsnittet «3D scene», på egen gren med PR.
+
+### Resultat
+- PR #118 (`docs/design-cc0-people`): menneskene i 3D-kortet er Quaternius sine CC0-figurer siden story 4.11. De er kledd i arbeidsklær, vest og hjelm i kode. Valg A fra 2.12 er endret bare for mennesker, og de enkle figurene vises før lastingen og hvis den feiler.
+- PR-en er flettet (`e4313df`) etter grønn CI, og grenen og worktreen er fjernet.
+
+### Åpne punkter
+Ingen nye.
