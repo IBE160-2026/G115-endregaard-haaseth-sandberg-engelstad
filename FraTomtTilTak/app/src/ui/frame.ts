@@ -2,6 +2,7 @@
 // Pure HTML builders; all text comes from content. The key figures and the step rail are rendered from
 // a FrameView (story 2.3), so the app can re-render just those regions; the other zones are filled by
 // later stories. The adviser zone holds the adviser window's shell (story 3.3).
+import { DEBRIEF_FIGURES, DEBRIEF_SECTIONS, type DebriefFigureId, type DebriefSectionId } from '../content/debrief';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import {
   DECISION_LOG,
@@ -21,8 +22,12 @@ import {
 import { TARGET_LINE } from '../content/meeting';
 import { exposureText } from '../content/risk';
 import { derive } from '../engine/derive';
+import type { DebriefView } from '../engine/debrief/types';
 import type { Playthrough } from '../engine/playthrough';
+import type { Band } from '../engine/targets';
 import { adviserWindowHtml } from './adviserWindow';
+import { bandBadge } from './surfaces/concept';
+import { sectionId } from './surfaces/debrief';
 import type { UiState } from './store';
 import { termSupportHtml } from './terms';
 
@@ -111,6 +116,35 @@ const stepHtml = (view: FrameView) => (id: StepId, index: number) => {
 /** The inside of `[data-region="steps"]`, the step rail's list. */
 export function stepsHtml(view: FrameView): string {
   return stepIds.map(stepHtml(view)).join('');
+}
+
+/**
+ * The debrief's key figures (story 5.4): final cost and week against the targets, each with its band
+ * badge from the view (never recomputed here).
+ */
+export function debriefFiguresHtml(view: DebriefView): string {
+  const card = (id: DebriefFigureId, value: string, band: Band) => `
+      <div class="key-figure" data-figure="${id}">
+        <span class="key-figure-label">${DEBRIEF_FIGURES[id]}</span>
+        <span class="key-figure-value">${value}${bandBadge(band)}</span>
+      </div>`;
+  const { final, targets, bands } = view;
+  return (
+    card('cost', withTarget(formatNokAsMnok(final.cost), formatNokAsMnok(targets.cost)), bands.cost) +
+    card('week', withTarget(formatWeek(final.week), formatWeek(targets.week)), bands.week)
+  );
+}
+
+const debriefSectionIds = Object.keys(DEBRIEF_SECTIONS) as DebriefSectionId[];
+
+/** Stage 3 (story 5.4): the rail's links to the debrief's sections, in page order. */
+export function debriefRailHtml(): string {
+  return debriefSectionIds
+    .map(
+      id =>
+        `<li><a class="step" href="#${sectionId(id)}"><span class="step-label">${DEBRIEF_SECTIONS[id]}</span></a></li>`,
+    )
+    .join('');
 }
 
 /** The whole frame with `data-region` hooks for the parts later stories render into. */

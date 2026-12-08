@@ -1,0 +1,170 @@
+// Student-facing text for the debrief's first three sections (AD-16, story 5.4): Resultat, Budsjettbroen
+// and Det som betydde mest. Norwegian, "du", facts not blame, no praise, pass/fail or exclamation marks.
+// Wording from EXPERIENCE.md and simulation rules R26, R29 and R30 (example (k)).
+
+import type { Response } from '../engine/data/params';
+import type { BridgeCause, Decision, EventId, EventOption, ImpactRow } from '../engine/debrief/types';
+import { SYSTEM_LABEL } from './concept';
+import { PLAN_ACTUAL } from './debriefPlan';
+import { OPPORTUNITY_TITLE, OPTION_NAME } from './events';
+import { formatNokAsMnok, formatNokAsMnokNumber, formatNokDeltaAsMnok, formatWeek, formatWeeks } from './format';
+import { NOK_PER_MNOK, roundDiv } from '../engine/units';
+import { RISK_NAME } from './risk';
+import { PART_NAME } from './schedule';
+
+/** The debrief's sections, in page order; each title is the section's heading and rail anchor. */
+export const DEBRIEF_SECTIONS = {
+  resultat: 'Resultat',
+  bro: 'Budsjettbroen',
+  viktigst: 'Det som betydde mest',
+  /** Story 5.5's section, placed fourth (ui/surfaces/debriefPlan.ts). */
+  plan: PLAN_ACTUAL.title,
+} as const;
+
+export type DebriefSectionId = keyof typeof DEBRIEF_SECTIONS;
+
+/** The top bar's key figures on the debrief. */
+export const DEBRIEF_FIGURES = {
+  cost: 'Sluttkostnad (resultat / mål)',
+  week: 'Ferdigstillelse (resultat / mål)',
+} as const;
+
+export type DebriefFigureId = keyof typeof DEBRIEF_FIGURES;
+
+/** The rail's accessible name on the debrief. */
+export const DEBRIEF_RAIL = 'Deler av debriefen';
+
+/** Resultat: the final cost and week against the targets. */
+export const RESULT = {
+  cost: 'Sluttkostnad',
+  week: 'Ferdigstillelse',
+  target: (value: string) => `mål ${value}`,
+  intro: 'Slik endte prosjektet, målt mot målene byggherren satte.',
+} as const;
+
+/** The bridge's bar and table labels: the target, the four causes (R26) and the final cost. */
+export const BRIDGE_LABEL: Record<'target' | BridgeCause | 'final', string> = {
+  target: 'Mål',
+  plan: 'Planen',
+  estimate: 'Tidsanslaget',
+  events: 'Hendelser',
+  decisions: 'Dine valg',
+  final: 'Resultat',
+};
+
+/** Budsjettbroen: the waterfall, its table and the reserve line. */
+export const BRIDGE = {
+  intro:
+    'Fra målet til sluttkostnaden i fire steg. Røde stolper økte kostnaden, grønne senket den. Stolpene for Mål og Resultat starter ikke på null.',
+  showTable: 'Vis som tabell',
+  tableHead: ['Steg', 'MNOK'] as const,
+  sum: 'Sum endringer',
+  /** The chart's accessible name: every bar in order, so the chart reads the same as the table. */
+  chartName: (bars: readonly { label: string; value: string }[]) =>
+    `Budsjettbroen som stolpediagram: ${bars.map(b => `${b.label} ${b.value}`).join(', ')}.`,
+  /** R13: the reserve is a line under the chart, never a bar. */
+  reserve: (used: number, budget: number) =>
+    `Reserven: ${formatNokAsMnokNumber(used)} av ${formatNokAsMnok(budget)} brukt.`,
+} as const;
+
+/** Det som betydde mest (R30): the top three decisions. */
+export const IMPACT = {
+  intro: 'De tre beslutningene som flyttet resultatet mest.',
+  small: 'liten betydning',
+  empty: 'Ingen enkeltbeslutning flyttet resultatet.',
+} as const;
+
+/** Stage 2 events by id, as the debrief names them. */
+const EVENT_NAME: Record<EventId, string> = {
+  E1: 'Overskridelse av anslaget',
+  ...RISK_NAME,
+  E8: 'Endringsønske',
+  ...OPPORTUNITY_TITLE,
+};
+
+/** A response as an alternative ("Med Redusere i stedet"). */
+const RESPONSE_ALTERNATIVE: Record<Response, string> = {
+  accept: 'Akseptere',
+  reduce: 'Redusere',
+  transfer: 'Overføre',
+  avoid: 'Unngå',
+};
+
+/** A stage 2 option as an alternative ("Med Overtid i stedet"): the event card's names (FR-20). */
+const EVENT_ALTERNATIVE: Record<EventOption, string> = OPTION_NAME;
+
+/** What a decision is called in the ranking, e.g. "Grunnarbeid, anslag". */
+export function decisionName(d: Decision): string {
+  switch (d.kind) {
+    case 'estimate':
+      return `${PART_NAME[d.part]}, anslag`;
+    case 'floors':
+      return 'Antall etasjer';
+    case 'system':
+      return 'Konstruksjonssystem';
+    case 'response':
+      return `${RISK_NAME[d.risk]}, tiltak`;
+    case 'reserve':
+      return 'Reserve';
+    case 'event':
+      return `${EVENT_NAME[d.event]}, valg`;
+  }
+}
+
+/** The choice a result row was compared with, or '' for an estimate. */
+function alternativeName(d: Decision): string {
+  switch (d.kind) {
+    case 'floors':
+      return `${d.alternative} etasjer`;
+    case 'system':
+      return SYSTEM_LABEL[d.alternative];
+    case 'response':
+      return RESPONSE_ALTERNATIVE[d.alternative];
+    case 'reserve':
+      return 'Foreslått reserve';
+    case 'event':
+      return EVENT_ALTERNATIVE[d.alternative];
+    case 'estimate':
+      return '';
+  }
+}
+
+/** True when a cost rounds to 0,0 MNOK, so printing it would say nothing. */
+const costIsZero = (nok: number) => roundDiv(nok, NOK_PER_MNOK / 10) === 0;
+
+const direction = (n: number) => (n < 0 ? 'mindre' : 'mer');
+
+/** "Med {alternative} i stedet: …" for a result row; one direction word when cost and weeks agree. */
+function resultWording(row: ImpactRow): string {
+  const cost = formatNokAsMnok(Math.abs(row.nok));
+  const weeks = formatWeeks(Math.abs(row.weeks));
+  let change: string;
+  if (row.weeks === 0) change = `${cost} ${direction(row.nok)}, samme ferdigstillelse`;
+  else if (costIsZero(row.nok)) change = `${weeks} ${direction(row.weeks)}, samme kostnad`;
+  else if (Math.sign(row.nok) === Math.sign(row.weeks)) change = `${cost} og ${weeks} ${direction(row.nok)}`;
+  else change = `${cost} ${direction(row.nok)} og ${weeks} ${direction(row.weeks)}`;
+  return `Med ${alternativeName(row.decision)} i stedet: ${change}`;
+}
+
+/** R30: an estimate row says what the plan hid, or how cautious it was when the estimate was too high. */
+function estimateWording(row: ImpactRow): string {
+  if (row.weeks < 0) {
+    const weeks = `Planen var ${formatWeeks(-row.weeks)} for forsiktig`;
+    return costIsZero(row.nok) ? weeks : `${weeks} (${formatNokAsMnok(-row.nok)})`;
+  }
+  if (costIsZero(row.nok)) return `Planen skjulte ${formatWeeks(row.weeks)}`;
+  return `Planen skjulte ${formatWeeks(row.weeks)} og ${formatNokAsMnok(row.nok)}`;
+}
+
+/** R30: what a ranked row says; a small row reads "liten betydning" instead of figures. */
+export function impactWording(row: ImpactRow): string {
+  if (row.small) return IMPACT.small;
+  return row.basis === 'estimate' ? estimateWording(row) : resultWording(row);
+}
+
+/** A bar or table value: totals plain, causes signed. */
+export const bridgeValue = (nok: number, total: boolean) => (total ? formatNokAsMnok(nok) : formatNokDeltaAsMnok(nok));
+
+/** The result card's target line, e.g. "mål uke 67". */
+export const targetWeek = (week: number) => RESULT.target(formatWeek(week));
+export const targetCost = (nok: number) => RESULT.target(formatNokAsMnok(nok));

@@ -1,0 +1,213 @@
+// The debrief's first three sections (story 5.4, FR-24, FR-26, FR-38): Resultat, Budsjettbroen and Det som
+// betydde mest. Pure HTML builders over a DebriefView; figures and bands come from the view, text from
+// content. The bridge is one list of bars that drives both the waterfall SVG and its "Vis som tabell".
+import {
+  BRIDGE,
+  BRIDGE_LABEL,
+  bridgeValue,
+  DEBRIEF_SECTIONS,
+  type DebriefSectionId,
+  decisionName,
+  IMPACT,
+  impactWording,
+  RESULT,
+  targetCost,
+  targetWeek,
+} from '../../content/debrief';
+import { formatNokAsMnok, formatNokDeltaAsMnok, formatWeek } from '../../content/format';
+import type { DebriefView } from '../../engine/debrief/types';
+import { NOK_PER_MNOK, roundDiv } from '../../engine/units';
+import { bandBadge } from './concept';
+
+/** How many ranked decisions the debrief shows (decision 2026-12-07: no "Vis alle"). */
+export const TOP_IMPACTS = 3;
+
+/** The id of a section; the rail links to it. */
+export const sectionId = (id: DebriefSectionId) => `debrief-${id}`;
+
+/** A waterfall bar: a total from the axis, or a cause from the running total. */
+export interface BridgeBar {
+  readonly id: 'target' | 'plan' | 'estimate' | 'events' | 'decisions' | 'final';
+  /** `zero` for a cause that rounds to 0,0 MNOK: neutral, since its label has no sign. */
+  readonly kind: 'total' | 'up' | 'down' | 'zero';
+  /** NOK at the bar's two ends; a total starts at null (the axis). */
+  readonly from: number | null;
+  readonly to: number;
+  /** The signed change for a cause, or the value for a total, in NOK. */
+  readonly nok: number;
+  readonly label: string;
+  readonly value: string;
+}
+
+/** A cause's colour follows its label: rounded to tenths of an MNOK, so 0,0 is neither up nor down. */
+function causeKind(nok: number): BridgeBar['kind'] {
+  const tenths = roundDiv(nok, NOK_PER_MNOK / 10);
+  return tenths > 0 ? 'up' : tenths < 0 ? 'down' : 'zero';
+}
+
+/** The bars in order: target, the four causes (R26 order), final. */
+export function bridgeBars(view: DebriefView): BridgeBar[] {
+  const total = (id: 'target' | 'final', nok: number): BridgeBar => ({
+    id,
+    kind: 'total',
+    from: null,
+    to: nok,
+    nok,
+    label: BRIDGE_LABEL[id],
+    value: bridgeValue(nok, true),
+  });
+  const bars: BridgeBar[] = [total('target', view.targets.cost)];
+  let running = view.targets.cost;
+  for (const { cause, nok } of view.bridge.causes) {
+    bars.push({
+      id: cause,
+      kind: causeKind(nok),
+      from: running,
+      to: running + nok,
+      nok,
+      label: BRIDGE_LABEL[cause],
+      value: bridgeValue(nok, false),
+    });
+    running += nok;
+  }
+  bars.push(total('final', view.final.cost));
+  return bars;
+}
+
+// Waterfall geometry, in SVG user units.
+const WIDTH = 640;
+const HEIGHT = 260;
+const TOP = 28;
+const BOTTOM = 36;
+const SIDE = 16;
+const PLOT_H = HEIGHT - TOP - BOTTOM;
+const BAR_SHARE = 0.6;
+/** The axis sits this share of the figures' span below the lowest figure, so totals stay visible. */
+const FLOOR_SHARE = 0.6;
+const HEADROOM_SHARE = 0.1;
+
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+/** The bridge as an inline SVG waterfall; `role="img"` with every bar in its accessible name. */
+export function bridgeSvgHtml(bars: readonly BridgeBar[]): string {
+  const ends = bars.flatMap(b => (b.from === null ? [b.to] : [b.from, b.to]));
+  const min = Math.min(...ends);
+  const max = Math.max(...ends);
+  const span = max - min || 1;
+  const lo = min - span * FLOOR_SHARE;
+  const hi = max + span * HEADROOM_SHARE;
+  const y = (nok: number) => r1(TOP + ((hi - nok) / (hi - lo)) * PLOT_H);
+  const slot = (WIDTH - 2 * SIDE) / bars.length;
+  const barW = r1(slot * BAR_SHARE);
+  const parts: string[] = [];
+  const axis = HEIGHT - BOTTOM;
+  parts.push(`<line x1="${SIDE}" y1="${axis}" x2="${WIDTH - SIDE}" y2="${axis}" class="wf-axis"/>`);
+  bars.forEach((b, i) => {
+    const x = r1(SIDE + i * slot + (slot - barW) / 2);
+    const cx = r1(SIDE + i * slot + slot / 2);
+    const yTop = y(b.from === null ? b.to : Math.max(b.from, b.to));
+    const yBottom = b.from === null ? axis : y(Math.min(b.from, b.to));
+    const h = Math.max(r1(yBottom - yTop), 1);
+    parts.push(
+      `<rect x="${x}" y="${yTop}" width="${barW}" height="${h}" class="wf-bar wf-${b.kind}" data-step="${b.id}"/>`,
+    );
+    parts.push(`<text x="${cx}" y="${r1(yTop - 6)}" class="wf-value" text-anchor="middle">${b.value}</text>`);
+    parts.push(`<text x="${cx}" y="${axis + 20}" class="wf-label" text-anchor="middle">${b.label}</text>`);
+    // A thin link from this bar's end to the next bar's start, at the running total.
+    if (i < bars.length - 1) {
+      const ly = y(b.to);
+      parts.push(`<line x1="${r1(x + barW)}" y1="${ly}" x2="${r1(x + slot)}" y2="${ly}" class="wf-link"/>`);
+    }
+  });
+  return `<svg class="waterfall" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="${BRIDGE.chartName(bars)}">${parts.join('')}</svg>`;
+}
+
+/** The table equivalent: the same labels and values as the bars, plus the sum of the causes. */
+export function bridgeTableHtml(bars: readonly BridgeBar[]): string {
+  const row = (id: string, label: string, value: string) =>
+    `<tr data-step="${id}"><th scope="row">${label}</th><td>${value}</td></tr>`;
+  const causes = bars.filter(b => b.kind !== 'total');
+  const sum = causes.reduce((s, b) => s + b.nok, 0);
+  const rows = bars.map(b => row(b.id, b.label, b.value));
+  // The sum goes after the last cause, before the final total.
+  rows.splice(bars.length - 1, 0, row('sum', BRIDGE.sum, formatNokDeltaAsMnok(sum)));
+  return `
+  <table>
+    <thead><tr>${BRIDGE.tableHead.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows.join('')}</tbody>
+  </table>`;
+}
+
+const heading = (id: DebriefSectionId) =>
+  `<h2 class="debrief-title" id="${sectionId(id)}-title" tabindex="-1">${DEBRIEF_SECTIONS[id]}</h2>`;
+
+const section = (id: DebriefSectionId, body: string) => `
+<section class="card debrief-section" id="${sectionId(id)}" aria-labelledby="${sectionId(id)}-title" data-section="${id}">
+  ${heading(id)}${body}
+</section>`;
+
+function resultHtml(view: DebriefView): string {
+  const item = (
+    id: 'cost' | 'week',
+    label: string,
+    value: string,
+    band: DebriefView['bands']['cost'],
+    target: string,
+  ) => `
+    <div class="debrief-result-item" data-result="${id}">
+      <dt>${label}</dt>
+      <dd><span class="debrief-figure">${value}</span>${bandBadge(band)}<span class="debrief-target">${target}</span></dd>
+    </div>`;
+  return section(
+    'resultat',
+    `
+  <p class="debrief-intro">${RESULT.intro}</p>
+  <dl class="debrief-result">${item('cost', RESULT.cost, formatNokAsMnok(view.final.cost), view.bands.cost, targetCost(view.targets.cost))}${item('week', RESULT.week, formatWeek(view.final.week), view.bands.week, targetWeek(view.targets.week))}
+  </dl>`,
+  );
+}
+
+function bridgeHtml(view: DebriefView): string {
+  const bars = bridgeBars(view);
+  const { used, budget } = view.bridge.reserve;
+  return section(
+    'bro',
+    `
+  <p class="debrief-intro">${BRIDGE.intro}</p>
+  <div class="waterfall-chart">${bridgeSvgHtml(bars)}</div>
+  <p class="debrief-reserve" data-reserve>${BRIDGE.reserve(used, budget)}</p>
+  <details class="debrief-table">
+    <summary>${BRIDGE.showTable}</summary>${bridgeTableHtml(bars)}
+  </details>`,
+  );
+}
+
+function impactHtml(view: DebriefView): string {
+  const top = view.impact.slice(0, TOP_IMPACTS);
+  const list = top.length
+    ? `<ol class="impact-list">${top
+        .map(
+          (row, i) => `
+    <li class="impact-row" data-rank="${i + 1}"${row.small ? ' data-small' : ''}>
+      <span class="impact-name">${decisionName(row.decision)}</span>
+      <span class="impact-wording">${impactWording(row)}</span>
+    </li>`,
+        )
+        .join('')}
+  </ol>`
+    : `<p class="debrief-empty">${IMPACT.empty}</p>`;
+  return section(
+    'viktigst',
+    `
+  <p class="debrief-intro">${IMPACT.intro}</p>
+  ${list}`,
+  );
+}
+
+/**
+ * The debrief page's sections in order: Resultat, Budsjettbroen, Det som betydde mest, then `after` (stage 3
+ * adds story 5.5's Plan mot faktisk and the log download).
+ */
+export function debriefHtml(view: DebriefView, after = ''): string {
+  return `<div class="debrief">${resultHtml(view)}${bridgeHtml(view)}${impactHtml(view)}${after}</div>`;
+}
