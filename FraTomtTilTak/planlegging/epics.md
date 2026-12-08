@@ -1339,6 +1339,34 @@ So that I learn the principles behind the plan instead of copying answers.
 **When** the server builds the prompt
 **Then** the system prompt asks for reasons and a trade-off, not a bare verdict, and every figure rule is unchanged
 
+### Story 3.12: The targets are facts on every step
+
+As a student,
+I want Rådgiver to tie any answer to the project's targets,
+So that a good answer is not swapped for a prepared one just because it named a target.
+
+**Traces:** FR-17, AD-12, SM-5. **Depends on:** Stories 3.9, 3.11. Chosen by Oskar on 2026-12-08 after the SM-5 rerun (`implementering/b7-sm5-live-round-2026-12-07.md`, round B, and follow-up F-1).
+
+**Scope:** `ai/facts.ts` only. Every stage 1 step's facts include the targets from Oppdrag: the cost target in MNOK and in kroner, the week target and the band share for "Litt over". The Konsept fact for the height one floor over the limit says so in its label. No new rules, parameters or prepared answers; figures from other steps that are not targets still fail the guard.
+
+**Acceptance Criteria:**
+
+**Given** any stage 1 step
+**When** its facts are built
+**Then** they hold the cost target (MNOK and kroner), the week target and the band share, once each
+
+**Given** a model reply on Konsept or Risiko that names the week target
+**When** the guard checks it
+**Then** it passes, and a figure from another step that is not a target still fails
+
+**Given** the model's discarded reply to question 1 in SM-5 round B, which writes the cost target in kroner
+**When** the guard checks it on Oppdrag
+**Then** it passes
+
+**Given** Konsept
+**When** its facts are built
+**Then** the height one floor over the limit is labelled as over the height limit, not as one more floor than the concept
+
 ## Epic 4: Run the plan
 
 The approved plan runs, events force decisions, and the student sees their path next to the AI's.

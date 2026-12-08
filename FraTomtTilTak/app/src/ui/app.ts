@@ -8,6 +8,7 @@ import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
+import { LOG_TEXT, logCsv, logRows } from '../content/decisionLog';
 import { eventText } from '../content/events';
 import { RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
@@ -90,6 +91,7 @@ import {
   runStatus,
   WEEK_MS,
 } from './surfaces/execution';
+import { logDialogHtml } from './surfaces/decisionLog';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
 import { wireAdviser } from './adviser';
 import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
@@ -116,6 +118,18 @@ export interface AppDeps {
    * called. main.ts passes setInterval; without it (tests) the run moves only by "Hopp til neste hendelse".
    */
   clock?: { every(ms: number, fn: () => void): () => void };
+  /** Story 5.7: saves a text file on the student's machine (the decision log). Tests pass a spy; the default downloads it. */
+  save?: (filename: string, text: string) => void;
+}
+
+/** Story 5.7: the default save: a Blob behind a temporary [download]. Nothing leaves the browser. */
+function saveFile(filename: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 /** The largest seed mulberry32 takes, 2^32 − 1. */
@@ -794,23 +808,30 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     if (e.key !== 'Tab') return;
     // The buttons and the term marks in the dialog, in document order.
-    const buttons = [...layer.querySelectorAll<HTMLElement>('button, .term[tabindex]')];
+    const buttons = [...layer.querySelectorAll<HTMLElement>('button, .term[tabindex], .log-scroll')];
     const at = buttons.indexOf(document.activeElement as HTMLElement);
     const step = e.shiftKey ? -1 : 1;
     e.preventDefault();
     buttons[(at + step + buttons.length) % buttons.length]?.focus();
   }
 
-  /** Opens the plan-approval dialog over a scrim; the frame behind it is inert; focus starts on "Gå tilbake". */
-  function openDialog(): void {
+  /** Where focus goes when the open dialog closes with returnFocus (the button that opened it). */
+  let dialogOpener: (() => HTMLElement | null | undefined) | null = null;
+
+  /**
+   * Opens a dialog over a scrim; the frame behind it is inert. The plan-approval dialog starts on "Gå tilbake"
+   * (story 2.9); the decision log on "Lukk" (story 5.7).
+   */
+  function openDialog(html: string, firstFocus: string, opener: () => HTMLElement | null | undefined): void {
     const layer = region('dialog');
     if (!layer) return;
-    setHtml(layer, approvalDialogHtml(store.get()));
+    setHtml(layer, html);
     layer.hidden = false;
     markTerms(layer);
     appFrame()?.setAttribute('inert', '');
     document.addEventListener('keydown', onDialogKey);
-    dialogButton('cancelApprove')?.focus();
+    dialogOpener = opener;
+    dialogButton(firstFocus)?.focus();
   }
 
   /** Closes the dialog; `returnFocus` puts focus back on "Godkjenn planen". */
@@ -822,13 +843,16 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     appFrame()?.removeAttribute('inert');
     document.removeEventListener('keydown', onDialogKey);
     terms.hide();
-    if (returnFocus) region('form')?.querySelector<HTMLElement>('[data-action="approve"]')?.focus();
+    if (returnFocus) dialogOpener?.()?.focus();
+    dialogOpener = null;
   }
 
   const handlers: ActionHandlers = {
     approve: () => {
       if (store.getUi().step !== 'leggFrem' || store.get().approved || approvalBlockedReason(store.get())) return;
-      openDialog();
+      openDialog(approvalDialogHtml(store.get()), 'cancelApprove', () =>
+        region('form')?.querySelector<HTMLElement>('[data-action="approve"]'),
+      );
     },
     confirmApprove: () => {
       if (store.getUi().step !== 'leggFrem' || approvalBlockedReason(store.get())) {
@@ -845,6 +869,18 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       form.querySelector<HTMLElement>('.present-approved-title')?.focus();
     },
     cancelApprove: () => closeDialog(true),
+    // Story 5.7: the decision log, read-only in every stage; "Last ned" in stage 3.
+    log: () => {
+      const finished = store.get().stage === 'debrief';
+      openDialog(logDialogHtml(logRows(store.get().log), finished), 'closeLog', () =>
+        root.querySelector<HTMLElement>('[data-action="log"]'),
+      );
+    },
+    closeLog: () => closeDialog(true),
+    downloadLog: () => {
+      if (store.get().stage !== 'debrief') return;
+      (deps.save ?? saveFile)(LOG_TEXT.filename, logCsv(logRows(store.get().log)));
+    },
     // Story 4.6: "Start byggingen" on the approved Legg frem opens stage 2, playing from week 0.
     startRun: () => {
       if (!store.get().approved || store.get().stage !== 'plan') return;

@@ -13,6 +13,7 @@ import {
   type RunFigureId,
   reserveLeftText,
 } from '../../content/execution';
+import { LOG_TEXT } from '../../content/decisionLog';
 import { CARD, eventText, OPTION_NAME } from '../../content/events';
 import { MILESTONE_NAME, PART_NAME } from '../../content/schedule';
 import { PARTS } from '../../engine/concept';
@@ -137,6 +138,7 @@ export function finishedHtml(f: RunFigures): string {
     <dt>${FINISHED.week}</dt><dd data-final="week">${week}</dd>
   </dl>
   <p>${FINISHED.text}</p>
+  <button type="button" class="button button-secondary" data-action="downloadLog">${LOG_TEXT.downloadPanel}</button>
 </div>`;
 }
 
