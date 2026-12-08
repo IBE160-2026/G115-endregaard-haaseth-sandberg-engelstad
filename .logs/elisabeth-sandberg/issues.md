@@ -6,7 +6,7 @@
 - [x] 2026-11-05 [vercel-kun-ai-byggplant](998-2026-11-05-vercel-kun-ai-byggplant.md) — eventuelt flytte AI_BYGGplant til rotadressen (`/`) i stedet for å sende videre (utgått 2026-11-11: Vercel er nå kun ByggAPP)
 - [x] 2026-11-11 [vercel-kun-byggapp](997-2026-11-11-19-48-11-vercel-kun-byggapp.md) — sette Root Directory til `ByggAPP` i Vercel-prosjektet (løst 2026-11-11)
 - [x] 2026-11-11 [vercel-kun-byggapp](997-2026-11-11-19-48-11-vercel-kun-byggapp.md) — sjekke etter deploy at rotadressen viser ByggAPP (løst 2026-11-11)
-- [ ] 2026-11-18 [vercel-root-fratomttiltak](996-2026-11-18-21-49-02-vercel-root-fratomttiltak.md) — legge inn eget refleksjonsinnspill og krysse av «Input added» i `refleksjon-prd.md` (Bårds PRD-tilbakemelding §7)
+- [x] 2026-11-18 [vercel-root-fratomttiltak](996-2026-11-18-21-49-02-vercel-root-fratomttiltak.md) — legge inn eget refleksjonsinnspill og krysse av «Input added» i `refleksjon-prd.md` (Bårds PRD-tilbakemelding §7) (løst 2026-12-07: innspillet lagt inn og krysset av, se [refleksjon-rad](971-2026-12-07-21-41-59-refleksjon-rad.md))
 - [x] 2026-11-18 [vercel-root-fratomttiltak](996-2026-11-18-21-49-02-vercel-root-fratomttiltak.md) — før sprintplanlegging: pek `planning_artifacts` og `implementation_artifacts` i `_bmad/config.toml` til `FraTomtTilTak/planlegging` og `FraTomtTilTak/implementering` (løst før 2026-11-22: config peker dit)
 - [x] 2026-11-18 [vercel-root-fratomttiltak](996-2026-11-18-21-49-02-vercel-root-fratomttiltak.md) — få PR #6 (plassholderside) gjennomgått og flettet, og sjekke at https://g115-endregaard-haaseth-sandberg-en.vercel.app viser «Fra tomt til tak» (løst 2026-11-18: PR #6 flettet)
 - [x] 2026-11-22 [story-1-1-milepaeler](995-2026-11-22-20-58-09-story-1-1-milepaeler.md) — få gruppens bekreftelse av R31 i PR #7 og flette den (løst 2026-11-25: PR #7 flettet)
@@ -78,3 +78,4 @@
 - [x] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-4: skrive i README at `vercel dev` på Windows trenger utviklermodus (løst 2026-12-07)
 - [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-6: tallsjekken forkaster svar med tall fra andre steg i historikken (3–4 av 20 etter 3.11); send målene som fakta på hvert steg eller sjekk mot historikkens fakta
 - [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-7: tall skrevet på en annen måte (171 000 000 kr) forkastes; be modellen bruke tallene slik fakta skriver dem
+- [ ] 2026-12-07 [refleksjon-rad](971-2026-12-07-21-41-59-refleksjon-rad.md) — lese og godkjenne de endelige svarene i `refleksjon-prd.md` («Read and approved the final answers») når gruppa har skrevet dem

@@ -17,7 +17,7 @@ answers: tilbakemelding-prd.md §7 (2026-11-12)
 | Trond Engelstad | [ ] | [ ] |
 | Oskar Lia | [x] | [ ] |
 | Hedda Endregaard | [x] | [ ] |
-| Elisabeth Sandberg | [ ] | [ ] |
+| Elisabeth Sandberg | [x] | [ ] |
 
 **How:** write a few lines under your name in "Input from the group" (Norwegian or English, rough notes are fine) and tick your box. Or tell Claude Code "legg inn mitt refleksjonsinnspill" in a session; `CLAUDE.md` tells it what to do with the input.
 
@@ -41,7 +41,7 @@ Facts for both answers. Check that your own row is right.
 | **Trond** | Built ByggAPP v0.1–v0.5 with Claude Code (game, 3D site, AI roles), including three test rounds with comments. Made the two earlier ideas: the brief of 29 Oct and AI_BYGGplant v0.1–v0.5. Restructured the repo (29 Oct and 18 Nov). Approved PR #2 and #3, and the R30 fix on 18 Nov. | `.logs/trond-engelstad/` 988–999, `brief-G115-2026-10-29/.memlog.md` |
 | **Oskar** | Proposed the three stages (plan → execute → debrief) and carried out "Fra tomt til tak" with Claude Code: brief, research, PRD, simulation rules, UX, architecture and epics. The product decisions in them were made by the group in its weekly meetings; Oskar brought them into the sessions, which is why the memlogs record them as "Source: Oskar" (23 in the brief, 27 in the PRD, 7 in UX). Challenged the AI on the fire rule and the 30 % warning threshold. Answered Bård's feedback (PR #3). | `.logs/oskar-lia/` 994–999, the `.memlog.md` files; Oskar's input below |
 | **Hedda** | Wrote the PRD for ByggAPP (3 Nov) with 22 proposals (P-1 to P-22) and a decisions overview for the group to decide, ahead of the group meeting on 5 Nov. Wrote a PRD draft for AI_BYGGplant (5 Nov). Built stories 1.3 (R33 opportunities, PR #10) and 1.4 (R34 visible forecast, PR #11) with Claude Code (23–24 Nov). | `.logs/hedda-endregaard/` 997–999, git commits `f754068` and `e03ab85` |
-| **Elisabeth** | Set up the deploy on Vercel (3, 5 and 11 Nov) and is assumed to own the Claude key and spend limit (to be confirmed). | `.logs/elisabeth-sandberg/`, architecture `.memlog.md` |
+| **Elisabeth** | Set up the deploy on Vercel (3, 5, 11 and 18 Nov) and owns the Claude key, with the prepaid credit as the cost cap (25 Nov). Built with Claude Code: the rule-gap rules R31 and R32 with worked examples (stories 1.1 and 1.2, 22 Nov) and closed 1.5; the adviser server function with Claude Haiku and the figure guard (25 Nov, story 3.7); the frame and app shell, playthrough state and start screen (2.2, 2.1, 2.3, 29–30 Nov); all of stage 1's steps, Konsept, Tidsplan, milestones, Risiko og reserve, Legg frem and the term explanations (2.5–2.10, 5–6 Dec); the chips and prepared answers (3.5), the Vercel deploy shape (3.8) and the live adviser client (3.9, 6 Dec). Ran the epic 1 retrospective (30 Nov) and the SM-5 live round and `vercel dev` check (retro item B7, 7 Dec). | `.logs/elisabeth-sandberg/` 973–999, git commits on `main` |
 | **The group** | Meets every week; all four take part and make the decisions together. Chose "Fra tomt til tak" as the only project, keeping the good parts of the earlier ideas. Confirmed the four PR #3 points on 18 Nov. | `G115_Dilemmas.md`; Oskar's input below |
 
 **What the logs do not show:** the meetings themselves, because only the sessions are logged. Oskar's input confirms that the decisions on the `forslag/tre-stadier` branch were made in the weekly meetings with all four. The others can add how they saw it under their own names.
@@ -112,4 +112,15 @@ Write a few lines under your name: what you did, what you think of the AI's role
 
 ### Elisabeth
 
-*(not added yet)*
+*Added 2026-12-07, word for word from a Claude Code session; only spelling corrected, at her request. Text outside quotation marks is context added by Claude Code.*
+
+- **On her row in "Who did what":** she asked Claude Code to rewrite it from what her logs show (2026-12-07).
+- **The AI's role:**
+
+  > «Jeg synes det har vært interessant å jobbe med KI i faget og i prosjektet. KI har bidratt til at man kan jobbe med et prosjekt som man i utgangspunktet mangler kunnskap til å kunne gjøre på egenhånd. Det har gått mye raskere enn om man skal lære seg alle programmer og fagfelt selv. KI er et svært godt verktøy til å kunne håndtere de store mengdene som må til for et slikt prosjekt, og det har spart oss for veldig mye tid. Jeg opplevde at KI ga støtte underveis med forklaringer, og at BMAD-rammeverket var til uvurderlig hjelp. Var det noe jeg lurte på underveis, var det bare å spørre KI, og man fikk god forklaring.
+  >
+  > Samtidig opplevde jeg at det var vanskelig å få full oversikt over prosjektet. KI tok mange avgjørelser underveis, og mengden informasjon og data som ble produsert var stor: dokumenter, regler, tester, logger etc. Det gjorde at jeg noen ganger var usikker på om jeg kunne stole på beslutninger og vurderinger, siden de ikke var direkte valgt selv og de ble litt "borte i mengden". Det var dessverre også ikke alltid like lett å forstå hva man egentlig skulle godkjenne eller vurdere underveis. Det var også litt utfordrende å holde oversikt over hva de andre i gruppen hadde gjort, eller hva "deres KI" hadde avgjort. Når flere i gruppen jobber med hver sin KI-agent, kan arbeidet og beslutninger gå i "flere retninger" uten at alle vet om det. Det kan også være utfordrende å enes helt om hvilken vei man skal gå, siden det er så mange avgjørelser som skal tas på veien, og man kanskje ikke har helt bilde av hvordan målet skal se ut, eller kanskje ikke ser for seg helt det samme målet heller.
+  >
+  > Feilmeldingene fra de automatiske kontrollene / CI var en annen utfordring. Det var vanskelig å forstå hvorfor de oppsto. De gikk greit å rette med KI, men det gjorde at jeg ble litt skeptisk til om jeg kunne stole på resultatene.
+  >
+  > Brukergrensen i Claude-abonnementet, med tokens og f.eks. 5-timersgrensen, kunne tidvis være utfordrende. Når man tar faget ved siden av jobb, må det gjerne jobbes litt i bolker, og man kan ikke sitte med det hver dag. Det var litt uheldig når slikt legger begrensninger på tiden man har til rådighet.»
