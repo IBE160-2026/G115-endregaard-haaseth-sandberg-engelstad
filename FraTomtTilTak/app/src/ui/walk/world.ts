@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { FACADE, type Materials, metricBox, metricPlane, SURFACE } from '../scene/materials';
+import { type Body, createBody, type PeopleAssets, type Pose } from './people';
 import {
   floorPlan,
   GROUND_SLAB,
@@ -1003,6 +1004,8 @@ export interface Figure {
   callOut(on: boolean): void;
   /** Sits the figure down, hands forward (a driver or operator). */
   sit(): void;
+  /** Kneels to work at the ground (the archaeologists). */
+  kneel(): void;
 }
 
 // Shared geometry for people: capsules for limbs and body, a sphere head, a shell helmet with a brim.
@@ -1040,6 +1043,16 @@ const mat = (c: number, roughness = 0.75) => {
 };
 
 let figureCount = 0;
+
+/** The real bodies, once loaded (prototype only, people.ts); figures made before then are upgraded in place. */
+let people: PeopleAssets | null = null;
+const waiting: ((a: PeopleAssets) => void)[] = [];
+
+/** Swaps every figure, now and later, from the simple build to a real body. */
+export function usePeople(assets: PeopleAssets): void {
+  people = assets;
+  for (const upgrade of waiting.splice(0)) upgrade(assets);
+}
 
 /**
  * A person built from capsules, with hips, knees, shoulders and elbows that bend: hi-vis vest with
@@ -1130,6 +1143,7 @@ export function createFigure(pal: Palette, kind: FigureKind): Figure {
   }
   carried.visible = false;
   let seated = false;
+  let kneeling = false;
   let tool: THREE.Group | null = null;
   if (kind === 'worker') {
     tool = joint(arms[1].hand, 0, 0, 0);
@@ -1141,11 +1155,68 @@ export function createFigure(pal: Palette, kind: FigureKind): Figure {
   let phase = (n * 1.7) % 6.28;
   let calling = false;
   const headLook = ((n * 13) % 7) / 7;
+  // The real body (people.ts): same colours as the simple figure, a woman now and then, the tools re-hung on its bones.
+  let real: Body | null = null;
+  const workPose: Pose = (['work', 'kneel', 'pick'] as const)[n % 3];
+  const upgrade = (assets: PeopleAssets) => {
+    const colour = (m: THREE.Material) => (m as THREE.MeshStandardMaterial).color.getHex();
+    const made = createBody(
+      assets,
+      {
+        female: n % 4 === 3,
+        skin: colour(skin),
+        shirt: colour(shirt),
+        pants: colour(pants),
+        vest: civil ? null : colour(pal.vest),
+        coat: civil ? colour(coatMat) : null,
+        gloves: !civil,
+        hat: civil ? null : colour(kind === 'lead' ? pal.hatWhite : pal.hatYellow),
+        hair: pick(HAIR_COLOURS, 4),
+      },
+      n,
+    );
+    made.root.scale.setScalar(height);
+    group.add(made.root);
+    body.visible = false;
+    if (carryKind === 'plank') {
+      carried.position.set(0, 0, 0);
+      made.attach('spine_03', carried, new THREE.Vector3(-0.2, 1.52, 0));
+    } else if (carryKind === 'box') {
+      carried.position.set(0, 0, 0);
+      made.attach('hand_l', carried, new THREE.Vector3(0.72, 1.3, 0));
+    }
+    if (tool) {
+      tool.position.set(0, 0, 0);
+      made.attach('hand_r', tool, new THREE.Vector3(-0.72, 1.45, 0.03));
+    }
+    real = made;
+  };
+  if (people) upgrade(people);
+  else waiting.push(upgrade);
   return {
     group,
     headY: 1.8 * height,
     animate(dt, speed, working) {
       const walking = speed > 0.05;
+      if (real) {
+        const pose: Pose = calling
+          ? 'talk'
+          : seated
+            ? kneeling
+              ? 'kneel'
+              : 'drive'
+            : walking
+              ? 'walk'
+              : working
+                ? workPose
+                : 'idle';
+        // The simple figure's seats were set for its hips; the real body kneels from the ground.
+        real.root.position.y = kneeling ? 0.45 : 0;
+        real.update(dt, pose, speed);
+        carried.visible = walking && carryKind !== null && !calling;
+        if (tool) tool.visible = working && !walking && !calling && workPose === 'work';
+        return;
+      }
       phase += dt * (walking ? speed * 5.4 : working ? 5 : 1.2);
       const s = Math.sin(phase);
       // Legs: the swinging leg bends at the knee on its way forward.
@@ -1210,6 +1281,10 @@ export function createFigure(pal: Palette, kind: FigureKind): Figure {
       calling = on;
     },
     sit() {
+      seated = true;
+    },
+    kneel() {
+      kneeling = true;
       seated = true;
     },
   };
@@ -1796,7 +1871,7 @@ export function createDig(l: Layout, pal: Palette): Dig {
     [tx, tz, -1.2],
   ]) {
     const f = createFigure(pal, 'civilian');
-    f.sit();
+    f.kneel();
     f.group.position.set(px, -0.45, pz);
     f.group.rotation.y = rot;
     group.add(f.group);

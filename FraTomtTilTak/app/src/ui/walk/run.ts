@@ -26,6 +26,7 @@ import { CARD, eventText, OPTION_NAME } from '../../content/events';
 import { PART_NAME } from '../../content/schedule';
 import { CALL_OUT, END_MEETING, HIRE, START_MEETING, WALK } from '../../content/walk';
 import { Materials, SURFACE } from '../scene/materials';
+import { loadPeople } from './people';
 import { createSun, loadSky } from '../scene/sky';
 import {
   CONCEPT,
@@ -62,6 +63,7 @@ import {
   createPump,
   createStreetLife,
   createWindGear,
+  usePeople,
   createTruck,
   createFigure,
   disposeGeometry,
@@ -895,6 +897,12 @@ async function boot(): Promise<void> {
     return;
   }
   $('loading').hidden = true;
+  // Real people (CC0, prototype only) replace the simple figures once they have loaded; `?folk=enkle` keeps the
+  // simple ones, for comparison. If a file fails, the simple figures simply stay.
+  if (new URLSearchParams(location.search).get('folk') !== 'enkle')
+    loadPeople()
+      .then(usePeople)
+      .catch(() => {});
   refresh();
   resize();
   walk(0, false);
