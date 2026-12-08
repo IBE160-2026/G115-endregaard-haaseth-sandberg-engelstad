@@ -790,6 +790,43 @@ body:has(.app-frame) {
   }
 }
 
+/* Story 4.11 part B: the speech bubble over the person calling out an event (after the prototype's .walk-bubble).
+   The 3D view places it in its host; in the drawing it sits at the top left. */
+.view-card .scene-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: min(260px, 70%);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
+  pointer-events: none;
+  display: grid;
+  gap: 2px;
+  font: 600 14px / 18px var(--font-text);
+  text-align: left;
+}
+
+.view-card .scene-bubble[hidden] {
+  display: none;
+}
+
+.view-card .scene-bubble-who {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.view-card .view-overlay .scene-bubble-fixed {
+  top: 8px;
+  left: 8px;
+}
+
 /* Story 3.11: the stage is lower at 720 px, so the drawing shrinks to fit it instead of spilling over the text. */
 .view-fallback {
   display: flex;
