@@ -757,6 +757,11 @@ body:has(.app-frame) {
   stroke: var(--view-building-side);
 }
 
+/* Story 2.14: the outline of the floors before a system is chosen. */
+.elev-floor.elev-outline {
+  fill: none;
+}
+
 .elev-limit {
   stroke: var(--warning);
   stroke-width: 1.5;

@@ -20,6 +20,7 @@ The student goes from the start screen, through the site-office meeting and the 
 - Story 2.10: Term explanations in plain Norwegian
 - Story 2.11: Restyle the app to the "Filmisk" direction
 - Story 2.12: A real-looking building and city block in the 3D card
+- Story 2.14: The building takes shape step by step in the plan (outline in Konsept until a system is chosen)
 
 ## Requirements & Constraints
 

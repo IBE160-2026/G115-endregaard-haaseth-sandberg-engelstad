@@ -334,4 +334,55 @@ describe('Konsept step', () => {
       getContext.mockRestore();
     }
   });
+
+  describe('the building takes shape step by step (story 2.14)', () => {
+    /** Konsept with a fake 3D view; `look` is the look of the last state the view got. */
+    async function withView(run: (root: HTMLElement, look: () => string | undefined) => void) {
+      const getContext = vi
+        .spyOn(HTMLCanvasElement.prototype, 'getContext')
+        .mockReturnValue({ getExtension: () => null } as unknown as RenderingContext);
+      try {
+        const view = { update: vi.fn(), setActive: vi.fn(), dispose: vi.fn() };
+        const root = konsept({ ...flowDeps, view3d: () => Promise.resolve(view) });
+        await new Promise(r => setTimeout(r, 0));
+        run(root, () => view.update.mock.calls.at(-1)?.[0].look);
+      } finally {
+        getContext.mockRestore();
+      }
+    }
+
+    it('an outline until a system is chosen; the floors still change it; the header says "omriss"', async () => {
+      await withView((root, look) => {
+        expect(look()).toBe('outline');
+        expect(q(root, '.view-title').textContent).toContain('omriss');
+        fire(slider(root), 'input', '8');
+        expect(look()).toBe('outline');
+        const steel = radio(root, 'steel');
+        steel.checked = true;
+        fire(steel, 'change');
+        expect(look()).toBe('material');
+        expect(q(root, '.view-title').textContent).toContain('stål');
+      });
+    });
+
+    it('a click on the preselected system is a choice too', async () => {
+      await withView((root, look) => {
+        expect(radio(root, 'cast').checked).toBe(true);
+        radio(root, 'cast').click();
+        expect(look()).toBe('material');
+      });
+    });
+
+    it('leaving Konsept untouched gives the material, also back in Konsept; a new playthrough starts with the outline', async () => {
+      await withView((root, look) => {
+        conceptNext(root).click();
+        expect(look()).toBe('material');
+        stepButton(root, 'konsept').click();
+        expect(look()).toBe('material');
+      });
+      await withView((_root, look) => {
+        expect(look()).toBe('outline');
+      });
+    });
+  });
 });

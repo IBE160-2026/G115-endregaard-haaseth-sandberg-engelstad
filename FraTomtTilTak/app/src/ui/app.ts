@@ -33,7 +33,7 @@ import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
-import { type SceneState, sceneState } from './scene/sceneState';
+import { type SceneState, sceneLook, sceneState } from './scene/sceneState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
   blocked,
@@ -255,9 +255,15 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
   }
 
-  /** The 3D card: the empty site during the meeting, the draft concept from Konsept on. Updated only on change. */
+  /**
+   * The 3D card: the empty site during the meeting, then the draft concept, as an outline until a system
+   * is chosen or Konsept is left (story 2.14). Updated only on change.
+   */
   function renderScene(step: Step): void {
-    const facts = step === 'oppdrag' ? null : conceptFacts(store.get());
+    const state = store.get();
+    const leftKonsept = state.log.some(e => e.kind === 'stepLeft' && e.step === 'konsept');
+    const look = sceneLook(step, store.getUi().systemChosen || leftKonsept);
+    const facts = look === 'empty' ? null : { ...conceptFacts(state), look };
     const key = JSON.stringify(facts);
     if (!card || key === shownScene) return;
     shownScene = key;
@@ -943,6 +949,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   }
   card = mountFrame(root, handlers, deps.view3d);
   terms = wireTerms(root);
+  // Story 2.14: a click on the system that is already selected fires no change, but is a choice too.
+  root.addEventListener('click', e => {
+    const el = e.target as HTMLInputElement | null;
+    if (el?.dataset?.input !== 'system' || store.get().approved || store.getUi().systemChosen) return;
+    if (el.value === store.get().draft.concept.system) store.setUi({ systemChosen: true });
+  });
   // Opening "Vis som tabell" shows text that was skipped while closed.
   root.addEventListener('toggle', () => markCards(), true);
   // A press on the scrim or the dialog's text keeps focus where it is, inside the dialog.
@@ -975,6 +987,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       system: (el, e) => {
         if (e.type !== 'change' || !el.checked) return;
         store.dispatch({ type: 'setSystem', at: deps.now(), system: el.value as System });
+        if (!store.getUi().systemChosen) store.setUi({ systemChosen: true });
       },
       // Duration fields: typing changes nothing until blur (change) or Enter (below).
       duration: (el, e) => {

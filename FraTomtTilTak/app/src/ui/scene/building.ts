@@ -106,16 +106,31 @@ function plot(mats: Materials, width: number, depth: number): THREE.Group {
   return group;
 }
 
-/** The building, plot and limit line for one state. The caller disposes the old group's geometry. */
+/** The name of the building's own group inside a scene group, so the view can wipe it (story 2.14). */
+export const BUILDING = 'building';
+
+/**
+ * The building, plot and limit line for one state. The building itself sits in a child group named
+ * BUILDING. The caller disposes the old group's geometry.
+ */
 export function buildScene(state: SceneState, mats: Materials): THREE.Group {
-  const group = new THREE.Group();
-  group.add(plot(mats, state.plotWidthM, state.plotDepthM));
+  const site = new THREE.Group();
+  site.add(plot(mats, state.plotWidthM, state.plotDepthM));
   if (state.kind === 'empty') {
-    group.add(limitLine(state.plotWidthM, state.plotDepthM, state.heightLimitM, false));
-    return group;
+    site.add(limitLine(state.plotWidthM, state.plotDepthM, state.heightLimitM, false));
+    return site;
   }
+  const group = new THREE.Group();
+  group.name = BUILDING;
+  site.add(group);
   const { widthM: W, depthM: D, floors, floorHeightM: FH, system } = state;
   const height = floors * FH;
+  if (state.look === 'outline') {
+    addOutline(group, W, D, floors, FH);
+    addOverLimit(group, state.floorsOverLimit, height, FH, W, D);
+    site.add(limitLine(W + 2.4, D + 2.4, state.heightLimitM, state.floorsOverLimit > 0));
+    return site;
+  }
   const facadeTile = FACADE[system];
   const facade = mats.get(facadeTile);
   const slabTile = SURFACE.roof;
@@ -226,18 +241,50 @@ export function buildScene(state: SceneState, mats: Materials): THREE.Group {
   plant.castShadow = true;
   group.add(plant);
 
-  // Floors over the limit in red, and the dashed limit line.
-  if (state.floorsOverLimit > 0) {
-    const overHeight = state.floorsOverLimit * FH;
-    const tint = new THREE.Mesh(
-      new THREE.BoxGeometry(W + 0.6, overHeight, D + 0.6),
-      new THREE.MeshStandardMaterial({ color: BAD, transparent: true, opacity: 0.45 }),
-    );
-    tint.position.y = height - overHeight / 2;
-    group.add(tint);
+  addOverLimit(group, state.floorsOverLimit, height, FH, W, D);
+  site.add(limitLine(W + 2.4, D + 2.4, state.heightLimitM, state.floorsOverLimit > 0));
+  return site;
+}
+
+/** Floors over the limit in red. */
+function addOverLimit(group: THREE.Group, over: number, height: number, FH: number, W: number, D: number): void {
+  if (over <= 0) return;
+  const overHeight = over * FH;
+  const tint = new THREE.Mesh(
+    new THREE.BoxGeometry(W + 0.6, overHeight, D + 0.6),
+    new THREE.MeshStandardMaterial({ color: BAD, transparent: true, opacity: 0.45 }),
+  );
+  tint.position.y = height - overHeight / 2;
+  group.add(tint);
+}
+
+/** The outline colour: the cream of DESIGN.md's text on the dark frame. */
+const OUTLINE = 0xede6da;
+
+/**
+ * Story 2.14: the building before a system is chosen, one thin translucent slab and the edges of each
+ * floor, with no facade, windows or material, so the floors and the height are what show.
+ */
+function addOutline(group: THREE.Group, W: number, D: number, floors: number, FH: number): void {
+  const slabMaterial = new THREE.MeshStandardMaterial({
+    color: OUTLINE,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const edgeMaterial = new THREE.LineBasicMaterial({ color: OUTLINE });
+  const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(W, FH, D));
+  for (let f = 0; f <= floors; f++) {
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, D), slabMaterial);
+    slab.position.y = f * FH + 0.06;
+    group.add(slab);
   }
-  group.add(limitLine(W + 2.4, D + 2.4, state.heightLimitM, state.floorsOverLimit > 0));
-  return group;
+  for (let f = 0; f < floors; f++) {
+    const floor = new THREE.LineSegments(f === 0 ? edges : edges.clone(), edgeMaterial);
+    floor.position.y = f * FH + FH / 2;
+    group.add(floor);
+  }
 }
 
 /** Frees the geometry and the per-state materials of a group from buildScene (shared textures stay). */

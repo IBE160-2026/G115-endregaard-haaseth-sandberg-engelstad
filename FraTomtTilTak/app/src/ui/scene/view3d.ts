@@ -12,11 +12,11 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { buildScene, createSurroundings, disposeScene, siteSize } from './building';
+import { BUILDING, buildScene, createSurroundings, disposeScene, siteSize } from './building';
 import { cameraAt, cityLayout, framing, swayAngle } from './city';
 import { createCity, loadCityAssets } from './cityScene';
 import { Materials } from './materials';
-import type { SceneState, View3d } from './sceneState';
+import { type SceneState, type View3d, wipes } from './sceneState';
 import { createSun, loadSky } from './sky';
 import { createTraffic, type Traffic } from './traffic';
 import { fixedStep, STEP_SETTINGS, type Step, startStep, stepDown } from './quality';
@@ -26,6 +26,20 @@ import { fixedStep, STEP_SETTINGS, type Step, startStep, stepDown } from './qual
  * 3 s of visible time for 4 s; below 32 fps step down once and sample again.
  */
 const QUALITY = { sampleAfterMs: 3_000, sampleForMs: 4_000, minFps: 32 };
+
+/** Story 2.14: a change of look wipes up the building in this many seconds (at most 0.5 s). */
+const WIPE_SECONDS = 0.4;
+
+/** A look change in progress: the new building shows below `h`, the old one above it. */
+interface Wipe {
+  readonly leaving: THREE.Group;
+  readonly below: THREE.Plane;
+  readonly above: THREE.Plane;
+  /** The meshes and lines whose material was cloned for the wipe, with their own material. */
+  readonly restore: [THREE.Mesh | THREE.Line, THREE.Material | THREE.Material[]][];
+  readonly top: number;
+  t: number;
+}
 
 /**
  * Makes the view in `host`. It resolves when the plain scene (story 2.4's textures and the sky) has
@@ -80,6 +94,8 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   }
 
   let current: THREE.Group | null = null;
+  let shown: SceneState | null = null;
+  let wipe: Wipe | null = null;
   let traffic: Traffic | null = null;
   let hiResLoading = false;
   let disposed = false;
@@ -146,9 +162,58 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     resize();
   }
 
+  /** Clips the building parts of `group` to `plane`, on clones so the shared cached materials stay whole. */
+  function clip(group: THREE.Object3D, plane: THREE.Plane, restore: Wipe['restore']): void {
+    group.getObjectByName(BUILDING)?.traverse(o => {
+      if (!(o instanceof THREE.Mesh || o instanceof THREE.Line)) return;
+      const own = o.material as THREE.Material | THREE.Material[];
+      restore.push([o, own]);
+      const cloned = (m: THREE.Material) => Object.assign(m.clone(), { clippingPlanes: [plane] });
+      o.material = Array.isArray(own) ? own.map(cloned) : cloned(own);
+    });
+  }
+
+  /** Starts a wipe from `leaving` to `current`; only the leaving building shows, not its plot or limit line. */
+  function startWipe(leaving: THREE.Group, top: number): void {
+    for (const child of leaving.children) child.visible = child.name === BUILDING;
+    const below = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+    const above = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const restore: Wipe['restore'] = [];
+    if (current) clip(current, below, restore);
+    clip(leaving, above, restore);
+    renderer.localClippingEnabled = true;
+    wipe = { leaving, below, above, restore, top, t: 0 };
+    stepWipe(0);
+  }
+
+  /** Moves the wipe on by `dt` seconds, and ends it at the top. */
+  function stepWipe(dt: number): void {
+    if (!wipe) return;
+    wipe.t += dt;
+    const h = -1 + (wipe.top + 3) * Math.min(1, wipe.t / WIPE_SECONDS);
+    wipe.below.constant = h;
+    wipe.above.constant = -h;
+    if (wipe.t >= WIPE_SECONDS) endWipe();
+  }
+
+  /** Ends a wipe at once: the leaving group goes, and the building gets its own materials back. */
+  function endWipe(): void {
+    if (!wipe) return;
+    const { leaving, restore } = wipe;
+    wipe = null;
+    for (const [o, own] of restore) {
+      for (const m of [o.material].flat()) m.dispose();
+      o.material = own;
+    }
+    scene.remove(leaving);
+    disposeScene(leaving, mats);
+    renderer.localClippingEnabled = false;
+  }
+
   function tick(now: number): void {
     const dt = last ? Math.min((now - last) / 1_000, 0.1) : 0;
     last = now;
+    stepWipe(dt);
     if (!runningSince) runningSince = now;
     if (!reducedMotion) {
       elapsed += dt;
@@ -177,6 +242,8 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     const on = wanted && visible && !disposed;
     if (on === running) return;
     running = on;
+    // A wipe never waits for the card to come back (Tidsplan hides it): it ends here, as a cut.
+    if (!on) endWipe();
     last = 0;
     runningSince = 0;
     sampleStart = 0;
@@ -216,13 +283,20 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
 
   return {
     update(state: SceneState): void {
-      if (current) {
-        scene.remove(current);
-        disposeScene(current, mats);
-      }
+      endWipe();
+      const leaving = current;
       current = buildScene(state, mats);
       scene.add(current);
       const height = state.kind === 'building' ? state.heightM : state.heightLimitM;
+      // Story 2.14: a change of look wipes up the building while the loop runs; otherwise it cuts.
+      if (leaving && wipes(shown, state, running && !reducedMotion)) {
+        const before = shown?.kind === 'building' ? shown.heightM : 0;
+        startWipe(leaving, Math.max(height, before) + 3);
+      } else if (leaving) {
+        scene.remove(leaving);
+        disposeScene(leaving, mats);
+      }
+      shown = state;
       frame = framing(height, state.plotWidthM, state.plotDepthM);
       target = new THREE.Vector3(0, frame.targetY, 0);
       placeCamera();
@@ -238,6 +312,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       disposed = true;
       resizeObserver.disconnect();
       visibility.disconnect();
+      endWipe();
       if (current) disposeScene(current, mats);
       disposeScene(surroundings, mats);
       if (traffic) disposeScene(traffic.group, mats);
