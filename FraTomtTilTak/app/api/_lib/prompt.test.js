@@ -39,7 +39,8 @@ describe('SYSTEM_PROMPT', () => {
       expect(SYSTEM_PROMPT).toContain(piece);
     // The figure rules are unchanged.
     expect(SYSTEM_PROMPT).toContain('Every number you write must appear exactly as written in one of the facts');
-    expect(SYSTEM_PROMPT).toContain('Do not calculate new numbers');
+    expect(SYSTEM_PROMPT).toContain('Calculate only with the calculate tool');
+    expect(SYSTEM_PROMPT).toContain('or be a result the calculate tool gave you, written exactly as it gave it');
     expect(SYSTEM_PROMPT).toContain('Do not use any other digits at all');
     expect(SYSTEM_PROMPT).toContain('If a good answer needs a figure that is not in the facts');
   });

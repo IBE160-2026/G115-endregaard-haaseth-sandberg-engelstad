@@ -2,6 +2,7 @@
 // handler wired as in api/_lib/endToEnd.test.js. No model is called.
 import { describe, expect, it } from 'vitest';
 import { createAdviser } from '../src/ai/ask.ts';
+import { calculate } from '../src/ai/calc.ts';
 import { contextFactsFor, factsFor } from '../src/ai/facts.ts';
 import { formatWeek } from '../src/content/format.ts';
 import { PREPARED, preparedById } from '../src/content/prepared.ts';
@@ -113,6 +114,21 @@ describe('matrix', () => {
     const shown = shownText(q1, a);
     expect(shown).not.toContain('14 uker');
     expect(shown.length).toBeGreaterThan(0);
+  });
+});
+
+describe('calculations (story 3.15)', () => {
+  it('a calculation the client computes the same is not flagged, and the judge gets it as a fact', async () => {
+    const facts = contextFactsFor(state, q1.step);
+    const [a, b] = facts.filter(f => /^\d[\d\s,]*\sMNOK$/.test(f.value));
+    const calc = calculate({ op: 'difference', facts: [a.id, b.id] }, facts);
+    if (!calc.ok) throw new Error(calc.error);
+    const reply = { answer: `Forskjellen er ${calc.result}.`, basis: 'Utregning', onTopic: true };
+    const calculations = [{ op: 'difference', facts: [a.id, b.id], result: calc.result }];
+    const f = async () => new Response(JSON.stringify({ ...reply, calculations }), { status: 200 });
+    const asked = await askOne(q1, { fetch: f, now: clock(), state, history: [], playthroughId: 'eval-c' });
+    expect(asked.unknownFigures).toEqual([]);
+    expect(asked.facts.at(-1)).toEqual({ id: 'calc.0', label: 'Utregning', value: calc.result });
   });
 });
 

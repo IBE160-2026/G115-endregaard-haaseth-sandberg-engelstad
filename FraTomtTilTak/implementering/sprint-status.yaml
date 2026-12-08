@@ -85,7 +85,7 @@ development_status:
   3-12-targets-as-facts-on-every-step: done
   3-13-radgiver-quality-test: done
   3-14-radgiver-sees-the-whole-plan: done
-  3-15-radgiver-can-calculate: backlog
+  3-15-radgiver-can-calculate: done
   3-16-radgiver-knows-intent-and-terms: done
   3-17-radgiver-corrects-itself-once: backlog
   epic-3-retrospective: done

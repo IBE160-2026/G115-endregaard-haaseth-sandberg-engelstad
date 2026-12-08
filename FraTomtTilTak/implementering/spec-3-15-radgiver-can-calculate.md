@@ -2,7 +2,7 @@
 title: 'Story 3.15: Rådgiver can calculate'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '2c44bc7fa0da73da9e4736ae0e08baebc24c97ed'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -82,12 +82,12 @@ context: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `api/_lib/calc.js`, `src/ai/calc.ts` + `api/_lib/calc.test.js`: the four operations, the error cases, parity
-- [ ] `api/_lib/adviser.js` + `adviser.test.js`: the tool loop, the 3-round cap, the deadline, `calculations` in the reply
-- [ ] `api/_lib/contract.js`, `src/ai/contract.ts` (+ tests): `calculations` in the reply
-- [ ] `api/_lib/prompt.js` + test: the calculation rule
-- [ ] `src/ai/ask.ts` + `ask.test.ts`, `eval/run.js` + `run.test.js`: guard with `checkedFacts`
-- [ ] `implementering/sprint-status.yaml`: 3-15 `done` in the merging PR (B6)
+- [x] `api/_lib/calc.js`, `src/ai/calc.ts` + `api/_lib/calc.test.js`: the four operations, the error cases, parity
+- [x] `api/_lib/adviser.js` + `adviser.test.js`: the tool loop, the 3-round cap, the deadline, `calculations` in the reply
+- [x] `api/_lib/contract.js`, `src/ai/contract.ts` (+ tests): `calculations` in the reply
+- [x] `api/_lib/prompt.js` + test: the calculation rule
+- [x] `src/ai/ask.ts` + `ask.test.ts`, `eval/run.js` + `run.test.js`: guard with `checkedFacts`
+- [x] `implementering/sprint-status.yaml`: 3-15 `done` in the merging PR (B6)
 
 **Acceptance Criteria:**
 - Given a question that needs a difference between two facts, when the model answers, then the reply states the difference, and the guard passes it because the client computed the same figure.
@@ -100,3 +100,26 @@ context: []
 
 **Manual checks:**
 - A live run needs a key (Elisabeth). Until then, the quality test's rows that ask for a difference are checked in the next live round.
+
+## Implementation Notes
+
+- Implemented and reviewed in this session without subagents (Oskar merges his own PRs on 2026-12-08). Claimed first as draft PR #126 (B5). "-3e" and "utseende i appen" were told; the message to "-cb" expired unread.
+- **Rounds:** `LIMITS.toolRounds = 3` counts model calls per question: the first, plus up to two after tool results. A third `tool_use` gives 502.
+- **Reply:** `parseReply` still checks only the model's JSON. The server adds `calculations` itself, from the tool calls it ran. The client reads them through `calculationsOf`, which keeps only well-formed entries, at most 10, so it trusts nothing.
+- **Deadline:** each call gets `{ timeout: left }` (the SDK's request option). Running out before a call gives 504. The client treats every non-200 as `unavailable`, so the student sees the prepared answer, as the matrix row means.
+- **Week numbers:** a difference of two "uke N" facts gives a count of weeks ("18 uker"). A sum of week numbers is an error, since it means nothing.
+- **Eval:** `askOne` guards with `checkedFacts`, and hands the same facts to the judge, so a calculated figure is not read as a contradiction.
+- Verified:
+  - `npm test` gives 1544 passed and 6 todo.
+  - `tsc` is clean, and `biome check` is clean on the changed files.
+  - The tool loop is tested with a scripted fake client. No live call was made; that needs a key.
+
+## Review Triage Log
+
+| # | Lens | Finding | Verdict | Route |
+|---|---|---|---|---|
+| 1 | blind | One question can now cost up to 3 model calls, but the limit counts it as one call. | low: Haiku 5.5 at $0.10/$0.50 per MTok, and most questions need no tool. The per-playthrough limit still caps questions at 20. | rejected (low) |
+| 2 | edge-case | Haiku 5.5 returns thinking blocks with `tool_use`; dropping them would break the next call. | false: the loop appends `response.content` unchanged as the assistant turn (`adviser.js`). | rejected |
+| 3 | edge-case | The quality test's judge would see a calculated figure as one that is not in the facts. | medium: patched. `askOne` returns the checked facts, and the judge gets them (`eval/run.js`). | patched |
+| 4 | edge-case | Shell quoting put NUL bytes into `eval/run.test.js` while the test was added. | low: the file was restored from git and the test added again with the Edit tool. Nothing was committed. | patched |
+| 5 | verification-gap | Nothing shows that Haiku 5.5 uses the tool and copies its result exactly in a live call. | maybe-false: it needs a key. Settle it in the next live round (questions that ask for a difference). | deferred (medium if true) |

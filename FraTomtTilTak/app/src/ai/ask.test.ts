@@ -113,6 +113,28 @@ describe('createAdviser', () => {
     });
   });
 
+  describe('story 3.15: calculations', () => {
+    const two: Fact[] = [...facts, { id: 'estimate', label: 'Ditt anslag', value: '12 uker' }];
+    const ask2: Question = { ...q, facts: two };
+    const diff = { op: 'difference', facts: ['frameWeeks', 'estimate'], result: '6 uker' };
+
+    it('a reply with a difference the client computes the same is shown', async () => {
+      const reply = { ...goodReply, answer: 'Råbygget tar 6 uker mer enn du anslo.', calculations: [diff] };
+      const a = await createAdviser({ fetch: fakeFetch(true, () => json(reply)), prepared, playthroughId: 'p' }).ask(
+        ask2,
+      );
+      expect(a).toMatchObject({ source: 'model', text: reply.answer });
+    });
+
+    it('a forged calculation does not let its figure through', async () => {
+      const reply = { ...goodReply, answer: 'Råbygget tar 9 uker mer.', calculations: [{ ...diff, result: '9 uker' }] };
+      const a = await createAdviser({ fetch: fakeFetch(true, () => json(reply)), prepared, playthroughId: 'p' }).ask(
+        ask2,
+      );
+      expect(a).toMatchObject({ source: 'prepared', reason: 'guard' });
+    });
+  });
+
   it('discards a reply whose basis has a wrong figure', async () => {
     const f = fakeFetch(true, () => json({ ...goodReply, basis: 'Bygger på 5 prosjekter.' }));
     const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p' });
