@@ -140,3 +140,4 @@
 - [ ] 2026-12-08 [6-4-tilgjengelighet](981-2026-12-08-18-04-02-6-4-tilgjengelighet.md) — kjør tastatur- og skjermleserrunden i manual-test-plan.md («Accessibility (story 6.4)»)
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 3.15: live-sjekk med nøkkel (Elisabeth) at Rådgiver bruker regneverktøyet og skriver resultatet nøyaktig (deferred-work.md)
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Vercel: utrullingstaket er nådd («retry in 24 hours»); sjekk at produksjonen er oppdatert med 3.15 og 3.16 etterpå
+- [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — sett 5-4 til `done` i `sprint-status.yaml` (står som `review`; PR #121 er merget)
