@@ -162,9 +162,13 @@ action_items:
   - id: "epic-1-retro-item-6-a6-turn-on-branch-protection-requiring-c"
     epic: 1
     action: "A6: Turn on branch protection requiring CI on main, and automatic deletion
-      of head branches"
+      of head branches. Closed 2026-12-08 as accepted risk: members have WRITE only,
+      admins are outside the group, CI already runs on every PR, and a hard gate could
+      block merges near hand-in when CI fails for reasons outside the code (cf. A7).
+      Replaced by the working rule: do not merge with red CI. Stale branches are
+      cleaned by hand before hand-over."
     owner: "repo admin"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-1-retro-item-7-a7-smart-app-control-allow-biome-exe-or"
     epic: 1
