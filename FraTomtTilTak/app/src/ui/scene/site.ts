@@ -17,12 +17,16 @@ import {
   disposeGeometry,
   type Excavator,
   type Figure,
+  type FigureKind,
   Palette,
 } from '../walk/world';
 import type { BuildProgress } from './sceneState';
 import {
   type CardSite,
   cardLayout,
+  type SceneCallOut,
+  type Speaker,
+  speakerSpot,
   figureCount,
   ringLength,
   ringPoint,
@@ -32,7 +36,22 @@ import {
 } from './siteState';
 
 /** Names of the site's groups, so tests and the view can find them. */
-export const SITE_PARTS = { crane: 'crane', excavator: 'excavator', scaffold: 'scaffold', workers: 'workers' } as const;
+export const SITE_PARTS = {
+  plot: 'plot',
+  crane: 'crane',
+  excavator: 'excavator',
+  scaffold: 'scaffold',
+  workers: 'workers',
+  speaker: 'speaker',
+} as const;
+
+/** The speaker's figure per spot: the site manager at the hut, the client at the gate, a worker elsewhere. */
+const SPEAKER_KIND: Record<Exclude<Speaker, 'crane'>, FigureKind> = {
+  pit: 'worker',
+  front: 'worker',
+  hut: 'lead',
+  gate: 'client',
+};
 
 /** Walking speed on the site, m/s. */
 const WALK = 1.2;
@@ -50,8 +69,13 @@ interface Worker {
 
 export interface Site {
   readonly group: THREE.Group;
-  /** Shows the site for a week. `perFigure` is the quality step's workers per figure. */
-  set(site: CardSite, progress: BuildProgress, perFigure: number): void;
+  /**
+   * Shows the site for a week. `perFigure` is the quality step's workers per figure. `callOut` (part B) puts
+   * the person calling out an event on the plot, arm raised; it shows even on a closed plot.
+   */
+  set(site: CardSite, progress: BuildProgress, perFigure: number, callOut?: SceneCallOut): void;
+  /** Where the speech bubble points (the speaker's head, or the crane cab), or null with no call-out. */
+  anchor(): THREE.Vector3 | null;
   /** Moves the crane, the excavator and the workers `dt` seconds on (only while it may move). */
   animate(dt: number): void;
   dispose(): void;
@@ -76,7 +100,15 @@ export function createSite(concept: Concept): Site {
   excavator.group.name = SITE_PARTS.excavator;
   scaffolding.name = SITE_PARTS.scaffold;
   people.name = SITE_PARTS.workers;
-  group.add(fixed, crane.group, excavator.group, scaffolding, people);
+  // Part B: the plot (everything of part A) and the speaker beside it, so a call-out shows on a closed plot.
+  const plot = new THREE.Group();
+  plot.name = SITE_PARTS.plot;
+  plot.add(fixed, crane.group, excavator.group, scaffolding, people);
+  const speakerHolder = new THREE.Group();
+  speakerHolder.name = SITE_PARTS.speaker;
+  group.add(plot, speakerHolder);
+  let speaker: { fig: Figure; key: string } | null = null;
+  let speakerAt: Speaker | null = null;
   const workers: Worker[] = [];
   let slabTop = 0;
   let floorsUp = 0;
@@ -101,10 +133,37 @@ export function createSite(concept: Concept): Site {
     place(w);
   }
 
+  /** Part B: one figure, arm raised and facing the street, where the call-out's speaker stands. */
+  function showSpeaker(callOut: SceneCallOut | undefined): void {
+    speakerAt = callOut?.at ?? null;
+    const spot = callOut ? speakerSpot(callOut.at, l) : null;
+    const key = callOut && spot ? `${callOut.at}` : '';
+    if (speaker && speaker.key !== key) {
+      speakerHolder.remove(speaker.fig.group);
+      disposeGeometry(speaker.fig.group);
+      speaker = null;
+    }
+    if (!spot || !callOut || callOut.at === 'crane' || speaker) return;
+    const fig = createFigure(pal, SPEAKER_KIND[callOut.at]);
+    fig.group.position.set(...spot);
+    fig.callOut(true);
+    fig.animate(0, 0, false);
+    speakerHolder.add(fig.group);
+    speaker = { fig, key };
+  }
+
   return {
     group,
-    set(site, progress, perFigure) {
-      group.visible = site.open;
+    anchor() {
+      if (speakerAt === 'crane') return crane.cabPosition();
+      if (!speaker) return null;
+      const p = speaker.fig.group.position;
+      return new THREE.Vector3(p.x, p.y + speaker.fig.headY + 0.3, p.z);
+    },
+    set(site, progress, perFigure, callOut) {
+      plot.visible = site.open;
+      group.visible = site.open || callOut !== undefined;
+      showSpeaker(callOut);
       crane.group.visible = site.crane;
       excavator.group.visible = site.excavator;
       floorsUp = progress.skeleton;

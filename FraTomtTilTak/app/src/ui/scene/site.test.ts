@@ -25,7 +25,7 @@ function drawn(step: BuildProgress['step'], hired = 0, perFigure = 1, skeleton =
   const part = (name: string) => site.group.getObjectByName(name) as THREE.Group;
   const [crane, excavator, people] = [part(SITE_PARTS.crane), part(SITE_PARTS.excavator), part(SITE_PARTS.workers)];
   const out = {
-    open: site.group.visible,
+    open: part(SITE_PARTS.plot).visible,
     crane: crane.visible,
     excavator: excavator.visible,
     figures: people.children.length,
@@ -77,6 +77,42 @@ describe('the site in the 3D card, without WebGL (story 4.11)', () => {
     const gateZ = people.children[0].position.z;
     site.animate(2);
     expect(people.children[0].position.z).not.toBe(gateZ);
+    site.dispose();
+  });
+});
+
+describe('who calls out an event in the card (story 4.11 part B)', () => {
+  const callOut = (at: 'pit' | 'crane' | 'hut' | 'gate' | 'front') => ({ who: 'X', line: 'Y.', at });
+
+  it('a speaker stands at the spot, arm raised, and goes when the call-out does', () => {
+    const site = createSite({ floors: 7, system: 'steel' });
+    const p = progress('ground');
+    const speaker = () => (site.group.getObjectByName(SITE_PARTS.speaker) as THREE.Group).children;
+    site.set(siteState(p, 0, false), p, 1, callOut('pit'));
+    expect(speaker()).toHaveLength(1);
+    const head = site.anchor()!;
+    expect(head.y).toBeGreaterThan(1.5);
+    site.set(siteState(p, 0, false), p, 1);
+    expect(speaker()).toHaveLength(0);
+    expect(site.anchor()).toBeNull();
+    site.dispose();
+  });
+
+  it('the crane driver has no figure: the bubble points at the cab', () => {
+    const site = createSite({ floors: 7, system: 'steel' });
+    const p = progress('frame', 3);
+    site.set(siteState(p, 0, false), p, 1, callOut('crane'));
+    expect((site.group.getObjectByName(SITE_PARTS.speaker) as THREE.Group).children).toHaveLength(0);
+    expect(site.anchor()).not.toBeNull();
+    site.dispose();
+  });
+
+  it('a call-out on a closed plot (Prosjektering) shows the speaker but not the plot', () => {
+    const site = createSite({ floors: 7, system: 'steel' });
+    const p = progress('permit');
+    site.set(siteState(p, 0, false), p, 1, callOut('hut'));
+    expect(site.group.visible).toBe(true);
+    expect(site.group.getObjectByName(SITE_PARTS.plot)!.visible).toBe(false);
     site.dispose();
   });
 });

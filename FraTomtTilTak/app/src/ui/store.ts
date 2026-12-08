@@ -63,6 +63,8 @@ export interface UiState {
   readonly reserveNoted: boolean;
   /** Story 4.7: the event index the card is open for, or null. */
   readonly cardFor: number | null;
+  /** Story 4.11 part B: the event index whose call-out has had its 1.5 s, so its card may open; or null. */
+  readonly calledOut: number | null;
   /** Story 4.7: the option selected on the card, not yet committed. */
   readonly chosen: OptionId | null;
   /** Story 4.7: the hire stepper's workers. */
@@ -86,6 +88,7 @@ export const INITIAL_UI: UiState = Object.freeze({
   playing: false,
   reserveNoted: false,
   cardFor: null,
+  calledOut: null,
   chosen: null,
   hire: params.S32.value.start,
   cardNotes: Object.freeze([]),

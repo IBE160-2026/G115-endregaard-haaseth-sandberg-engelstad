@@ -2,7 +2,7 @@
 title: 'Story 4.11 part B: Event call-outs in the 3D card'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'done'
 baseline_commit: 'dab5c1c66645592ba7a03344ae480d72792730ee'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -74,7 +74,7 @@ context:
   - `bubbleHtml(who, line)` is shared with the view
 - **`ui/app.ts`:**
   - `renderRunScene` adds `callOut` from `pendingEvent`.
-  - `renderRun` gates the new-card branch: when the call-out for `pending.index` is not yet due, it sets `ui.callOutFor` and schedules `deps.delay(1500, …)` to set `ui.callOutDue`, then renders.
+  - `renderRun` gates the new-card branch through `callOutDone(index)`: until the call-out is due, it schedules `deps.delay(CALL_OUT_MS, …)` once per event, which sets `ui.calledOut`. The panel stays meanwhile.
   - `AppDeps.delay?`, and a `reducedMotion()` check through `matchMedia`.
 - **`main.ts`:** `delay: (ms, fn) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); }`.
 - **`styles.css`:** `.scene-bubble`, styled after `.walk-bubble`.
@@ -82,13 +82,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `content/callOut.ts` + `callOut.test.ts`: all 10 ids, the content rules; `walk.ts` re-export
-- [ ] `ui/scene/siteState.ts` + test: `SPEAKER_AT`, `speakerSpot`, `placeBubble` (the matrix's last row)
-- [ ] `ui/scene/sceneState.ts`, `site.ts` + `site.test.ts`: the speaker figure per spot, gone when no call-out
-- [ ] `ui/scene/view3d.ts`, `card.ts` + `card.test.ts`: the bubble, the live region, the fallback bubble
-- [ ] `ui/app.ts`, `main.ts` + `ui/app.run.test.ts`: the delay (fake `delay`), the live line, and gone after the decision
-- [ ] `styles.css`: the bubble
-- [ ] `implementering/deferred-work.md`: mark part B taken. `sprint-status.yaml` keeps 4-11 `done`.
+- [x] `content/callOut.ts` + `callOut.test.ts`: all 10 ids, the content rules; `walk.ts` re-export
+- [x] `ui/scene/siteState.ts` + test: `SPEAKER_AT`, `speakerSpot`, `placeBubble` (the matrix's last row)
+- [x] `ui/scene/sceneState.ts`, `site.ts` + `site.test.ts`: the speaker figure per spot, gone when no call-out
+- [x] `ui/scene/view3d.ts`, `card.ts` + `card.test.ts`: the bubble, the live region, the fallback bubble
+- [x] `ui/app.ts`, `main.ts` + `ui/app.run.test.ts`: the delay (fake `delay`), the live line, and gone after the decision
+- [x] `styles.css`: the bubble
+- [x] `implementering/deferred-work.md`: mark part B taken. `sprint-status.yaml` keeps 4-11 `done`.
 
 **Acceptance Criteria:**
 - Given a run that stops at an event, when `delay` is given, then the card is not in the form until the delayed function runs, and the live region says "<who>: <line>" at once.
@@ -101,3 +101,31 @@ context:
 
 **Manual checks:**
 - Take screenshots with `.shots/oskar-4-10-3d.mjs`, adapted to wait at an event. They should show the bubble with the speaker, and then the card.
+
+## Implementation Notes
+
+- Implemented and reviewed in this session without subagents (Oskar merges his own PRs on 2026-12-08). Claimed first as draft PR #116 (B5).
+- **Speakers:** E1 is called out by the site manager at the hut, not by a foreman on the frame, because E1 can fall on any part. The prototype's lines changed with it (one source).
+- **Site groups:** `site.group` now holds `plot` (all of part A) and `speaker`. A call-out shows on a closed plot, for example an E1 in Prosjektering. The part A test reads `SITE_PARTS.plot` for "open".
+- **Bubble colours:** the bubble uses the view card's dark surface and frame ink. The prototype's cream bubble read light-on-cream under the card's remapped tokens. The styles sit under `.view-card`, so the "gold only in frame regions" style test holds.
+- **Windows:** Vitest must be run from PowerShell here. From Git Bash the drive letter (`C:` vs `c:`) loads two copies of the runner, and every suite fails with "Cannot read properties of undefined (reading 'config')".
+- **Screenshots** (`.shots/oskar-4-11b-callout.mjs`, local, `SEED=7` and `SEED=115`):
+  - E2: bubble at the crane cab, clear of the frame.
+  - E1: at the hut.
+  - E8: at the gate.
+  - E5: by the pit, moved left off the ground floor.
+- Verified:
+  - `npm test` gives 1414 passed and 6 todo, plus the reduced-motion test.
+  - `tsc`, `build`, `check:bundle` and `biome check src` are clean.
+  - Playwright `stage2.spec.ts` (desktop) passes with the 1.5 s delay.
+
+## Review Triage Log
+
+| # | Lens | Finding | Verdict | Route |
+|---|---|---|---|---|
+| 1 | edge-case | A call-out timer from the last playthrough could open the next playthrough's first card early. | false: a new playthrough makes a new store and frame closure (`app.ts` `createStore` per start). The old timer sets `calledOut` on the old store only. | rejected |
+| 2 | blind | `placeSpeechBubble` reads `offsetWidth` and `offsetHeight` every frame while a bubble shows, which forces a layout each frame. | low: one small element, only while the run waits at an event (the site does not move then). | rejected (low) |
+| 3 | blind | Once the bubble has been moved off the floor, it has no tail pointing at the speaker. | low: the raised arm and the "who" label name the speaker, and a tail would point wrongly after a sideways move. | rejected (low) |
+| 4 | verification-gap | The bubble's placement in `view3d.ts` has no unit test, since it needs WebGL. | low: `placeBubble` is pure and tested for each case. The real placement is checked by the screenshots for E1, E2, E5 and E8. | rejected (low) |
+| 5 | edge-case | E2's bubble points at the crane cab; if the crane were hidden, it would point at the air. | false: E2 fires at the start of Råbygg (`params.ts` E2 part `frame`), where `siteState` shows the crane. | rejected |
+| 6 | verification-gap | The screenshot loop measured 3–11 s from bubble to card, not 1.5 s. | false: the time includes a 0.4 s wait and a software-rendered screenshot of the card. The unit test pins `delay(CALL_OUT_MS = 1500)`, and `main.ts` passes `setTimeout`. | rejected |

@@ -18,7 +18,9 @@ import { createCity, loadCityAssets } from './cityScene';
 import { Materials } from './materials';
 import { type SceneState, type View3d, wipes } from './sceneState';
 import { createSun, loadSky } from './sky';
+import { bubbleHtml } from './card';
 import { createSite, type Site } from './site';
+import { placeBubble } from './siteState';
 import { createTraffic, type Traffic } from './traffic';
 import { fixedStep, STEP_SETTINGS, type Step, startStep, stepDown } from './quality';
 
@@ -101,6 +103,16 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   /** Story 4.11: the working site in stage 2, made per concept. */
   let site: Site | null = null;
   let siteKey = '';
+  /**
+   * Story 4.11 part B: the speech bubble over the person calling out an event, placed after every frame.
+   * Decorative (`aria-hidden`): the card's status line reads the same words.
+   */
+  const bubble = document.createElement('div');
+  bubble.className = 'scene-bubble';
+  bubble.setAttribute('aria-hidden', 'true');
+  bubble.hidden = true;
+  host.append(bubble);
+  let bubbleKey = '';
   let hiResLoading = false;
   let disposed = false;
   let frame = framing(0, 1, 1);
@@ -134,7 +146,10 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   }
 
   function renderIfStill(): void {
-    if (!running && !disposed) composer.render();
+    if (!running && !disposed) {
+      composer.render();
+      placeSpeechBubble();
+    }
   }
 
   /**
@@ -142,6 +157,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
    * site (its layout follows the footprint).
    */
   function showSite(state: SceneState): void {
+    showBubble(state);
     if (state.kind !== 'building' || !state.site || !state.progress) {
       if (site) site.group.visible = false;
       return;
@@ -156,7 +172,50 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       siteKey = key;
       scene.add(site.group);
     }
-    site.set(state.site, state.progress, STEP_SETTINGS[step].siteFigures);
+    site.set(state.site, state.progress, STEP_SETTINGS[step].siteFigures, state.callOut);
+  }
+
+  /** Part B: the bubble's words from the state; written only when they change. */
+  function showBubble(state: SceneState): void {
+    const callOut = state.kind === 'building' && state.site ? state.callOut : undefined;
+    const key = callOut ? `${callOut.who}|${callOut.line}` : '';
+    if (key === bubbleKey) return;
+    bubbleKey = key;
+    bubble.hidden = !callOut;
+    bubble.style.visibility = 'hidden';
+    if (callOut) bubble.innerHTML = bubbleHtml(callOut);
+  }
+
+  /**
+   * Part B: puts the bubble over the speaker's head on screen, moved sideways off the floor being built
+   * (the top raised floor and the one above it, projected), and inside the card.
+   */
+  function placeSpeechBubble(): void {
+    const s = shown;
+    const at = site?.anchor();
+    if (bubble.hidden || s?.kind !== 'building') return;
+    const w = host.clientWidth;
+    const h = host.clientHeight;
+    const toScreen = (v: THREE.Vector3) => {
+      const p = v.project(camera);
+      return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h, behind: p.z > 1 };
+    };
+    const head = at ? toScreen(at.clone()) : null;
+    if (!head || head.behind) {
+      bubble.style.visibility = 'hidden';
+      return;
+    }
+    const top = s.progress?.skeleton ?? 0;
+    const ys = [Math.max(0, top - 1) * s.floorHeightM, (top + 1) * s.floorHeightM];
+    const corners = [-1, 1].flatMap(sx =>
+      [-1, 1].flatMap(sz => ys.map(y => toScreen(new THREE.Vector3((sx * s.widthM) / 2, y, (sz * s.depthM) / 2)))),
+    );
+    const xs = corners.map(c => c.x);
+    const yScreen = corners.map(c => c.y);
+    const avoid = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...yScreen), y1: Math.max(...yScreen) };
+    const p = placeBubble(head, { w: bubble.offsetWidth, h: bubble.offsetHeight }, avoid, { w, h });
+    bubble.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
+    bubble.style.visibility = 'visible';
   }
   /** Applies a quality step: pixel ratio, ambient occlusion, shadow size, people and cars, 2K facades. */
   function apply(next: Step): void {
@@ -249,6 +308,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       if (site && !reducedMotion && STEP_SETTINGS[step].siteMotion) site.animate(dt);
     }
     composer.render();
+    placeSpeechBubble();
     // Quality sample over visible time only: a pause restarts it (see run).
     if (!sampled && now - runningSince > QUALITY.sampleAfterMs) {
       if (!sampleStart) sampleStart = now;
@@ -346,6 +406,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       disposeScene(surroundings, mats);
       if (traffic) disposeScene(traffic.group, mats);
       site?.dispose();
+      bubble.remove();
       mats.dispose();
       sky?.dispose();
       sun.shadow.map?.dispose();
