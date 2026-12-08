@@ -1,7 +1,7 @@
 // Student-facing text for the stage 2 event card (AD-16, story 4.7). Norwegian, "du", numbers first, no
 // exclamation marks. Risk names from R10 (as on Risiko og reserve), opportunities from R33.
 
-import type { Part, Risk } from '../engine/data/params';
+import type { OpportunityId, Part, Risk } from '../engine/data/params';
 import type { GameEvent } from '../engine/events';
 import type { OptionId } from '../engine/options';
 import { formatFactor, formatNokAsMnok, formatWeek, formatWeeks } from './format';
@@ -16,6 +16,12 @@ const RISK_TEXT: Record<Risk['id'], string> = {
   E9: 'Kulden gjør at betongen ikke herder som den skal. Støpen må varmes og dekkes til.',
   E3: 'Streik hos stålleverandøren i utlandet stopper leveransene til byggeplassen.',
   E10: 'Massivtreet er blitt fuktig under transporten og må tørkes før det kan monteres.',
+};
+
+/** The opportunities' headings (O1, O2), also their names in the debrief. */
+export const OPPORTUNITY_TITLE: Record<OpportunityId, string> = {
+  O1: 'Gjenbruk av steinmasser',
+  O2: 'Rabatt mot senere fasadeleveranse',
 };
 
 /** The card's heading and what happened, from the event and its part's figures. */
@@ -33,12 +39,12 @@ export function eventText(event: GameEvent, estimate: number, actual: number): {
       };
     case 'O1':
       return {
-        title: 'Gjenbruk av steinmasser',
+        title: OPPORTUNITY_TITLE.O1,
         text: 'Steinen som graves ut, kan knuses og brukes som fyllmasse på tomta i stedet for å kjøres bort.',
       };
     case 'O2':
       return {
-        title: 'Rabatt mot senere fasadeleveranse',
+        title: OPPORTUNITY_TITLE.O2,
         text: 'Fasadeleverandøren gir rabatt hvis du godtar å få fasaden levert litt senere.',
       };
     default:

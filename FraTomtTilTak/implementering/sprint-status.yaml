@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 12-08-2026 12:10
+last_updated: 12-08-2026 18:00
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -104,7 +104,7 @@ development_status:
   5-1-budget-bridge-calculation: done
   5-2-ai-trust-and-learning-goals: done
   5-3-decision-impact: done
-  5-4-debrief-result-bridge-and-what-mattered-most: in-progress
+  5-4-debrief-result-bridge-and-what-mattered-most: review
   5-5-debrief-plan-against-actual-milestones-and-past-warnings: done
   5-6-debrief-risks-ai-path-trust-and-conclusion: backlog
   5-7-decision-log-view-and-download: done

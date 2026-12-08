@@ -55,14 +55,6 @@ export const MILESTONES_RUN = {
   state: { planned: 'Planlagt', atRisk: 'I fare', reached: 'Nådd', missed: 'Ikke nådd' },
 } as const;
 
-export const FINISHED = {
-  title: 'Byggingen er ferdig',
-  text: 'Evalueringen av prosjektet kommer her.',
-  cost: 'Sluttkostnad',
-  week: 'Ferdig',
-  value: (cost: number, week: number) => [formatNokAsMnok(cost), formatWeek(week)] as const,
-} as const;
-
 /** Story 4.8: the path comparison after each decision (UX-DR16, FR-22). */
 export const PATHS = {
   title: 'Valget ditt mot Rådgivers',

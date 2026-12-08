@@ -2159,19 +2159,22 @@ body:has(.dialog-layer:not([hidden])) {
   color: var(--ink-secondary);
 }
 
-
-/* Debrief (story 5.4): Resultat, Budsjettbroen and Det som betydde mest on one scrolling page. Waterfall
-   colours: increases --bad, decreases --good, totals --ink-secondary; every bar also carries a signed label. */
-.app-frame .debrief-main {
-  grid-area: main;
-  padding: var(--space-5);
-  min-width: 0;
+/* Stage 3 (decision (b), 2026-12-08): the debrief column takes about 60 % of the main area; the 3D card
+   and Rådgiver share the rest. The rail's section links read as steps, not underlined links. */
+.app-frame[data-stage="debrief"] .main-grid {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 }
 
-.app-frame.debrief-frame .step {
+.app-frame[data-stage="debrief"] .step-rail a.step {
   text-decoration: none;
 }
 
+.app-frame .debrief-log {
+  margin: 0;
+}
+
+/* Debrief (story 5.4): Resultat, Budsjettbroen and Det som betydde mest on one scrolling page. Waterfall
+   colours: increases --bad, decreases --good, totals --ink-secondary; every bar also carries a signed label. */
 .app-frame .debrief {
   display: flex;
   flex-direction: column;

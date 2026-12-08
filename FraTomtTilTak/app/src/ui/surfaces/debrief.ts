@@ -139,7 +139,7 @@ export function bridgeTableHtml(bars: readonly BridgeBar[]): string {
 }
 
 const heading = (id: DebriefSectionId) =>
-  `<h2 class="debrief-title" id="${sectionId(id)}-title">${DEBRIEF_SECTIONS[id]}</h2>`;
+  `<h2 class="debrief-title" id="${sectionId(id)}-title" tabindex="-1">${DEBRIEF_SECTIONS[id]}</h2>`;
 
 const section = (id: DebriefSectionId, body: string) => `
 <section class="card debrief-section" id="${sectionId(id)}" aria-labelledby="${sectionId(id)}-title" data-section="${id}">
@@ -204,7 +204,10 @@ function impactHtml(view: DebriefView): string {
   );
 }
 
-/** The debrief page's sections in order: Resultat, Budsjettbroen, Det som betydde mest. */
-export function debriefHtml(view: DebriefView): string {
-  return `<div class="debrief">${resultHtml(view)}${bridgeHtml(view)}${impactHtml(view)}</div>`;
+/**
+ * The debrief page's sections in order: Resultat, Budsjettbroen, Det som betydde mest, then `after` (stage 3
+ * adds story 5.5's Plan mot faktisk and the log download).
+ */
+export function debriefHtml(view: DebriefView, after = ''): string {
+  return `<div class="debrief">${resultHtml(view)}${bridgeHtml(view)}${impactHtml(view)}${after}</div>`;
 }

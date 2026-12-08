@@ -2,16 +2,9 @@
 // Pure HTML builders; all text comes from content. The key figures and the step rail are rendered from
 // a FrameView (story 2.3), so the app can re-render just those regions; the other zones are filled by
 // later stories. The adviser zone holds the adviser window's shell (story 3.3).
-import {
-  DEBRIEF_FIGURES,
-  DEBRIEF_RAIL,
-  DEBRIEF_SECTIONS,
-  type DebriefFigureId,
-  type DebriefSectionId,
-} from '../content/debrief';
+import { DEBRIEF_FIGURES, DEBRIEF_SECTIONS, type DebriefFigureId, type DebriefSectionId } from '../content/debrief';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import {
-  DEBRIEF_STAGE_LABEL,
   DECISION_LOG,
   DESKTOP_NOTICE,
   EMPTY_VALUE,
@@ -34,7 +27,7 @@ import type { Playthrough } from '../engine/playthrough';
 import type { Band } from '../engine/targets';
 import { adviserWindowHtml } from './adviserWindow';
 import { bandBadge } from './surfaces/concept';
-import { debriefHtml, sectionId } from './surfaces/debrief';
+import { sectionId } from './surfaces/debrief';
 import type { UiState } from './store';
 import { termSupportHtml } from './terms';
 
@@ -144,37 +137,14 @@ export function debriefFiguresHtml(view: DebriefView): string {
 
 const debriefSectionIds = Object.keys(DEBRIEF_SECTIONS) as DebriefSectionId[];
 
-/**
- * Stage 3 (story 5.4): the top bar with the result, a rail that links to the sections, and the debrief
- * page. Shown with `?ramme&debrief` until stage 2 hands over real data.
- */
-export function debriefFrameHtml(view: DebriefView): string {
-  const links = debriefSectionIds
+/** Stage 3 (story 5.4): the rail's links to the debrief's sections, in page order. */
+export function debriefRailHtml(): string {
+  return debriefSectionIds
     .map(
       id =>
         `<li><a class="step" href="#${sectionId(id)}"><span class="step-label">${DEBRIEF_SECTIONS[id]}</span></a></li>`,
     )
     .join('');
-  return `
-<div class="desktop-notice" data-region="desktop-notice">
-  <p>${DESKTOP_NOTICE}</p>
-</div>
-<div class="app-frame debrief-frame">
-  <header class="top-bar" data-region="top-bar" aria-label="${ZONES.topBar}">
-    <div class="project">
-      <h1 class="project-name">${PROJECT_NAME}</h1>
-      <span class="project-stage">${DEBRIEF_STAGE_LABEL}</span>
-    </div>
-    <div class="key-figures" data-region="key-figures">${debriefFiguresHtml(view)}</div>
-    <div class="top-bar-tools">
-      <button type="button" class="log-button" data-action="log" aria-disabled="true">${DECISION_LOG}</button>
-    </div>
-  </header>
-  <nav class="step-rail" data-region="step-rail" aria-label="${DEBRIEF_RAIL}">
-    <ol class="steps">${links}</ol>
-  </nav>
-  <main class="debrief-main" data-region="main">${debriefHtml(view)}</main>
-</div>`;
 }
 
 /** The whole frame with `data-region` hooks for the parts later stories render into. */

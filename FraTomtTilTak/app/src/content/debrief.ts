@@ -5,6 +5,8 @@
 import type { Response } from '../engine/data/params';
 import type { BridgeCause, Decision, EventId, EventOption, ImpactRow } from '../engine/debrief/types';
 import { SYSTEM_LABEL } from './concept';
+import { PLAN_ACTUAL } from './debriefPlan';
+import { OPPORTUNITY_TITLE, OPTION_NAME } from './events';
 import { formatNokAsMnok, formatNokAsMnokNumber, formatNokDeltaAsMnok, formatWeek, formatWeeks } from './format';
 import { NOK_PER_MNOK, roundDiv } from '../engine/units';
 import { RISK_NAME } from './risk';
@@ -15,6 +17,8 @@ export const DEBRIEF_SECTIONS = {
   resultat: 'Resultat',
   bro: 'Budsjettbroen',
   viktigst: 'Det som betydde mest',
+  /** Story 5.5's section, placed fourth (ui/surfaces/debriefPlan.ts). */
+  plan: PLAN_ACTUAL.title,
 } as const;
 
 export type DebriefSectionId = keyof typeof DEBRIEF_SECTIONS;
@@ -75,6 +79,7 @@ const EVENT_NAME: Record<EventId, string> = {
   E1: 'Overskridelse av anslaget',
   ...RISK_NAME,
   E8: 'Endringsønske',
+  ...OPPORTUNITY_TITLE,
 };
 
 /** A response as an alternative ("Med Redusere i stedet"). */
@@ -85,16 +90,8 @@ const RESPONSE_ALTERNATIVE: Record<Response, string> = {
   avoid: 'Unngå',
 };
 
-/** A stage 2 option as an alternative ("Med Overtid i stedet"). Epic 4 names the options on the event card. */
-const EVENT_ALTERNATIVE: Record<EventOption, string> = {
-  delay: 'Ta forsinkelsen',
-  overtime: 'Overtid',
-  hire: 'Innleie',
-  impact: 'Ta konsekvensen',
-  alternative: 'Alternativet',
-  now: 'Endre nå',
-  later: 'Endre senere',
-};
+/** A stage 2 option as an alternative ("Med Overtid i stedet"): the event card's names (FR-20). */
+const EVENT_ALTERNATIVE: Record<EventOption, string> = OPTION_NAME;
 
 /** What a decision is called in the ranking, e.g. "Grunnarbeid, anslag". */
 export function decisionName(d: Decision): string {

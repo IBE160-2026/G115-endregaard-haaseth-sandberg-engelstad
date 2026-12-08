@@ -1,8 +1,10 @@
 // The debrief's data shape (story 5.4, FR-24, FR-26, FR-38): what stage 3 shows, as codes and whole NOK.
-// This is the contract stories 5.1 (bridge, R26) and 5.3 (impact, R30) fill; until then the view feeds the
-// page a fixture. Types only: nothing here calculates. Text for every code lives in content/debrief.ts.
+// `deriveDebrief` (engine/derive.ts) fills it from stories 5.1 (bridge, R26) and 5.3 (impact, R30); the
+// fixture stays as test data. Types only: nothing here calculates. Text for every code lives in content/debrief.ts.
 
 import type { Part, Response, Risk, System } from '../data/params';
+import type { GameEvent } from '../events';
+import type { OptionId } from '../options';
 import type { Band, Targets } from '../targets';
 
 /** The four bridge causes (R26), in the fixed order the debrief shows them. */
@@ -24,14 +26,11 @@ export interface Bridge {
   readonly reserve: { readonly budget: number; readonly used: number };
 }
 
-/** Stage 2 events that ask for a decision: the estimate overrun (E1), the known risks, the change request (E8). */
-export type EventId = 'E1' | Risk['id'] | 'E8';
+/** A stage 2 event that asked for a decision (Epic 4): E1, the known risks, E8 and the opportunities. */
+export type EventId = GameEvent['id'];
 
-/**
- * The options a stage 2 decision can take (R20–R23). Epic 4 builds the option sets; these codes are what
- * the debrief needs to name the alternative.
- */
-export type EventOption = 'delay' | 'overtime' | 'hire' | 'impact' | 'alternative' | 'now' | 'later';
+/** The options a stage 2 decision can take (R20–R23, Epic 4's option ids). */
+export type EventOption = OptionId;
 
 /** The decision an impact row is about, with the choice it was compared with (R30). */
 export type Decision =

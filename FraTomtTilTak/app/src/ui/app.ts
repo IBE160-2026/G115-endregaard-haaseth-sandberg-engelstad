@@ -14,7 +14,17 @@ import { EVENTS_SO_FAR, RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
-import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
+import {
+  type CardFigures,
+  derive,
+  deriveCard,
+  deriveDebrief,
+  derivePaths,
+  deriveRun,
+  type RunFigures,
+} from '../engine/derive';
+import type { DebriefView } from '../engine/debrief/types';
+import { DEBRIEF_RAIL } from '../content/debrief';
 import { type PlanVsActual, planVsActual } from '../engine/debrief/planActual';
 import { maxHire, type OptionId } from '../engine/options';
 import { PARTS } from '../engine/concept';
@@ -34,7 +44,7 @@ import {
 import { mountLanding } from '../landing';
 import { ADVISER_QUESTION_ID } from './adviserWindow';
 import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } from './dom';
-import { debriefFrameHtml, frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
+import { debriefFiguresHtml, debriefRailHtml, frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
@@ -50,7 +60,7 @@ import {
   conceptReason,
   consequenceHtml,
 } from './surfaces/concept';
-import { DEBRIEF_FIXTURE } from './surfaces/debrief.fixture';
+import { debriefHtml } from './surfaces/debrief';
 import { meetingHtml, meetingLineHtml, meetingNextLabel } from './surfaces/meeting';
 import { approvalBlockedReason, approvalDialogHtml, presentHtml } from './surfaces/present';
 import {
@@ -82,7 +92,7 @@ import {
   CARD_IDS,
   deltaTone,
   eventCardHtml,
-  finishedHtml,
+  debriefLogHtml,
   pathsHtml,
   isFinished,
   isWaiting,
@@ -148,14 +158,6 @@ function wantsFrame(): boolean {
 }
 
 /**
- * True when the URL also asks for the debrief preview (`?ramme&debrief`, decision 2026-12-07). Temporary:
- * it goes when stage 2 hands over real data.
- */
-function wantsDebrief(): boolean {
-  return new URLSearchParams(globalThis.location?.search ?? '').has('debrief');
-}
-
-/**
  * The seed from `?seed=`, or null when it is missing or not a plain decimal unsigned 32-bit integer
  * (no sign, spaces, decimals, exponent or hex).
  */
@@ -201,11 +203,6 @@ export function mountFrame(root: HTMLElement, handlers: ActionHandlers, view3d?:
 export function mountApp(root: HTMLElement, deps: AppDeps): void {
   if (!wantsFrame()) {
     mountLanding(root);
-    return;
-  }
-  if (wantsDebrief()) {
-    // Story 5.4: the debrief preview with examples (d) and (k); no playthrough, so no leave guard.
-    setHtml(root, debriefFrameHtml(DEBRIEF_FIXTURE));
     return;
   }
   // The leave guard stays off until a playthrough exists: it is switched on at Start.
@@ -523,6 +520,18 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     return planVsActual(state.approved, f.run, open, f.targets);
   }
 
+  /** Story 5.4: the debrief of the finished playthrough, computed once per state (many replays). */
+  let debriefFor: Playthrough | null = null;
+  let debriefCached: DebriefView | null = null;
+  function debriefView(): DebriefView {
+    const state = store.get();
+    if (debriefFor !== state || !debriefCached) {
+      debriefCached = deriveDebrief(state);
+      debriefFor = state;
+    }
+    return debriefCached;
+  }
+
   /** Stage 2's figures at the cursor (story 4.6). */
   const runFigures = (): RunFigures => deriveRun(store.get(), store.getUi().week);
 
@@ -544,12 +553,17 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     shownStage = state.stage;
     const stageLabel = root.querySelector<HTMLElement>('.project-stage');
     if (stageLabel) setText(stageLabel, STAGE_LABELS[state.stage === 'run' ? 'run' : 'debrief']);
+    const running = state.stage === 'run';
     const figures = region('key-figures');
-    if (figures) setHtml(figures, runFiguresHtml(f));
+    if (figures) setHtml(figures, running ? runFiguresHtml(f) : debriefFiguresHtml(debriefView()));
     const rail = region('step-rail');
-    if (rail) {
+    if (rail && running) {
       rail.setAttribute('aria-label', RUN.railLabel);
       setHtml(rail, runRailHtml(f));
+    } else if (rail && opened) {
+      // Story 5.4: in stage 3 the rail links to the debrief's sections.
+      rail.setAttribute('aria-label', DEBRIEF_RAIL);
+      setHtml(rail, `<ol class="steps">${debriefRailHtml()}</ol>`);
     }
     const form = region('form');
     if (opened) {
@@ -563,6 +577,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       }
       const view = region('view3d');
       if (view) view.hidden = false;
+      // Decision (b), 2026-12-08: in stage 3 the debrief column widens to about 60 %.
+      root.querySelector('.app-frame')?.setAttribute('data-stage', state.stage);
       // Rådgiver's chips for the build (stage 2 polish); stage 1's chips no longer apply.
       adviser.showChips('bygging');
     }
@@ -598,14 +614,14 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       setHtml(
         form,
         state.stage !== 'run'
-          ? finishedHtml(f) + debriefPlanHtml(planView(f))
+          ? debriefHtml(debriefView(), debriefPlanHtml(planView(f)) + debriefLogHtml())
           : comparing !== null
             ? pathsHtml(derivePaths(state, comparing), chosenAt(comparing))
             : card
               ? eventCardHtml(card, estimate, ui.hire, ui.chosen)
               : progressPanelHtml(f, ui.playing),
       );
-      focus('.step-title');
+      focus(running ? '.step-title' : '.debrief-title');
     } else if (form && card) {
       updateCard(form, card);
     } else if (form && state.stage === 'run') {

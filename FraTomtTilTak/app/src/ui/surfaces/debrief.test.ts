@@ -10,7 +10,7 @@ import { params } from '../../engine/data/params';
 import type { DebriefView, ImpactRow } from '../../engine/debrief/types';
 import { costBand, weekBand } from '../../engine/targets';
 import { mountApp } from '../app';
-import { debriefFrameHtml } from '../frame';
+import { debriefFiguresHtml, debriefRailHtml } from '../frame';
 import { bridgeBars, debriefHtml } from './debrief';
 import { DEBRIEF_FIXTURE } from './debrief.fixture';
 
@@ -20,6 +20,12 @@ function render(html: string): HTMLElement {
   document.body.innerHTML = `<div id="app">${html}</div>`;
   return document.querySelector<HTMLElement>('#app')!;
 }
+
+/** Stage 3's parts as the app shows them: top bar, rail, and the page with a stand-in for section 4 (5.5). */
+const stage3Html = (view: DebriefView) => `
+<header class="top-bar"><div class="key-figures">${debriefFiguresHtml(view)}</div></header>
+<nav class="step-rail"><ol class="steps">${debriefRailHtml()}</ol></nav>
+${debriefHtml(view, `<section class="card debrief-section" id="debrief-plan" aria-labelledby="debrief-plan-title"><h2 id="debrief-plan-title">${DEBRIEF_SECTIONS.plan}</h2></section>`)}`;
 
 const q = (root: ParentNode, sel: string) => root.querySelector<HTMLElement>(sel)!;
 const texts = (root: ParentNode, sel: string) => [...root.querySelectorAll(sel)].map(el => nbsp(el.textContent));
@@ -64,7 +70,7 @@ describe('the fixture (examples (d) and (k))', () => {
 
 describe('Resultat (example (d))', () => {
   it('shows "174,4 MNOK" Litt over and "uke 69" Litt over; the top bar the same', () => {
-    const root = render(debriefFrameHtml(DEBRIEF_FIXTURE));
+    const root = render(stage3Html(DEBRIEF_FIXTURE));
     const cost = q(root, '[data-section="resultat"] [data-result="cost"]');
     const week = q(root, '[data-section="resultat"] [data-result="week"]');
     expect(nbsp(q(cost, '.debrief-figure').textContent)).toBe('174,4 MNOK');
@@ -197,7 +203,7 @@ describe('On target', () => {
         ],
       },
     };
-    const root = render(debriefFrameHtml(view));
+    const root = render(stage3Html(view));
     expect(texts(root, '[data-section="resultat"] .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
     expect(texts(root, '.top-bar .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
     expect(q(root, 'rect[data-step="plan"]').getAttribute('class')).toContain('wf-down');
@@ -207,7 +213,7 @@ describe('On target', () => {
 
 describe('accessibility', () => {
   it('each section has a heading that names it, and the rail links to every section', () => {
-    const root = render(debriefFrameHtml(DEBRIEF_FIXTURE));
+    const root = render(stage3Html(DEBRIEF_FIXTURE));
     const sections = [...root.querySelectorAll<HTMLElement>('section.debrief-section')];
     expect(sections.map(s => nbsp(s.querySelector('h2')?.textContent))).toEqual(Object.values(DEBRIEF_SECTIONS));
     for (const s of sections) {
@@ -225,22 +231,14 @@ describe('accessibility', () => {
   });
 });
 
-describe('the ?ramme&debrief switch', () => {
+describe('the retired ?ramme&debrief switch', () => {
   afterEach(() => window.history.replaceState(null, '', '/'));
 
-  it('opens the debrief with the fixture', () => {
+  it('opens the start screen like ?ramme: the debrief needs a finished playthrough', () => {
     window.history.replaceState(null, '', '/?ramme&debrief');
     const root = render('');
     mountApp(root, { now: () => 0, seed: () => 115 });
-    expect(root.querySelector('.debrief-frame')).not.toBeNull();
-    expect(nbsp(q(root, '[data-result="cost"] .debrief-figure').textContent)).toBe('174,4 MNOK');
-  });
-
-  it('?ramme alone still opens the start screen', () => {
-    window.history.replaceState(null, '', '/?ramme');
-    const root = render('');
-    mountApp(root, { now: () => 0, seed: () => 115 });
-    expect(root.querySelector('.debrief-frame')).toBeNull();
+    expect(root.querySelector('.debrief')).toBeNull();
     expect(root.querySelector('[data-action="start"]')).not.toBeNull();
   });
 });

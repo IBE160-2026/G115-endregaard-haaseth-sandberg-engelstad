@@ -406,8 +406,18 @@ describe('story 4.7 the event card', () => {
       expect(clock.running).toBe(false);
       expect(q(root, '.project-stage').textContent).toBe(STAGE_LABELS.debrief);
       const f = deriveRun(current(), 999);
-      expect(q(root, '[data-final="cost"]').textContent).toBe(formatNokAsMnok(f.run.cost));
-      expect(q(root, '[data-final="week"]').textContent).toBe(`uke ${f.run.week}`);
+      // Story 5.4: the debrief on the real playthrough, its final the same as stage 2's run.
+      const shown = (sel: string) => q(root, sel).textContent?.replaceAll(' ', ' ');
+      expect(shown('[data-result="cost"] .debrief-figure')).toBe(formatNokAsMnok(f.run.cost).replaceAll(' ', ' '));
+      expect(shown('[data-result="week"] .debrief-figure')).toBe(`uke ${f.run.week}`);
+      const sections = [...root.querySelectorAll<HTMLElement>('[data-region="form"] section.debrief-section')];
+      expect(sections.map(el => el.dataset.section)).toEqual(['resultat', 'bro', 'viktigst', 'plan']);
+      const links = [...root.querySelectorAll('[data-region="step-rail"] a')].map(a => a.getAttribute('href'));
+      expect(links).toEqual(sections.map(el => `#${el.id}`));
+      expect(root.querySelectorAll('.top-bar [data-figure] .badge')).toHaveLength(2);
+      expect(root.querySelector('.app-frame')?.getAttribute('data-stage')).toBe('debrief');
+      expect(root.querySelector('[data-region="adviser"]')).not.toBeNull();
+      expect(root.querySelector('.debrief-log [data-action="downloadLog"]')).not.toBeNull();
     }
   });
 });
@@ -545,12 +555,15 @@ describe('R31 milestone status in the rail (story 4.9)', () => {
 
   it('R31 a part that finishes by its milestone week shows Nådd from the week it finishes', () => {
     const { root } = running(1, 200);
+    // Stage 3's rail links to the debrief instead, so the last row is read while the run still shows.
+    let last: string[] = [];
     while (current().stage === 'run') {
       advance(root);
       if (current().stage !== 'run') break;
+      last = rows(root)[0];
       decide(root, optionsNow()[0].id);
     }
-    expect(rows(root)[0]).toEqual([MILESTONE_NAME.frame, formatWeek(200), MILESTONES_RUN.state.reached]);
+    expect(last).toEqual([MILESTONE_NAME.frame, formatWeek(200), MILESTONES_RUN.state.reached]);
   });
 });
 

@@ -13,6 +13,7 @@ import {
   RESULT,
 } from './debrief';
 import { formatNokAsMnokNumber, formatNokDeltaAsMnok } from './format';
+import { OPPORTUNITY_TITLE, OPTION_NAME } from './events';
 
 // Story 5.4: the debrief's wordings. Figures from simulation-rules.md examples (d) and (k).
 const nbsp = (s: string) => s.replaceAll(' ', ' ');
@@ -69,7 +70,7 @@ describe('impact wording (example (k))', () => {
       nok: -400_000,
       weeks: 2,
     });
-    expect(nbsp(impactWording(r))).toBe('Med Endre nå i stedet: 0,4 MNOK mindre og 2 uker mer');
+    expect(nbsp(impactWording(r))).toBe('Med Ta endringen nå i stedet: 0,4 MNOK mindre og 2 uker mer');
   });
 
   it('a row without a week or cost change says the other stays the same', () => {
@@ -112,7 +113,7 @@ describe('a cost that rounds to 0,0 MNOK is left out', () => {
       nok: -40_000,
       weeks: 4,
     });
-    expect(impactWording(r)).toBe('Med Endre nå i stedet: 4 uker mer, samme kostnad');
+    expect(impactWording(r)).toBe('Med Ta endringen nå i stedet: 4 uker mer, samme kostnad');
   });
 });
 
@@ -144,5 +145,21 @@ describe('debrief voice', () => {
 
   it('the bridge intro says the total bars do not start at zero', () => {
     expect(BRIDGE.intro).toContain('starter ikke på null');
+  });
+});
+
+describe('Epic 4 names (story 5.4 on real data)', () => {
+  it('an opportunity and heavy overtime are named as on the event card', () => {
+    const o1: ImpactRow = {
+      decision: { kind: 'event', event: 'O1', alternative: 'decline' },
+      basis: 'result',
+      nok: 1_000_000,
+      weeks: 0,
+      small: false,
+    };
+    expect(decisionName(o1.decision)).toBe(`${OPPORTUNITY_TITLE.O1}, valg`);
+    expect(impactWording(o1)).toContain(`Med ${OPTION_NAME.decline} i stedet`);
+    const heavy: ImpactRow = { ...o1, decision: { kind: 'event', event: 'E1', alternative: 'heavyOvertime' } };
+    expect(impactWording(heavy)).toContain(`Med ${OPTION_NAME.heavyOvertime} i stedet`);
   });
 });

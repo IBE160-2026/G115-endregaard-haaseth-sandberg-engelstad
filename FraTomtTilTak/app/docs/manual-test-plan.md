@@ -252,6 +252,21 @@ Open `?ramme&seed=115`, play plan (c) (7 floors steel, estimates 12/10/7/8/8/4, 
 | 5   | Under the panel, before any event       | "Hendelser så langt" with "Ingen hendelser ennå."                                                                    |
 | 6   | Decide the first event, then "Fortsett" | The card lists "Forurenset grunn", "Du valgte …" and the change, e.g. "+4 uker · +3,2 MNOK"; newest first after more |
 
+## Debrief on real data (story 5.4, 2026-12-08)
+
+Play the stage 2 polish round above to the end, choosing the first option at every event.
+
+| #   | Action                        | Expected                                                                                      |
+| --- | ----------------------------- | --------------------------------------------------------------------------------------------- |
+| 1   | The last event is decided     | Stage 3: Resultat, Budsjettbroen, Det som betydde mest and Plan mot faktisk in a wide column  |
+| 2   | Look at the top bar           | Final cost and week against the targets, each with its band (På mål, Litt over or Klart over) |
+| 3   | Compare Resultat with the bar | The same cost and week; the bridge's last bar is the same cost                                |
+| 4   | Open "Vis som tabell"         | The table rows equal the bar labels, with the sum of the changes                              |
+| 5   | Click each link in the rail   | The page scrolls to that section                                                              |
+| 6   | Look right                    | The 3D card shows the finished building and Rådgiver is still open                            |
+| 7   | "Last ned beslutningsloggen"  | One CSV file, as in story 5.7                                                                 |
+| 8   | Open `?ramme&debrief`         | The start screen: the fixture preview is gone                                                 |
+
 ## Deploy and local adviser (story 3.8)
 
 Rows 1–3 need a deploy without `FTTT_API_KEY`. That is Production, which runs the story 3.8 code only after the

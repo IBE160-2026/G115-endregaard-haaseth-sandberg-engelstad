@@ -8,9 +8,6 @@ export const PROJECT_NAME = 'Kontorbygg, Oslo sentrum';
 
 export const STAGE_LABEL = 'Stadium 1 av 3: Planlegging';
 
-/** The stage label on the debrief (story 5.4). */
-export const DEBRIEF_STAGE_LABEL = 'Stadium 3 av 3: Debrief';
-
 /** Key-figure cards in the top bar, stage 1. */
 export const KEY_FIGURES = {
   budget: 'Budsjett (plan / mål)',
