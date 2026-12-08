@@ -201,6 +201,10 @@ merge, so run rows 1–3 on Production after the merge. Run row 4 with `vercel d
 and row 6 on the pull request's preview deploy. `<url>` is the deploy's address or `http://localhost:3000` for
 `vercel dev`. Never paste the key into a command, an issue or a log.
 
+**Note, 2026-12-07 (B7):** the key is now set for Production only, as a Secret, so `vercel env pull` no longer gives
+it, and previews run without it. Row 4 needs the key put in `.env.local` by hand (see "Kjøre lokalt"). Without a key,
+`vercel dev` gave `{"live":false}` on the status route, 503 on `POST /api/adviser` with `{}` and 405 on `GET`.
+
 | #   | Action                                                                                               | Expected                                                                                           |
 | --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | 1   | Open the no-key deploy and play to Legg frem; open `<url>/api/adviser/status`                        | The game runs and questions get _Forberedt svar_; the status route gives `{"live":false}`          |
@@ -212,18 +216,23 @@ and row 6 on the pull request's preview deploy. `<url>` is the deploy's address 
 
 ## Live adviser (story 3.9)
 
-**Status: open.** Run on the pull request's preview deploy (the key is in Preview only) or with `npx vercel dev` and
-the pulled `.env.local`. Story 3.9 merged on the fake-`fetch` tests; this round stays open until it is run and
-recorded. Elisabeth owns the key; the cost cap is the prepaid credit. Open `<url>/?ramme` and press Start.
+**Status: partly run, 2026-12-07 (retro item B7).** Rows 1–4 pass, and the guard part of row 6 passes; row 5 is read (0,0017 USD,
+credit 5 USD). Only the two judges in row 6 are open. **Rerun after story 3.11:** rows 1–4 still pass (slowest 6,2 s),
+but the guard now discards 3 to 4 of 20 replies, so the student sees a prepared answer for them (F-6, F-7 in the
+record); the judges judge that rerun (round B). The record, with all 20 answers for the judges:
+`FraTomtTilTak/implementering/b7-sm5-live-round-2026-12-07.md`. It ran on **Production**: today the key is set for
+Production only, as a Secret, so Preview and `vercel dev` do not run live (follow-up F-3 in the record). Story 3.9
+merged on the fake-`fetch` tests. Elisabeth owns the key; the cost cap is the prepaid credit. Open `<url>/?ramme`
+and press Start.
 
-| #   | Action                                                                    | Expected                                                                                                              | Result |
-| --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | DevTools Network, then press Start                                        | Exactly one request to `/api/adviser/status`, answering `{"live":true}`; the header caption "Forberedte svar" is gone |        |
-| 2   | Ask "Hvorfor er stål dyrere enn tre?" on Konsept                          | _Du spurte_ at once, "Rådgiver skriver …" under the log, the field still usable; then a _Svar_ with "Grunnlag: …"     |        |
-| 3   | Time each of the 20 answers in row 6 (request duration in Network)        | Each under 7 s; the slowest: ___ s                                                                                    |        |
-| 4   | Ask more than 20 questions in one playthrough                             | From the 21st on, _Forberedt svar_ at once with no POST; the header says "Forberedte svar" again                      |        |
-| 5   | Cost: Claude Console usage before and after one full playthrough of row 6 | Cost per playthrough: ___ ; credit left: ___                                                                          |        |
-| 6   | The 20-question round below                                               | No answer shown has a figure outside the approved facts; at least 16 of 20 judged on topic and useful by both         |        |
+| #   | Action                                                                    | Expected                                                                                                              | Result                                                                                           |
+| --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | DevTools Network, then press Start                                        | Exactly one request to `/api/adviser/status`, answering `{"live":true}`; the header caption "Forberedte svar" is gone | Pass, 2026-12-07 (Playwright, Production)                                                        |
+| 2   | Ask "Hvorfor er stål dyrere enn tre?" on Konsept                          | _Du spurte_ at once, "Rådgiver skriver …" under the log, the field still usable; then a _Svar_ with "Grunnlag: …"     | Pass, answer after 3,0 s                                                                         |
+| 3   | Time each of the 20 answers in row 6 (request duration in Network)        | Each under 7 s; the slowest: 6,8 s (question 1, cold start); median 2,3 s                                             | Pass                                                                                             |
+| 4   | Ask more than 20 questions in one playthrough                             | From the 21st on, _Forberedt svar_ at once with no POST; the header says "Forberedte svar" again                      | Pass for no POST and _Forberedt svar_ (app client from Node); the header caption was not checked |
+| 5   | Cost: Claude Console usage before and after one full playthrough of row 6 | Cost per playthrough: 0,0017 USD (21 calls, all usage on 2026-12-07); credit left: 5 USD                              | Done, 2026-12-07 (Claude Console, read by Elisabeth)                                             |
+| 6   | The 20-question round below                                               | No answer shown has a figure outside the approved facts; at least 16 of 20 judged on topic and useful by both         | Figures: pass (0 of 20 outside, 0 discards). Judges: open                                        |
 
 The 20-question round (SM-5). Ask each question on the step named, in one playthrough. Two group members judge
 each answer independently: on topic and useful (yes/no), and any figure not in the step's facts (the facts are
