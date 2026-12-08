@@ -2,7 +2,7 @@
 // The text alternative says everything the picture shows, so status is never colour alone.
 // It takes plain values, so content does not import ui (spine arrows).
 
-import type { System } from '../engine/data/params';
+import type { Part, System } from '../engine/data/params';
 import { formatInt } from './format';
 
 /** What the text needs to know about the card's state (a subset of ui/scene's SceneState). */
@@ -18,8 +18,46 @@ export type SceneText =
       readonly heightM: number;
       readonly heightLimitM: number;
       readonly floorsOverLimit: number;
+      /** Story 4.10: how far the building has come in stage 2; absent in stage 1. */
+      readonly progress?: SceneProgress;
     }
   | { readonly kind: 'empty'; readonly plotM2: number; readonly heightLimitM: number };
+
+/** What the progress sentence needs (a subset of ui/scene's BuildProgress). */
+export interface SceneProgress {
+  readonly week: number;
+  readonly step: Part | 'finished';
+  readonly percent: number;
+  readonly ground: 'none' | 'pit' | 'foundation';
+  readonly skeleton: number;
+  readonly closed: number;
+  readonly event: string | null;
+}
+
+/** Each part as the subject of the progress sentence ("råbygget er 60 % ferdig"). */
+export const PROGRESS_SUBJECT: Record<Part, string> = {
+  permit: 'prosjektering og tillatelse',
+  ground: 'grunnarbeidet',
+  frame: 'råbygget',
+  envelope: 'tett bygg',
+  interior: 'teknikk og innredning',
+  handover: 'overleveringen',
+};
+
+/** Story 4.10: the first sentence of the text in stage 2, e.g. "Uke 34: råbygget er 60 % ferdig, 5 av 7 etasjer reist." */
+export function progressSentence(p: SceneProgress, floors: number): string {
+  const event = p.event ? ` Byggingen står stille: ${p.event}.` : '';
+  if (p.step === 'finished') return `Uke ${p.week}: bygget er ferdig og overlevert.${event}`;
+  const what: Record<Part, string> = {
+    permit: 'tomta venter på byggestart',
+    ground: p.ground === 'foundation' ? 'fundamentet og grunnplata støpes' : 'byggegropen graves',
+    frame: `${p.skeleton} av ${floors} etasjer reist`,
+    envelope: `fasaden lukker ${p.closed} av ${floors} etasjer`,
+    interior: 'rommene får lys og innredning',
+    handover: 'bygget gjøres klart til overlevering',
+  };
+  return `Uke ${p.week}: ${PROGRESS_SUBJECT[p.step]} er ${p.percent} % ferdig, ${what[p.step]}.${event}`;
+}
 
 /** The structural system as a short word (header) and in a sentence ("i …"). */
 export const SYSTEM_WORD: Record<System, { short: string; inSentence: string }> = {
@@ -63,5 +101,6 @@ export function describeScene(s: SceneText): string {
       ? `Omriss av ${floorsWord(s.floors)}, ${s.heightM} m høyt, ${plot}`
       : `${floorsWord(s.floors)} ${SYSTEM_WORD[s.system].inSentence}, ${s.heightM} m høyt, ` +
         `fotavtrykk ${formatInt(s.footprintM2)} m² ${plot}`;
-  return s.floorsOverLimit > 0 ? `${base} ${floorsWord(s.floorsOverLimit)} over grensen.` : base;
+  const full = s.floorsOverLimit > 0 ? `${base} ${floorsWord(s.floorsOverLimit)} over grensen.` : base;
+  return s.progress ? `${progressSentence(s.progress, s.floors)} ${full}` : full;
 }

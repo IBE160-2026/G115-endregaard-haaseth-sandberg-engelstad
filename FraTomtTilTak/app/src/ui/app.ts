@@ -8,6 +8,7 @@ import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
+import { eventText } from '../content/events';
 import { RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
@@ -15,6 +16,7 @@ import { warn, warningKey } from '../engine/adviser/warn';
 import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
 import { maxHire, type OptionId } from '../engine/options';
 import { PARTS } from '../engine/concept';
+import { timelineAt } from '../engine/replay';
 import { knownRisks, responseOutcomes } from '../engine/risks';
 import {
   type Difficulty,
@@ -22,6 +24,7 @@ import {
   MILESTONE_LIMITS,
   parseMnok,
   parseWeeks,
+  pendingEvent,
   STEP_ORDER,
   start,
   type Step,
@@ -33,7 +36,7 @@ import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
-import { type SceneState, sceneLook, sceneState } from './scene/sceneState';
+import { buildProgress, type SceneState, sceneLook, sceneState } from './scene/sceneState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
   blocked,
@@ -270,6 +273,26 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     card.update(sceneState(facts));
   }
 
+  /**
+   * Story 4.10: the 3D card in stages 2 and 3, the building as far as it has come at the cursor. When the run
+   * waits at an event, the text names it. Stage 3 shows the finished building. Updated only on change.
+   */
+  function renderRunScene(f: RunFigures): void {
+    const state = store.get();
+    const running = state.stage === 'run';
+    const timeline = running ? f.timeline : timelineAt(f.run, f.run.week);
+    const pending = running && isWaiting(f) ? pendingEvent(state) : null;
+    const event = pending
+      ? eventText(pending.event, state.approved?.durations[pending.event.part] ?? 0, pending.W).title
+      : null;
+    const facts = conceptFacts(state);
+    const progress = buildProgress(timeline.parts, facts.floors, timeline.week, event);
+    const key = JSON.stringify({ facts, progress });
+    if (!card || key === shownScene) return;
+    shownScene = key;
+    card.update(sceneState({ ...facts, progress }));
+  }
+
   /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */
   function renderConcept(form: HTMLElement): void {
     const state = store.get();
@@ -484,6 +507,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const view = region('view3d');
       if (view) view.hidden = false;
     }
+    renderRunScene(f);
     // Story 4.7: the event card while the run waits. A new event resets the card's UiState and posts the
     // recommendation; storing them renders again, so this render stops here.
     // Story 4.8: the path comparison comes first; the next card waits until "Fortsett byggingen".
