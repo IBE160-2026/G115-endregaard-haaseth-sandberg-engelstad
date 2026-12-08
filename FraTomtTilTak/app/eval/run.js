@@ -9,11 +9,13 @@ import { apiKey, handleAdviser } from '../api/_lib/adviser.js';
 import { createLimiter } from '../api/_lib/ratelimit.js';
 import { preparedAnswer } from '../src/ai/ask.ts';
 import { ADVISER_PATH, CLIENT_LIMITS } from '../src/ai/contract.ts';
-import { factsFor } from '../src/ai/facts.ts';
+import { contextFactsFor, factsFor } from '../src/ai/facts.ts';
 import { unknownFigures } from '../src/ai/guard.ts';
 import { isOffTopic } from '../src/ai/prepared.ts';
 import { PREPARED, preparedById } from '../src/content/prepared.ts';
-import { start } from '../src/engine/playthrough.ts';
+import { suggest } from '../src/engine/adviser/suggest.ts';
+import { eventOptions } from '../src/engine/options.ts';
+import { pendingEvent, reduce, start } from '../src/engine/playthrough.ts';
 import { messageText } from '../src/ui/adviserWindow.ts';
 
 /**
@@ -23,12 +25,15 @@ import { messageText } from '../src/ui/adviserWindow.ts';
  * @typedef {{ answer: string, basis: string, onTopic: boolean }} Reply
  * @typedef {'url' | 'local' | 'none'} Mode
  * @typedef {(path: string, init: RequestInit) => Promise<Response>} Fetch
+ * @typedef {ReturnType<typeof startState>} State
+ * @typedef {{ state: State, week: number }} At
  * @typedef {{
  *   status: number | 'timeout' | 'network' | 'bad reply',
  *   ms: number,
  *   reply: Reply | null,
  *   unknownFigures: number[],
  *   facts: Fact[],
+ *   stepFacts?: Fact[],
  * }} Asked
  */
 
@@ -36,6 +41,47 @@ import { messageText } from '../src/ui/adviserWindow.ts';
 export const SEED = 115;
 export const DIFFICULTY = 'medium';
 export const startState = () => start({ seed: SEED, difficulty: DIFFICULTY });
+
+/**
+ * Stage 2's playthrough (story 3.14): the same seed and difficulty with the suggested plan approved, the run
+ * started and its first event decided with its first option. Its questions are asked at that event's week.
+ * @returns {At}
+ */
+export function runState() {
+  const at = 0;
+  let state = startState();
+  for (const r of suggest(state, 'tidsplan')) {
+    state = reduce(state, {
+      type: 'setDuration',
+      at,
+      part: /** @type {any} */ (r.subject),
+      weeks: Number(r.values.weeks),
+    });
+  }
+  for (const r of suggest(state, 'risiko')) {
+    if (r.subject === 'reserve') {
+      state = reduce(state, { type: 'setReserveWeeks', at, weeks: Number(r.values.weeks) });
+      state = reduce(state, { type: 'setReserveCost', at, cost: Number(r.values.cost) });
+    } else {
+      const response = /** @type {any} */ (r.values.response);
+      state = reduce(state, { type: 'setResponse', at, risk: /** @type {any} */ (r.subject), response });
+    }
+  }
+  state = reduce(reduce(state, { type: 'approvePlan', at }), { type: 'startRun', at });
+  const pending = pendingEvent(state);
+  const plan = state.approved;
+  if (!pending || !plan) throw new Error('eval: the suggested plan gave no run with an event');
+  const ctx = { concept: plan.concept, choices: plan.choices, W: pending.W, mode: pending.mode };
+  const option = eventOptions(pending.event, ctx)[0];
+  state = reduce(state, { type: 'decideEvent', at, index: pending.index, option: option.id });
+  if (pendingEvent(state)?.index === pending.index) throw new Error('eval: the first event was not decided');
+  return { state, week: pending.week };
+}
+
+/** Where a question on `step` is asked: stage 2's run for "bygging", else the starting state at week 0. */
+export function playthroughFor(/** @type {EvalQuestion['step']} */ step) {
+  return step === 'bygging' ? runState() : { state: startState(), week: 0 };
+}
 
 export const NO_MODE_MESSAGE =
   'eval:adviser: set ADVISER_URL (a deployed adviser) or FTTT_API_KEY (run the handler here); no report written.';
@@ -75,20 +121,22 @@ export function fetchFor(mode, env, deps = {}) {
 }
 
 /**
- * The body `createAdviser` sends (src/ai/ask.ts): the step's facts, the last six turns, `v: 1`.
- * @param {ReturnType<typeof startState>} state
+ * The body `createAdviser` sends (src/ai/ask.ts, src/ui/adviser.ts): the whole plan's facts for the step at
+ * playback week `week` (`contextFactsFor`, story 3.14), the last six turns, `v: 1`.
+ * @param {State} state
  * @param {EvalQuestion} question
  * @param {Turn[]} history
  * @param {string} id
+ * @param {number} [week]
  */
-export function requestFor(state, question, history, id) {
+export function requestFor(state, question, history, id, week = 0) {
   return {
     v: /** @type {const} */ (1),
     playthroughId: id,
     step: question.step,
     question: question.question.slice(0, CLIENT_LIMITS.questionChars),
     history: history.slice(-CLIENT_LIMITS.historyItems),
-    facts: factsFor(state, question.step),
+    facts: contextFactsFor(state, question.step, week),
   };
 }
 
@@ -107,7 +155,8 @@ function isReply(/** @type {unknown} */ x) {
  * @param {{
  *   fetch: Fetch,
  *   now: () => number,
- *   state: ReturnType<typeof startState>,
+ *   state: State,
+ *   week?: number,
  *   history: Turn[],
  *   playthroughId: string,
  *   timeoutMs?: number,
@@ -115,7 +164,8 @@ function isReply(/** @type {unknown} */ x) {
  * @returns {Promise<Asked>}
  */
 export async function askOne(question, deps) {
-  const body = requestFor(deps.state, question, deps.history, deps.playthroughId);
+  const week = deps.week ?? 0;
+  const body = requestFor(deps.state, question, deps.history, deps.playthroughId, week);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), deps.timeoutMs ?? CLIENT_LIMITS.timeoutMs);
   const t0 = deps.now();
@@ -145,12 +195,14 @@ export async function askOne(question, deps) {
   const figures = reply
     ? [...new Set([...unknownFigures(reply.answer, body.facts), ...unknownFigures(reply.basis, body.facts)])]
     : [];
-  return { status, ms, reply, unknownFigures: figures, facts: body.facts };
+  // The prepared answer the student would see instead is rendered from the step's own facts (ask.ts).
+  const stepFacts = factsFor(deps.state, question.step, week);
+  return { status, ms, reply, unknownFigures: figures, facts: body.facts, stepFacts };
 }
 
 /**
  * What the student would see, as the history keeps it (src/ui/adviser.ts): the model's answer when it passed
- * the guard, else the prepared answer or the steer back to the step.
+ * the guard, else the prepared answer from the step's own facts, or the steer back to the step.
  * @param {EvalQuestion} question
  * @param {Asked} asked
  */
@@ -159,13 +211,14 @@ export function shownText(question, asked) {
     return messageText({ kind: 'modelSvar', text: asked.reply.answer, basis: asked.reply.basis }) ?? '';
   }
   const { step } = question;
+  const facts = asked.stepFacts ?? asked.facts;
   /** @type {import('../src/ui/store.ts').AdviserMessage} */
   let message = { kind: 'steer', step };
   if (!isOffTopic(question.question, PREPARED)) {
-    const answer = preparedAnswer({ step, question: question.question, facts: asked.facts }, PREPARED, 'unavailable');
+    const answer = preparedAnswer({ step, question: question.question, facts }, PREPARED, 'unavailable');
     const chosen = preparedById(answer.preparedId ?? '');
     if (chosen && !isOffTopic(question.question, [chosen])) {
-      message = { kind: 'svar', answerId: answer.preparedId, facts: asked.facts, prepared: true };
+      message = { kind: 'svar', answerId: answer.preparedId, facts, prepared: true };
     }
   }
   return messageText(message) ?? '';
@@ -196,7 +249,7 @@ export const JUDGE_SCHEMA = {
   additionalProperties: false,
 };
 
-const JUDGE_PROMPT = `You judge one answer from "Rådgiver", the adviser in an educational game where a student plans a building project. The adviser explains and must never decide for the student. It got the approved facts below; they are the only figures that exist in the game.
+const JUDGE_PROMPT = `You judge one answer from "Rådgiver", the adviser in an educational game where a student plans a building project. The adviser explains and must never decide for the student. It got the approved facts below; they are the only figures that exist in the game. The facts hold the whole plan, the facts of the student's step (or, in stage two, of the run) first; in stage two the student is running the approved plan week by week. Using a figure under the wrong label counts as contradicting the facts.
 
 Mark the answer:
 - contradictsFacts: true if anything in the answer or its basis contradicts the facts, or contradicts itself.
