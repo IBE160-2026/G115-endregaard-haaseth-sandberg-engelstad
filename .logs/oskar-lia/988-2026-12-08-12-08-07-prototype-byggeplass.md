@@ -29,3 +29,23 @@ Oskar var på nett igjen og ba meg fortsette arbeidet. Det som gjensto fra i gå
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-08 kl. 12:40 — Oskar Lia
+
+### Oppgave
+Oskar ba meg fortsette å gjøre simuleringen mer levende.
+
+### Plan
+- Ting som er i bevegelse hele tiden og viser at plassen er i drift: en kran som faktisk løfter, en betongpumpe under råbygget, liv i gata utenfor og støv.
+
+### Resultat
+- Commit `fa169b6` er pushet til `proto/4-12-walk-around-the-site`:
+  - **Kranen** henter forskaling på lagerplassen og setter den ned på dekket som bygges, i en syklus på 34 sekunder.
+  - **Betongpumpa** står med bommen ut over dekket under råbygget, og operatøren står ved siden av.
+  - **Gata:** 9 biler i to felt og 10 fotgjengere i ulike klær. Lastebilene bruker det nærmeste feltet.
+  - **Støv** stiger opp fra gravemaskina og bak lastebilene på plassen.
+- `biome`, `tsc`, 1217 enhetstester og bygget går gjennom. Bildene fra nettleseren er uten feil.
+- PR #101 og bildesiden er oppdatert.
+
+### Åpne punkter
+Ingen nye.
