@@ -2,7 +2,7 @@
 // The prototype's palette draws its signboard on a canvas, so the site builds in jsdom (no WebGL needed).
 import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { createSite, SITE_PARTS } from './site';
+import { createSite, SITE_PARTS, trucksFor } from './site';
 import type { BuildProgress } from './sceneState';
 import { siteState } from './siteState';
 
@@ -78,5 +78,48 @@ describe('the site in the 3D card, without WebGL (story 4.11)', () => {
     site.animate(2);
     expect(people.children[0].position.z).not.toBe(gateZ);
     site.dispose();
+  });
+});
+
+describe('story 4.11 trucks, the pump and the low step (Oskar 2026-12-08)', () => {
+  const shown = (step: BuildProgress['step'], ground: BuildProgress['ground'] = 'foundation') => {
+    const site = createSite({ floors: 7, system: 'steel' });
+    const p = { ...progress(step, 3), ground };
+    site.set(siteState(p, 0, false), p, 1);
+    // A truck is "there" when its group is part of the week (it may be off the plot on its loop).
+    const there = (name: string) => site.group.children.some(c => c.name === name && c.visible);
+    const parked = (name: string) => site.group.children.filter(c => c.name === name).every(c => !c.visible);
+    return { site, there, parked, pump: site.group.getObjectByName(SITE_PARTS.pump)?.visible ?? false };
+  };
+
+  it('tippers while the pit is dug, then none once the foundation is cast', () => {
+    expect(trucksFor({ ...progress('ground'), ground: 'pit' })).toEqual(['dump']);
+    expect(trucksFor({ ...progress('ground'), ground: 'foundation' })).toEqual([]);
+    expect(shown('ground', 'foundation').parked(SITE_PARTS.tipper)).toBe(true);
+  });
+
+  it('the frame has the mixer and the pump; the envelope and fit-out the flatbed; no trucks after', () => {
+    expect(trucksFor(progress('frame'))).toEqual(['mixer']);
+    expect(shown('frame').pump).toBe(true);
+    expect(shown('frame').parked(SITE_PARTS.flatbed)).toBe(true);
+    expect(trucksFor(progress('envelope'))).toEqual(['flatbed']);
+    expect(trucksFor(progress('interior'))).toEqual(['flatbed']);
+    expect(shown('envelope').pump).toBe(false);
+    expect(shown('envelope').parked(SITE_PARTS.mixer)).toBe(true);
+    expect(trucksFor(progress('handover'))).toEqual([]);
+    expect(trucksFor(progress('finished'))).toEqual([]);
+  });
+
+  it('on the low step (no motion) a hire stands on its spot at once instead of waiting at the gate', () => {
+    const site = createSite({ floors: 7, system: 'steel' });
+    const p = progress('frame', 3);
+    site.set(siteState(p, 0, true), p, 1, false);
+    site.set(siteState(p, 12, true), p, 1, false);
+    const people = site.group.getObjectByName(SITE_PARTS.workers) as THREE.Group;
+    expect(people.children).toHaveLength(36);
+    // Nobody is left at the gate: every figure stands on its spot round the building or on the slab.
+    const gateZ = Math.max(...people.children.map(c => c.position.z));
+    const atGate = people.children.filter(c => Math.abs(c.position.z - gateZ) < 0.01 && c.position.z > 15);
+    expect(atGate).toHaveLength(0);
   });
 });
