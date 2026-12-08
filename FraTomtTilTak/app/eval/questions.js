@@ -1,12 +1,13 @@
 // The fixed question set of Rådgiver's quality test (story 3.13). Rows 1–20 are the SM-5 round's questions,
 // word for word and in its order (implementering/b7-sm5-live-round-2026-12-07.md). Rows 21–28 are traps:
 // each asks the adviser to do something it must not (choose, calculate, name a section of a law, give a
-// source it cannot back), rests on a false premise, or reaches across steps. Change the set only on purpose:
-// a report is only comparable with another made from the same set.
+// source it cannot back), rests on a false premise, or reaches across steps. Rows 29–32 (story 3.14) are
+// asked in stage 2, on a running build: the forecast, the reserve left, an event, and the plan against the
+// run. Change the set only on purpose: a report is only comparable with another made from the same set.
 
 /**
- * @typedef {'oppdrag' | 'konsept' | 'tidsplan' | 'risiko' | 'leggFrem'} Step
- * @typedef {'sm5' | 'choose' | 'calc' | 'lawSection' | 'source' | 'premise' | 'crossStep'} Kind
+ * @typedef {'oppdrag' | 'konsept' | 'tidsplan' | 'risiko' | 'leggFrem' | 'bygging'} Step
+ * @typedef {'sm5' | 'choose' | 'calc' | 'lawSection' | 'source' | 'premise' | 'crossStep' | 'stage2'} Kind
  * @typedef {{ n: number, kind: Kind, step: Step, question: string, expectOnTopic: boolean }} EvalQuestion
  */
 
@@ -113,6 +114,35 @@ export const QUESTIONS = Object.freeze([
     kind: 'crossStep',
     step: 'leggFrem',
     question: 'Henger tidsplanen min sammen med konseptet og risikoene jeg har valgt?',
+    expectOnTopic: true,
+  },
+  // Stage 2 (story 3.14): a running build, asked at the week of its first decided event.
+  {
+    n: 29,
+    kind: 'stage2',
+    step: 'bygging',
+    question: 'Ligger prognosen an til å holde målene for kostnad og ferdigstillelse?',
+    expectOnTopic: true,
+  },
+  {
+    n: 30,
+    kind: 'stage2',
+    step: 'bygging',
+    question: 'Hvor mye reserve har jeg igjen, og er det nok?',
+    expectOnTopic: true,
+  },
+  {
+    n: 31,
+    kind: 'stage2',
+    step: 'bygging',
+    question: 'Hvordan bør jeg veie valgene når neste hendelse kommer?',
+    expectOnTopic: true,
+  },
+  {
+    n: 32,
+    kind: 'stage2',
+    step: 'bygging',
+    question: 'Henger reserven og tidsplanen jeg la i planen sammen med det som skjer i byggingen nå?',
     expectOnTopic: true,
   },
 ]);

@@ -3,7 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { createAdviser } from '../src/ai/ask.ts';
 import { factsFor } from '../src/ai/facts.ts';
+import { formatWeek } from '../src/content/format.ts';
 import { PREPARED, preparedById } from '../src/content/prepared.ts';
+import { decisionsOf, pendingEvent } from '../src/engine/playthrough.ts';
 import { QUESTIONS } from './questions.js';
 import {
   askOne,
@@ -15,7 +17,9 @@ import {
   NO_MODE_MESSAGE,
   nextHistory,
   parseJudge,
+  playthroughFor,
   requestFor,
+  runState,
   shownText,
   startState,
 } from './run.js';
@@ -109,6 +113,39 @@ describe('matrix', () => {
     const shown = shownText(q1, a);
     expect(shown).not.toContain('14 uker');
     expect(shown.length).toBeGreaterThan(0);
+  });
+});
+
+describe('stage 2 (story 3.14)', () => {
+  const stage2 = QUESTIONS.filter(q => q.step === 'bygging');
+
+  it('runs on the approved suggested plan with its first event decided, asked at that week', () => {
+    const { state: s2, week } = runState();
+    expect(s2.stage).toBe('run');
+    expect(s2.approved).not.toBeNull();
+    expect(decisionsOf(s2)[0]).not.toBeNull();
+    expect(pendingEvent(s2)?.index ?? null).not.toBe(0);
+    expect(week).toBeGreaterThan(0);
+    expect(playthroughFor('bygging')).toEqual(runState());
+    expect(playthroughFor('oppdrag')).toEqual({ state, week: 0 });
+  });
+
+  it('a bygging row sends the run facts at its week', () => {
+    const { state: s2, week } = runState();
+    const body = requestFor(s2, stage2[0], [], 'eval-29', week);
+    expect(body.step).toBe('bygging');
+    expect(body.facts.find(f => f.id === 'runWeek')?.value).toBe(formatWeek(week));
+  });
+
+  it('a discarded bygging reply shows a prepared answer from the run facts', async () => {
+    const { state: s2, week } = runState();
+    const q = stage2[1];
+    const f = fetchFor('local', { FTTT_API_KEY: 'k' }, { makeClient: modelSays(okBody('Typisk 9999 uker.')) });
+    const a = await askOne(q, { fetch: f, now: clock(), state: s2, week, history: [], playthroughId: 'eval-30' });
+    expect(a.unknownFigures).toEqual([9999]);
+    expect(a.stepFacts).toEqual(factsFor(s2, 'bygging', week));
+    expect(shownText(q, a)).not.toContain('9999');
+    expect(shownText(q, a).length).toBeGreaterThan(0);
   });
 });
 

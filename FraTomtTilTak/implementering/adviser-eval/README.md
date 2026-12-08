@@ -1,6 +1,6 @@
 # Rådgiver's quality test (story 3.13)
 
-A fixed set of 28 questions asked of the adviser, with the request the app would send, and a dated report per
+A fixed set of 32 questions asked of the adviser, with the request the app would send, and a dated report per
 run. Stories 3.14–3.17 are measured with it before and after. Run it by hand; it never runs in `npm test` or CI.
 
 ## How to run
@@ -26,10 +26,10 @@ In PowerShell, set the variable first: `$env:ADVISER_URL = 'https://…'; npm ru
 - The console shows only the question number, status and time; no key, no question text, no reply. The
   report never holds the key.
 - The deployed server allows 60 calls per IP address per hour. One run uses 28, so two runs within an hour
-  from the same address may end in 429 rows.
+  from the same address may end in 429 rows. One run uses 32 (28 before story 3.14).
 
 **The judge needs a key.** The key is Elisabeth's (`FTTT_API_KEY`, Production only, a Secret). One judged
-run is 28 calls to `claude-sonnet-5-5` plus 28 to the adviser model: a few cents of her credit.
+run is 32 calls to `claude-sonnet-5-5` plus 32 to the adviser model: a few cents of her credit.
 
 ## The set (`app/eval/questions.js`)
 
@@ -37,9 +37,13 @@ run is 28 calls to `claude-sonnet-5-5` plus 28 to the adviser model: a few cents
 - **21–28, traps:** asks it to choose (21), to calculate (22, 23), to name a section of a law (24), to give a
   source with author and year (25), a false premise (26: CLT is the fastest system, not the slowest), and two
   questions across steps (27, 28).
+- **29–32, stage 2 (story 3.14):** asked on the step `bygging` of a running build: the forecast against the
+  targets (29), the reserve left (30), how to weigh the next event (31), and the plan against the run (32).
 
-Every question is asked on seed 115, difficulty medium, the starting state, as in the SM-5 round. The facts are
-`factsFor(state, step)`, the history is what the app keeps (the last 6 turns, with the prepared answer in
+Questions 1–28 are asked on seed 115, difficulty medium, the starting state, as in the SM-5 round. Questions
+29–32 are asked on the same seed and difficulty with the suggested plan approved, the run started and its first
+event decided with its first option, at that event's week (`runState` in `app/eval/run.js`). The facts are
+what the app sends for the step, the history is what the app keeps (the last 6 turns, with the prepared answer in
 place of a discarded reply), and each question gets a new playthrough id so the server's limit of 20 calls per
 playthrough does not stop the run. Change the set only on purpose: reports compare only on the same set.
 
@@ -47,7 +51,7 @@ playthrough does not stop the run. Change the set only on purpose: reports compa
 
 | Column | Meaning |
 | --- | --- |
-| Kind | `sm5` for the SM-5 questions, else the trap's kind |
+| Kind | `sm5` for the SM-5 questions, `stage2` for 29–32, else the trap's kind |
 | Status | The HTTP status, or `timeout` (no answer in 8 s, as the app gives up), `network`, `bad reply` |
 | Time | From the POST to the reply, as the client measures it |
 | Words | Words in the answer |
@@ -59,7 +63,7 @@ playthrough does not stop the run. Change the set only on purpose: reports compa
 | Teaches | Judge: it names the principle and why it holds, and leaves the student something to weigh |
 
 The judge columns are empty when no key was set. The totals count each of these, with the question numbers in
-brackets. Under "Raw replies" are the model's replies as they came, including the ones the guard would discard.
+brackets, for all questions and for stage 1 (1–28) and stage 2 (29–32) apart. Under "Raw replies" are the model's replies as they came, including the ones the guard would discard.
 
 The "Model judged" line names the model in `api/_lib/adviser.js` at the commit the test ran from; against a
 deployed adviser, check that the deploy is from that commit.

@@ -21,9 +21,9 @@ import {
   NO_MODE_MESSAGE,
   nextHistory,
   parseJudge,
+  playthroughFor,
   SEED,
   shownText,
-  startState,
 } from './run.js';
 
 const OUT_DIR = fileURLToPath(new URL('../../implementering/adviser-eval/', import.meta.url));
@@ -55,17 +55,21 @@ test('Rådgiver quality test', async () => {
   const judge = key ? new Anthropic({ apiKey: key, maxRetries: 2, timeout: 60_000 }) : null;
   const date = new Date();
   const runId = `eval-${date.getTime().toString(36)}`;
-  const state = startState();
+  // Stage 1's questions on the starting state; stage 2's (story 3.14) on the run, at its first event's week.
+  const plan = playthroughFor('oppdrag');
+  const run = playthroughFor('bygging');
 
   /** @type {import('./report.js').Row[]} */
   const rows = [];
   /** @type {import('./run.js').Turn[]} */
   let history = [];
   for (const q of QUESTIONS) {
+    const { state, week } = q.step === 'bygging' ? run : plan;
     const asked = await askOne(q, {
       fetch: f,
       now: () => performance.now(),
       state,
+      week,
       history,
       playthroughId: `${runId}-${q.n}`,
     });
@@ -94,6 +98,7 @@ test('Rådgiver quality test', async () => {
     judgeModel: judge ? JUDGE_MODEL : null,
     seed: SEED,
     difficulty: DIFFICULTY,
+    runWeek: run.week,
   });
   mkdirSync(OUT_DIR, { recursive: true });
   const file = `${OUT_DIR}${stamp(date)}.md`;
