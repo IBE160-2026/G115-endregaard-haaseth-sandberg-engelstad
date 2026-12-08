@@ -50,23 +50,29 @@ test('a full run ends on the debrief with the four sections, the rail links and 
   const errors = watchErrors(page);
   await approvePlanC(page);
   await page.locator('[data-action="startRun"]').click();
-  // Every event decided with its first option, until stage 3 (story 5.4). Each round waits for whatever comes
-  // next (the debrief, an event card or the panel), so a slow CI machine does not run out of rounds.
+  // Every event decided with its first option, until stage 3 (story 5.4). The run is kept paused, so only
+  // "Hopp til neste hendelse" moves it: nothing changes under a click, however slow the machine.
   const debrief = page.locator('[data-region="form"] .debrief');
   const option = page.locator('input[data-input="eventOption"]').first();
-  const skip = page.locator('[data-action="skipToEvent"]');
-  for (let i = 0; i < 60; i++) {
-    await debrief.or(option).or(skip).first().waitFor();
+  const toggle = page.locator('[data-action="togglePlay"]');
+  const pause = async () => {
+    await toggle.waitFor();
+    if ((await toggle.textContent()) === 'Pause') await toggle.click();
+    await expect(toggle).toHaveText('Fortsett');
+  };
+  await pause();
+  for (let i = 0; i < 20 && !(await debrief.isVisible()); i++) {
+    await page.locator('[data-action="skipToEvent"]').click();
+    await debrief.or(option).first().waitFor();
     if (await debrief.isVisible()) break;
-    if (await option.isVisible()) {
-      await option.check();
-      await page.locator('[data-action="confirmChoice"]').click();
-      await page.locator('[data-action="continueRun"]').click();
-    } else if (await skip.isVisible()) {
-      await skip.click();
-    }
+    await option.check();
+    await page.locator('[data-action="confirmChoice"]').click();
+    await page.locator('[data-action="continueRun"]').click();
+    await debrief.or(toggle).first().waitFor();
+    if (await debrief.isVisible()) break;
+    await pause();
   }
-  await expect(page.locator('[data-region="top-bar"]')).toContainText('Stadium 3 av 3');
+  await expect(page.locator('[data-region="top-bar"]')).toContainText('Stadium 3 av 3', { timeout: 30_000 });
   const titles = debrief.locator('h2.debrief-title');
   await expect(titles).toHaveText(['Resultat', 'Budsjettbroen', 'Det som betydde mest', 'Plan mot faktisk']);
   await expect(page.locator('[data-region="step-rail"] a')).toHaveCount(4);
