@@ -36,6 +36,8 @@ Pull git, check whether Oskar has finished epic 4, then tick Trond's "Input adde
 - The pull request was not opened: the `gh` CLI is not logged in on this machine. Compare link: https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/compare/main...docs/refleksjon-trond
 - Closed the 7 Dec point about bringing `feat/5-4-debrief` up to date with real data: Oskar did it in PR #121.
 - Trond read answer 2 (rewritten 7 Dec) and approved it: "godkjent. kryss av." Ticked "Read and approved the final answers", quoted his words under "Trond", `updated:` 2026-12-08 (`2d28b22`). Trond now has both boxes ticked.
+- Epic 5 review: 5.1–5.3, 5.5 and 5.7 done, 5.4 in `review` (merged in PR #121), 5.6 in backlog and Trond's. Listed the group decisions left from Oskar's work today and, as Trond asked, set a reminder in `issues.md` that they go to the group.
 
 ### Open points
 - Open the pull request `docs/refleksjon-trond` → `main` so the tick reaches main.
+- Bring the five open epic 5 rule decisions (R27, R26 examples, R30 reserve, 5.3 readings of R30, B1) to the group; R27 decides before Trond starts 5.6. Reminder in `issues.md`.
