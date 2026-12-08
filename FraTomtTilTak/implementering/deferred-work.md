@@ -150,3 +150,6 @@
 - source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
   summary: The main loop of `app/eval/adviser.eval.js` (an id per question, the history threading) has no automated test.
   evidence: Unverified (maybe-false, medium if true); a single hand-run produced the baseline. Moving the loop into a tested `runAll` in `run.js` would settle it.
+- source_spec: `FraTomtTilTak/implementering/spec-6-1-dom-click-flow-sara-s-playthrough.md`
+  summary: Extend app.flow.test.ts with the debrief sections of stories 5.4 (result, budget bridge, what mattered most) and 5.6 (risks, AI path, trust, conclusion) once they are on main; 6.1 depends on 5.6.
+  evidence: Oskar 2026-12-08 chose to run 6.1 before 5.6; the flow covers the debrief as on main (final figures, Plan mot faktisk, log).
