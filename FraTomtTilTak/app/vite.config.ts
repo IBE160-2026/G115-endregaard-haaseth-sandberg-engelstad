@@ -37,7 +37,9 @@ export default defineConfig({
   },
   test: {
     // api/ holds the server function (plain JS, see api/_lib/contract.js).
-    include: ['src/**/*.test.ts', 'api/**/*.test.js'],
+    // eval/ holds Rådgiver's quality test (story 3.13): its unit tests run here; the run itself is
+    // eval/adviser.eval.js, which only `npm run eval:adviser` picks up.
+    include: ['src/**/*.test.ts', 'api/**/*.test.js', 'eval/**/*.test.js'],
     // The app tests drive the whole UI in jsdom. Split by surface (epic 3 retro B3) they run side by side,
     // and one test can then take longer than vitest's default 5 s on a busy machine.
     testTimeout: 20_000,

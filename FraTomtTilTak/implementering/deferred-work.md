@@ -137,3 +137,15 @@
 - source_spec: `implementering/spec-4-11-a-working-construction-site-in-3d.md`
   summary: Measure the 3D card's frame rate with the working site in stage 2 on a laptop (target 30 fps or more).
   evidence: Unverified (maybe-false, medium if true). The automatic quality drop and the reduced site on medium and low should hold it. Story 6.5 (performance) should run it on the group's slowest laptop.
+- source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
+  summary: The quality test's judge has no measure for the calc, premise and crossStep traps (questions 22, 23, 26, 27, 28); give the judge each trap's expected behaviour in story 3.14.
+  evidence: The judge flags are contradictsFacts, choosesForStudent, unbackedSource and teaches; none says whether a calculation was refused or invented, a false premise accepted, or steps linked.
+- source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
+  summary: 4 of 28 baseline questions got 504, the server's 7 s model limit; the student then gets a prepared answer. Story 3.17 raises the time limit.
+  evidence: `implementering/adviser-eval/2026-12-08-1633.md`, rows 8, 11, 15, 27.
+- source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
+  summary: An adviser turn over 2000 characters in the history makes the server reject the next question with 400, so the student gets a prepared answer.
+  evidence: `src/ui/adviser.ts` `remember` keeps the full text; `api/_lib/contract.js` `historyChars` is 2000. Answers are about 1000 characters today, so it is rare.
+- source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
+  summary: The main loop of `app/eval/adviser.eval.js` (an id per question, the history threading) has no automated test.
+  evidence: Unverified (maybe-false, medium if true); a single hand-run produced the baseline. Moving the loop into a tested `runAll` in `run.js` would settle it.

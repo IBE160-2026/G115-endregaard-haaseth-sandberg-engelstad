@@ -1367,9 +1367,9 @@ So that a good answer is not swapped for a prepared one just because it named a 
 **When** its facts are built
 **Then** the height one floor over the limit is labelled as over the height limit, not as one more floor than the concept
 
-### Rådgiver reasons (stories 3.13–3.18)
+### Rådgiver reasons (stories 3.13–3.17)
 
-Chosen by Oskar on 2026-12-08: Rådgiver should reason, speak freely and weigh options within the figures and the game's intent: wiser, never misleading about the assignment. The control moves from what the model may say to what it may claim: every figure is still a fact or a figure the game computed. The model stays `claude-haiku-5-5`, the limit stays 20 calls per playthrough, and each story is measured with the quality test from story 3.13 before and after. Order: 3.13 first, then 3.14 and 3.15, then 3.16, 3.17 and 3.18.
+Chosen by Oskar on 2026-12-08: Rådgiver should reason, speak freely and weigh options within the figures and the game's intent: wiser, never misleading about the assignment. The control moves from what the model may say to what it may claim: every figure is still a fact or a figure the game computed. The model stays `claude-haiku-5-5`, the limit stays 20 calls per playthrough, and each story is measured with the quality test from story 3.13 before and after. Order: 3.13 first, then 3.14 and 3.15, then 3.16 and 3.17. Stage 2 already has its own adviser topic, "bygging", with chips and run facts (PR #114, stage 2 polish); stories 3.14–3.17 cover it as well as the stage 1 steps.
 
 ### Story 3.13: Rådgiver's quality test
 
@@ -1399,17 +1399,21 @@ So that it can connect the concept, the schedule and the risks in one answer.
 
 **Traces:** FR-17, AD-12. **Depends on:** Story 3.13.
 
-**Scope:** `factsFor` sends the facts of every stage 1 step, once each, and marks the step the student is on; the guard checks against all of them. Prepared answers keep their own step.
+**Scope:** `factsFor` sends the facts of every stage 1 step, once each, and marks the step the student is on; the guard checks against all of them. Prepared answers keep their own step. The quality test from story 3.13 gains stage 2 questions on "bygging" (the forecast against the targets, the reserve left, how to weigh a waiting event, and one across the plan and the run), asked in a run with a decided event, so the measure covers stage 2 before and after.
 
 **Acceptance Criteria:**
 
 **Given** any stage 1 step
 **When** a question is sent
-**Then** the facts hold every step's facts once each, and the step the student is on is named
+**Then** the facts hold every step's facts once each, and the step the student is on is named; in stage 2 the run facts come with the approved plan
 
 **Given** a reply that uses a figure from another step
 **When** the guard checks it
 **Then** it passes
+
+**Given** the quality test
+**When** it runs
+**Then** it asks the stage 2 questions in a running build, and the report shows them as their own group
 
 ### Story 3.15: Rådgiver can calculate
 
@@ -1466,22 +1470,6 @@ So that I seldom get an answer that misses my question.
 **Given** a retry that fails too, or no answer within the time limit
 **When** the client gives up
 **Then** the student sees the prepared answer as today
-
-### Story 3.18: Rådgiver in stage 2
-
-As a student,
-I want Rådgiver to answer about the build while it runs,
-So that I get help with the event in front of me, not with the plan I already approved.
-
-**Traces:** FR-16, FR-17. **Depends on:** Stories 3.14, 4.7. Replaces the draft 4.13 (Oskar's screenshots, 2026-12-07: "Rådgiver viser spørsmålene fra stadium 1").
-
-**Scope:** stage 2 gets its own chips and facts: the week now, the forecast against the targets, the reserve left and the event being decided. Prepared answers follow the story 3.11 pattern.
-
-**Acceptance Criteria:**
-
-**Given** stage 2
-**When** the adviser shows its chips
-**Then** they are about the build, and their answers use the run's figures
 
 ## Epic 4: Run the plan
 
