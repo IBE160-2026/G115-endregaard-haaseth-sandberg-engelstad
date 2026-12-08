@@ -2,7 +2,7 @@
 title: 'Story 5.5: Debrief: plan against actual, milestones and past warnings'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '26767af3e9f1c1cb51bc015b635dbbc10a889760'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -80,10 +80,10 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `engine/debrief/planActual.ts` + test
-- [ ] `content/debriefPlan.ts`, `ui/surfaces/debriefPlan.ts`, `styles.css`
-- [ ] `ui/app.ts` + `ui/app.run.test.ts`
-- [ ] `implementering/sprint-status.yaml`: 5-5 `done` in the merging PR (B6)
+- [x] `engine/debrief/planActual.ts` + test
+- [x] `content/debriefPlan.ts`, `ui/surfaces/debriefPlan.ts`, `styles.css`
+- [x] `ui/app.ts` + `ui/app.run.test.ts`
+- [x] `implementering/sprint-status.yaml`: 5-5 `done` in the merging PR (B6)
 
 **Acceptance Criteria:**
 - Given a finished run, when stage 3 opens, then *Plan mot faktisk* shows every part's planned and actual weeks, with late parts named in text.
@@ -92,8 +92,27 @@ context:
 
 ## Implementation Notes
 
+- Implemented and reviewed in this session without subagents (Oskar merges his own PRs on 2026-12-08). The story was claimed first as draft PR #112 (B5).
+- **`ui/gantt.ts`:** `ganttAxis` and `GANTT_LAYOUT` are lifted out of `ganttSvgHtml`, so both charts share the axis and the sizes. The stage 1 Gantt tests are unchanged.
+- **Placement:** the section shows under `finishedHtml` in stage 3. When Trond's 5.4 lands, `debriefHtml` should take `debriefPlanHtml(planVsActual(…))` as section 4. The markup already follows his `section()` pattern (`card debrief-section`, `data-section="plan"`).
+- **Screenshot:** `.shots/oskar-5-5-plan.mjs` (local), seed 1, Råbygg at 3 weeks. The section shows three past warnings:
+  - Grunnarbeid: 13/10/25
+  - Råbygg: 6/3/5 (Rådgiver right)
+  - the budget: 201,2 against 171,0 MNOK
+
+  Late parts read "N uker for sent", and the table opens.
+- Verified:
+  - `npm test` gives 1355 passed and 6 todo.
+  - `tsc` and `build` are clean.
+  - `biome check src` is clean.
 ## Review Triage Log
 
+| # | Lens | Finding | Verdict | Route |
+|---|---|---|---|---|
+| 1 | blind | In stage 3 the section sits in the narrow form column, so the chart (min 600 px) scrolls sideways. | low: it is readable by scrolling, and the table holds the same data. Its home is the full-width debrief page from 5.4, which places it there. | rejected (low) |
+| 2 | edge-case | Parts after a late part are also "late", so one overrun turns every later row red. | false: that is what happened. Each later part did finish after its planned week, and the text gives the weeks for each. The rule ("actual finish after planned finish") is in the frozen intent. | rejected |
+| 3 | edge-case | `planVsActual` reads the first `planApproved` entry; a second approval would be missed. | false: `reduce` accepts `approvePlan` only once (the plan is frozen after approval), so the log has at most one. | rejected |
+| 4 | verification-gap | The app test does not force an R9 warning in stage 3. | low: the R9 wording is tested in `planActual.test.ts` (right and wrong), and the screenshot shows it in the page. The app test checks that the warnings region renders. | rejected (low) |
 ## Verification
 
 **Commands:**

@@ -15,6 +15,7 @@ import { fixed, params, type Part, RESPONSES, type Response, type Risk, type Sys
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
 import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
+import { type PlanVsActual, planVsActual } from '../engine/debrief/planActual';
 import { maxHire, type OptionId } from '../engine/options';
 import { PARTS } from '../engine/concept';
 import { timelineAt } from '../engine/replay';
@@ -91,6 +92,7 @@ import {
   runStatus,
   WEEK_MS,
 } from './surfaces/execution';
+import { debriefPlanHtml } from './surfaces/debriefPlan';
 import { logDialogHtml } from './surfaces/decisionLog';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
 import { wireAdviser } from './adviser';
@@ -484,6 +486,15 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     markCards();
   }
 
+  /** Story 5.5: plan against actual for the finished run, with the warnings open at approval. */
+  function planView(f: RunFigures): PlanVsActual {
+    const state = store.get();
+    const approval = state.log.find(e => e.kind === 'planApproved');
+    const open = approval?.kind === 'planApproved' ? approval.openWarnings : [];
+    if (!state.approved) throw new Error('There is no debrief before the plan is approved');
+    return planVsActual(state.approved, f.run, open, f.targets);
+  }
+
   /** Stage 2's figures at the cursor (story 4.6). */
   const runFigures = (): RunFigures => deriveRun(store.get(), store.getUi().week);
 
@@ -551,7 +562,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       setHtml(
         form,
         state.stage !== 'run'
-          ? finishedHtml(f)
+          ? finishedHtml(f) + debriefPlanHtml(planView(f))
           : comparing !== null
             ? pathsHtml(derivePaths(state, comparing), chosenAt(comparing))
             : card

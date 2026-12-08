@@ -1981,3 +1981,70 @@ body:has(.dialog-layer:not([hidden])) {
 .run-finished [data-action="downloadLog"] {
   align-self: flex-start;
 }
+
+/* Debrief: plan against actual (story 5.5, FR-23): the plan as an outline, the run solid, late in bad */
+.app-frame .gantt .g-plan {
+  fill: none;
+  stroke: var(--ink-secondary);
+  stroke-dasharray: 3 2;
+}
+
+.app-frame .gantt .g-actual {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.app-frame .gantt .g-late {
+  fill: var(--bad);
+}
+
+.app-frame .gantt .g-milestone-missed {
+  fill: var(--bad);
+}
+
+.app-frame .plan-actual-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--ink-secondary);
+  font: var(--type-body);
+}
+
+.app-frame .plan-actual-legend .key {
+  display: inline-block;
+  width: 18px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.app-frame .plan-actual-legend .key-plan {
+  border: 1px dashed var(--ink-secondary);
+}
+
+.app-frame .plan-actual-legend .key-actual {
+  background: var(--accent);
+}
+
+.app-frame .plan-actual-legend .key-late {
+  background: var(--bad);
+}
+
+.app-frame .plan-actual-subtitle {
+  margin: var(--space-3) 0 var(--space-1);
+  font: var(--type-card-title);
+}
+
+.app-frame .plan-actual-milestones,
+.app-frame .plan-actual-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.app-frame .plan-actual-warnings [data-wrong] {
+  color: var(--ink-secondary);
+}
