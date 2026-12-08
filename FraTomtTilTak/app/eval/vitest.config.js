@@ -9,7 +9,7 @@ export default defineConfig({
     include: ['eval/adviser.eval.js'],
     // Show the progress lines and the report path.
     silent: false,
-    // 28 questions of up to 8 s each, plus the judge.
+    // 32 questions of up to 8 s each, plus the judge.
     testTimeout: 30 * 60_000,
   },
 });

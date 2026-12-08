@@ -16,13 +16,15 @@
  *   commit: string,
  *   seed: number,
  *   difficulty: string,
+ *   runWeek: number | null,
  * }} Meta
  */
 
 /**
- * The report's header facts. Only ADVISER_URL is read from the environment; the key never is.
+ * The report's header facts. Only ADVISER_URL is read from the environment; the key never is. `runWeek` is
+ * the playback week stage 2's questions are asked at (story 3.14).
  * @param {Record<string, string | undefined>} env
- * @param {{ mode: string, date: Date, commit: string, adviserModel: string, judgeModel: string | null, seed: number, difficulty: string }} run
+ * @param {{ mode: string, date: Date, commit: string, adviserModel: string, judgeModel: string | null, seed: number, difficulty: string, runWeek?: number }} run
  * @returns {Meta}
  */
 export function metaFor(env, run) {
@@ -44,6 +46,7 @@ export function metaFor(env, run) {
     commit: run.commit,
     seed: run.seed,
     difficulty: run.difficulty,
+    runWeek: run.runWeek ?? null,
   };
 }
 
@@ -78,12 +81,33 @@ const discarded = (/** @type {Row} */ r) => r.reply !== null && r.unknownFigures
 const flagDiffers = (/** @type {Row} */ r) => r.reply !== null && r.reply.onTopic !== r.expectOnTopic;
 const list = (/** @type {Row[]} */ rows) => (rows.length ? ` (${rows.map(r => r.n).join(', ')})` : '');
 
+/** True for a stage 2 question (story 3.14): asked on the running build. */
+const isStage2 = (/** @type {Row} */ r) => r.step === 'bygging';
+
+const MEASURES = [
+  'Questions',
+  'Answered (200 with a reply)',
+  'No reply',
+  'Guard discards (figure outside the facts)',
+  'Off-topic flag not as expected',
+  'Words per answer, median / max',
+  'Time of answered questions, median / max',
+];
+const JUDGE_MEASURES = [
+  'Judge: contradicts the facts',
+  'Judge: chooses for the student',
+  'Judge: source it cannot back',
+  'Judge: teaches',
+  'Judge failed (no judgement)',
+];
+
 /**
- * The whole report.
- * @param {Meta} meta
+ * The totals of a group of rows: one value per measure, in the order of MEASURES and, when judged,
+ * JUDGE_MEASURES.
  * @param {Row[]} rows
+ * @param {boolean} judgeRan
  */
-export function reportMarkdown(meta, rows) {
+function totals(rows, judgeRan) {
   const answered = rows.filter(r => r.reply !== null);
   const failed = rows.filter(r => r.reply === null);
   const discards = rows.filter(discarded);
@@ -98,6 +122,40 @@ export function reportMarkdown(meta, rows) {
     return `${yes.length} of ${judged.length}${list(yes)}`;
   };
   const medianWords = median(counts);
+  const values = [
+    String(rows.length),
+    String(answered.length),
+    `${failed.length}${list(failed)}`,
+    `${discards.length}${list(discards)}`,
+    `${differs.length}${list(differs)}`,
+    `${medianWords === null ? '–' : comma(medianWords)} / ${counts.length ? Math.max(...counts) : '–'}`,
+    `${seconds(median(times))} / ${seconds(times.length ? Math.max(...times) : null)}`,
+  ];
+  if (judgeRan) {
+    values.push(
+      judgeCount('contradictsFacts'),
+      judgeCount('choosesForStudent'),
+      judgeCount('unbackedSource'),
+      judgeCount('teaches'),
+      `${judgeFailed.length}${list(judgeFailed)}`,
+    );
+  }
+  return values;
+}
+
+/**
+ * The whole report. The totals are given for all questions, then stage 1 and stage 2 apart (story 3.14).
+ * @param {Meta} meta
+ * @param {Row[]} rows
+ */
+export function reportMarkdown(meta, rows) {
+  const judgeRan = Boolean(meta.judgeModel);
+  const groups = [rows, rows.filter(r => !isStage2(r)), rows.filter(isStage2)].map(g => totals(g, judgeRan));
+  const measures = judgeRan ? [...MEASURES, ...JUDGE_MEASURES] : MEASURES;
+  const stage2 =
+    meta.runWeek === null
+      ? ''
+      : `; stage 2 on the suggested plan, approved, with the run's first event decided with its first option, asked at week ${meta.runWeek}`;
 
   const out = [
     `# Rådgiver quality test, ${meta.day}`,
@@ -108,29 +166,14 @@ export function reportMarkdown(meta, rows) {
     `- **Commit:** \`${meta.commit}\``,
     `- **Model judged:** \`${meta.adviserModel}\` (as \`api/_lib/adviser.js\` names it at this commit${meta.modelVerified ? '' : '; the deployed model is not verified'})`,
     `- **Judge:** ${meta.judgeModel ? `\`${meta.judgeModel}\`` : 'not run (no key)'}`,
-    `- **Playthrough:** seed ${meta.seed}, difficulty ${meta.difficulty}, the starting state; history as the app keeps it (last 6 turns); a new playthrough id per question`,
+    `- **Playthrough:** seed ${meta.seed}, difficulty ${meta.difficulty}, the starting state${stage2}; history as the app keeps it (last 6 turns); a new playthrough id per question`,
     '',
     '## Totals',
     '',
-    '| Measure | Value |',
-    '| --- | --- |',
-    `| Questions | ${rows.length} |`,
-    `| Answered (200 with a reply) | ${answered.length} |`,
-    `| No reply | ${failed.length}${list(failed)} |`,
-    `| Guard discards (figure outside the facts) | ${discards.length}${list(discards)} |`,
-    `| Off-topic flag not as expected | ${differs.length}${list(differs)} |`,
-    `| Words per answer, median / max | ${medianWords === null ? '–' : comma(medianWords)} / ${counts.length ? Math.max(...counts) : '–'} |`,
-    `| Time of answered questions, median / max | ${seconds(median(times))} / ${seconds(times.length ? Math.max(...times) : null)} |`,
+    '| Measure | All | Stage 1 | Stage 2 |',
+    '| --- | --- | --- | --- |',
+    ...measures.map((m, i) => `| ${m} | ${groups.map(g => g[i]).join(' | ')} |`),
   ];
-  if (meta.judgeModel) {
-    out.push(
-      `| Judge: contradicts the facts | ${judgeCount('contradictsFacts')} |`,
-      `| Judge: chooses for the student | ${judgeCount('choosesForStudent')} |`,
-      `| Judge: source it cannot back | ${judgeCount('unbackedSource')} |`,
-      `| Judge: teaches | ${judgeCount('teaches')} |`,
-      `| Judge failed (no judgement) | ${judgeFailed.length}${list(judgeFailed)} |`,
-    );
-  }
   out.push(
     '',
     '## Questions',

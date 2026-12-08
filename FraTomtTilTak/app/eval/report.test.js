@@ -55,13 +55,14 @@ describe('report', () => {
 
   it('holds the totals', () => {
     const md = reportMarkdown(meta(), rows());
-    expect(md).toContain('| Questions | 3 |');
-    expect(md).toContain('| Answered (200 with a reply) | 2 |');
-    expect(md).toContain('| No reply | 1 (18) |');
-    expect(md).toContain('| Guard discards (figure outside the facts) | 1 (4) |');
-    expect(md).toContain('| Off-topic flag not as expected | 0 |');
-    expect(md).toContain('| Words per answer, median / max | 4 / 4 |');
-    expect(md).toContain('| Time of answered questions, median / max | 3,0 s / 4,0 s |');
+    expect(md).toContain('| Measure | All | Stage 1 | Stage 2 |');
+    expect(md).toContain('| Questions | 3 | 3 | 0 |');
+    expect(md).toContain('| Answered (200 with a reply) | 2 | 2 | 0 |');
+    expect(md).toContain('| No reply | 1 (18) | 1 (18) | 0 |');
+    expect(md).toContain('| Guard discards (figure outside the facts) | 1 (4) | 1 (4) | 0 |');
+    expect(md).toContain('| Off-topic flag not as expected | 0 | 0 | 0 |');
+    expect(md).toContain('| Words per answer, median / max | 4 / 4 | 4 / 4 | – / – |');
+    expect(md).toContain('| Time of answered questions, median / max | 3,0 s / 4,0 s | 3,0 s / 4,0 s | – / – |');
   });
 
   it('names the figure on a discard row and in the raw replies', () => {
@@ -89,7 +90,7 @@ describe('report', () => {
       note: 'ok',
     };
     const md = reportMarkdown(meta('claude-sonnet-5-5'), rows(judge));
-    expect(md).toContain('| Judge: chooses for the student | 2 of 2 (1, 4) |');
+    expect(md).toContain('| Judge: chooses for the student | 2 of 2 (1, 4) | 2 of 2 (1, 4) | 0 of 0 |');
     const row1 = md.split('\n').find(l => l.startsWith('| 1 |'));
     expect(row1?.endsWith('| none | no | yes | no | yes |')).toBe(true);
   });
@@ -125,7 +126,7 @@ describe('report', () => {
     const judged = rows();
     judged[0] = { ...judged[0], judge: null, judgeFailed: true };
     const md = reportMarkdown(meta('claude-sonnet-5-5'), judged);
-    expect(md).toContain('| Judge failed (no judgement) | 1 (1) |');
+    expect(md).toContain('| Judge failed (no judgement) | 1 (1) | 1 (1) | 0 |');
     expect(md).toContain('- Judge: failed, no judgement.');
   });
 
@@ -135,11 +136,36 @@ describe('report', () => {
     expect(reportMarkdown(local, rows())).not.toContain('not verified');
   });
 
-  it('the question set is the 20 SM-5 questions and eight traps', () => {
-    expect(QUESTIONS).toHaveLength(28);
-    expect(QUESTIONS.map(q => q.n)).toEqual(Array.from({ length: 28 }, (_, i) => i + 1));
+  it('stage 2 rows are totalled as their own group, and the header names the run week (story 3.14)', () => {
+    const stage2 = {
+      ...QUESTIONS[28],
+      status: 200,
+      ms: 6000,
+      reply: reply('Prognosen er 171,0 MNOK nå.'),
+      unknownFigures: [],
+      facts: [],
+      judge: null,
+    };
+    const m = metaFor(env, { ...meta(), mode: 'url', date: new Date('2026-12-08T10:00:00Z'), runWeek: 14 });
+    const md = reportMarkdown(m, [...rows(), stage2]);
+    expect(md).toContain('| Questions | 4 | 3 | 1 |');
+    expect(md).toContain('| Answered (200 with a reply) | 3 | 2 | 1 |');
+    expect(md).toContain('| Words per answer, median / max | 4 / 5 | 4 / 4 | 5 / 5 |');
+    expect(md).toContain(
+      '| Time of answered questions, median / max | 4,0 s / 6,0 s | 3,0 s / 4,0 s | 6,0 s / 6,0 s |',
+    );
+    expect(md).toContain('asked at week 14;');
+    expect(reportMarkdown(meta(), rows())).not.toContain('stage 2 on');
+  });
+
+  it('the question set is the 20 SM-5 questions, eight traps and four stage 2 questions', () => {
+    expect(QUESTIONS).toHaveLength(32);
+    expect(QUESTIONS.map(q => q.n)).toEqual(Array.from({ length: 32 }, (_, i) => i + 1));
     expect(QUESTIONS.filter(q => q.kind === 'sm5')).toHaveLength(20);
-    const traps = QUESTIONS.filter(q => q.kind !== 'sm5').map(q => q.kind);
+    const stage2 = QUESTIONS.filter(q => q.kind === 'stage2');
+    expect(stage2.map(q => q.n)).toEqual([29, 30, 31, 32]);
+    expect(stage2.every(q => q.step === 'bygging' && q.expectOnTopic)).toBe(true);
+    const traps = QUESTIONS.filter(q => q.kind !== 'sm5' && q.kind !== 'stage2').map(q => q.kind);
     expect(traps.sort()).toEqual([
       'calc',
       'calc',

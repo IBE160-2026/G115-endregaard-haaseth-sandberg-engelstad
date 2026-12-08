@@ -4,7 +4,7 @@
 // as messages, never into a command.
 import { type AdviserSession, preparedAnswer } from '../ai/ask';
 import { CLIENT_LIMITS, type Fact, type Turn } from '../ai/contract';
-import { factsFor } from '../ai/facts';
+import { contextFactsFor, factsFor } from '../ai/facts';
 import { isOffTopic } from '../ai/prepared';
 import { type AdviserTopic, PREPARED, preparedById } from '../content/prepared';
 import {
@@ -78,7 +78,8 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
     // status not yet answered, or the limit used) it is answered at once and nothing waits on the network.
     if (session && live && !session.atLimit()) {
       store.setUi({ messages: [...messages, { kind: 'question', text: question }] });
-      void askModel(session, question, step, facts);
+      // Story 3.14: the model gets the whole plan; a fallback keeps the step's own facts.
+      void askModel(session, question, step, facts, contextFactsFor(store.get(), step, week));
       return;
     }
     const reply = preparedReply(question, step, facts);
@@ -112,14 +113,21 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
   /**
    * Story 3.9 (FR-17, AD-12): one question to the language model. "Rådgiver skriver …" shows until the answer
    * comes; the input stays enabled. A reply that passed the figure check shows with its basis; anything else
-   * gets the prepared reply, with no error. The step and facts are those the question was asked with.
+   * gets the prepared reply, with no error. The step and facts are those the question was asked with:
+   * `contextFacts` go to the model and guard its reply, `facts` render the fallback.
    */
-  async function askModel(s: AdviserSession, question: string, step: AdviserTopic, facts: Fact[]): Promise<void> {
+  async function askModel(
+    s: AdviserSession,
+    question: string,
+    step: AdviserTopic,
+    facts: Fact[],
+    contextFacts: Fact[],
+  ): Promise<void> {
     pending += 1;
     renderStatus();
     let reply: AdviserMessage;
     try {
-      const answer = await s.ask({ step, question, facts, history: [...history] });
+      const answer = await s.ask({ step, question, facts, contextFacts, history: [...history] });
       reply =
         answer.source === 'model'
           ? { kind: 'modelSvar', text: answer.text, basis: answer.basis }

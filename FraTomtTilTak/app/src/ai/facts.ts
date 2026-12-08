@@ -1,7 +1,8 @@
-// The approved facts of a stage 1 step (story 3.5, AD-12): the figures that step's prepared answers
-// need, read from the engine (derive, suggest, warn, targets, params) and formatted by content. They
-// fill the prepared answers, and stories 3.6 and 3.9 send them to the model and guard its reply with
-// them. Pure: the same playthrough and step always give the same facts. No command is issued here.
+// The approved facts of each step (story 3.5, AD-12), stage 1's steps and stage 2's run: the figures
+// that step's prepared answers need, read from the engine (derive, suggest, warn, targets, params) and
+// formatted by content. They fill the prepared answers and the chips. Story 3.14: the model gets the whole plan instead
+// (`contextFactsFor`), and its reply is guarded with exactly those facts. Pure: the same playthrough and
+// step always give the same facts. No command is issued here.
 
 import { openWarningsPhrase, PLAN_STATUS } from '../content/adviser';
 import { SYSTEM_LABEL } from '../content/concept';
@@ -32,7 +33,7 @@ import {
 } from '../engine/concept';
 import { fixed, params, type System } from '../engine/data/params';
 import { derive, deriveRun } from '../engine/derive';
-import type { Playthrough } from '../engine/playthrough';
+import { type Playthrough, STEP_ORDER } from '../engine/playthrough';
 import { reserveSharePercent } from '../engine/risks';
 import { bandLimits } from '../engine/targets';
 import { NOK_PER_MNOK } from '../engine/units';
@@ -62,8 +63,8 @@ function quietRange(reference: number): { low: number; high: number } {
 }
 
 /**
- * The targets from Oppdrag, on every step (story 3.12): the adviser ties its answers to them, and the
- * guard checks a reply only against its own step's facts. The cost target also in kroner.
+ * The targets from Oppdrag, on every step (story 3.12): the adviser ties its answers to them, and a
+ * prepared answer is rendered from its own step's facts and these. The cost target also in kroner.
  */
 function targetFacts(state: Playthrough): Fact[] {
   const { targets } = derive(state);
@@ -224,6 +225,27 @@ function bygging(state: Playthrough, week: number): Fact[] {
  */
 export function factsFor(state: Playthrough, step: AdviserTopic, week = 0): Fact[] {
   return [...stepFacts(state, step, week), ...targetFacts(state)];
+}
+
+/**
+ * Story 3.14 (decision 2a): the facts the model gets and its reply is guarded with, the whole plan. In stage
+ * 1 the topic's own facts first, then every other stage 1 step's in step order, then the targets; in stage 2
+ * the run's facts at playback week `week`, then the approved plan's steps, then the targets. Each id once,
+ * where it first comes. Prepared answers and chips keep `factsFor`.
+ */
+export function contextFactsFor(state: Playthrough, topic: AdviserTopic, week = 0): Fact[] {
+  const others = STEP_ORDER.filter(step => step !== topic);
+  const all = [
+    ...stepFacts(state, topic, week),
+    ...others.flatMap(step => stepFacts(state, step, week)),
+    ...targetFacts(state),
+  ];
+  const seen = new Set<string>();
+  return all.filter(f => {
+    if (seen.has(f.id)) return false;
+    seen.add(f.id);
+    return true;
+  });
 }
 
 function stepFacts(state: Playthrough, step: AdviserTopic, week: number): Fact[] {
