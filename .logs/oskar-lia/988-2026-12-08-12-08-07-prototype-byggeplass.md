@@ -130,3 +130,20 @@ Oskar syntes figurene så bra ut, men at hjelmene var for store. Ellers var det 
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-08 kl. 15:05 — Oskar Lia
+
+### Oppgave
+Oskar ba meg flette PR #101 (prototypen av story 4.12, «Gå rundt på byggeplassen»).
+
+### Plan
+- Sjekke CI før fletting, rette det som feiler, gjøre PR-en klar fra utkast, og flette når alt er grønt.
+
+### Resultat
+- CI feilet på AD-16-testen (`src/ui/text.test.ts`). Testen i `main` er strengere og leste shader-linjene `#include <common>` i `people.ts` som HTML-tagger med tekst. Grenen ble slått sammen med `origin/main` (`799e7c7`), og linjene bygges nå med en hjelpefunksjon (`154e596`).
+- Lokalt består 1366 enhetstester, `biome`, `tsc`, bygget, `check:bundle` og Playwright (19 tester). Bildet fra nettleseren viser at klærne vises som før.
+- CI er grønn, og PR #101 er flettet til `main` (`98b5aa5`). Grenen er slettet lokalt og på GitHub, og worktreen `wt-walk` er fjernet.
+- `main` har nå prototypen på `/byggeplass.html`, endringen i AD-15 og 4.12-kriteriene i `epics.md`. CC0-figurene ligger i `assets/models/quaternius/` og brukes bare av prototypen.
+
+### Åpne punkter
+- PR #101 er flettet uten gjennomgang av gruppa. Den bør vises for gruppa, sammen med endringen i AD-15.

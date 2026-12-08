@@ -119,3 +119,4 @@
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — ved 1024 × 600 viser Rådgivers logg rundt to linjer over chipsene; følg med på om det er godt nok
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Trond: når 5.4 merges, sett inn 5.5-seksjonen (debriefPlanHtml) som seksjon 4 i debriefHtml
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — B1: legg R9-kilden inn i Plan mot faktisk når gruppa har valgt referanseprosjekter
+- [ ] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — vise gruppa PR #101 (prototype 4.12 på `/byggeplass.html`, flettet 98b5aa5) og endringen i AD-15 (gåmodus er lov som frivillig visning)
