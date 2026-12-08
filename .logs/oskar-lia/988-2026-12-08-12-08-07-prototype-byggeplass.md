@@ -115,3 +115,18 @@ Oskar valgte CC0-figurer, men bare i prototypen: «la meg se hvordan det ser ut 
 ### Åpne punkter
 - Oskar ser på figurene og avgjør om de skal inn i spillet. Det krever i så fall at valg A fra story 2.12 («alt i kode») endres.
 - Kåpene er malt på kroppen og ser ut som heldrakter. Ekte klær krever klesmodeller, og de finnes ikke i gratisversjonen.
+
+## 2026-12-08 kl. 14:50 — Oskar Lia
+
+### Oppgave
+Oskar syntes figurene så bra ut, men at hjelmene var for store. Ellers var det «bra nok».
+
+### Plan
+- Gjøre hjelmen mindre (skall, brem og rygg) og la den sitte på issen.
+
+### Resultat
+- Commit `f6cfadc` er pushet til `proto/4-12-walk-around-the-site`. Skallets radius er endret fra 0,135 til 0,122 m og bremmen fra 0,16 til 0,135 m. Hjelmen sitter litt høyere, så den dekker issen.
+- Bildet fra nettleseren er sjekket, og bildesiden er oppdatert.
+
+### Åpne punkter
+Ingen nye.
