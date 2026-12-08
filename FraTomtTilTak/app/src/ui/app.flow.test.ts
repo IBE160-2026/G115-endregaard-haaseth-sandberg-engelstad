@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 // Story 6.1: Sara's playthrough (UJ-1, EXPERIENCE Flow 1) as one click flow, from the start screen to the debrief.
 // The expected figures come from a shadow playthrough: the test feeds the same commands to the engine itself, so
-// nothing is read back from the app's store. The 5.4 and 5.6 debrief sections are checked by their own stories
-// until they are on main; this flow covers the debrief as it is (final figures and Plan mot faktisk).
+// nothing is read back from the app's store. The debrief is checked as it is on main: Resultat and the sections of
+// story 5.4, and Plan mot faktisk (5.5); the 5.6 sections are checked by their own story until they are on main.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { change, END, fakeClock, mount, openStep, playRun, q, settle, shadowOf, slide } from '../../test/flowHarness';
 import type { AdviserSession, Answer } from '../ai/ask';
 import { PLAN_ACTUAL } from '../content/debriefPlan';
 import { LOG_TEXT, logRows } from '../content/decisionLog';
-import { FINISHED, STAGE_LABELS } from '../content/execution';
+import { STAGE_LABELS } from '../content/execution';
+import { formatNokAsMnok, formatWeek } from '../content/format';
 import { STAGE_LABEL } from '../content/frame';
 import { PARTS } from '../engine/concept';
 import type { Part, Response } from '../engine/data/params';
@@ -155,11 +156,17 @@ describe("story 6.1 Sara's playthrough", () => {
     ]);
     expect(shadow.state.stage).toBe('debrief');
 
-    // Debrief: the final figures on screen are the shadow engine's (FR-23).
+    // Debrief (story 5.4): Resultat shows the shadow engine's final figures (FR-23), and the page has its
+    // sections in order.
     const f = deriveRun(shadow.state, END);
-    const [cost, week] = FINISHED.value(f.visible.cost, f.visible.week);
-    expect(q(root, '[data-final="cost"]').textContent).toBe(cost);
-    expect(q(root, '[data-final="week"]').textContent).toBe(week);
+    expect(q(root, '[data-result="cost"] .debrief-figure').textContent).toBe(formatNokAsMnok(f.visible.cost));
+    expect(q(root, '[data-result="week"] .debrief-figure').textContent).toBe(formatWeek(f.visible.week));
+    expect([...root.querySelectorAll<HTMLElement>('section.debrief-section')].map(el => el.dataset.section)).toEqual([
+      'resultat',
+      'bro',
+      'viktigst',
+      'plan',
+    ]);
     // Plan mot faktisk (story 5.5): one row per part, the spans as planVsActual gives them.
     const plan = planVsActual(shadow.state.approved!, f.run, open, f.targets);
     const section = q(root, '[data-section="plan"]');

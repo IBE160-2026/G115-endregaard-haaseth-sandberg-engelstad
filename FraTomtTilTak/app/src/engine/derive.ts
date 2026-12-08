@@ -18,7 +18,11 @@ import {
   totalWeeks,
   zoningBreaches,
 } from './concept';
-import { type Part, params, type Risk } from './data/params';
+import { type Part, params, type Response, type Risk, type System } from './data/params';
+import { deepFreeze } from './adviser/record';
+import { bridge } from './debrief/bridge';
+import { type ImpactRow as EngineImpactRow, impact } from './debrief/impact';
+import type { BridgeCause, DebriefView, Decision, ImpactRow as DebriefImpactRow, EventId } from './debrief/types';
 import { type Recommendation, recommend } from './adviser/recommend';
 import {
   type CapacityRecord,
@@ -28,9 +32,10 @@ import {
   isRefused,
   maxHire,
   type Option,
+  type OptionId,
 } from './options';
 import { decisionsOf, type PendingEvent, type Playthrough, pendingEvent } from './playthrough';
-import { type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
+import { type Effect, type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
 import { type Exposure, exposure, knownRisks } from './risks';
 import { type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
 
@@ -346,4 +351,61 @@ export function derivePaths(state: Playthrough, index: number): PathsFigures {
     aiOption: String(values.option),
     targets: target,
   };
+}
+
+/** Story 5.4: one R30 row in the debrief's shape; the engine's row names the decision by kind and subject. */
+function impactRow(row: EngineImpactRow): DebriefImpactRow {
+  const decision = (): Decision => {
+    switch (row.kind) {
+      case 'estimate':
+        return { kind: 'estimate', part: row.subject as Part };
+      case 'floors':
+        return { kind: 'floors', alternative: row.compared as number };
+      case 'system':
+        return { kind: 'system', alternative: row.compared as System };
+      case 'response':
+        return { kind: 'response', risk: row.subject as Risk['id'], alternative: row.compared as Response };
+      case 'reserve':
+        return { kind: 'reserve' };
+      case 'event':
+        return { kind: 'event', event: row.subject as EventId, alternative: row.compared as OptionId };
+    }
+  };
+  return {
+    decision: decision(),
+    basis: row.kind === 'estimate' ? 'estimate' : 'result',
+    nok: row.cost,
+    weeks: row.weeks,
+    small: row.small,
+  };
+}
+
+/**
+ * Story 5.4: what the debrief shows of a finished playthrough, from the bridge (R26, story 5.1) and the
+ * decision impact (R30, story 5.3). Every figure is a replay of plan, draws and log (AD-9). Throws before
+ * every event is decided: the debrief has no result until the run is over.
+ */
+export function deriveDebrief(state: Playthrough): DebriefView {
+  const plan = state.approved;
+  if (!plan) throw new Error('There is no debrief before the plan is approved');
+  const effects = decisionsOf(state);
+  if (effects.some(e => e === null)) throw new Error('There is no debrief before every event is decided');
+  const decided = state.log
+    .flatMap(e => (e.kind === 'eventDecided' ? [e] : []))
+    .sort((a, b) => a.index - b.index)
+    .map(e => ({ option: e.choice.option, ...(e.choice.h === undefined ? {} : { h: e.choice.h }) }));
+  const target = targets();
+  const b = bridge(plan, state.draws, state.difficulty, effects as Effect[], target);
+  const cause = <C extends BridgeCause>(id: C) => ({ cause: id, nok: b.causes.find(c => c.id === id)?.cost ?? 0 });
+  const final = b.runs.final;
+  return deepFreeze({
+    targets: target,
+    final: { cost: final.cost, week: final.week },
+    bands: { cost: costBand(final.cost, target), week: weekBand(final.week, target) },
+    bridge: {
+      causes: [cause('plan'), cause('estimate'), cause('events'), cause('decisions')],
+      reserve: { budget: plan.reserve.cost, used: b.reserve.cost },
+    },
+    impact: [...impact(plan, state.draws, state.difficulty, decided)].sort((x, y) => x.rank - y.rank).map(impactRow),
+  });
 }

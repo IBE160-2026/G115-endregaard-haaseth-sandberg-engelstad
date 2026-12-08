@@ -49,7 +49,7 @@ function approved(root: HTMLElement) {
 
 /** Decides every event with its first option until stage 3. */
 function finish(root: HTMLElement) {
-  for (let i = 0; i < 20 && !root.querySelector('.run-finished'); i++) {
+  for (let i = 0; i < 20 && !root.querySelector('.debrief-log'); i++) {
     if (!root.querySelector('.event-card')) root.querySelector<HTMLElement>('[data-action="skipToEvent"]')?.click();
     const option = root.querySelector<HTMLInputElement>('input[data-input="eventOption"]');
     if (!option) continue;
@@ -101,13 +101,13 @@ describe('story 5.7 the decision log', () => {
     expect(layer(root).hidden).toBe(true);
   });
 
-  it('stage 3: "Last ned" in the dialog and the panel saves one CSV with a BOM, and nothing goes over the network', () => {
+  it('stage 3: "Last ned" in the dialog and at the end of the debrief saves one CSV with a BOM, and nothing goes over the network', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const { root, save } = mounted();
     approved(root);
     finish(root);
-    expect(root.querySelector('.run-finished')).not.toBeNull();
-    q(root, '.run-finished [data-action="downloadLog"]').click();
+    expect(root.querySelector('.debrief-log')).not.toBeNull();
+    q(root, '.debrief-log [data-action="downloadLog"]').click();
     openLog(root);
     q(root, '.dialog-log [data-action="downloadLog"]').click();
     expect(save).toHaveBeenCalledTimes(2);

@@ -5,7 +5,6 @@ import { formatNokAsMnok, formatWeek } from '../../content/format';
 import { BAND_NAME, withTarget } from '../../content/frame';
 import {
   EVENTS_SO_FAR,
-  FINISHED,
   MILESTONES_RUN,
   PATHS,
   RESERVE_USED_UP,
@@ -190,19 +189,12 @@ export function eventsSoFarHtml(rows: readonly EventSoFar[]): string {
 </section>`;
 }
 
-/** Stage 3's placeholder until the debrief (Epic 5): the final cost and week. */
-export function finishedHtml(f: RunFigures): string {
-  const [cost, week] = FINISHED.value(f.visible.cost, f.visible.week);
+/** Stage 3 (story 5.7): "Last ned beslutningsloggen" at the end of the debrief page. */
+export function debriefLogHtml(): string {
   return `
-<div class="run-panel run-finished">
-  <h2 class="step-title" tabindex="-1">${FINISHED.title}</h2>
-  <dl class="run-final">
-    <dt>${FINISHED.cost}</dt><dd data-final="cost">${cost}</dd>
-    <dt>${FINISHED.week}</dt><dd data-final="week">${week}</dd>
-  </dl>
-  <p>${FINISHED.text}</p>
+<p class="debrief-log">
   <button type="button" class="button button-secondary" data-action="downloadLog">${LOG_TEXT.downloadPanel}</button>
-</div>`;
+</p>`;
 }
 
 // Story 4.7: the event card (UX-DR14, UX-DR15, UX-DR24).

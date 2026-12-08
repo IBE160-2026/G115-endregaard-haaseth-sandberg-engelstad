@@ -42,3 +42,42 @@ test('stage 2 runs, pauses with Space, stops at the first event and passes axe',
   await expectNoSeriousA11y(page);
   expect(errors).toEqual([]);
 });
+
+test('a full run ends on the debrief with the four sections, the rail links and Rådgiver, and passes axe', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const errors = watchErrors(page);
+  await approvePlanC(page);
+  await page.locator('[data-action="startRun"]').click();
+  // Every event decided with its first option, until stage 3 (story 5.4). The run is kept paused, so only
+  // "Hopp til neste hendelse" moves it: nothing changes under a click, however slow the machine.
+  const debrief = page.locator('[data-region="form"] .debrief');
+  const option = page.locator('input[data-input="eventOption"]').first();
+  const toggle = page.locator('[data-action="togglePlay"]');
+  const pause = async () => {
+    await toggle.waitFor();
+    if ((await toggle.textContent()) === 'Pause') await toggle.click();
+    await expect(toggle).toHaveText('Fortsett');
+  };
+  await pause();
+  for (let i = 0; i < 20 && !(await debrief.isVisible()); i++) {
+    await page.locator('[data-action="skipToEvent"]').click();
+    await debrief.or(option).first().waitFor();
+    if (await debrief.isVisible()) break;
+    await option.check();
+    await page.locator('[data-action="confirmChoice"]').click();
+    await page.locator('[data-action="continueRun"]').click();
+    await debrief.or(toggle).first().waitFor();
+    if (await debrief.isVisible()) break;
+    await pause();
+  }
+  await expect(page.locator('[data-region="top-bar"]')).toContainText('Stadium 3 av 3', { timeout: 30_000 });
+  const titles = debrief.locator('h2.debrief-title');
+  await expect(titles).toHaveText(['Resultat', 'Budsjettbroen', 'Det som betydde mest', 'Plan mot faktisk']);
+  await expect(page.locator('[data-region="step-rail"] a')).toHaveCount(4);
+  await expect(page.locator('[data-region="adviser"]')).toBeVisible();
+  await expect(page.locator('.waterfall-chart svg')).toBeVisible();
+  await expectNoSeriousA11y(page);
+  expect(errors).toEqual([]);
+});

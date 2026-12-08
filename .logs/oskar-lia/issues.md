@@ -117,7 +117,7 @@
 - [x] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 4.11 venter på prototypen (PR #101); avgjør retning (3D-kortet eller prototypens byggeplass) og ta del B (utrop) etterpå (løst 2026-12-08: 3D-kortet med prototypens deler, PR #113)
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — kjør «Laptops with display scaling» i testplanen på en ekte bærbar med 125 % og 150 % skalering
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — ved 1024 × 600 viser Rådgivers logg rundt to linjer over chipsene; følg med på om det er godt nok
-- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Trond: når 5.4 merges, sett inn 5.5-seksjonen (debriefPlanHtml) som seksjon 4 i debriefHtml
+- [x] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Trond: når 5.4 merges, sett inn 5.5-seksjonen (debriefPlanHtml) som seksjon 4 i debriefHtml (løst 2026-12-08: gjort i 5.4 del 2)
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — B1: legg R9-kilden inn i Plan mot faktisk når gruppa har valgt referanseprosjekter
 - [ ] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — vise gruppa PR #101 (prototype 4.12 på `/byggeplass.html`, flettet 98b5aa5) og endringen i AD-15 (gåmodus er lov som frivillig visning)
 - [x] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 4.11 del B: utrop i snakkeboble før hendelseskortet (deferred-work.md) (løst 2026-12-08: PR #116)
@@ -128,8 +128,11 @@
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — Dommeren i kvalitetstesten (3.13) har aldri kjørt: trenger nøkkelen (Elisabeth) for å måle motsigelser, valg for studenten og oppdiktede kilder
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — 4 av 28 svar i grunnmålingen fikk 504 (serverens 7 s-grense): tas i 3.17, vurder å flytte tidsgrensen tidligere
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — Neste Rådgiver-story: 3.14, hele planen som fakta og stadium 2-spørsmål i kvalitetstesten (mål før endringen) (løst 2026-12-08: PR #120)
-- [ ] 2026-12-08 [6-1-klikkflyt-sara](983-2026-12-08-17-16-00-6-1-klikkflyt-sara.md) — utvid app.flow.test.ts med debrief-seksjonene fra 5.4 og 5.6 når de er i main
+- [ ] 2026-12-08 [6-1-klikkflyt-sara](983-2026-12-08-17-16-00-6-1-klikkflyt-sara.md) — utvid app.flow.test.ts med debrief-seksjonene fra 5.4 og 5.6 når de er i main (2026-12-08: 5.4-seksjonene sjekkes nå, i PR #121; 5.6 gjenstår)
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — Vercel-byggekvoten nådd («retry in 24 hours»): Production har ikke 3.14 før neste deploy; sjekk at main deployer, ev. Redeploy
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — «Etter»-måling for 3.14 mot Production når den er deployet; sammenlign med adviser-eval/2026-12-08-1705.md
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — Stadium 2: Rådgiver mangler fakta om hendelsen som venter (spørsmål 31), og kvalitetstesten mangler feller i stadium 2
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 3.16: live-sjekk med nøkkel (Elisabeth) at Rådgiver forklarer «reduser» mot «overfør» (spørsmål 13) og andre begreper med spillets ord
+- [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — eksempel (d): budsjettbroens stolper 3 og 4 blir +5,5 / +0,7 i stedet for +5,6 / +0,6 (forslaget fra 5.1), gruppa avgjør
+- [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — «1 varsel» står i toppfeltet i stadium 3; tøm eller vis varslene fra kjøringen
+- [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — Trond: 5.4 er fullført fra branchen hans; 5.6 legger seksjon 5–8 inn via `debriefHtml(view, after)`
