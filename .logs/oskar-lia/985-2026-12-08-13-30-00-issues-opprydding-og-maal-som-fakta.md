@@ -21,5 +21,8 @@ Oskar: «la oss rydde i issues. Å starte på epics 6 er ikke hensiktsmessig. Hv
 - Nytt funn fra runde B: etter 3.11 forkaster guarden 3–4 av 20 svar. Modellen bruker målene fra Oppdrag (uke 67, 171,0 MNOK), men guarden sjekker bare mot faktaene i steget spørsmålet stilles i.
 - Andre valg som ble lagt fram uten svar: chips og småfeil i stadium 2, små skjermer, `world`/`props`/`cast` og Bårds `technology.md`.
 
+- Story 3.12 (`feat/targets-as-facts-every-step`): hvert steg får målet for budsjett (MNOK og kroner), målet for ferdigstillelse og grensen for «Litt over» som fakta i `ai/facts.ts`. F-1 er rettet: høydefaktaen heter «Høyde med én etasje over høydegrensen». Linja i `prompt.js` om faktaene er oppdatert. Blind review: 11 funn, 7 rettet, 2 avvist som feil, 2 avvist som ubetydelige (se specen `spec-3-12-targets-as-facts-on-every-step.md`). 1335 tester grønne; lint, tsc og build er rene.
+- Avveiningen: guarden sjekker tall, ikke enheter, så målenes tall (67, 171, 5) godtas nå i alle steg.
+
 ### Åpne punkter
-- Mål fra Oppdrag som fakta i hvert steg, og rette F-1 (`overHeight`): egen story, eier Oskar.
+- Neste live-runde: sjekk at spørsmål 1, 4 og 5 ikke forkastes lenger; spørsmål 11 forkastes fortsatt med vilje.
