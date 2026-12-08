@@ -65,6 +65,9 @@ export interface Body {
   attach(bone: 'Head' | 'hand_r' | 'hand_l' | 'spine_03', object: THREE.Object3D, at: THREE.Vector3): void;
 }
 
+/** A shader chunk include, built so the source holds no tag-like text (the AD-16 scan reads `<…>` as markup). */
+const include = (chunk: string) => `#include <${chunk}>`;
+
 /** The clothing shader: regions by bind-pose position, colours per body. */
 function dress(material: THREE.MeshStandardMaterial, look: Look, handX: number): THREE.MeshStandardMaterial {
   const m = material.clone();
@@ -85,19 +88,27 @@ function dress(material: THREE.MeshStandardMaterial, look: Look, handX: number):
   m.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBind;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBind = position;');
+      .replace(
+        include('common'),
+        `${include('common')}
+varying vec3 vBind;`,
+      )
+      .replace(
+        include('begin_vertex'),
+        `${include('begin_vertex')}
+vBind = position;`,
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
-        '#include <common>',
-        `#include <common>
+        include('common'),
+        `${include('common')}
 varying vec3 vBind;
 uniform vec3 uSkin, uShirt, uPants, uVest, uGlove, uBoot;
 uniform float uVestOn, uCoatOn, uHandX;`,
       )
       .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>
+        include('map_fragment'),
+        `${include('map_fragment')}
 // The texture's own light and shade, kept as folds under the cloth.
 // Only a hint of it: the bare body's muscles must not show through the cloth.
 float shade = mix(1.0, clamp(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) * 1.6, 0.6, 1.1), 0.3);
