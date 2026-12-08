@@ -495,6 +495,8 @@ describe('story 4.8 path comparison', () => {
       q(root, '[data-action="continueRun"]').click();
     }
     expect(current().stage).toBe('debrief');
+    // Stage 2 polish: "Hendelser så langt" is stage 2's; stage 3 hides it.
+    expect(q(root, '[data-region="consequence"]').hidden).toBe(true);
   });
 });
 

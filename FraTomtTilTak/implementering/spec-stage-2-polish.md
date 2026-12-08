@@ -2,7 +2,7 @@
 title: 'Stage 2 polish: Rådgiver speaks about the build, clear run buttons, no empty column'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '1395e2b690288f72feea0a49a646451af098f9e5'
 review_loop_iteration: 0
@@ -68,11 +68,23 @@ context: []
 - `ui/surfaces/execution.ts`: `eventsSoFar(state)` (pure: forecast with decisions up to an event minus up to the one before) and `eventsSoFarHtml`; Pause is `button-primary`.
 - `api/_lib/prompt.js`: the stage two line names "bygging" and its facts.
 - Docs: `EXPERIENCE.md` (chips, Events so far row), manual test plan section "Stage 2 polish". e2e `stage2.spec.ts` checks chips, the pill and the card.
+- Review patch: stage 3 hides the card (asserted in the full-run test).
 - Verified: npm test 1363, tsc, lint, build, check:bundle, e2e 17 passed. Screenshots at 1440 × 900 and 1024 × 600 show the chips, the pill and the card (+4 uker · +3,2 MNOK after the first event).
 
 ## Spec Change Log
 
 ## Review Triage Log
+
+Review in-session (blind, edge-case and verification-gap lenses), 2026-12-08.
+
+| # | Layer | Finding | Verdict | Route |
+|---|-------|---------|---------|-------|
+| 1 | verification | nothing checks that stage 3 hides "Hendelser så langt" again | medium: the card would show in the debrief unnoticed | patch: the full-run test in `app.run.test.ts` asserts it is hidden in stage 3 |
+| 2 | blind | stage 3 keeps the "bygging" chips rather than its own | low: epic 5 owns stage 3's adviser; the build's chips still answer correctly there (`deriveRun` works after the run) | reject |
+| 3 | edge | `eventsSoFar` replays the run twice per decided event on each form change | false: a handful of events, only when the form changes, not per week | reject |
+| 4 | edge | a decision that changes nothing prints an empty change | false: `CARD.delta(0, 0)` gives "Ingen endring i prognosen" | reject |
+| 5 | blind | the consequence region keeps the label "Hendelser så langt" after stage 2 | false: the frame is rebuilt for each playthrough (`mountFrame`), and stage 3 hides the region | reject |
+| 6 | blind | under the events card at 1024 × 600 the form column is still dark below | low: the card grows with each event; the field is no longer a bare empty column | reject |
 
 ## Verification
 
