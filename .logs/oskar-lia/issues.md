@@ -89,7 +89,7 @@
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — `DESIGN.md` «3D scene»: linje om omriss (2.14) og skjelett (4.10) når de bygges (omriss lagt inn 2026-12-07; skjelett gjenstår til 4.10)
 - [x] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver-vinduet større og tydeligere på skjermen (ikke i hjørnet nederst) (løst 2026-12-07: story 3.11, PR #99)
 - [x] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — Rådgiver skal lære bort og begrunne, ikke svare regelstyrt (forberedte svar og modellinstruksen) (løst 2026-12-07: story 3.11, PR #99)
-- [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — appen må virke under 1280 px CSS-bredde (bærbar PC med skalering)
+- [x] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — appen må virke under 1280 px CSS-bredde (bærbar PC med skalering) (løst 2026-12-08: ned til 1024 × 600, `feat/narrow-screens`)
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — stadium 2: se byggeplassen og bygget vokse, og at problemer oppstår (story 4.10/4.11)
 - [x] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — presentere revisjon 12 (høydepremie, story 2.13) for gruppa; vurder oppføring i `G115_Dilemmas.md` (løst 2026-12-08: Oskar — ingen presentasjon; gruppas valg er gjeldende); oppføringen i `G115_Dilemmas.md` er ført som eget punkt
 - [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — presentere 4.8-valgene for gruppa: sammenligningen lagres ikke (regnes fra loggen), og innleie med 16 mot AI-ens 12 vises som to ulike veier (løst 2026-12-08: Oskar — ingen presentasjon; gruppas valg er gjeldende)
@@ -115,3 +115,5 @@
 - [ ] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — se på de nye CC0-figurene i prototypen (bildesiden, eller `?folk=enkle` for de gamle) og avgjør om de skal inn i spillet (krever at valg A fra story 2.12 endres)
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — si fra til Trond: 5.7 er tatt (PR #110), han tar 5.6
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 4.11 venter på prototypen (PR #101); avgjør retning (3D-kortet eller prototypens byggeplass) og ta del B (utrop) etterpå
+- [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — kjør «Laptops with display scaling» i testplanen på en ekte bærbar med 125 % og 150 % skalering
+- [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — ved 1024 × 600 viser Rådgivers logg rundt to linjer over chipsene; følg med på om det er godt nok

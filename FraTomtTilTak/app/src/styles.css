@@ -98,8 +98,8 @@
   --form-column: 420px;
   --adviser-min-height: 340px;
   --key-figure-min: 210px;
-  --frame-min-width: 1280px;
-  --frame-min-height: 720px;
+  --frame-min-width: 1024px;
+  --frame-min-height: 600px;
   --frame-max-width: 1440px;
 
   /* Elevation */
@@ -594,12 +594,12 @@ body:has(.app-frame) {
   flex: none;
 }
 
-/* Desktop notice: shown instead of the frame below 1280 px */
+/* Desktop notice: shown instead of the frame below the minimum width (1024 px) */
 .desktop-notice {
   display: none;
 }
 
-@media (width < 1280px) {
+@media (width < 1024px) {
   .app-frame {
     display: none;
   }
@@ -627,6 +627,76 @@ body:has(.app-frame) {
   .desktop-notice p {
     max-width: 32em;
     margin: 0;
+  }
+}
+
+/* Laptops with display scaling (1024–1279 px): the same three areas, tighter. At 1280 px and above
+   nothing here applies. */
+@media (width < 1280px) {
+  :root {
+    --nav-width: 168px;
+    --form-column: 360px;
+    --key-figure-min: 150px;
+  }
+
+  .app-frame .top-bar {
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .app-frame .project {
+    margin-right: 0;
+  }
+
+  .app-frame .project-name {
+    font-size: 18px;
+  }
+
+  /* The three cards share the space between the project name and the tools. */
+  .app-frame .key-figures {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: var(--space-2);
+  }
+
+  .app-frame .key-figure {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .app-frame .key-figure-label {
+    letter-spacing: 0.06em;
+  }
+
+  .app-frame .key-figure-value {
+    font-size: 22px;
+  }
+
+  .app-frame .top-bar-tools {
+    flex: none;
+  }
+
+  .app-frame .warnings {
+    white-space: nowrap;
+  }
+
+  .app-frame .main-grid {
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  /* A long part name (Overlevering) must not push "Bruk forslaget" onto two lines. */
+  .app-frame .use-suggestion,
+  .app-frame .duration-unit {
+    white-space: nowrap;
+  }
+}
+
+/* Short windows (a scaled laptop has about 600 px under the browser bars): a lower adviser row keeps
+   its chips and input on screen. */
+@media (height < 720px) {
+  :root {
+    --adviser-min-height: 280px;
   }
 }
 
@@ -986,7 +1056,7 @@ body:has(.start-screen) {
   white-space: nowrap;
 }
 
-@media (width < 1280px) {
+@media (width < 1024px) {
   .start-screen {
     display: none;
   }
