@@ -50,16 +50,20 @@ test('a full run ends on the debrief with the four sections, the rail links and 
   const errors = watchErrors(page);
   await approvePlanC(page);
   await page.locator('[data-action="startRun"]').click();
-  // Every event decided with its first option, until stage 3 (story 5.4).
+  // Every event decided with its first option, until stage 3 (story 5.4). Each round waits for whatever comes
+  // next (the debrief, an event card or the panel), so a slow CI machine does not run out of rounds.
   const debrief = page.locator('[data-region="form"] .debrief');
-  for (let i = 0; i < 20 && !(await debrief.isVisible()); i++) {
-    const skip = page.locator('[data-action="skipToEvent"]');
-    if (await skip.isVisible()) await skip.click();
-    const option = page.locator('input[data-input="eventOption"]').first();
+  const option = page.locator('input[data-input="eventOption"]').first();
+  const skip = page.locator('[data-action="skipToEvent"]');
+  for (let i = 0; i < 60; i++) {
+    await debrief.or(option).or(skip).first().waitFor();
+    if (await debrief.isVisible()) break;
     if (await option.isVisible()) {
       await option.check();
       await page.locator('[data-action="confirmChoice"]').click();
       await page.locator('[data-action="continueRun"]').click();
+    } else if (await skip.isVisible()) {
+      await skip.click();
     }
   }
   await expect(page.locator('[data-region="top-bar"]')).toContainText('Stadium 3 av 3');
