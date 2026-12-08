@@ -86,7 +86,7 @@ development_status:
   3-13-radgiver-quality-test: done
   3-14-radgiver-sees-the-whole-plan: done
   3-15-radgiver-can-calculate: backlog
-  3-16-radgiver-knows-intent-and-terms: backlog
+  3-16-radgiver-knows-intent-and-terms: done
   3-17-radgiver-corrects-itself-once: backlog
   epic-3-retrospective: done
 
@@ -117,7 +117,7 @@ development_status:
 
   epic-6: in-progress
   6-1-dom-click-flow-sara-s-playthrough: review
-  6-2-dom-click-flows-warned-plan-and-no-key: backlog
+  6-2-dom-click-flows-warned-plan-and-no-key: review
   6-3-manual-test-plan-and-first-round: backlog
   6-4-accessibility-check: backlog
   6-5-performance-and-session-timing: backlog

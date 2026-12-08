@@ -71,3 +71,26 @@ describe('userMessage', () => {
     expect(msg).toContain('<question>Hvor lang tid tar råbygget?</question>');
   });
 });
+
+describe('SYSTEM_PROMPT: intent and terms (story 3.16)', () => {
+  it('names the four learning goals and what each step is about', () => {
+    for (const piece of [
+      'What the game teaches',
+      'Time costs money',
+      'Resources have limits',
+      'Risk is managed, not just suffered',
+      'AI advice is worth weighing',
+      'reduce, transfer or avoid',
+      'overtime or hiring',
+    ])
+      expect(SYSTEM_PROMPT).toContain(piece);
+  });
+
+  it('tells the model to explain a term with its "Begrep" fact', () => {
+    expect(SYSTEM_PROMPT).toContain('explain it in the words of its "Begrep" fact');
+  });
+
+  it('adds no figure of its own', () => {
+    expect(SYSTEM_PROMPT).not.toMatch(/[0-9]/);
+  });
+});

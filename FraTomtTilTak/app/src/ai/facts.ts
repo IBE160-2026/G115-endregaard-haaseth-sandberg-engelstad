@@ -38,6 +38,7 @@ import { reserveSharePercent } from '../engine/risks';
 import { bandLimits } from '../engine/targets';
 import { NOK_PER_MNOK } from '../engine/units';
 import type { Fact } from './contract';
+import { termFacts } from './termFacts';
 
 const SYSTEMS = Object.keys(SYSTEM_LABEL) as System[];
 
@@ -221,17 +222,17 @@ function bygging(state: Playthrough, week: number): Fact[] {
 
 /**
  * The approved facts for a stage 1 step, or for stage 2 at playback week `week`: the topic's own, then the
- * targets.
+ * targets, then the game's term explanations (story 3.16).
  */
 export function factsFor(state: Playthrough, step: AdviserTopic, week = 0): Fact[] {
-  return [...stepFacts(state, step, week), ...targetFacts(state)];
+  return [...stepFacts(state, step, week), ...targetFacts(state), ...termFacts()];
 }
 
 /**
  * Story 3.14 (decision 2a): the facts the model gets and its reply is guarded with, the whole plan. In stage
  * 1 the topic's own facts first, then every other stage 1 step's in step order, then the targets; in stage 2
- * the run's facts at playback week `week`, then the approved plan's steps, then the targets. Each id once,
- * where it first comes. Prepared answers and chips keep `factsFor`.
+ * the run's facts at playback week `week`, then the approved plan's steps, then the targets. Story 3.16 adds the
+ * term explanations last. Each id once, where it first comes. Prepared answers and chips keep `factsFor`.
  */
 export function contextFactsFor(state: Playthrough, topic: AdviserTopic, week = 0): Fact[] {
   const others = STEP_ORDER.filter(step => step !== topic);
@@ -239,6 +240,7 @@ export function contextFactsFor(state: Playthrough, topic: AdviserTopic, week = 
     ...stepFacts(state, topic, week),
     ...others.flatMap(step => stepFacts(state, step, week)),
     ...targetFacts(state),
+    ...termFacts(),
   ];
   const seen = new Set<string>();
   return all.filter(f => {
