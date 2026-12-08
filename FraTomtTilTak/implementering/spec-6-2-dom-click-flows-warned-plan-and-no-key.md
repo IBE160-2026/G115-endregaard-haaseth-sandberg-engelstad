@@ -2,7 +2,7 @@
 title: 'Story 6.2: DOM click flows, warned plan and no key'
 type: 'chore'
 created: '2026-12-08'
-status: 'in-review'
+status: 'done'
 baseline_commit: 'c61f4c18a4e29313af465982f9381d287c56bb9c'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -86,6 +86,29 @@ Oskar 2026-12-08: "neste oppgave som ikke påvirker andre?", then "ja kjør 6.2"
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|---|---|---|---|---|
+| 1 | blind, edge, gap | Fail/timeout tests never check a POST was sent | medium | the gap layer showed a gate that never sends still passed (outerHTML equals offline) | patch: URLs are `[status, adviser]` live and `[status]` offline, typing shows while live; that gate now fails both |
+| 2 | gap (other) | Reviewer's probe `zzprobe.test.ts` swept into the pushed commit | high | `git show --stat` listed it | patch: removed before merge |
+| 3 | blind | `BROKEN` with `i` matches "nan" in "finansiering" | medium | `/NaN/i` | patch: split into `BROKEN` (i) and `LEAKED` (case-sensitive, word-bound) |
+| 4 | blind | The `unused` guard cannot fail a test | low | createAdviser catches it | patch: comment fixed; the URL checks (#1, #6) are the guard |
+| 5 | blind | No test for a failing status route | low | not in the ACs (no key = `live: false`; the port fails when a question is asked) | reject |
+| 6 | blind | Status URL count weak | low | `length > 0` | patch: exactly one status call |
+| 7 | blind | Typing loop could end before the reply | false | `askModel` shows typing synchronously before its first await | reject (now asserted, #1) |
+| 8 | blind | outerHTML brittle; offline reply not checked as prepared | low | identical rendering is the AC | patch: offline `data-prepared` asserted; outerHTML kept |
+| 9 | blind | Dialog and open event card not checked for no key | low | ACs say each stage | reject |
+| 10 | blind | Varsel read by column index 4 | low | magic index | patch: `LOG_TEXT.columns.indexOf('Varsel')` |
+| 11 | blind | `rows[approvedAt]` index alignment | false | `rows` is asserted equal to `logRows(log)` the line before | reject |
+| 12 | blind | `playRun` message assumes direction | low | `!==` | patch: both numbers |
+| 13 | blind | Trailing `await settle()` | low | did nothing | patch: removed |
+| 14 | blind, edge | Stage 1 helper `planned` not in the harness | low | 6.1's stage 1 interleaves its own checks (8 floors, question, E2); the shared parts are `slide`/`change` | reject |
+| 15 | blind | `shadowOf` difficulty fixed, cast | low | both flows use medium | reject |
+| 16 | blind | Import order | false | biome passes | reject |
+| 17 | edge | Hanging fake never settles if already aborted | low | direct fix | patch |
+| 18 | edge | `findIndex` -1 gives a TypeError | low | direct fix | patch: assert ≥ 0 |
+| 19 | edge | AC's hand check names `askModel`'s catch, which a failing port never reaches | low | createAdviser catches; the hand check changed the prepared branch instead and #1's gate check was added | reject (fix edits this spec) |
+| 20 | edge | Spec says three its, file has four | false | fails and times-out are one AC row split in two | reject |
 
 ## Verification
 

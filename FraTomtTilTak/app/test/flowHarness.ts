@@ -124,7 +124,9 @@ export function playRun(root: HTMLElement, clock: FakeClock, shadow: Shadow, at:
     clock.tick(1);
   }
   if (events !== deriveRun(shadow.state, 0).run.events.length)
-    throw new Error(`Decided ${events} events, the run has more (open step: ${openStep(root)})`);
+    throw new Error(
+      `Decided ${events} events, the run has ${deriveRun(shadow.state, 0).run.events.length} (open step: ${openStep(root)})`,
+    );
   clock.tick(TO_THE_END);
   if (clock.running) throw new Error(`The run did not end (open step: ${openStep(root)})`);
   shadow.run({ type: 'finishRun', at });
