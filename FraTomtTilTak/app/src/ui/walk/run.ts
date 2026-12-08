@@ -51,7 +51,10 @@ import {
   buildStatic,
   buildYard,
   createCrane,
+  createDust,
   createExcavator,
+  createPump,
+  createStreetLife,
   createTruck,
   createFigure,
   disposeGeometry,
@@ -167,7 +170,7 @@ const trucks = [
     when: (s: SiteState) => s.excavator,
   },
   {
-    truck: createTruck(layout, pal, 'mixer', { x: cx + 5, z: front + 4.5 }, 0.2),
+    truck: createTruck(layout, pal, 'mixer', { x: cx + 6, z: front + 4.5 }, 0.2),
     when: (s: SiteState) => s.part === 'frame' || (s.part === 'ground' && s.foundation),
   },
   {
@@ -176,6 +179,12 @@ const trucks = [
   },
 ];
 for (const t of trucks) scene.add(t.truck.group);
+const street = createStreetLife(layout, pal);
+const pump = createPump(layout, pal);
+const dust = createDust();
+scene.add(street.group, pump.group, dust.group);
+const lastTruckAt = trucks.map(() => ({ x: 0, z: 0 }));
+let dustTimer = 0;
 
 function refresh(): void {
   state = siteAt(tl, week, CONCEPT.floors);
@@ -710,14 +719,31 @@ function tick(now: number): void {
   }
   walk(dt, mode !== 'meeting' && mode !== 'closing' && dialog.hidden === true);
   if (!reducedMotion) {
-    crane.update(running ? dt : dt * 0.2);
+    crane.update(running ? dt : dt * 0.2, slabs(state) * layout.fh);
+    street.update(dt);
     excavator.update(running ? dt : 0);
   }
-  for (const t of trucks) {
+  pump.group.visible = state.part === 'frame';
+  if (pump.group.visible && !reducedMotion) pump.update(dt, slabs(state) * layout.fh);
+  // Dust: from the bucket while digging, and behind trucks driving on the gravel.
+  dustTimer -= dt;
+  const puffNow = dustTimer <= 0 && !reducedMotion;
+  if (puffNow) dustTimer = 0.35;
+  trucks.forEach((t, i) => {
     const on = t.when(state);
     if (on) t.truck.update(running || mode === 'ready' ? dt : 0);
     else t.truck.group.visible = false;
+    const p = t.truck.group.position;
+    const moved = Math.hypot(p.x - lastTruckAt[i].x, p.z - lastTruckAt[i].z) > 0.01;
+    if (puffNow && on && moved && t.truck.group.visible && inside(layout.plot, p.x, p.z))
+      dust.puff(p.x - Math.sin(t.truck.group.rotation.y) * 3, 0.3, p.z - Math.cos(t.truck.group.rotation.y) * 3);
+    lastTruckAt[i] = { x: p.x, z: p.z };
+  });
+  if (puffNow && state.excavator && running) {
+    const e = excavator.group.position;
+    dust.puff(e.x + 3 + Math.random() * 2, e.y + 0.4, e.z - 0.5 + Math.random());
   }
+  dust.update(dt);
   if (state.excavator) {
     const p = layout.pit;
     excavator.group.position.set(p.x0 + 4, -state.pitDepth, (p.z0 + p.z1) / 2 + 2);
