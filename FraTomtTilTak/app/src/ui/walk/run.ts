@@ -14,6 +14,11 @@ import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-600.css';
 import './walk.css';
 import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { params } from '../../engine/data/params';
 import type { GameEvent } from '../../engine/events';
 import { changeRequestOptions, maxHire, type Option, overrunOptions, riskOptions } from '../../engine/options';
@@ -151,6 +156,22 @@ renderer.domElement.tabIndex = 0;
 view.append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 1_500);
+// The image after rendering, as on the 3D card: ambient occlusion darkens corners and contact (GTAO) and SMAA
+// smooths the edges. `?kvalitet=lav` turns AO off; otherwise it steps down by itself below 30 frames a second.
+// No bloom: the sun's glints in glass and metal are far brighter than the sky, and bloom spread them into a haze.
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const ao = new GTAOPass(scene, camera, 1, 1);
+ao.blendIntensity = 0.9;
+composer.addPass(ao);
+composer.addPass(new OutputPass());
+const smaa = new SMAAPass();
+composer.addPass(smaa);
+const quality = new URLSearchParams(location.search).get('kvalitet');
+const low = quality === 'lav';
+ao.enabled = !low;
+/** The automatic step down: frames counted over 4 s of running, after 3 s to settle. */
+const fps = { since: 0, frames: 0, done: low || quality === 'hoy' };
 camera.rotation.order = 'YXZ';
 const mats = new Materials(renderer.capabilities.getMaxAnisotropy());
 const pal = new Palette();
@@ -760,6 +781,7 @@ function resize(): void {
   const w = Math.max(1, view.clientWidth);
   const h = Math.max(1, view.clientHeight);
   renderer.setSize(w, h, false);
+  composer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -851,7 +873,17 @@ function tick(now: number): void {
     hud();
   }
   placeBubble();
-  renderer.render(scene, camera);
+  composer.render();
+  if (!fps.done) {
+    if (!fps.since) fps.since = now + 3_000;
+    else if (now > fps.since) {
+      fps.frames++;
+      if (now - fps.since > 4_000) {
+        if ((fps.frames * 1_000) / (now - fps.since) < 30) ao.enabled = false;
+        fps.done = true;
+      }
+    }
+  }
 }
 
 async function boot(): Promise<void> {

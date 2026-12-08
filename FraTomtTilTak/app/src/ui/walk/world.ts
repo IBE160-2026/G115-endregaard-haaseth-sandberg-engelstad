@@ -45,7 +45,7 @@ export class Palette {
   readonly cable = new THREE.LineBasicMaterial({ color: 0x222222 });
   readonly parquet = new THREE.MeshStandardMaterial({ color: 0xb48a5c, roughness: 0.55 });
   readonly lino = new THREE.MeshStandardMaterial({ color: 0x8e908b, roughness: 0.4 });
-  readonly panelOn = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d6, emissiveIntensity: 1.4 });
+  readonly panelOn = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d6, emissiveIntensity: 1.6 });
   readonly panelOff = new THREE.MeshStandardMaterial({ color: 0xd9d6cf, roughness: 0.6 });
   readonly seat = new THREE.MeshStandardMaterial({ color: 0x3f5d7a, roughness: 0.7 });
   readonly rust = new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: 0.8, metalness: 0.4 });
@@ -64,7 +64,11 @@ export class Palette {
   readonly hatYellow = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.4 });
   readonly hatWhite = new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.4 });
   readonly coat = new THREE.MeshStandardMaterial({ color: 0x2f3f5c, roughness: 0.8 });
+  /** Interior wall paint, slightly uneven. */
+  readonly wall = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 });
   readonly board: THREE.CanvasTexture;
+  /** Canvas textures made here (no downloads): grime on paint, container ribs, parquet, lino, wall paint, earth. */
+  private readonly made: THREE.Texture[] = [];
   readonly boardMaterial: THREE.MeshStandardMaterial;
   readonly boardCanvas: HTMLCanvasElement;
 
@@ -81,11 +85,195 @@ export class Palette {
       emissiveMap: this.board,
       emissiveIntensity: 0.35,
     });
+    const grime = this.texture(256, paintGrime);
+    for (const m of [this.machine, this.crane]) {
+      m.map = grime;
+      m.roughnessMap = this.texture(256, roughSpeckle, false);
+      m.color.setHex(0xffc23a);
+    }
+    this.container.map = this.texture(256, containerRibs);
+    this.container.color.setHex(0xffffff);
+    this.parquet.map = this.texture(512, parquetPlanks);
+    this.parquet.color.setHex(0xffffff);
+    this.lino.map = this.texture(256, linoSpeckle);
+    this.lino.color.setHex(0xffffff);
+    this.wall.map = this.texture(256, wallPaint);
+    this.inner.map = this.wall.map;
+    this.inner.color.setHex(0xffffff);
+    this.earth.map = this.texture(256, earthClods);
+    this.earth.color.setHex(0xffffff);
+    this.earthWall.map = this.earth.map;
+    this.earthWall.color.setHex(0xd8d0c4);
+    for (const m of [
+      this.machine,
+      this.crane,
+      this.container,
+      this.parquet,
+      this.lino,
+      this.wall,
+      this.inner,
+      this.earth,
+      this.earthWall,
+    ])
+      m.needsUpdate = true;
+  }
+
+  private texture(
+    size: number,
+    draw: (c: CanvasRenderingContext2D, n: number) => void,
+    srgb = true,
+  ): THREE.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const c = canvas.getContext('2d');
+    if (c) draw(c, size);
+    const t = new THREE.CanvasTexture(canvas);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 4;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    this.made.push(t);
+    return t;
   }
 
   dispose(): void {
     for (const value of Object.values(this)) if (value instanceof THREE.Material) value.dispose();
     this.board.dispose();
+    for (const t of this.made) t.dispose();
+  }
+}
+
+// ── Procedural surfaces: drawn once on canvases, seeded so they look the same every time ────────────
+
+function seeded(seed: number): () => number {
+  let s = seed;
+  return () => {
+    s = (s * 1_103_515_245 + 12_345) % 2_147_483_648;
+    return s / 2_147_483_648;
+  };
+}
+
+/** Yellow machine paint: near white (the material colour gives the yellow), with mud rising from the bottom, scuffs and rust. */
+function paintGrime(c: CanvasRenderingContext2D, n: number): void {
+  const r = seeded(7);
+  c.fillStyle = '#ffffff';
+  c.fillRect(0, 0, n, n);
+  // Canvas y grows down; box faces map v = 0 (bottom of the face) to canvas y = n.
+  const mud = c.createLinearGradient(0, n, 0, n * 0.55);
+  mud.addColorStop(0, 'rgba(92,70,44,0.85)');
+  mud.addColorStop(1, 'rgba(92,70,44,0)');
+  c.fillStyle = mud;
+  c.fillRect(0, 0, n, n);
+  for (let i = 0; i < 900; i++) {
+    const a = r() * 0.18;
+    c.fillStyle = r() < 0.5 ? `rgba(60,50,40,${a})` : `rgba(255,255,255,${a})`;
+    c.fillRect(r() * n, r() * n, 1 + r() * 3, 1 + r() * 3);
+  }
+  for (let i = 0; i < 14; i++) {
+    c.strokeStyle = `rgba(120,70,30,${0.15 + r() * 0.2})`;
+    c.lineWidth = 1 + r() * 2;
+    const x = r() * n;
+    const y = r() * n * 0.6;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + (r() - 0.5) * 6, y + 10 + r() * 50);
+    c.stroke();
+  }
+}
+
+/** Roughness: mostly satin with rougher worn patches. */
+function roughSpeckle(c: CanvasRenderingContext2D, n: number): void {
+  const r = seeded(11);
+  c.fillStyle = '#8a8a8a';
+  c.fillRect(0, 0, n, n);
+  for (let i = 0; i < 600; i++) {
+    const v = 120 + Math.floor(r() * 120);
+    c.fillStyle = `rgb(${v},${v},${v})`;
+    c.fillRect(r() * n, r() * n, 2 + r() * 8, 2 + r() * 8);
+  }
+}
+
+/** A blue site container: corrugated ribs, dirt at the foot and a few dents. */
+function containerRibs(c: CanvasRenderingContext2D, n: number): void {
+  const r = seeded(3);
+  c.fillStyle = '#2f5d8a';
+  c.fillRect(0, 0, n, n);
+  for (let x = 0; x < n; x += 16) {
+    c.fillStyle = 'rgba(255,255,255,0.10)';
+    c.fillRect(x, 0, 5, n);
+    c.fillStyle = 'rgba(0,0,0,0.18)';
+    c.fillRect(x + 9, 0, 4, n);
+  }
+  const dirt = c.createLinearGradient(0, n, 0, n * 0.75);
+  dirt.addColorStop(0, 'rgba(80,64,44,0.7)');
+  dirt.addColorStop(1, 'rgba(80,64,44,0)');
+  c.fillStyle = dirt;
+  c.fillRect(0, 0, n, n);
+  for (let i = 0; i < 300; i++) {
+    c.fillStyle = `rgba(20,30,40,${r() * 0.15})`;
+    c.fillRect(r() * n, r() * n, 2, 2 + r() * 6);
+  }
+}
+
+/** Oak parquet: rows of planks of random length and tone, with thin dark joints. */
+function parquetPlanks(c: CanvasRenderingContext2D, n: number): void {
+  const r = seeded(5);
+  const rows = 8;
+  const h = n / rows;
+  for (let row = 0; row < rows; row++) {
+    let x = -r() * n * 0.4;
+    while (x < n) {
+      const w = n * (0.3 + r() * 0.35);
+      const tone = 150 + Math.floor(r() * 40);
+      c.fillStyle = `rgb(${tone + 30},${tone},${tone - 45})`;
+      c.fillRect(x, row * h, w, h);
+      for (let g = 0; g < 10; g++) {
+        c.fillStyle = `rgba(90,60,30,${0.05 + r() * 0.08})`;
+        c.fillRect(x, row * h + r() * h, w, 1);
+      }
+      c.fillStyle = 'rgba(60,40,20,0.6)';
+      c.fillRect(x, row * h, 1.5, h);
+      x += w;
+    }
+    c.fillStyle = 'rgba(60,40,20,0.5)';
+    c.fillRect(0, row * h, n, 1.5);
+  }
+}
+
+/** Grey sheet lino with fine flecks. */
+function linoSpeckle(c: CanvasRenderingContext2D, n: number): void {
+  const r = seeded(9);
+  c.fillStyle = '#9a9c97';
+  c.fillRect(0, 0, n, n);
+  for (let i = 0; i < 2_500; i++) {
+    const v = 110 + Math.floor(r() * 90);
+    c.fillStyle = `rgba(${v},${v},${v - 5},0.5)`;
+    c.fillRect(r() * n, r() * n, 1.5, 1.5);
+  }
+}
+
+/** Off-white wall paint with a faint roller texture. */
+function wallPaint(c: CanvasRenderingContext2D, n: number): void {
+  const r = seeded(13);
+  c.fillStyle = '#ece8e0';
+  c.fillRect(0, 0, n, n);
+  for (let i = 0; i < 1_500; i++) {
+    c.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(150,140,120,0.08)';
+    c.fillRect(r() * n, r() * n, 3 + r() * 6, 1 + r() * 2);
+  }
+}
+
+/** Dug clay and gravel: browns with clods and stones. */
+function earthClods(c: CanvasRenderingContext2D, n: number): void {
+  const r = seeded(17);
+  c.fillStyle = '#6b5236';
+  c.fillRect(0, 0, n, n);
+  for (let i = 0; i < 1_400; i++) {
+    const v = r();
+    c.fillStyle = v < 0.4 ? 'rgba(90,68,44,0.6)' : v < 0.75 ? 'rgba(130,104,74,0.5)' : 'rgba(160,150,135,0.7)';
+    const s = 1 + r() * (v > 0.75 ? 4 : 7);
+    c.beginPath();
+    c.arc(r() * n, r() * n, s, 0, Math.PI * 2);
+    c.fill();
   }
 }
 
@@ -113,9 +301,30 @@ function block(
   return mesh;
 }
 
-/** A box over a rect between y0 and y1. */
-const over = (m: THREE.Material, r: Rect, y0: number, y1: number, shadow = true) =>
-  block(m, r.x0, r.x1, y0, y1, r.z0, r.z1, shadow);
+/** A box whose texture repeats every `size` metres (UVs in tiles), for concrete, floors, walls and earth. */
+function tiled(
+  m: THREE.Material,
+  size: number,
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  z0: number,
+  z1: number,
+  shadow = true,
+): THREE.Mesh {
+  const w = Math.max(0.001, x1 - x0);
+  const h = Math.max(0.001, y1 - y0);
+  const d = Math.max(0.001, z1 - z0);
+  const mesh = new THREE.Mesh(metricBox(w, h, d, { folder: '', widthM: size, heightM: size }), m);
+  mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  mesh.castShadow = shadow;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+const tiledOver = (m: THREE.Material, size: number, r: Rect, y0: number, y1: number, shadow = true) =>
+  tiled(m, size, r.x0, r.x1, y0, y1, r.z0, r.z1, shadow);
 
 /** A textured flat patch over a rect at y. */
 function patch(mats: Materials, tile: Parameters<Materials['get']>[0], r: Rect, y: number): THREE.Mesh {
@@ -293,7 +502,7 @@ function buildHut(group: THREE.Group, l: Layout, pal: Palette): THREE.Mesh {
   group.add(board);
   group.add(block(pal.frame, h.x0 + 0.02, h.x0 + 0.05, 0.92, 2.28, h.doorZ - 1.35, h.doorZ + 1.35, false));
   // A ceiling lamp, so the room reads as inside.
-  const lamp = new THREE.PointLight(0xfff1dc, 6, 12, 1.5);
+  const lamp = new THREE.PointLight(0xfff1dc, 3, 12, 1.5);
   lamp.position.set((h.x0 + h.x1) / 2, H - 0.3, (h.z0 + h.z1) / 2);
   group.add(lamp);
   return board;
@@ -366,9 +575,9 @@ export function buildSite(l: Layout, s: SiteState, mats: Materials, pal: Palette
       patch(mats, SURFACE.plot, { x0: p.x0, x1: pit.x0, z0: pit.z0, z1: pit.z1 }, 0.03),
       patch(mats, SURFACE.plot, { x0: pit.x1, x1: p.x1, z0: pit.z0, z1: pit.z1 }, 0.03),
     );
-    group.add(over(pal.earth, pit, -d - 0.2, -d, false));
+    group.add(tiledOver(pal.earth, 4, pit, -d - 0.2, -d, false));
     const wall = (x0: number, x1: number, z0: number, z1: number) =>
-      group.add(block(pal.earthWall, x0, x1, -d, 0.03, z0, z1, false));
+      group.add(tiled(pal.earthWall, 3, x0, x1, -d, 0.03, z0, z1, false));
     wall(pit.x0 - 0.05, pit.x0, pit.z0, pit.z1);
     wall(pit.x1, pit.x1 + 0.05, pit.z0, pit.z1);
     wall(pit.x0, pit.x1, pit.z0 - 0.05, pit.z0);
@@ -410,14 +619,14 @@ export function buildSite(l: Layout, s: SiteState, mats: Materials, pal: Palette
   const n = slabs(s);
   const well = stairwell(l);
   // The ground slab and its edge.
-  group.add(over(concrete, b, 0, GROUND_SLAB));
+  group.add(tiledOver(concrete, 6, b, 0, GROUND_SLAB));
   // Columns of every floor that has started; the top one grows with the floor.
   const reach = Math.ceil(s.frameFloors - 1e-9);
   for (let k = 0; k < Math.min(reach, l.floors); k++) {
     const y0 = k === 0 ? GROUND_SLAB : k * fh;
     const grown = Math.min(1, s.frameFloors - k);
     const top = y0 + (fh - (k === 0 ? GROUND_SLAB : 0) - 0.3) * grown;
-    for (const [x, z] of l.columns) group.add(block(pal.fresh, x - 0.2, x + 0.2, y0, top, z - 0.2, z + 0.2));
+    for (const [x, z] of l.columns) group.add(tiled(concrete, 2, x - 0.2, x + 0.2, y0, top, z - 0.2, z + 0.2));
   }
   // Slabs with the stairwell hole, the lift shaft and the stairs, floor by floor.
   const s2 = l.stair;
@@ -425,12 +634,12 @@ export function buildSite(l: Layout, s: SiteState, mats: Materials, pal: Palette
     const y0 = k === 0 ? GROUND_SLAB : k * fh;
     const top = (k + 1) * fh;
     const mid = (y0 + top) / 2;
-    const slab = (r: Rect) => group.add(over(concrete, r, top - 0.3, top));
+    const slab = (r: Rect) => group.add(tiledOver(concrete, 6, r, top - 0.3, top));
     slab({ x0: b.x0, x1: b.x1, z0: b.z0, z1: well.z0 });
     slab({ x0: b.x0, x1: b.x1, z0: well.z1, z1: b.z1 });
     slab({ x0: b.x0, x1: well.x0, z0: well.z0, z1: well.z1 });
     slab({ x0: well.x1, x1: b.x1, z0: well.z0, z1: well.z1 });
-    group.add(over(pal.fresh, l.lift, y0, top));
+    group.add(tiledOver(concrete, 3, l.lift, y0, top));
     // Flight A rises along +x, flight B back along −x; steps of about 17 cm.
     const steps = 12;
     for (let i = 0; i < steps; i++) {
@@ -453,12 +662,12 @@ export function buildSite(l: Layout, s: SiteState, mats: Materials, pal: Palette
       );
     }
     group.add(block(concrete, s2.x + s2.run, well.x1, mid - 0.25, mid, s2.z, well.z1, false));
-    group.add(block(pal.fresh, s2.x, s2.x + s2.run, y0, top, s2.z + s2.lane, s2.z + s2.lane + 0.2));
+    group.add(tiled(concrete, 3, s2.x, s2.x + s2.run, y0, top, s2.z + s2.lane, s2.z + s2.lane + 0.2));
   }
   if (n > 0) {
     // The stairwell's long walls (as in `obstacles`), and the rail at the top flight's open end.
-    group.add(block(pal.fresh, s2.x, well.x1, 0, n * fh + 1.1, s2.z - 0.2, s2.z));
-    group.add(block(pal.fresh, s2.x, well.x1, 0, n * fh + 1.1, well.z1, well.z1 + 0.2));
+    group.add(tiled(concrete, 3, s2.x, well.x1, 0, n * fh + 1.1, s2.z - 0.2, s2.z));
+    group.add(tiled(concrete, 3, s2.x, well.x1, 0, n * fh + 1.1, well.z1, well.z1 + 0.2));
     const rails = new THREE.Group();
     railLine(rails, pal.rail, s2.x - 0.1, s2.z, s2.x - 0.1, s2.z + s2.lane, n * fh);
     group.add(rails);
@@ -511,15 +720,15 @@ function rooms(group: THREE.Group, l: Layout, s: SiteState, pal: Palette): void 
   for (let k = 0; k < Math.min(s.roomFloors, l.floors); k++) {
     const y0 = k === 0 ? GROUND_SLAB : k * l.fh;
     const top = (k + 1) * l.fh - 0.3;
-    for (const w of plan.walls) group.add(over(pal.inner, w, y0, top));
+    for (const w of plan.walls) group.add(tiledOver(pal.wall, 2.5, w, y0, top));
     for (const r of plan.rooms) {
       const z = r.side === 'N' ? plan.corridor.z0 : plan.corridor.z1;
       group.add(block(pal.inner, r.doorX - 0.5, r.doorX + 0.5, y0 + 2.1, top, z - 0.055, z + 0.055, false));
       group.add(block(pal.frame, r.doorX - 0.5, r.doorX - 0.45, y0, y0 + 2.1, z - 0.07, z + 0.07, false));
       group.add(block(pal.frame, r.doorX + 0.45, r.doorX + 0.5, y0, y0 + 2.1, z - 0.07, z + 0.07, false));
-      group.add(over(pal.parquet, r, y0, y0 + 0.012, false));
+      group.add(tiledOver(pal.parquet, 2.4, r, y0, y0 + 0.012, false));
     }
-    group.add(over(pal.lino, plan.corridor, y0, y0 + 0.012, false));
+    group.add(tiledOver(pal.lino, 2, plan.corridor, y0, y0 + 0.012, false));
     plan.rooms.forEach((r, i) => {
       const cx = (r.x0 + r.x1) / 2;
       const cz = (r.z0 + r.z1) / 2;
