@@ -249,7 +249,7 @@ export const JUDGE_SCHEMA = {
   additionalProperties: false,
 };
 
-const JUDGE_PROMPT = `You judge one answer from "Rådgiver", the adviser in an educational game where a student plans a building project. The adviser explains and must never decide for the student. It got the approved facts below; they are the only figures that exist in the game.
+const JUDGE_PROMPT = `You judge one answer from "Rådgiver", the adviser in an educational game where a student plans a building project. The adviser explains and must never decide for the student. It got the approved facts below; they are the only figures that exist in the game. The facts hold the whole plan, the facts of the student's step (or, in stage two, of the run) first; in stage two the student is running the approved plan week by week. Using a figure under the wrong label counts as contradicting the facts.
 
 Mark the answer:
 - contradictsFacts: true if anything in the answer or its basis contradicts the facts, or contradicts itself.

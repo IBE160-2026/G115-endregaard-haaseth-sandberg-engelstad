@@ -1,6 +1,6 @@
-// The approved facts of a stage 1 step (story 3.5, AD-12): the figures that step's prepared answers
-// need, read from the engine (derive, suggest, warn, targets, params) and formatted by content. They
-// fill the prepared answers and the chips. Story 3.14: the model gets the whole plan instead
+// The approved facts of each step (story 3.5, AD-12), stage 1's steps and stage 2's run: the figures
+// that step's prepared answers need, read from the engine (derive, suggest, warn, targets, params) and
+// formatted by content. They fill the prepared answers and the chips. Story 3.14: the model gets the whole plan instead
 // (`contextFactsFor`), and its reply is guarded with exactly those facts. Pure: the same playthrough and
 // step always give the same facts. No command is issued here.
 
@@ -64,7 +64,7 @@ function quietRange(reference: number): { low: number; high: number } {
 
 /**
  * The targets from Oppdrag, on every step (story 3.12): the adviser ties its answers to them, and a
- * prepared answer is checked only against its own step's facts. The cost target also in kroner.
+ * prepared answer is rendered from its own step's facts and these. The cost target also in kroner.
  */
 function targetFacts(state: Playthrough): Fact[] {
   const { targets } = derive(state);

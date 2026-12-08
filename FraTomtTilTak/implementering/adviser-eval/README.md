@@ -25,8 +25,9 @@ In PowerShell, set the variable first: `$env:ADVISER_URL = 'https://…'; npm ru
 - The report is written to this folder as `<yyyy-mm-dd-HHMM>.md` (local time). Commit it.
 - The console shows only the question number, status and time; no key, no question text, no reply. The
   report never holds the key.
-- The deployed server allows 60 calls per IP address per hour. One run uses 28, so two runs within an hour
-  from the same address may end in 429 rows. One run uses 32 (28 before story 3.14).
+- The deployed server allows 60 calls per IP address per hour. One run uses 32, so two runs within an hour
+  from the same address exceed the limit and end in 429 rows.
+- Reports from before story 3.14 (28 rows) compare with later ones only through the Stage 1 totals.
 
 **The judge needs a key.** The key is Elisabeth's (`FTTT_API_KEY`, Production only, a Secret). One judged
 run is 32 calls to `claude-sonnet-5-5` plus 32 to the adviser model: a few cents of her credit.

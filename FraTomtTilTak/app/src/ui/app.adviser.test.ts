@@ -35,7 +35,8 @@ import { guard } from '../ai/guard';
 import { referenceDurations } from '../engine/concept';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
-import { formatNokAsMnokFine } from '../content/format';
+import { RUN } from '../content/execution';
+import { formatNokAsMnokFine, formatWeek } from '../content/format';
 import { RISK_NAME } from '../content/risk';
 import { PART_NAME } from '../content/schedule';
 import { BAND_NAME, warningCount, STEPS } from '../content/frame';
@@ -43,7 +44,7 @@ import { warningText } from '../content/present';
 import { TERMS } from '../content/terms';
 import { derive } from '../engine/derive';
 import { reduce, STEP_ORDER, type Step } from '../engine/playthrough';
-import { mountApp } from './app';
+import { type AppDeps, mountApp } from './app';
 import {
   current,
   flowDeps,
@@ -919,13 +920,17 @@ describe('live adviser client (story 3.9)', () => {
   }
 
   /** Starts a playthrough with the real createAdviser over the fake fetch, and lets the status call settle. */
-  async function startedLive(f: ReturnType<typeof fakeFetch>, extra: { timeoutMs?: number; maxCalls?: number } = {}) {
+  async function startedLive(
+    f: ReturnType<typeof fakeFetch>,
+    extra: { timeoutMs?: number; maxCalls?: number } = {},
+    clock?: AppDeps['clock'],
+  ) {
     setUrl('?ramme');
     const root = newRoot();
     const adviser = vi.fn(() =>
       createAdviser({ fetch: f as unknown as typeof fetch, prepared: PREPARED, playthroughId: 't', ...extra }),
     );
-    mountApp(root, { ...flowDeps, adviser });
+    mountApp(root, { ...flowDeps, adviser, ...(clock ? { clock } : {}) });
     startPlaythrough(root);
     await new Promise(r => setTimeout(r, 0));
     return { root, adviser };
@@ -990,7 +995,6 @@ describe('live adviser client (story 3.9)', () => {
     skipButton(root).click();
     // Story 3.14: the whole plan goes with the question, Konsept's own facts first.
     const facts = contextFactsFor(current(), 'konsept');
-    expect(facts.slice(0, 3)).toEqual(factsFor(current(), 'konsept').slice(0, 3));
     const before = items(root).length;
     ask(root, 'Hvorfor er stål dyrere enn tre?');
     expect(offlineKinds(root, before)).toEqual(['question']);
@@ -1001,7 +1005,8 @@ describe('live adviser client (story 3.9)', () => {
     expect(document.activeElement).toBe(field(root));
     await settle();
     // The facts from derive go with the question, and nothing about the reply is streamed.
-    expect(post.mock.calls[0][0]).toMatchObject({ step: 'konsept', facts, history: [] });
+    expect(post.mock.calls[0][0]).toMatchObject({ step: 'konsept', history: [] });
+    expect(post.mock.calls[0][0].facts).toEqual(facts);
     reply(json({ answer: `Det handler om ${facts[0].value} <b>her</b>.`, basis: `${facts[0].label}.`, onTopic: true }));
     await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
     const added = items(root).slice(before);
@@ -1113,6 +1118,47 @@ describe('live adviser client (story 3.9)', () => {
     const last = items(root).at(-1)!;
     expect(last.dataset.kind).not.toBe('modelSvar');
     expect(text(last)).not.toContain('9999');
+  });
+
+  it('story 3.14: in stage 2 a live question sends the whole plan for "bygging" at the playback week', async () => {
+    const post = vi.fn<Post>(() => Promise.resolve(json({ error: 'x' }, 503)));
+    let tick: (() => void) | null = null;
+    const clock = {
+      every: (_ms: number, fn: () => void) => {
+        tick = fn;
+        return () => {
+          tick = null;
+        };
+      },
+    };
+    const { root } = await startedLive(fakeFetch(true, post), {}, clock);
+    const set = (el: HTMLInputElement, value?: string) => {
+      if (value !== undefined) el.value = value;
+      else el.checked = true;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    const weeks = { permit: 12, ground: 13, frame: 8, envelope: 10, interior: 10, handover: 5 };
+    for (const [part, w] of Object.entries(weeks)) set(q<HTMLInputElement>(root, `#duration-${part}`), String(w));
+    q(root, '[data-action="scheduleNext"]').click();
+    for (const input of root.querySelectorAll<HTMLInputElement>('input[data-input="response"][value="accept"]'))
+      set(input);
+    set(q<HTMLInputElement>(root, '#reserve-weeks'), '2');
+    set(q<HTMLInputElement>(root, '#reserve-cost'), '4,5');
+    q(root, '[data-action="riskNext"]').click();
+    q(root, '[data-action="approve"]').click();
+    q(root, '[data-action="confirmApprove"]').click();
+    q(root, '[data-action="startRun"]').click();
+    const W = 3;
+    for (let i = 0; i < W; i++) (tick as (() => void) | null)?.();
+    expect(q(root, '[data-region="run-week"]').textContent).toBe(RUN.week(W));
+    ask(root, 'Hvor mye reserve har jeg igjen?');
+    await settle();
+    const body = post.mock.calls[0][0];
+    expect(body.step).toBe('bygging');
+    expect(body.facts).toEqual(contextFactsFor(current(), 'bygging', W));
+    expect(body.facts.find(f => (f as { id: string }).id === 'runWeek')).toMatchObject({ value: formatWeek(W) });
   });
 
   it('a step change while waiting: the answer uses the step it was asked on and is appended to the log', async () => {

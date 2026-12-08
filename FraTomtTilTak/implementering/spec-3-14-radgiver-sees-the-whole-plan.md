@@ -2,7 +2,7 @@
 title: 'Story 3.14: Rådgiver sees the whole plan'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'in-review'
 route: 'dispatch'
 review_loop_iteration: 0
 context: []

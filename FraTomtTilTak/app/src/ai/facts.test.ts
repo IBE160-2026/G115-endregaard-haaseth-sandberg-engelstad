@@ -313,7 +313,7 @@ describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
   const TARGET_IDS = ['targetCost', 'targetCostKr', 'targetWeek', 'bandShare'];
   const ids = (facts: { id: string }[]) => facts.map(f => f.id);
   /** The ids of `facts` not in `before`, in order. */
-  const fresh_ = (facts: { id: string }[], before: Set<string>) => ids(facts).filter(id => !before.has(id));
+  const missingIds = (facts: { id: string }[], before: Set<string>) => ids(facts).filter(id => !before.has(id));
   const running = (state: Playthrough) => reduce(state, { type: 'startRun', at });
 
   it("Risiko: Risiko's facts, then Oppdrag, Konsept, Tidsplan, Legg frem, then the targets; each id once", () => {
@@ -337,7 +337,7 @@ describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
     // The topic's own facts come first, as factsFor has them.
     expect(got.slice(0, own('risiko').length)).toEqual(own('risiko'));
     expect(got.slice(-TARGET_IDS.length)).toEqual(TARGET_IDS);
-    expect(fresh_(factsFor(state, 'tidsplan'), new Set(got))).toEqual([]);
+    expect(missingIds(factsFor(state, 'tidsplan'), new Set(got))).toEqual([]);
   });
 
   it.each(cases)('%s: unique ids, at most 100, on every step and in stage 2', (_, state) => {
@@ -349,7 +349,26 @@ describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
         expect(new Set(ids(facts)).size, topic).toBe(facts.length);
         expect(facts.length, `${topic}: ${facts.length}`).toBeLessThanOrEqual(100);
         // Every step's facts are there, so no figure of the plan is missing.
-        for (const step of STEP_ORDER) expect(fresh_(factsFor(s, step), new Set(ids(facts))), step).toEqual([]);
+        for (const step of STEP_ORDER) expect(missingIds(factsFor(s, step), new Set(ids(facts))), step).toEqual([]);
+      }
+    }
+  });
+
+  it('the most open warnings: a height breach, estimates missing or far off, no responses, no reserve, still at most 100', () => {
+    const parts = Object.keys(referenceDurations({ floors: 8, system: 'steel' })) as Part[];
+    const worst = [1, 999, null].map(weeks =>
+      run(fresh(8, 'steel'), [
+        ...parts.map((part): Command => ({ type: 'setDuration', at, part, weeks })),
+        { type: 'setReserveWeeks', at, weeks: 0 },
+        { type: 'setReserveCost', at, cost: 0 },
+      ]),
+    );
+    expect(Math.max(...worst.map(state => warn(state).length))).toBeGreaterThan(5);
+    for (const state of worst) {
+      for (const topic of STEP_ORDER) {
+        const facts = contextFactsFor(state, topic);
+        expect(new Set(ids(facts)).size, topic).toBe(facts.length);
+        expect(facts.length, `${topic}: ${facts.length}`).toBeLessThanOrEqual(100);
       }
     }
   });
