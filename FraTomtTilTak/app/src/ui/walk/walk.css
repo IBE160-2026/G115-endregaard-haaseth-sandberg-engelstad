@@ -1,0 +1,335 @@
+/* The walk-around prototype (story 4.12). The dark frame of the game (DESIGN.md tokens, copied here so the
+   page does not load the game's stylesheet): a full-screen 3D view, a top bar, and cream cards for
+   meetings and events. */
+:root {
+  --surface-bar: #17150f;
+  --frame-line: #2e2a22;
+  --frame-line-strong: #5a5246;
+  --ink-frame: #e9e2d6;
+  --ink-frame-secondary: #a7a197;
+  --gold: #c8a96a;
+  --gold-hover: #d8bd84;
+  --on-gold: #14120e;
+  --surface-card: #ede6da;
+  --surface-sunken: #f6f1e8;
+  --border-subtle: #d6cdbd;
+  --ink-primary: #14120e;
+  --ink-secondary: #6b6458;
+  --accent: #8a6a2f;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0f0e0c;
+  color: var(--ink-frame);
+  font:
+    15px / 1.5 Inter,
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+}
+
+#walk {
+  position: fixed;
+  inset: 0;
+}
+
+.walk-view,
+.walk-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.walk-view canvas:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+
+.walk-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 70%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
+  pointer-events: none;
+}
+
+.walk-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 10px 16px;
+  background: rgb(23 21 15 / 88%);
+  border-bottom: 1px solid var(--frame-line);
+}
+
+.walk-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.walk-title h1 {
+  margin: 0;
+  font:
+    400 1.7rem / 1 "Instrument Serif",
+    Georgia,
+    serif;
+}
+
+.walk-badge {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.walk-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.walk-figures div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.walk-figures dt {
+  font-weight: 600;
+}
+
+.walk-figures dd {
+  margin: 0;
+  color: var(--ink-frame-secondary);
+}
+
+.walk-controls {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.walk-speed {
+  display: flex;
+  gap: 4px;
+}
+
+.walk-button {
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+  color: var(--ink-frame);
+  background: transparent;
+  border: 1px solid var(--frame-line-strong);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.walk-button[aria-pressed="true"],
+.walk-primary {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+}
+
+.walk-button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.walk-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.walk-help {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgb(23 21 15 / 78%);
+  color: var(--ink-frame-secondary);
+  font-size: 13px;
+}
+
+.walk-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 280px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f4efe4;
+  color: var(--ink-primary);
+  border: 2px solid var(--gold);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+  pointer-events: none;
+  display: grid;
+  gap: 2px;
+}
+
+.walk-bubble[hidden] {
+  display: none;
+}
+
+.walk-bubble::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 8px);
+  bottom: -10px;
+  border: 8px solid transparent;
+  border-top-color: var(--gold);
+  border-bottom: 0;
+}
+
+.walk-bubble b {
+  font-size: 12px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.walk-bubble span {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.walk-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.walk-dialog {
+  position: absolute;
+  right: 16px;
+  top: 76px;
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 100px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 20px 22px;
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
+}
+
+.walk-dialog h2 {
+  margin: 0 0 8px;
+  font:
+    400 1.7rem / 1.1 "Instrument Serif",
+    Georgia,
+    serif;
+}
+
+.walk-dialog p {
+  margin: 0 0 10px;
+  color: #3d3830;
+}
+
+.walk-dialog fieldset {
+  border: 0;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.walk-dialog legend {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.walk-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  cursor: pointer;
+}
+
+.walk-option input {
+  grid-row: span 2;
+  accent-color: var(--accent);
+}
+
+.walk-option-name {
+  font-weight: 600;
+}
+
+.walk-option-value {
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.walk-option:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.walk-hire {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.walk-hire .walk-button {
+  color: var(--ink-primary);
+  border-color: #b9ae9b;
+  padding: 4px 12px;
+}
+
+.walk-hire output {
+  min-width: 2ch;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.walk-hire small {
+  width: 100%;
+  color: var(--ink-secondary);
+}
+
+.walk-dialog .walk-primary {
+  color: var(--on-gold);
+}
+
+.walk-loading {
+  position: absolute;
+  inset: 50% 0 auto;
+  text-align: center;
+}
+
+.walk-warn {
+  color: #e9b949;
+  font-weight: 600;
+}
