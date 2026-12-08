@@ -69,3 +69,26 @@ Oskar ville ha vind som stopper kranen (E2) og arkeologiske funn (E4) i prototyp
 
 ### Åpne punkter
 - Motoren regner i hele uker. Skal E2 gi «to dager» slik Oskar foreslo, må regelen endres, og det må gruppa avgjøre.
+
+## 2026-12-08 kl. 13:55 — Oskar Lia
+
+### Oppgave
+Oskar satte grensen for flere hendelser på byggeplassen og ville heller ha et mer ekte utseende. Han nevnte menneskene, veggene og betongbilen, og spurte om noe i retning av GTA 6. Av forslagene mine valgte han nr. 1 (lys og bildebehandling) og nr. 2 (materialer) først.
+
+### Plan
+- Legge på skyggelegging i hjørner (GTAO) og kantutjevning (SMAA), som spillets 3D-kort allerede bruker.
+- Gi betongen ekte tekstur gjentatt per meter, og tegne overflatene i kode slik at ingenting må lastes ned.
+- Ekte mennesker og maskinmodeller venter på Oskars valg (se åpent punkt).
+
+### Resultat
+- Commit `1e1e0b1` er pushet til `proto/4-12-walk-around-the-site`:
+  - GTAO og SMAA, med `?kvalitet=lav` og automatisk nedtrapping under 30 bilder i sekundet.
+  - Betongteksturen gjentas per meter på dekker, søyler, heissjakt og trappevegger.
+  - Tegnede overflater: maskinlakk med gjørme og rust, containerprofiler, parkett, linoleum, veggmaling og jord.
+- Glød (bloom) ble prøvd og tatt ut igjen. Solrefleksene i glass og metall ga et hvitt dis over hele bildet.
+- `biome`, `tsc`, 1217 enhetstester, bygget, `check:bundle` og Playwright går gjennom. Bildene fra nettleseren er uten feil.
+- PR #101 og bildesiden er oppdatert.
+- Det åpne punktet om mennesker og maskinmodeller ble committet i `82d4125` før denne seksjonen. Den midlertidige worktreen av `main` kunne ikke lages, fordi hovedmappa sto på `main`.
+
+### Åpne punkter
+- Ekte mennesker og maskinmodeller: Oskar avgjør om valg A fra story 2.12 skal endres, og om det skal brukes Mixamo eller CC0-figurer (står i `issues.md`).
