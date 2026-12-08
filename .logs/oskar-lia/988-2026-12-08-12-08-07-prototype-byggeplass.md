@@ -49,3 +49,101 @@ Oskar ba meg fortsette å gjøre simuleringen mer levende.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-08 kl. 13:20 — Oskar Lia
+
+### Oppgave
+Oskar ville ha vind som stopper kranen (E2) og arkeologiske funn (E4) i prototypen. Han foreslo «to dager» med ventetid og en tilleggskostnad for arbeiderne.
+
+### Plan
+- Bruke motorens tall for E2 og E4 (`riskOptions`) og vise begge hendelsene på byggeplassen.
+- Gjøre forsinkelser om til stopp i tidslinjen i stedet for å forlenge fasen.
+
+### Resultat
+- Commit `4e215f6` er pushet til `proto/4-12-walk-around-the-site`:
+  - Forsinkelser er stopp: kalenderen går videre mens plassen står stille.
+  - **E4:** graveren roper. Kortet gir 8 uker og 1,0 MNOK, eller tiltak med 4 uker og 2,0 MNOK. Under stoppet arbeider tre arkeologer i gropen med telt, murrester, snorer og sikt. Laget venter ved sperringen, og gravemaskina står.
+  - **E2:** vindpølse, flagg og vindmåler. Vinden øker gjennom råbygget, og kranføreren melder over radio. Kortet gir 1 uke og 0,2 MNOK, eller tiltak med 0 uker og 0,6 MNOK. Kranen dreier fritt med vinden, og laget venter ved brakka.
+- `biome`, `tsc`, 1217 enhetstester, bygget og Playwright går gjennom. Bildene fra nettleseren er uten feil.
+- PR #101 og bildesiden er oppdatert.
+
+### Åpne punkter
+- Motoren regner i hele uker. Skal E2 gi «to dager» slik Oskar foreslo, må regelen endres, og det må gruppa avgjøre.
+
+## 2026-12-08 kl. 13:55 — Oskar Lia
+
+### Oppgave
+Oskar satte grensen for flere hendelser på byggeplassen og ville heller ha et mer ekte utseende. Han nevnte menneskene, veggene og betongbilen, og spurte om noe i retning av GTA 6. Av forslagene mine valgte han nr. 1 (lys og bildebehandling) og nr. 2 (materialer) først.
+
+### Plan
+- Legge på skyggelegging i hjørner (GTAO) og kantutjevning (SMAA), som spillets 3D-kort allerede bruker.
+- Gi betongen ekte tekstur gjentatt per meter, og tegne overflatene i kode slik at ingenting må lastes ned.
+- Ekte mennesker og maskinmodeller venter på Oskars valg (se åpent punkt).
+
+### Resultat
+- Commit `1e1e0b1` er pushet til `proto/4-12-walk-around-the-site`:
+  - GTAO og SMAA, med `?kvalitet=lav` og automatisk nedtrapping under 30 bilder i sekundet.
+  - Betongteksturen gjentas per meter på dekker, søyler, heissjakt og trappevegger.
+  - Tegnede overflater: maskinlakk med gjørme og rust, containerprofiler, parkett, linoleum, veggmaling og jord.
+- Glød (bloom) ble prøvd og tatt ut igjen. Solrefleksene i glass og metall ga et hvitt dis over hele bildet.
+- `biome`, `tsc`, 1217 enhetstester, bygget, `check:bundle` og Playwright går gjennom. Bildene fra nettleseren er uten feil.
+- PR #101 og bildesiden er oppdatert.
+- Det åpne punktet om mennesker og maskinmodeller ble committet i `82d4125` før denne seksjonen. Den midlertidige worktreen av `main` kunne ikke lages, fordi hovedmappa sto på `main`.
+
+### Åpne punkter
+- Ekte mennesker og maskinmodeller: Oskar avgjør om valg A fra story 2.12 skal endres, og om det skal brukes Mixamo eller CC0-figurer (står i `issues.md`).
+
+## 2026-12-08 kl. 14:30 — Oskar Lia
+
+### Oppgave
+Oskar valgte CC0-figurer, men bare i prototypen: «la meg se hvordan det ser ut før du innfører noe». Han lastet selv ned Quaternius sine gratispakker til Nedlastinger, fordi itch.io og OpenGameArt ikke kan lastes ned automatisk.
+
+### Plan
+- Pakke ut i scratchpad, kontrollere lisensen (CC0 i begge `License.txt`) og at skjelettene passer (65 knokler med like navn).
+- Gjøre filene mindre: teksturer i 1024 px, og 8 av 43 bevegelser uten fingre.
+- Kle de nakne kroppene i kode, og bytte ut figurene uten å endre resten av prototypen.
+
+### Resultat
+- Commit `9692c67` er pushet til `proto/4-12-walk-around-the-site`:
+  - `assets/models/quaternius/` (6,5 MB) med `SOURCES.md`.
+  - `src/ui/walk/people.ts` kler kroppene etter T-stillingen: bukser, skjorte, refleksvest med bånd, hansker og støvler. Byggherren og fotgjengerne får kåpe. Hjelm og hår sitter på hodeknokkelen.
+  - Bevegelsene er stå, gå, arbeide (tre varianter), kjøre, knele og snakke.
+  - `world.ts` bytter alle figurer, også sjåfører, arkeologer og fotgjengere, når filene er lastet. `?folk=enkle` viser de gamle.
+- `biome`, `tsc`, 1217 enhetstester, bygget, `check:bundle` og Playwright går gjennom. Bildene fra nettleseren er uten feil.
+- PR #101 og bildesiden (før og etter) er oppdatert.
+
+### Åpne punkter
+- Oskar ser på figurene og avgjør om de skal inn i spillet. Det krever i så fall at valg A fra story 2.12 («alt i kode») endres.
+- Kåpene er malt på kroppen og ser ut som heldrakter. Ekte klær krever klesmodeller, og de finnes ikke i gratisversjonen.
+
+## 2026-12-08 kl. 14:50 — Oskar Lia
+
+### Oppgave
+Oskar syntes figurene så bra ut, men at hjelmene var for store. Ellers var det «bra nok».
+
+### Plan
+- Gjøre hjelmen mindre (skall, brem og rygg) og la den sitte på issen.
+
+### Resultat
+- Commit `f6cfadc` er pushet til `proto/4-12-walk-around-the-site`. Skallets radius er endret fra 0,135 til 0,122 m og bremmen fra 0,16 til 0,135 m. Hjelmen sitter litt høyere, så den dekker issen.
+- Bildet fra nettleseren er sjekket, og bildesiden er oppdatert.
+
+### Åpne punkter
+Ingen nye.
+
+## 2026-12-08 kl. 15:05 — Oskar Lia
+
+### Oppgave
+Oskar ba meg flette PR #101 (prototypen av story 4.12, «Gå rundt på byggeplassen»).
+
+### Plan
+- Sjekke CI før fletting, rette det som feiler, gjøre PR-en klar fra utkast, og flette når alt er grønt.
+
+### Resultat
+- CI feilet på AD-16-testen (`src/ui/text.test.ts`). Testen i `main` er strengere og leste shader-linjene `#include <common>` i `people.ts` som HTML-tagger med tekst. Grenen ble slått sammen med `origin/main` (`799e7c7`), og linjene bygges nå med en hjelpefunksjon (`154e596`).
+- Lokalt består 1366 enhetstester, `biome`, `tsc`, bygget, `check:bundle` og Playwright (19 tester). Bildet fra nettleseren viser at klærne vises som før.
+- CI er grønn, og PR #101 er flettet til `main` (`98b5aa5`). Grenen er slettet lokalt og på GitHub, og worktreen `wt-walk` er fjernet.
+- `main` har nå prototypen på `/byggeplass.html`, endringen i AD-15 og 4.12-kriteriene i `epics.md`. CC0-figurene ligger i `assets/models/quaternius/` og brukes bare av prototypen.
+
+### Åpne punkter
+- PR #101 er flettet uten gjennomgang av gruppa. Den bør vises for gruppa, sammen med endringen i AD-15.

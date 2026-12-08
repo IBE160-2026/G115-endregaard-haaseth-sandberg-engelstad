@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLAN_STATUS } from '../content/adviser';
-import { PREPARED } from '../content/prepared';
+import { factValue, PREPARED } from '../content/prepared';
 import { suggest } from '../engine/adviser/suggest';
 import { warn } from '../engine/adviser/warn';
 import { referenceDurations } from '../engine/concept';
@@ -241,5 +241,46 @@ describe('story 2.13 the rendered floor answer', () => {
     const text = answer.render(factsFor(fresh(7, 'steel'), 'konsept'));
     expect(text).toContain('Høyere enn 7 etasjer kommer du ikke');
     expect(text).not.toContain('passer med målet for ferdig uke');
+  });
+});
+
+describe('the targets on every step (story 3.12)', () => {
+  const TARGET_IDS = ['targetCost', 'targetCostKr', 'targetWeek', 'bandShare'];
+
+  it.each(cases)('%s: every step has the four target facts, once each', (_, state) => {
+    for (const step of STEP_ORDER) {
+      const ids = factsFor(state, step).map(f => f.id);
+      for (const id of TARGET_IDS)
+        expect(
+          ids.filter(i => i === id),
+          `${step}: ${id}`,
+        ).toHaveLength(1);
+    }
+  });
+
+  it('a reply that ties Konsept or Risiko to the week target passes the guard (SM-5 round B, questions 4, 5)', () => {
+    const state = fresh(5, 'cast');
+    for (const step of ['konsept', 'risiko'] as const) {
+      const facts = factsFor(state, step);
+      expect(guard([`Husk at målet er ferdig i ${factValue(facts, 'targetWeek')}.`], facts), step).toBe(true);
+    }
+  });
+
+  it('the discarded reply to question 1 now passes the guard on Oppdrag (SM-5 round B)', () => {
+    const facts = factsFor(fresh(5, 'cast'), 'oppdrag');
+    // The model's raw reply, as stored in implementering/b7-sm5-live-round-2026-12-07.md.
+    const reply =
+      'Målet for kostnad er den summen prosjektet skal holde seg innenfor, og i oppdraget er den satt til 171,0 MNOK. MNOK står for millioner kroner, og 1,0 MNOK er 1 000 000 kr, så målet er 171 000 000 kr. Det er ikke et tall du bare skal lese av; det er byggherrens ramme, og hele planen din, fra valg av konstruksjon til avsatt reserve, skal vurderes opp mot den. I spillet blir resultatet sammenlignet med målet i tre nivåer: På mål, Litt over og Klart over. Litt over betyr at kostnaden kan ligge opptil 5 % over målet, mens du havner i Klart over hvis den går lenger. Ved vanlig byggeprakis er det lurt å tenke gjennom hvor mye margin du trenger før du lover en pris, fordi uforutsette hendelser ofte gir tillegg underveis. Vurder derfor hvor stor avsetning du vil ha i forhold til målet, og hva som skjer hvis den brukes opp.';
+    expect(reply).toContain(factValue(facts, 'targetCostKr').replace(/ /g, ' '));
+    expect(guard([reply], facts)).toBe(true);
+  });
+
+  it('a figure from another step that is not a target still fails (SM-5 round B, question 11)', () => {
+    expect(guard(['Innredningen kan ta 12 uker.'], factsFor(fresh(5, 'cast'), 'risiko'))).toBe(false);
+  });
+
+  it("Konsept's height over the limit says it is over the limit (SM-5 follow-up F-1)", () => {
+    const over = factsFor(fresh(5, 'cast'), 'konsept').find(f => f.id === 'overHeight');
+    expect(over?.label).toBe('Høyde med én etasje over høydegrensen');
   });
 });

@@ -20,6 +20,7 @@ import {
 } from '../content/execution';
 import { CARD, eventText } from '../content/events';
 import { formatNokAsMnok, formatWeek } from '../content/format';
+import { PLAN_ACTUAL } from '../content/debriefPlan';
 import { progressSentence } from '../content/scene';
 import { MILESTONE_NAME } from '../content/schedule';
 import { BAND_NAME, withTarget } from '../content/frame';
@@ -575,5 +576,30 @@ describe('story 4.10 the 3D card follows the run', () => {
     }
     const end = deriveRun(current(), 0).run.week;
     expect(text(root)).toMatch(new RegExp(`^Uke ${end}: bygget er ferdig og overlevert\\. 7 etasjer i stål`));
+  });
+});
+
+describe('story 5.5 plan against actual in stage 3', () => {
+  it('a finished run shows Plan mot faktisk: both bars per part, the table, the milestones and the past warnings', () => {
+    const { root } = running(1);
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      decide(root, optionsNow()[0].id);
+    }
+    const section = q(root, '[data-section="plan"]');
+    expect(q(section, 'h2').textContent).toBe(PLAN_ACTUAL.title);
+    expect(section.querySelectorAll('.g-plan')).toHaveLength(6);
+    expect(section.querySelectorAll('.g-actual')).toHaveLength(6);
+    const f = deriveRun(current(), 0);
+    const rows = [...section.querySelectorAll('.plan-actual-table tbody tr[data-part]')].slice(0, 6);
+    expect(rows.map(r => r.querySelectorAll('td')[1].textContent)).toEqual(
+      PARTS.map(p => PLAN_ACTUAL.span(f.run.parts[p].start, f.run.parts[p].finish)),
+    );
+    // A late part is named in text, not by colour alone.
+    for (const r of rows)
+      if (r.hasAttribute('data-late')) expect(r.querySelectorAll('td')[2].textContent).toMatch(/for sent$/);
+    expect(section.querySelectorAll('.plan-actual-milestone').length).toBe(current().approved!.milestones.length);
+    expect(section.querySelector('.plan-actual-warnings, .plan-actual-none')).not.toBeNull();
   });
 });

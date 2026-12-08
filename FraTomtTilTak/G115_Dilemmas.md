@@ -2,9 +2,15 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## Height premium, story 2.13 – 2026-12-07
+
+1. **Is one more floor worth it (R5, S44).** Prompt: the AI offered B1 (each floor adds area, valued at about 100 000 kr/m²) or B2 (area fixed at 100 workplaces; a height premium per floor and a calculation from Rådgiver), and 2 % per floor from the 3rd floor (range 1–3 %, from Currie & Brown and RBA 2020) or 1 %.
+   Reply: "enig, kjør b2"
+   Result: rules revision 12. S44 is 2 % per floor above the 2nd, an estimate. Rådgiver sets plot saved against the height premium, fire class and the longer frame (story 2.13). Oskar decided alone; on 2026-12-08 he wrote "trenger ingen presentasjon, vårt valg er gjeldene og sett det som et utgangspunkt".
+
 ## Stage 2 rules, stories 4.1 and 4.2 – 2026-12-07
 
-Oskar worked alone this day and decided these himself. They are to be presented to the group.
+Oskar worked alone this day and decided these himself. On 2026-12-08 he set them as the baseline, with no presentation: "trenger ingen presentasjon, vårt valg er gjeldene og sett det som et utgangspunkt".
 
 1. **Two risks at the same part (R19).** Prompt: R19 did not say which of two risks at one part comes first. The AI offered a) R10 table order, b) the lowest draw first and c) the largest impact first. It recommended a, after a simulation showed the case in about 1 in 8 playthroughs and no effect on the final result.
    Reply: "a"

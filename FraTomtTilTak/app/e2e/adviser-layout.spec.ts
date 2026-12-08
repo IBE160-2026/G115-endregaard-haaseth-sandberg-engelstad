@@ -1,33 +1,96 @@
 import { expect, type Page, test } from '@playwright/test';
-import { watchErrors } from './helpers';
+import { approvePlanC, watchErrors } from './helpers';
 
-// Story 3.11: at the smallest supported window, 1280 × 720, the adviser sits under the 3D card (the Gantt card
-// in Tidsplan) with its chips and input on screen, and the page itself does not scroll. The game is desktop only.
+// Story 3.11: the adviser sits under the 3D card (the Gantt card in Tidsplan) with its chips and input on
+// screen, and the page itself does not scroll. Narrow screens (2026-12-08): the same holds at the smallest
+// supported window, 1024 × 600 (a laptop with display scaling), and nothing makes the page scroll sideways.
+// The game is desktop only.
 test.skip(({ isMobile }) => isMobile, 'the game shows a desktop notice on phones');
-test.use({ viewport: { width: 1280, height: 720 }, launchOptions: { args: ['--disable-3d-apis'] } });
+test.use({ launchOptions: { args: ['--disable-3d-apis'] } });
 
-/** The adviser's chips and input are in the viewport, and the page is no taller than the window. */
+/** The page is no wider and no taller than the window. */
+async function expectPageFits(page: Page): Promise<void> {
+  const size = await page.evaluate(() => ({
+    width: document.documentElement.scrollWidth,
+    height: document.documentElement.scrollHeight,
+  }));
+  expect(size.width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+  expect(size.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0);
+}
+
+/** The adviser's chips and input are in the viewport, and the page fits the window. */
 async function expectAdviserOnScreen(page: Page): Promise<void> {
   await expect(page.locator('[data-region="adviser-chips"] .adviser-chip').first()).toBeInViewport();
   await expect(page.locator('#adviser-question')).toBeInViewport();
   await expect(page.locator('[data-action="ask"]')).toBeInViewport();
-  const fits = await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight);
-  expect(fits).toBe(true);
+  await expectPageFits(page);
 }
 
-test('at 1280 × 720 the adviser is on screen under the 3D card in Konsept and Tidsplan', async ({ page }) => {
-  const errors = watchErrors(page);
+for (const [width, height] of [
+  [1280, 720],
+  [1024, 600],
+  // A wide but short window: the adviser row's lower minimum applies without the tighter frame.
+  [1280, 600],
+] as const) {
+  test.describe(`at ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height } });
+
+    test('the adviser is on screen under the 3D card in Konsept and Tidsplan', async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto('/?ramme&seed=115');
+      await page.locator('[data-action="start"]').click();
+      await page.locator('[data-action="meetingSkip"]').click();
+
+      // Konsept: the 3D card with its footer above the adviser.
+      await expect(page.locator('[data-region="view3d"] .view-footer')).toBeVisible();
+      await expectAdviserOnScreen(page);
+
+      // Tidsplan: the Gantt card takes the 3D card's place.
+      await page.locator('[data-action="conceptNext"]').click();
+      await expect(page.locator('[data-region="gantt"]')).toBeVisible();
+      await expectAdviserOnScreen(page);
+      expect(errors).toEqual([]);
+    });
+
+    test('stage 2 fits the window, with the run button, key figures and the first event card on screen', async ({
+      page,
+    }) => {
+      test.setTimeout(90_000);
+      const errors = watchErrors(page);
+      await approvePlanC(page);
+      // The form column scrolls by itself (story 3.11); the button must be reachable there, not off the page.
+      const startRun = page.locator('[data-action="startRun"]');
+      await startRun.scrollIntoViewIfNeeded();
+      await expect(startRun).toBeInViewport();
+      await startRun.click();
+      await expect(page.locator('[data-region="top-bar"]')).toContainText('Stadium 2 av 3');
+      for (const figure of await page.locator('[data-region="top-bar"] .key-figure').all()) {
+        await expect(figure).toBeInViewport({ ratio: 1 });
+        // No label or value is cut off inside its card.
+        const clipped = await figure.evaluate(el =>
+          [...el.querySelectorAll<HTMLElement>('.key-figure-label, .key-figure-value')].some(
+            e => e.scrollWidth > e.clientWidth + 1,
+          ),
+        );
+        expect(clipped).toBe(false);
+      }
+      await expectPageFits(page);
+
+      // Seed 115 with plan (c): the first event waits for a choice; its options are reachable in the form column.
+      await page.locator('[data-action="skipToEvent"]').click();
+      await expect(page.locator('.event-title')).toHaveText('Forurenset grunn');
+      const lastOption = page.locator('.event-options input').last();
+      await lastOption.scrollIntoViewIfNeeded();
+      await expect(lastOption).toBeInViewport();
+      await expectPageFits(page);
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
+test('below 1024 px the desktop notice replaces the frame', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
   await page.goto('/?ramme&seed=115');
-  await page.locator('[data-action="start"]').click();
-  await page.locator('[data-action="meetingSkip"]').click();
-
-  // Konsept: the 3D card with its footer above the adviser.
-  await expect(page.locator('[data-region="view3d"] .view-footer')).toBeVisible();
-  await expectAdviserOnScreen(page);
-
-  // Tidsplan: the Gantt card takes the 3D card's place.
-  await page.locator('[data-action="conceptNext"]').click();
-  await expect(page.locator('[data-region="gantt"]')).toBeVisible();
-  await expectAdviserOnScreen(page);
-  expect(errors).toEqual([]);
+  await expect(page.locator('.desktop-notice').first()).toBeVisible();
+  await expect(page.locator('[data-action="start"]')).toBeHidden();
 });

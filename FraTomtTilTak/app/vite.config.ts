@@ -29,7 +29,11 @@ export default defineConfig({
     ],
   },
   // three.js alone is about 600 kB; the game is one screen, so one chunk is fine.
-  build: { chunkSizeWarningLimit: 900 },
+  // The walk-around prototype (story 4.12) is a second page, /byggeplass.html, beside the game.
+  build: {
+    chunkSizeWarningLimit: 900,
+    rolldownOptions: { input: { main: 'index.html', byggeplass: 'byggeplass.html' } },
+  },
   test: {
     // api/ holds the server function (plain JS, see api/_lib/contract.js).
     include: ['src/**/*.test.ts', 'api/**/*.test.js'],
