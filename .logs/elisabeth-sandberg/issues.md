@@ -79,3 +79,5 @@
 - [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-6: tallsjekken forkaster svar med tall fra andre steg i historikken (3–4 av 20 etter 3.11); send målene som fakta på hvert steg eller sjekk mot historikkens fakta
 - [ ] 2026-12-07 [b7-sm5-live-runde](973-2026-12-07-18-37-58-b7-sm5-live-runde.md) — F-7: tall skrevet på en annen måte (171 000 000 kr) forkastes; be modellen bruke tallene slik fakta skriver dem
 - [ ] 2026-12-07 [refleksjon-rad](971-2026-12-07-21-41-59-refleksjon-rad.md) — lese og godkjenne de endelige svarene i `refleksjon-prd.md` («Read and approved the final answers») når gruppa har skrevet dem
+- [x] 2026-12-08 [lukk-a6](970-2026-12-08-21-18-44-lukk-a6.md) — få arbeidsregelen «ikke merge med rød CI» bekreftet på neste gruppemøte (sammen med B5/B6) (løst 2026-12-08: står i begrunnelsen for A6 i PR #131, tas muntlig på møtet)
+- [ ] 2026-12-08 [lukk-a6](970-2026-12-08-21-18-44-lukk-a6.md) — sett 5-4, 6-1, 6-2 og 6-4 til `done` i sprint-status (merget i PR #121/#122/#125/#127)
