@@ -13,7 +13,8 @@
     "icons": "node assets/icons/generate.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "e2e": "playwright test",
-    "shot": "node scripts/shot.mjs"
+    "shot": "node scripts/shot.mjs",
+    "eval:adviser": "vitest run --config eval/vitest.config.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
