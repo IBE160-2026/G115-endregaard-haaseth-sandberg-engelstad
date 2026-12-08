@@ -2,7 +2,7 @@
 title: 'Story 5.7: Decision log view and download'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '905cdced7964790a4f8e9d14e17f389f8fa833ef'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -83,10 +83,10 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `content/decisionLog.ts` + test
-- [ ] `ui/surfaces/decisionLog.ts`, `ui/frame.ts`, `ui/surfaces/execution.ts`, `styles.css`
-- [ ] `ui/app.ts` + `ui/app.decisionLog.test.ts`
-- [ ] `implementering/sprint-status.yaml`: 5-7 `done` in the merging PR (B6)
+- [x] `content/decisionLog.ts` + test
+- [x] `ui/surfaces/decisionLog.ts`, `ui/frame.ts`, `ui/surfaces/execution.ts`, `styles.css`
+- [x] `ui/app.ts` + `ui/app.decisionLog.test.ts`
+- [x] `implementering/sprint-status.yaml`: 5-7 `done` in the merging PR (B6)
 
 **Acceptance Criteria:**
 - Given any stage, when "Beslutningslogg" is pressed, then the dialog lists every entry read-only, or the empty state, and Esc returns focus to the button.
@@ -95,8 +95,26 @@ context:
 
 ## Implementation Notes
 
+- Implemented and reviewed in this session without subagents (Oskar merges his own PRs on 2026-12-08). The story was claimed first as draft PR #110 (B5).
+- **The dialog:** `openDialog` and `closeDialog` in `ui/app.ts` now take the HTML, the first focus and the opener, so the approval dialog and the log share one layer and one key handler. The Tab cycle includes the table's scroll region (`.log-scroll`, `tabindex="0"`), so a long log can be scrolled from the keyboard.
+- **Warnings:** the log keeps only `WarningKey`s, so `warningLabel` names the rule and subject without figures.
+- **Time:** shown in Oslo time (`Intl`, `Europe/Oslo`), so the tests give the same result on CI (UTC).
+- **Test changed:** the 2.1 test that expected a disabled "Beslutningslogg" now expects it enabled.
+- **CSS:** the cells have their own classes (`log-th`, `log-td`), so biome's `noDescendingSpecificity` does not clash with the stage 1 tables.
+- **Timeouts:** one full run timed out in `app.run.test` (20 s) while other sessions loaded the machine. Rerun alone, it took 35 s and all 24 passed, and the full suite passed afterwards.
+- **Screenshot:** `.shots/oskar-5-7-log.mjs` (local) shows the stage 1 dialog with five rows and their warnings. The stage 3 part of the script hung on Vite's reload of `three` and was stopped. The app test covers stage 3 and the download.
+- Verified:
+  - `npm test` gives 1310 passed and 6 todo.
+  - `tsc` and `build` are clean.
+  - `biome check src` is clean.
 ## Review Triage Log
 
+| # | Lens | Finding | Verdict | Route |
+|---|---|---|---|---|
+| 1 | edge-case | Opening the log while stage 2 plays does not pause the run, so weeks pass behind the dialog. | low: no timer forces a choice, and the run stops at the next event and waits. The dialog only reads. Pausing would add a new rule the spec does not ask for. | rejected (low) |
+| 2 | edge-case | A field starting with `=`, `+`, `-` or `@` could run as a formula in Excel. | false: every field is our own text from `content/`. The only "dash" is an en dash (`–`), and no student free text goes into the log. | rejected |
+| 3 | blind | Stage 1 rows leave *Rådgiver anbefalte* empty. | false: leaving a step has no recommendation. Rådgiver's suggestions are logged as `suggestionFollowed` rows, which fill the column (R12 weeks). | rejected |
+| 4 | verification-gap | The default `saveFile` (Blob and `a[download]`) has no unit test. | low: jsdom has no `URL.createObjectURL`, so the tests use the `save` seam. The browser path is four lines, and the screenshot script downloads through it. | rejected (low) |
 ## Verification
 
 **Commands:**
