@@ -230,5 +230,5 @@ action_items:
     action: "B7: Run and record the SM-5 live round and the vercel dev Root Directory
       check"
     owner: "Elisabeth"
-    status: in-progress
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
