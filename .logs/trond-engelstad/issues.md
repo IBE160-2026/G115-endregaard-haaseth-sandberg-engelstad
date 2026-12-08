@@ -46,5 +46,5 @@
 - [ ] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Add the adviser zone to the debrief (UX: the adviser stays open)
 - [ ] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Remove the ?ramme&debrief switch when stage 2 hands real data to the debrief
 - [x] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Bring feat/5-4-debrief up to date with main and replace the fixture with the real bridge and ranking from stories 5.1 and 5.3 (Hedda); reconcile engine/debrief/types.ts with the code there (løst 2026-12-08, Oskar's PR #121)
-- [ ] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Re-read answer 2 in refleksjon-prd.md (rewritten 7 Dec) and tick "Read and approved" again
+- [x] 2026-12-07 [story-5-4-debrief](980-2026-12-07-20-32-34-story-5-4-debrief.md) — Re-read answer 2 in refleksjon-prd.md (rewritten 7 Dec) and tick "Read and approved" again (løst 2026-12-08)
 - [ ] 2026-12-08 [refleksjonsinnspill-trond](983-2026-11-22-23-44-36-refleksjonsinnspill-trond.md) — Open the pull request docs/refleksjon-trond → main so Trond's reflection input and tick reach main
