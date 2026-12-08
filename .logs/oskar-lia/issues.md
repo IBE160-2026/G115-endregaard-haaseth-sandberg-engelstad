@@ -114,9 +114,10 @@
 - [ ] 2026-12-08 [issues-opprydding-og-maal-som-fakta](985-2026-12-08-13-30-00-issues-opprydding-og-maal-som-fakta.md) — neste live-runde (SM-5): sjekk at spørsmål 1, 4 og 5 ikke lenger forkastes etter story 3.12; spørsmål 11 («12 uker» på Risiko) forkastes fortsatt med vilje
 - [ ] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — se på de nye CC0-figurene i prototypen (bildesiden, eller `?folk=enkle` for de gamle) og avgjør om de skal inn i spillet (krever at valg A fra story 2.12 endres)
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — si fra til Trond: 5.7 er tatt (PR #110), han tar 5.6
-- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 4.11 venter på prototypen (PR #101); avgjør retning (3D-kortet eller prototypens byggeplass) og ta del B (utrop) etterpå
+- [x] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 4.11 venter på prototypen (PR #101); avgjør retning (3D-kortet eller prototypens byggeplass) og ta del B (utrop) etterpå (løst 2026-12-08: 3D-kortet med prototypens deler, PR #113)
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — kjør «Laptops with display scaling» i testplanen på en ekte bærbar med 125 % og 150 % skalering
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — ved 1024 × 600 viser Rådgivers logg rundt to linjer over chipsene; følg med på om det er godt nok
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Trond: når 5.4 merges, sett inn 5.5-seksjonen (debriefPlanHtml) som seksjon 4 i debriefHtml
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — B1: legg R9-kilden inn i Plan mot faktisk når gruppa har valgt referanseprosjekter
 - [ ] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — vise gruppa PR #101 (prototype 4.12 på `/byggeplass.html`, flettet 98b5aa5) og endringen i AD-15 (gåmodus er lov som frivillig visning)
+- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 4.11 del B: utrop i snakkeboble før hendelseskortet (deferred-work.md)
