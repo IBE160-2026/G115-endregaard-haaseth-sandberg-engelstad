@@ -7,6 +7,7 @@ import { params, type System } from '../../engine/data/params';
 import type { Step } from '../../engine/playthrough';
 import { PARTS } from '../../engine/concept';
 import type { Part } from '../../engine/data/params';
+import type { CardSite } from './siteState';
 
 /**
  * How far the building is drawn (story 2.14): as an outline of its floors until the student has
@@ -24,6 +25,8 @@ export interface ConceptFacts {
   readonly look?: Look;
   /** Story 4.10: how far the building has come in stage 2; without it the building is finished. */
   readonly progress?: BuildProgress;
+  /** Story 4.11: the working site around it in stage 2. */
+  readonly site?: CardSite;
 }
 
 /**
@@ -101,6 +104,8 @@ export interface BuildingState {
   readonly plotDepthM: number;
   /** Story 4.10: absent in stage 1, where the building is drawn finished. */
   readonly progress?: BuildProgress;
+  /** Story 4.11: absent in stage 1 and stage 3. */
+  readonly site?: CardSite;
 }
 
 /** No concept chosen yet: the empty site (S10) and the height limit. */
@@ -158,6 +163,7 @@ export function sceneState(facts: ConceptFacts | null): SceneState {
     floorHeightM,
     heightLimitM,
     ...(facts.progress ? { progress: facts.progress } : {}),
+    ...(facts.site ? { site: facts.site } : {}),
   };
 }
 

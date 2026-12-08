@@ -39,6 +39,7 @@ import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtm
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
 import { buildProgress, type SceneState, sceneLook, sceneState } from './scene/sceneState';
+import { siteState } from './scene/siteState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
   blocked,
@@ -303,10 +304,21 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       : null;
     const facts = conceptFacts(state);
     const progress = buildProgress(timeline.parts, facts.floors, timeline.week, event);
-    const key = JSON.stringify({ facts, progress });
+    // Story 4.11: the site in stage 2 only; hired workers count on the part they were hired for.
+    const ui = store.getUi();
+    const hired = state.log.reduce(
+      (h, e) =>
+        e.kind === 'eventDecided' && e.choice.option === 'hire' && e.event.part === progress.step
+          ? (e.choice.h ?? 0)
+          : h,
+      0,
+    );
+    const active = running && ui.playing && !isWaiting(f) && ui.comparing === null;
+    const site = running ? siteState(progress, hired, active) : undefined;
+    const key = JSON.stringify({ facts, progress, site });
     if (!card || key === shownScene) return;
     shownScene = key;
-    card.update(sceneState({ ...facts, progress }));
+    card.update(sceneState({ ...facts, progress, ...(site ? { site } : {}) }));
   }
 
   /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */
