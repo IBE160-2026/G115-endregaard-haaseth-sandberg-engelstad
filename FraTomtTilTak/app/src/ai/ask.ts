@@ -12,6 +12,7 @@ import {
   type Fact,
   type Turn,
 } from './contract';
+import { calculationsOf, checkedFacts } from './calc';
 import { guard } from './guard';
 import { nearestPrepared, type PreparedAnswer } from './prepared';
 
@@ -193,7 +194,8 @@ export function createAdviser(deps: AdviserDeps): AdviserSession {
     }
     if (!isReply(reply)) return prepared(q, 'unavailable');
 
-    if (!guard([reply.answer, reply.basis], sent)) {
+    // Story 3.15: a calculation the client computes the same from the sent facts counts as a figure.
+    if (!guard([reply.answer, reply.basis], checkedFacts(sent, calculationsOf(reply)))) {
       discards++;
       return prepared(q, 'guard');
     }

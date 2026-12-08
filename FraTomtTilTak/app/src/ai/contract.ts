@@ -1,6 +1,8 @@
 // Client copy of the adviser contract. The source is api/_lib/contract.js (AD-13);
 // keep the two in step. The client only ever calls these relative paths.
 
+import type { Calculation } from './calc';
+
 export const STATUS_PATH = '/api/adviser/status';
 export const ADVISER_PATH = '/api/adviser';
 
@@ -29,6 +31,8 @@ export interface AdviserReply {
   answer: string;
   basis: string;
   onTopic: boolean;
+  /** Story 3.15: the calculations the server ran for the model; the client computes each again (calc.ts). */
+  calculations?: Calculation[];
 }
 
 export const CLIENT_LIMITS = {

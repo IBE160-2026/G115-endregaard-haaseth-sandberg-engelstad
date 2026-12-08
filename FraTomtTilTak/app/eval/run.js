@@ -10,6 +10,7 @@ import { createLimiter } from '../api/_lib/ratelimit.js';
 import { preparedAnswer } from '../src/ai/ask.ts';
 import { ADVISER_PATH, CLIENT_LIMITS } from '../src/ai/contract.ts';
 import { contextFactsFor, factsFor } from '../src/ai/facts.ts';
+import { calculationsOf, checkedFacts } from '../src/ai/calc.ts';
 import { unknownFigures } from '../src/ai/guard.ts';
 import { isOffTopic } from '../src/ai/prepared.ts';
 import { PREPARED, preparedById } from '../src/content/prepared.ts';
@@ -173,6 +174,8 @@ export async function askOne(question, deps) {
   let status;
   /** @type {Reply | null} */
   let reply = null;
+  /** @type {import("../src/ai/calc.ts").Calculation[]} */
+  let calculations = [];
   try {
     const res = await deps.fetch(ADVISER_PATH, {
       method: 'POST',
@@ -183,8 +186,10 @@ export async function askOne(question, deps) {
     status = res.status;
     if (status === 200) {
       const json = await res.json().catch(() => null);
-      if (isReply(json)) reply = { answer: json.answer, basis: json.basis, onTopic: json.onTopic };
-      else status = 'bad reply';
+      if (isReply(json)) {
+        reply = { answer: json.answer, basis: json.basis, onTopic: json.onTopic };
+        calculations = calculationsOf(json);
+      } else status = 'bad reply';
     }
   } catch (err) {
     status = err instanceof Error && err.name === 'AbortError' ? 'timeout' : 'network';
@@ -192,12 +197,14 @@ export async function askOne(question, deps) {
     clearTimeout(timer);
   }
   const ms = deps.now() - t0;
+  // Story 3.15: as ask.ts, a calculation the client computes the same counts as a figure.
+  const checked = checkedFacts(body.facts, calculations);
   const figures = reply
-    ? [...new Set([...unknownFigures(reply.answer, body.facts), ...unknownFigures(reply.basis, body.facts)])]
+    ? [...new Set([...unknownFigures(reply.answer, checked), ...unknownFigures(reply.basis, checked)])]
     : [];
   // The prepared answer the student would see instead is rendered from the step's own facts (ask.ts).
   const stepFacts = factsFor(deps.state, question.step, week);
-  return { status, ms, reply, unknownFigures: figures, facts: body.facts, stepFacts };
+  return { status, ms, reply, unknownFigures: figures, facts: checked, stepFacts };
 }
 
 /**

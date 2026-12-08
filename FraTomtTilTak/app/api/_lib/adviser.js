@@ -3,6 +3,7 @@
 // the facts. Every failure is a status code; the client then shows a prepared answer.
 
 import Anthropic from '@anthropic-ai/sdk';
+import { CALC_TOOL, calculate } from './calc.js';
 import { LIMITS, parseReply, parseRequest } from './contract.js';
 import { REPLY_SCHEMA, SYSTEM_PROMPT, userMessage } from './prompt.js';
 import { clientIp, createLimiter } from './ratelimit.js';
@@ -45,7 +46,8 @@ function statusFor(/** @type {unknown} */ err) {
 /**
  * @typedef {{
  *   env?: Record<string, string | undefined>,
- *   makeClient?: (key: string) => { messages: { create: (params: any) => Promise<any> } },
+ *   makeClient?: (key: string) => { messages: { create: (params: any, options?: any) => Promise<any> } },
+ *   now?: () => number,
  *   limiter?: ReturnType<typeof createLimiter>,
  * }} Deps
  */
@@ -89,19 +91,52 @@ export async function handleAdviser(request, deps = {}) {
   if (!limiter.take(req.playthroughId, clientIp(request))) return fail(429);
 
   const client = (deps.makeClient ?? createClient)(key);
+  const now = deps.now ?? Date.now;
+  // Story 3.15: the whole tool loop shares the one budget; each call gets the time that is left.
+  const deadline = now() + LIMITS.modelTimeoutMs;
+  /** @type {any[]} */
+  const messages = [{ role: 'user', content: userMessage(req) }];
+  /** @type {import('./contract.js').Calculation[]} */
+  const calculations = [];
   let response;
-  try {
-    response = await client.messages.create({
-      model: MODEL,
-      max_tokens: 1500,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: 'user', content: userMessage(req) }],
-      // Short answers on a 7 s budget: low effort keeps thinking brief.
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: REPLY_SCHEMA } },
-    });
-  } catch (err) {
-    logUpstream(err);
-    return fail(statusFor(err));
+  for (let round = 0; ; round++) {
+    const left = deadline - now();
+    if (left <= 0) return fail(504);
+    try {
+      response = await client.messages.create(
+        {
+          model: MODEL,
+          max_tokens: 1500,
+          system: SYSTEM_PROMPT,
+          tools: [CALC_TOOL],
+          tool_choice: { type: 'auto' },
+          messages,
+          // Short answers on a 7 s budget: low effort keeps thinking brief.
+          output_config: { effort: 'low', format: { type: 'json_schema', schema: REPLY_SCHEMA } },
+        },
+        { timeout: left },
+      );
+    } catch (err) {
+      logUpstream(err);
+      return fail(statusFor(err));
+    }
+    if (response?.stop_reason !== 'tool_use') break;
+    // Story 3.15: run every calculation the model asked for, answer them all in one turn, and ask again.
+    if (round + 1 >= LIMITS.toolRounds) return fail(502);
+    const content = response.content ?? [];
+    messages.push({ role: 'assistant', content });
+    const results = content
+      .filter(b => b?.type === 'tool_use')
+      .map(b => {
+        const out =
+          b.name === CALC_TOOL.name ? calculate(b.input ?? {}, req.facts) : { ok: false, error: 'Unknown tool' };
+        if (out.ok && calculations.length < LIMITS.calculations)
+          calculations.push({ op: b.input.op, facts: [...b.input.facts], result: out.result });
+        return out.ok
+          ? { type: 'tool_result', tool_use_id: b.id, content: out.result }
+          : { type: 'tool_result', tool_use_id: b.id, content: out.error, is_error: true };
+      });
+    messages.push({ role: 'user', content: results });
   }
 
   // A refusal or a cut-off reply has no usable JSON.
@@ -114,5 +149,5 @@ export async function handleAdviser(request, deps = {}) {
     reply = null;
   }
   if (!reply) return fail(502);
-  return json(reply);
+  return json(calculations.length ? { ...reply, calculations } : reply);
 }
