@@ -2158,3 +2158,168 @@ body:has(.dialog-layer:not([hidden])) {
 .app-frame .plan-actual-warnings [data-wrong] {
   color: var(--ink-secondary);
 }
+
+
+/* Debrief (story 5.4): Resultat, Budsjettbroen and Det som betydde mest on one scrolling page. Waterfall
+   colours: increases --bad, decreases --good, totals --ink-secondary; every bar also carries a signed label. */
+.app-frame .debrief-main {
+  grid-area: main;
+  padding: var(--space-5);
+  min-width: 0;
+}
+
+.app-frame.debrief-frame .step {
+  text-decoration: none;
+}
+
+.app-frame .debrief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 880px;
+}
+
+.app-frame .debrief-section {
+  scroll-margin-top: var(--space-4);
+}
+
+.app-frame .debrief-title {
+  margin: 0 0 var(--space-2);
+  font: var(--type-title);
+}
+
+.app-frame .debrief-intro,
+.app-frame .debrief-reserve,
+.app-frame .debrief-empty {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-secondary);
+}
+
+.app-frame .debrief-result {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.app-frame .debrief-result dt {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .debrief-result dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+}
+
+.app-frame .debrief-figure {
+  font: var(--type-display);
+}
+
+.app-frame .debrief-target {
+  flex-basis: 100%;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .key-figure-value .badge {
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+
+.app-frame .waterfall {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .waterfall .wf-axis {
+  stroke: var(--border-control);
+}
+
+.app-frame .waterfall .wf-link {
+  stroke: var(--track);
+  stroke-dasharray: 3 3;
+}
+
+.app-frame .waterfall .wf-total {
+  fill: var(--ink-secondary);
+}
+
+.app-frame .waterfall .wf-up {
+  fill: var(--bad);
+}
+
+.app-frame .waterfall .wf-zero {
+  fill: var(--track);
+}
+
+.app-frame .waterfall .wf-down {
+  fill: var(--good);
+}
+
+.app-frame .waterfall .wf-value {
+  font: 600 12px var(--font-text);
+  fill: var(--ink-primary);
+}
+
+.app-frame .waterfall .wf-label {
+  font: 12px var(--font-text);
+  fill: var(--ink-secondary);
+}
+
+.app-frame .debrief-table summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+}
+
+.app-frame .debrief-table table {
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .debrief-section .debrief-table th[scope],
+.app-frame .debrief-section .debrief-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border-row);
+  text-align: right;
+}
+
+.app-frame .debrief-section .debrief-table th[scope="row"],
+.app-frame .debrief-section .debrief-table thead th[scope]:first-child {
+  text-align: left;
+}
+
+.app-frame .debrief-section .debrief-table tr[data-step="sum"] th[scope],
+.app-frame .debrief-section .debrief-table tr[data-step="sum"] td {
+  font-weight: 600;
+}
+
+.app-frame .impact-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.app-frame .impact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-frame .impact-name {
+  font: var(--type-card-title);
+}
+
+.app-frame .impact-wording {
+  color: var(--ink-body-muted);
+}

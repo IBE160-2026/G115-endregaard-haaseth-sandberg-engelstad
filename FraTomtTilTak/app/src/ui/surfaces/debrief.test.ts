@@ -1,0 +1,304 @@
+// @vitest-environment jsdom
+// Story 5.4: the debrief's first three sections over examples (d) and (k), one test per I/O row.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../landing', () => ({ mountLanding: vi.fn() }));
+
+import { BAND_NAME } from '../../content/frame';
+import { BRIDGE, DEBRIEF_SECTIONS, IMPACT } from '../../content/debrief';
+import { params } from '../../engine/data/params';
+import type { DebriefView, ImpactRow } from '../../engine/debrief/types';
+import { costBand, weekBand } from '../../engine/targets';
+import { mountApp } from '../app';
+import { debriefFrameHtml } from '../frame';
+import { bridgeBars, debriefHtml } from './debrief';
+import { DEBRIEF_FIXTURE } from './debrief.fixture';
+
+const nbsp = (s: string | null | undefined) => (s ?? '').replaceAll(' ', ' ').replace(/\s+/g, ' ').trim();
+
+function render(html: string): HTMLElement {
+  document.body.innerHTML = `<div id="app">${html}</div>`;
+  return document.querySelector<HTMLElement>('#app')!;
+}
+
+const q = (root: ParentNode, sel: string) => root.querySelector<HTMLElement>(sel)!;
+const texts = (root: ParentNode, sel: string) => [...root.querySelectorAll(sel)].map(el => nbsp(el.textContent));
+
+describe('the fixture (examples (d) and (k))', () => {
+  it('copies (d): target 171.000, final 174.354 at week 69 against 67, reserve 3.000 of 3.000', () => {
+    const v = DEBRIEF_FIXTURE;
+    expect(v.targets).toEqual({ cost: 171_000_000, week: 67 });
+    expect(v.final).toEqual({ cost: 174_354_000, week: 69 });
+    expect(v.bridge.causes.map(c => [c.cause, c.nok])).toEqual([
+      ['plan', -7_646_000],
+      ['estimate', 4_800_000],
+      ['events', 5_646_000],
+      ['decisions', 554_000],
+    ]);
+    expect(v.bridge.reserve).toEqual({ budget: 3_000_000, used: 3_000_000 });
+  });
+
+  it('the causes sum to final − target', () => {
+    const sum = DEBRIEF_FIXTURE.bridge.causes.reduce((s, c) => s + c.nok, 0);
+    expect(sum).toBe(DEBRIEF_FIXTURE.final.cost - DEBRIEF_FIXTURE.targets.cost);
+    expect(sum).toBe(3_354_000);
+  });
+
+  it('the bands come from costBand and weekBand: both slightly over', () => {
+    const { final, targets, bands } = DEBRIEF_FIXTURE;
+    expect(bands).toEqual({ cost: costBand(final.cost, targets), week: weekBand(final.week, targets) });
+    expect(bands).toEqual({ cost: 'slightly', week: 'slightly' });
+  });
+
+  it('copies (k): ten rows ranked by absolute cost, rows 4–10 small, estimate rows sum to cause 2', () => {
+    const rows = DEBRIEF_FIXTURE.impact;
+    expect(rows).toHaveLength(10);
+    expect(rows.map(r => r.small)).toEqual([false, false, false, true, true, true, true, true, true, true]);
+    const abs = rows.map(r => Math.abs(r.nok));
+    expect(abs).toEqual([...abs].sort((a, b) => b - a));
+    const estimates = rows.filter(r => r.basis === 'estimate');
+    expect(estimates.reduce((s, r) => s + r.nok, 0)).toBe(DEBRIEF_FIXTURE.bridge.causes[1].nok);
+    expect(estimates.reduce((s, r) => s + r.weeks, 0)).toBe(16);
+  });
+});
+
+describe('Resultat (example (d))', () => {
+  it('shows "174,4 MNOK" Litt over and "uke 69" Litt over; the top bar the same', () => {
+    const root = render(debriefFrameHtml(DEBRIEF_FIXTURE));
+    const cost = q(root, '[data-section="resultat"] [data-result="cost"]');
+    const week = q(root, '[data-section="resultat"] [data-result="week"]');
+    expect(nbsp(q(cost, '.debrief-figure').textContent)).toBe('174,4 MNOK');
+    expect(nbsp(q(cost, '.badge').textContent)).toBe(BAND_NAME.slightly);
+    expect(nbsp(q(week, '.debrief-figure').textContent)).toBe('uke 69');
+    expect(nbsp(q(week, '.badge').textContent)).toBe(BAND_NAME.slightly);
+
+    const topCost = q(root, '.top-bar [data-figure="cost"]');
+    const topWeek = q(root, '.top-bar [data-figure="week"]');
+    expect(nbsp(topCost.textContent)).toContain('174,4 MNOK / 171,0 MNOK');
+    expect(q(topCost, '.badge').dataset.band).toBe('slightly');
+    expect(nbsp(topWeek.textContent)).toContain('uke 69 / uke 67');
+    expect(q(topWeek, '.badge').dataset.band).toBe('slightly');
+  });
+
+  it('uses only the band names as result wording', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    const badges = texts(root, '.badge');
+    expect(badges.every(b => Object.values(BAND_NAME).includes(b))).toBe(true);
+    expect(root.textContent).not.toContain('!');
+  });
+});
+
+describe('Budsjettbroen (example (d))', () => {
+  it('draws target, the four causes in order and final, each labelled in MNOK; reserve as a line', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    const svg = q(root, '[data-section="bro"] svg');
+    expect([...svg.querySelectorAll('rect')].map(r => r.getAttribute('data-step'))).toEqual([
+      'target',
+      'plan',
+      'estimate',
+      'events',
+      'decisions',
+      'final',
+    ]);
+    expect(texts(svg, '.wf-value')).toEqual([
+      '171,0 MNOK',
+      '−7,6 MNOK',
+      '+4,8 MNOK',
+      '+5,6 MNOK',
+      '+0,6 MNOK',
+      '174,4 MNOK',
+    ]);
+    expect(nbsp(q(root, '[data-reserve]').textContent)).toContain('3,0 av 3,0 MNOK brukt');
+    // The reserve is not a bar.
+    expect(svg.querySelectorAll('rect')).toHaveLength(6);
+  });
+
+  it('colours increases bad, decreases good and totals secondary', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    const cls = (id: string) => q(root, `rect[data-step="${id}"]`).getAttribute('class');
+    expect(cls('target')).toContain('wf-total');
+    expect(cls('plan')).toContain('wf-down');
+    expect(cls('estimate')).toContain('wf-up');
+    expect(cls('events')).toContain('wf-up');
+    expect(cls('decisions')).toContain('wf-up');
+    expect(cls('final')).toContain('wf-total');
+  });
+
+  it('the chart has role="img" and an aria-label naming every bar', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    const svg = q(root, '.waterfall');
+    expect(svg.getAttribute('role')).toBe('img');
+    const label = nbsp(svg.getAttribute('aria-label'));
+    for (const v of ['171,0 MNOK', '−7,6 MNOK', '+4,8 MNOK', '+5,6 MNOK', '+0,6 MNOK', '174,4 MNOK']) {
+      expect(label).toContain(v);
+    }
+  });
+});
+
+describe('Vis som tabell', () => {
+  it('is a native details whose rows equal the bar labels, plus the sum +3,4', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    const details = q(root, '[data-section="bro"] details');
+    expect(nbsp(q(details, 'summary').textContent)).toBe(BRIDGE.showTable);
+    details.setAttribute('open', '');
+    const rows = [...details.querySelectorAll('tbody tr')].map(tr => [
+      tr.getAttribute('data-step'),
+      nbsp(tr.querySelector('th')?.textContent),
+      nbsp(tr.querySelector('td')?.textContent),
+    ]);
+    const bars = bridgeBars(DEBRIEF_FIXTURE).map(b => [b.id, nbsp(b.label), nbsp(b.value)]);
+    expect(rows.filter(r => r[0] !== 'sum')).toEqual(bars);
+    expect(rows.find(r => r[0] === 'sum')?.[2]).toBe('+3,4 MNOK');
+  });
+});
+
+describe('Det som betydde mest (example (k))', () => {
+  it('shows the top three: two estimates and the E5 response', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    const items = root.querySelectorAll('[data-section="viktigst"] li');
+    expect(items).toHaveLength(3);
+    const wording = texts(root, '[data-section="viktigst"] .impact-wording');
+    expect(wording[0]).toBe('Planen skjulte 6 uker og 1,8 MNOK');
+    expect(wording[1]).toBe('Planen skjulte 5 uker og 1,5 MNOK');
+    expect(wording[2]).toBe('Med Redusere i stedet: 1,0 MNOK og 2 uker mindre');
+    expect(texts(root, '.impact-name')).toEqual([
+      'Grunnarbeid, anslag',
+      'Teknikk og innredning, anslag',
+      'Forurenset grunn, tiltak',
+    ]);
+  });
+
+  it('a small row at rank 3 reads "liten betydning" instead of figures', () => {
+    const impact: ImpactRow[] = [...DEBRIEF_FIXTURE.impact];
+    impact.splice(2, 1);
+    const view: DebriefView = { ...DEBRIEF_FIXTURE, impact };
+    const root = render(debriefHtml(view));
+    const third = q(root, '[data-rank="3"]');
+    expect(nbsp(q(third, '.impact-wording').textContent)).toBe('liten betydning');
+    expect(nbsp(third.textContent)).not.toMatch(/MNOK|uke/);
+  });
+});
+
+describe('On target', () => {
+  it('a final at or under target reads På mål, and decreases render green', () => {
+    const { targets } = DEBRIEF_FIXTURE;
+    const final = { cost: 169_000_000, week: 66 };
+    const view: DebriefView = {
+      ...DEBRIEF_FIXTURE,
+      final,
+      bands: { cost: costBand(final.cost, targets), week: weekBand(final.week, targets) },
+      bridge: {
+        ...DEBRIEF_FIXTURE.bridge,
+        causes: [
+          { cause: 'plan', nok: -4_000_000 },
+          { cause: 'estimate', nok: 1_500_000 },
+          { cause: 'events', nok: 1_000_000 },
+          { cause: 'decisions', nok: -500_000 },
+        ],
+      },
+    };
+    const root = render(debriefFrameHtml(view));
+    expect(texts(root, '[data-section="resultat"] .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
+    expect(texts(root, '.top-bar .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
+    expect(q(root, 'rect[data-step="plan"]').getAttribute('class')).toContain('wf-down');
+    expect(q(root, 'rect[data-step="decisions"]').getAttribute('class')).toContain('wf-down');
+  });
+});
+
+describe('accessibility', () => {
+  it('each section has a heading that names it, and the rail links to every section', () => {
+    const root = render(debriefFrameHtml(DEBRIEF_FIXTURE));
+    const sections = [...root.querySelectorAll<HTMLElement>('section.debrief-section')];
+    expect(sections.map(s => nbsp(s.querySelector('h2')?.textContent))).toEqual(Object.values(DEBRIEF_SECTIONS));
+    for (const s of sections) {
+      expect(document.getElementById(s.getAttribute('aria-labelledby')!)?.tagName).toBe('H2');
+    }
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('.step-rail a')].map(a => a.getAttribute('href'));
+    expect(links).toEqual(sections.map(s => `#${s.id}`));
+  });
+
+  it('the table toggle is a summary, reachable by keyboard', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    const summary = q(root, 'details > summary');
+    summary.focus();
+    expect(document.activeElement).toBe(summary);
+  });
+});
+
+describe('the ?ramme&debrief switch', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('opens the debrief with the fixture', () => {
+    window.history.replaceState(null, '', '/?ramme&debrief');
+    const root = render('');
+    mountApp(root, { now: () => 0, seed: () => 115 });
+    expect(root.querySelector('.debrief-frame')).not.toBeNull();
+    expect(nbsp(q(root, '[data-result="cost"] .debrief-figure').textContent)).toBe('174,4 MNOK');
+  });
+
+  it('?ramme alone still opens the start screen', () => {
+    window.history.replaceState(null, '', '/?ramme');
+    const root = render('');
+    mountApp(root, { now: () => 0, seed: () => 115 });
+    expect(root.querySelector('.debrief-frame')).toBeNull();
+    expect(root.querySelector('[data-action="start"]')).not.toBeNull();
+  });
+});
+
+describe('waterfall running totals (example (d))', () => {
+  it('each cause runs from the previous total; totals start at the axis', () => {
+    expect(bridgeBars(DEBRIEF_FIXTURE).map(b => [b.id, b.from, b.to])).toEqual([
+      ['target', null, 171_000_000],
+      ['plan', 171_000_000, 163_354_000],
+      ['estimate', 163_354_000, 168_154_000],
+      ['events', 168_154_000, 173_800_000],
+      ['decisions', 173_800_000, 174_354_000],
+      ['final', null, 174_354_000],
+    ]);
+  });
+
+  it('the final bar tops out where the decisions bar does', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    const y = (id: string) => q(root, `rect[data-step="${id}"]`).getAttribute('y');
+    expect(y('final')).toBe(y('decisions'));
+  });
+
+  it('a cause that rounds to 0,0 MNOK is neutral, neither up nor down', () => {
+    const view: DebriefView = {
+      ...DEBRIEF_FIXTURE,
+      bridge: {
+        ...DEBRIEF_FIXTURE.bridge,
+        causes: [
+          { cause: 'plan', nok: -7_646_000 },
+          { cause: 'estimate', nok: 4_800_000 },
+          { cause: 'events', nok: 40_000 },
+          { cause: 'decisions', nok: 0 },
+        ],
+      },
+    };
+    const bars = bridgeBars(view);
+    expect(bars.find(b => b.id === 'events')?.kind).toBe('zero');
+    expect(bars.find(b => b.id === 'decisions')?.kind).toBe('zero');
+    const root = render(debriefHtml(view));
+    const cls = q(root, 'rect[data-step="decisions"]').getAttribute('class') ?? '';
+    expect(cls).toContain('wf-zero');
+    expect(cls).not.toMatch(/wf-up|wf-down/);
+  });
+});
+
+describe('Det som betydde mest: empty and small', () => {
+  it('with no ranked decisions it shows the empty state and no list', () => {
+    const root = render(debriefHtml({ ...DEBRIEF_FIXTURE, impact: [] }));
+    const section = q(root, '[data-section="viktigst"]');
+    expect(nbsp(q(section, '.debrief-empty').textContent)).toBe(IMPACT.empty);
+    expect(section.querySelectorAll('li')).toHaveLength(0);
+  });
+
+  it('each fixture row is small exactly when under S43 (cost and weeks)', () => {
+    const { overheadWeeks, delay } = params.S43.value;
+    const costLimit = overheadWeeks * params.S14.value;
+    for (const r of DEBRIEF_FIXTURE.impact) {
+      expect(r.small).toBe(Math.abs(r.nok) < costLimit && Math.abs(r.weeks) * 10 < delay);
+    }
+  });
+});
