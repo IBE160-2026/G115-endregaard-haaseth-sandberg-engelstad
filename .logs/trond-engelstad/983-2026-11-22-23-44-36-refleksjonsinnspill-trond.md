@@ -20,3 +20,21 @@ Summarise the reflection note (`refleksjon-prd.md`, Bård's PRD feedback §7) an
 
 ### Open points
 - Trond ticked "approved" before the answers were rewritten; he should read them again once the group has rewritten them.
+
+## 2026-12-08 kl. 19:34 — Trond Engelstad
+
+### Task
+Pull git, check whether Oskar has finished epic 4, then tick Trond's "Input added" box in `refleksjon-prd.md`.
+
+### Plan
+- Fetch and read epic 4 in `sprint-status.yaml` on `origin/main`.
+- Found that Trond's input and tick were already on `docs/refleksjon-trond` (from 22 Nov and 7 Dec) but never merged. Bring that branch up to date with main instead of ticking again.
+
+### Result
+- Epic 4 on main: stories 4.1–4.11 done (Oskar merged 4.11 and 4.11b today), 4.12 "walk around the site" in backlog, epic still `in-progress`.
+- `docs/refleksjon-trond`: merged `origin/main` (`df72f0a`, no conflicts) and fixed Trond's row in "Who did what", which still said story 5.4 was not merged; it was merged in PR #121 (`2937384`). Branch pushed to origin.
+- The pull request was not opened: the `gh` CLI is not logged in on this machine. Compare link: https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad/compare/main...docs/refleksjon-trond
+- Closed the 7 Dec point about bringing `feat/5-4-debrief` up to date with real data: Oskar did it in PR #121.
+
+### Open points
+- Open the pull request `docs/refleksjon-trond` → `main` so the tick reaches main.
