@@ -104,7 +104,7 @@ context:
   - steel skeleton above 4 closed floors in week 49
   - the finished building in week 77
 - Verified:
-  - `npm test` gives 1300 passed and 6 todo.
+  - `npm test` gives 1299 passed and 6 todo.
   - `tsc` and `build` are clean.
   - `biome check src` is clean.
 ## Review Triage Log
