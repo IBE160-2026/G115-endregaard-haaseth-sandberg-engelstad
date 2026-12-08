@@ -11,6 +11,7 @@ import { reserveLeftText } from '../content/execution';
 import { deriveRun } from '../engine/derive';
 import { contextFactsFor, factsFor } from './facts';
 import { guard } from './guard';
+import { termFacts } from './termFacts';
 
 const at = 0;
 const run = (state: Playthrough, commands: Command[]) => commands.reduce(reduce, state);
@@ -312,6 +313,9 @@ describe('the targets on every step (story 3.12)', () => {
 describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
   const TARGET_IDS = ['targetCost', 'targetCostKr', 'targetWeek', 'bandShare'];
   const ids = (facts: { id: string }[]) => facts.map(f => f.id);
+  /** Story 3.16: the term explanations follow the targets on every step. */
+  const TERM_FACT_IDS = termFacts().map(f => f.id);
+  const TAIL = [...TARGET_IDS, ...TERM_FACT_IDS];
   /** The ids of `facts` not in `before`, in order. */
   const missingIds = (facts: { id: string }[], before: Set<string>) => ids(facts).filter(id => !before.has(id));
   const running = (state: Playthrough) => reduce(state, { type: 'startRun', at });
@@ -328,15 +332,15 @@ describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
         expected.push(id);
       }
     };
-    const own = (step: Parameters<typeof factsFor>[1]) =>
-      ids(factsFor(state, step)).filter(id => !TARGET_IDS.includes(id));
+    const own = (step: Parameters<typeof factsFor>[1]) => ids(factsFor(state, step)).filter(id => !TAIL.includes(id));
     for (const step of ['risiko', 'oppdrag', 'konsept', 'tidsplan', 'leggFrem'] as const) add(own(step));
     add(TARGET_IDS);
+    add(TERM_FACT_IDS);
     expect(got).toEqual(expected);
     expect(new Set(got).size).toBe(got.length);
     // The topic's own facts come first, as factsFor has them.
     expect(got.slice(0, own('risiko').length)).toEqual(own('risiko'));
-    expect(got.slice(-TARGET_IDS.length)).toEqual(TARGET_IDS);
+    expect(got.slice(-TAIL.length)).toEqual(TAIL);
     expect(missingIds(factsFor(state, 'tidsplan'), new Set(got))).toEqual([]);
   });
 
@@ -394,21 +398,21 @@ describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
     expect(guard(['Innredningen kan ta 9999 uker.'], contextFactsFor(state, 'konsept'))).toBe(false);
   });
 
-  it("stage 2: the run's facts first, then the plan's steps, then the targets", () => {
+  it("stage 2: the run's facts first, then the plan's steps, then the targets and the terms", () => {
     const state = running(planned(7, 'steel', true));
     const got = ids(contextFactsFor(state, 'bygging', 12));
-    const run = ids(factsFor(state, 'bygging', 12)).filter(id => !TARGET_IDS.includes(id));
+    const run = ids(factsFor(state, 'bygging', 12)).filter(id => !TAIL.includes(id));
     expect(got.slice(0, run.length)).toEqual(run);
-    const oppdrag = ids(factsFor(state, 'oppdrag')).filter(id => !TARGET_IDS.includes(id));
+    const oppdrag = ids(factsFor(state, 'oppdrag')).filter(id => !TAIL.includes(id));
     expect(got.slice(run.length, run.length + oppdrag.length)).toEqual(oppdrag);
-    expect(got.slice(-TARGET_IDS.length)).toEqual(TARGET_IDS);
+    expect(got.slice(-TAIL.length)).toEqual(TAIL);
     expect(got).toContain('reference.interior');
     expect(got).toContain('planStatus');
   });
 
-  it('the stage 1 facts are not changed: factsFor stays the own step and the targets', () => {
+  it('the stage 1 facts are not changed: factsFor stays the own step, the targets and the terms', () => {
     const state = planned(7, 'steel');
     expect(ids(factsFor(state, 'konsept')).length).toBeLessThan(ids(contextFactsFor(state, 'konsept')).length);
-    expect(ids(factsFor(state, 'oppdrag'))).toEqual(['workplaces', 'mnok', ...TARGET_IDS]);
+    expect(ids(factsFor(state, 'oppdrag'))).toEqual(['workplaces', 'mnok', ...TARGET_IDS, ...TERM_FACT_IDS]);
   });
 });

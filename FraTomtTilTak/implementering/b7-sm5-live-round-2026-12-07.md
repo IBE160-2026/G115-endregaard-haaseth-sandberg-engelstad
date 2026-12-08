@@ -217,7 +217,7 @@ and needs no change. Two other README fixes remain: the key line (F-3) and the W
 | id | What | Who |
 | --- | --- | --- |
 | F-1 | `src/ai/facts.ts:91`: the fact `overHeight` "Høyde med én etasje til" is the height of *max + 1* floors, but reads as *concept + 1* next to `floorCalc.to` "Med én etasje til". Rename it (for example "Høyde med én etasje over grensen") or compute it from the concept. It made answer 4 contradict itself. | group |
-| F-2 | The facts give the model no plain-language terms (reduce, transfer, milestone, rigg og drift), so it either declines (13) or uses general knowledge (9, 20). Consider adding the step's term explanations from story 2.10 as facts. | group |
+| F-2 | The facts give the model no plain-language terms (reduce, transfer, milestone, rigg og drift), so it either declines (13) or uses general knowledge (9, 20). Consider adding the step's term explanations from story 2.10 as facts. Done 2026-12-08 in story 3.16: all term explanations, plus the four risk responses and "milepæl", go to the model as facts. | group |
 | F-3 | The README ("The key per environment" and "Kjøre lokalt") says the key is in **Preview only** and that `vercel env pull` gives `FTTT_API_KEY`. Today it is in **Production only**, as a Secret, so neither Preview nor `vercel dev` runs live. The README now states this (2026-12-07); still open: decide whether the key stays in Production or moves to Preview. | Elisabeth + group |
 | F-4 | `vercel dev` on Windows needs Developer Mode (symlinks). **Done 2026-12-07:** added to "Kjøre lokalt". | Elisabeth |
 | F-5 | Row 6 (two judges) is still open. Row 5 was read on 2026-12-07. | Elisabeth + one more |
