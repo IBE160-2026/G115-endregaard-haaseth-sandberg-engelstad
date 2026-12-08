@@ -1517,7 +1517,7 @@ So that I feel time passing and see what it costs.
 
 **Given** week 0 of example (c)
 **When** the cards render
-**Then** they show the plan's 161,6 MNOK and uke 49, not the overrun
+**Then** they show the plan's 163,4 MNOK and uke 49, not the overrun
 
 **Given** focus outside a text field
 **When** Space is pressed
