@@ -108,10 +108,19 @@ describe('styles.css tokens (DESIGN.md)', () => {
     expect(rootValue('font-text')).toBe('Inter, "Segoe UI", system-ui, sans-serif');
   });
 
-  it('hides the frame and shows the desktop notice below 1280 px', () => {
-    const narrow = css.split('@media (width < 1280px)')[1] ?? '';
+  it('hides the frame and shows the desktop notice below 1024 px (laptops with scaling, 2026-12-08)', () => {
+    const narrow = css.split('@media (width < 1024px)')[1] ?? '';
     expect(narrow).toMatch(/\.app-frame\s*\{\s*display:\s*none;/);
     expect(narrow).toMatch(/\.desktop-notice\s*\{\s*display:\s*flex;/);
+    expect(rootValue('frame-min-width')).toBe('1024px');
+    expect(rootValue('frame-min-height')).toBe('600px');
+  });
+
+  it('tightens the frame between 1024 and 1279 px without hiding it', () => {
+    const tight = css.split('@media (width < 1280px)')[1]?.split('@media')[0] ?? '';
+    expect(tight).toContain('--nav-width: 168px;');
+    expect(tight).toContain('--form-column: 360px;');
+    expect(tight).not.toMatch(/display:\s*none/);
   });
 
   it('has one fixed scheme: no glass, backdrop-filter, HUD or light/dark switch', () => {
@@ -182,6 +191,9 @@ describe('contrast (DESIGN.md, WCAG 2)', () => {
     ['ink-frame-secondary', 'surface-bar'],
     ['ink-frame-secondary', 'frame-raised'],
     ['ink-frame-muted', 'surface-bar'],
+    // Story 4.11 call-out bubble in the 3D card, where surface-card maps to frame-raised and accent to gold (6.4).
+    ['ink-frame', 'frame-raised'],
+    ['gold', 'frame-raised'],
     ['ink-frame', 'surface-app'],
     ['gold', 'surface-bar'],
     ['on-gold', 'gold'],

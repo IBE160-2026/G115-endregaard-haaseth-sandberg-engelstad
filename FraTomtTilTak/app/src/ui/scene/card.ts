@@ -12,6 +12,7 @@ import {
   sceneFooter,
   sceneHeader,
 } from '../../content/scene';
+import { type CallOutLine, callOutText } from '../../content/callOut';
 import type { SceneState, View3d } from './sceneState';
 
 /** Makes the 3D view in a host element; rejects if `three` or the view cannot load. */
@@ -22,6 +23,7 @@ const toText = (s: SceneState): SceneText =>
     ? { kind: 'empty', plotM2: s.plotM2, heightLimitM: s.heightLimitM }
     : {
         kind: 'building',
+        look: s.look,
         floors: s.floors,
         system: s.system,
         footprintM2: s.footprintM2,
@@ -29,6 +31,8 @@ const toText = (s: SceneState): SceneText =>
         heightM: s.heightM,
         heightLimitM: s.heightLimitM,
         floorsOverLimit: s.floorsOverLimit,
+        ...(s.progress ? { progress: s.progress } : {}),
+        ...(s.site?.workers ? { workers: s.site.workers } : {}),
       };
 
 /** A side elevation of the state as SVG: floors, ground, and the dashed limit line. Decorative. */
@@ -44,8 +48,11 @@ export function elevationSvg(s: SceneState): string {
       ? Array.from({ length: s.floors }, (_, f) => {
           const y = ground - (f + 1) * s.floorHeightM * scale;
           const over = f >= s.floors - s.floorsOverLimit;
+          // Story 4.10: in stage 2 only the floors closed by the facade are solid; the rest show as outline.
+          const open = s.look === 'outline' || (s.progress !== undefined && f >= s.progress.closed);
+          const outline = open ? ' elev-outline' : '';
           const width = Math.min(120, Math.max(50, s.widthM * 3));
-          return `<rect class="elev-floor${over ? ' elev-over' : ''}" x="${(W - width) / 2}" y="${y}" width="${width}" height="${s.floorHeightM * scale - 1}"/>`;
+          return `<rect class="elev-floor${outline}${over ? ' elev-over' : ''}" x="${(W - width) / 2}" y="${y}" width="${width}" height="${s.floorHeightM * scale - 1}"/>`;
         }).join('')
       : '';
   return `<svg class="elev" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
@@ -61,11 +68,26 @@ const headerHtml = (s: SceneState) => {
   return `<h2 class="view-title">${sceneHeader(toText(s))}</h2>${over ? `<span class="badge badge-bad">${OVER_LIMIT_BADGE}</span>` : ''}`;
 };
 
+/**
+ * Story 4.11 part B: the speech bubble's inside, shared with the 3D view. Decorative (`aria-hidden`): the
+ * card's status line reads the same words.
+ */
+export const bubbleHtml = (c: CallOutLine) => `<b class="scene-bubble-who">${c.who}</b><span>${c.line}</span>`;
+
+/** Part B: in the drawing the bubble sits at the top left, clear of the building in the middle. */
+const fallbackBubble = (s: SceneState) =>
+  s.kind === 'building' && s.callOut
+    ? `<div class="scene-bubble scene-bubble-fixed" aria-hidden="true">${bubbleHtml(s.callOut)}</div>`
+    : '';
+
+/** Part B: what the status line says: the call-out while the run waits at an event, else nothing. */
+const callOutStatus = (s: SceneState) => (s.kind === 'building' && s.callOut ? callOutText(s.callOut) : '');
+
 const overlayHtml = (s: SceneState, mode: Mode) =>
   mode === 'loading'
     ? `<div class="view-skeleton" role="status">${LOADING}</div>`
     : mode === 'fallback'
-      ? `<figure class="view-fallback">${elevationSvg(s)}<figcaption>${FALLBACK_NOTE}</figcaption></figure>`
+      ? `<figure class="view-fallback">${elevationSvg(s)}<figcaption>${FALLBACK_NOTE}</figcaption></figure>${fallbackBubble(s)}`
       : '';
 
 /** The card's HTML for a state; `mode` says whether the 3D view, its skeleton or the drawing shows. */
@@ -77,6 +99,7 @@ export function viewCardHtml(s: SceneState, mode: Mode): string {
     <div class="view-overlay" data-part="overlay">${overlayHtml(s, mode)}</div>
   </div>
   <p class="view-text${mode === 'fallback' ? '' : ' visually-hidden'}" data-part="text">${describeScene(toText(s))}</p>
+  <p class="visually-hidden" role="status" data-part="callout">${callOutStatus(s)}</p>
   <footer class="view-footer" data-part="footer">${sceneFooter(toText(s))}</footer>`;
 }
 
@@ -114,6 +137,9 @@ export function mountViewCard(
       alt.classList.toggle('visually-hidden', mode !== 'fallback');
     }
     if (footer) footer.textContent = sceneFooter(text);
+    // Part B: written only on change, so the status line reads the call-out once.
+    const status = part('callout');
+    if (status && status.textContent !== callOutStatus(latest)) status.textContent = callOutStatus(latest);
     stage?.setAttribute('data-mode', mode);
   };
 

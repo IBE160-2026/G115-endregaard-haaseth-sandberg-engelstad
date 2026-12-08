@@ -98,8 +98,8 @@
   --form-column: 420px;
   --adviser-min-height: 340px;
   --key-figure-min: 210px;
-  --frame-min-width: 1280px;
-  --frame-min-height: 720px;
+  --frame-min-width: 1024px;
+  --frame-min-height: 600px;
   --frame-max-width: 1440px;
 
   /* Elevation */
@@ -594,12 +594,12 @@ body:has(.app-frame) {
   flex: none;
 }
 
-/* Desktop notice: shown instead of the frame below 1280 px */
+/* Desktop notice: shown instead of the frame below the minimum width (1024 px) */
 .desktop-notice {
   display: none;
 }
 
-@media (width < 1280px) {
+@media (width < 1024px) {
   .app-frame {
     display: none;
   }
@@ -627,6 +627,76 @@ body:has(.app-frame) {
   .desktop-notice p {
     max-width: 32em;
     margin: 0;
+  }
+}
+
+/* Laptops with display scaling (1024–1279 px): the same three areas, tighter. At 1280 px and above
+   nothing here applies. */
+@media (width < 1280px) {
+  :root {
+    --nav-width: 168px;
+    --form-column: 360px;
+    --key-figure-min: 150px;
+  }
+
+  .app-frame .top-bar {
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .app-frame .project {
+    margin-right: 0;
+  }
+
+  .app-frame .project-name {
+    font-size: 18px;
+  }
+
+  /* The three cards share the space between the project name and the tools. */
+  .app-frame .key-figures {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: var(--space-2);
+  }
+
+  .app-frame .key-figure {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .app-frame .key-figure-label {
+    letter-spacing: 0.06em;
+  }
+
+  .app-frame .key-figure-value {
+    font-size: 22px;
+  }
+
+  .app-frame .top-bar-tools {
+    flex: none;
+  }
+
+  .app-frame .warnings {
+    white-space: nowrap;
+  }
+
+  .app-frame .main-grid {
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  /* A long part name (Overlevering) must not push "Bruk forslaget" onto two lines. */
+  .app-frame .use-suggestion,
+  .app-frame .duration-unit {
+    white-space: nowrap;
+  }
+}
+
+/* Short windows (a scaled laptop has about 600 px under the browser bars): a lower adviser row keeps
+   its chips and input on screen. */
+@media (height < 720px) {
+  :root {
+    --adviser-min-height: 280px;
   }
 }
 
@@ -720,6 +790,43 @@ body:has(.app-frame) {
   }
 }
 
+/* Story 4.11 part B: the speech bubble over the person calling out an event (after the prototype's .walk-bubble).
+   The 3D view places it in its host; in the drawing it sits at the top left. */
+.view-card .scene-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: min(260px, 70%);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
+  pointer-events: none;
+  display: grid;
+  gap: 2px;
+  font: 600 14px / 18px var(--font-text);
+  text-align: left;
+}
+
+.view-card .scene-bubble[hidden] {
+  display: none;
+}
+
+.view-card .scene-bubble-who {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.view-card .view-overlay .scene-bubble-fixed {
+  top: 8px;
+  left: 8px;
+}
+
 /* Story 3.11: the stage is lower at 720 px, so the drawing shrinks to fit it instead of spilling over the text. */
 .view-fallback {
   display: flex;
@@ -755,6 +862,11 @@ body:has(.app-frame) {
 .elev-floor {
   fill: var(--view-building-front);
   stroke: var(--view-building-side);
+}
+
+/* Story 2.14: the outline of the floors before a system is chosen. */
+.elev-floor.elev-outline {
+  fill: none;
 }
 
 .elev-limit {
@@ -981,7 +1093,7 @@ body:has(.start-screen) {
   white-space: nowrap;
 }
 
-@media (width < 1280px) {
+@media (width < 1024px) {
   .start-screen {
     display: none;
   }
@@ -1928,4 +2040,322 @@ body:has(.dialog-layer:not([hidden])) {
 .app-frame .path-note {
   font: var(--type-caption);
   color: var(--ink-secondary);
+}
+
+/* The decision log (story 5.7, FR-29): a wider dialog with a scrolling, read-only table */
+.dialog-layer .dialog-log {
+  width: min(64rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - 2 * var(--space-6));
+}
+
+.dialog-layer .log-scroll {
+  overflow: auto;
+  max-height: 60vh;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.dialog-layer .log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-body);
+}
+
+.dialog-layer .log-th,
+.dialog-layer .log-td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-row);
+  text-align: left;
+  vertical-align: top;
+}
+
+.dialog-layer .log-th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-card);
+  color: var(--ink-secondary);
+}
+
+.dialog-layer .log-td:first-child {
+  white-space: nowrap;
+}
+
+.dialog-layer .log-empty {
+  color: var(--ink-secondary);
+}
+
+/* Stage 2 polish (2026-12-08): "Hendelser så langt" in the consequence card's place, newest event first. */
+.app-frame .events-so-far-heading {
+  margin: 0 0 var(--space-2);
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
+}
+
+.app-frame .events-so-far-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-frame .events-so-far-item {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border-row);
+}
+
+.app-frame .events-so-far-item:first-child {
+  border-top: none;
+}
+
+.app-frame .events-so-far-title {
+  font: var(--type-card-title);
+}
+
+.app-frame .events-so-far-choice,
+.app-frame .events-so-far-none {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.app-frame .events-so-far-delta {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Debrief: plan against actual (story 5.5, FR-23): the plan as an outline, the run solid, late in bad */
+.app-frame .gantt .g-plan {
+  fill: none;
+  stroke: var(--ink-secondary);
+  stroke-dasharray: 3 2;
+}
+
+.app-frame .gantt .g-actual {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.app-frame .gantt .g-late {
+  fill: var(--bad);
+}
+
+.app-frame .gantt .g-milestone-missed {
+  fill: var(--bad);
+}
+
+.app-frame .plan-actual-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--ink-secondary);
+  font: var(--type-body);
+}
+
+.app-frame .plan-actual-legend .key {
+  display: inline-block;
+  width: 18px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.app-frame .plan-actual-legend .key-plan {
+  border: 1px dashed var(--ink-secondary);
+}
+
+.app-frame .plan-actual-legend .key-actual {
+  background: var(--accent);
+}
+
+.app-frame .plan-actual-legend .key-late {
+  background: var(--bad);
+}
+
+.app-frame .plan-actual-subtitle {
+  margin: var(--space-3) 0 var(--space-1);
+  font: var(--type-card-title);
+}
+
+.app-frame .plan-actual-milestones,
+.app-frame .plan-actual-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.app-frame .plan-actual-warnings [data-wrong] {
+  color: var(--ink-secondary);
+}
+
+/* Stage 3 (decision (b), 2026-12-08): the debrief column takes about 60 % of the main area; the 3D card
+   and Rådgiver share the rest. The rail's section links read as steps, not underlined links. */
+.app-frame[data-stage="debrief"] .main-grid {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.app-frame[data-stage="debrief"] .step-rail a.step {
+  text-decoration: none;
+}
+
+.app-frame .debrief-log {
+  margin: 0;
+}
+
+/* Debrief (story 5.4): Resultat, Budsjettbroen and Det som betydde mest on one scrolling page. Waterfall
+   colours: increases --bad, decreases --good, totals --ink-secondary; every bar also carries a signed label. */
+.app-frame .debrief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 880px;
+}
+
+.app-frame .debrief-section {
+  scroll-margin-top: var(--space-4);
+}
+
+.app-frame .debrief-title {
+  margin: 0 0 var(--space-2);
+  font: var(--type-title);
+}
+
+.app-frame .debrief-intro,
+.app-frame .debrief-reserve,
+.app-frame .debrief-empty {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-secondary);
+}
+
+.app-frame .debrief-result {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.app-frame .debrief-result dt {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .debrief-result dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+}
+
+.app-frame .debrief-figure {
+  font: var(--type-display);
+}
+
+.app-frame .debrief-target {
+  flex-basis: 100%;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .key-figure-value .badge {
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+
+.app-frame .waterfall {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .waterfall .wf-axis {
+  stroke: var(--border-control);
+}
+
+.app-frame .waterfall .wf-link {
+  stroke: var(--track);
+  stroke-dasharray: 3 3;
+}
+
+.app-frame .waterfall .wf-total {
+  fill: var(--ink-secondary);
+}
+
+.app-frame .waterfall .wf-up {
+  fill: var(--bad);
+}
+
+.app-frame .waterfall .wf-zero {
+  fill: var(--track);
+}
+
+.app-frame .waterfall .wf-down {
+  fill: var(--good);
+}
+
+.app-frame .waterfall .wf-value {
+  font: 600 12px var(--font-text);
+  fill: var(--ink-primary);
+}
+
+.app-frame .waterfall .wf-label {
+  font: 12px var(--font-text);
+  fill: var(--ink-secondary);
+}
+
+.app-frame .debrief-table summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+}
+
+.app-frame .debrief-table table {
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .debrief-section .debrief-table th[scope],
+.app-frame .debrief-section .debrief-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border-row);
+  text-align: right;
+}
+
+.app-frame .debrief-section .debrief-table th[scope="row"],
+.app-frame .debrief-section .debrief-table thead th[scope]:first-child {
+  text-align: left;
+}
+
+.app-frame .debrief-section .debrief-table tr[data-step="sum"] th[scope],
+.app-frame .debrief-section .debrief-table tr[data-step="sum"] td {
+  font-weight: 600;
+}
+
+.app-frame .impact-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.app-frame .impact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-frame .impact-name {
+  font: var(--type-card-title);
+}
+
+.app-frame .impact-wording {
+  color: var(--ink-body-muted);
 }

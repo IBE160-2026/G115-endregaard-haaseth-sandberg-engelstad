@@ -10,6 +10,7 @@ vi.mock('../engine/playthrough', async importOriginal => {
 });
 
 import {
+  EVENTS_SO_FAR,
   MILESTONES_RUN,
   PATHS,
   RESERVE_USED_UP,
@@ -18,8 +19,11 @@ import {
   reserveLeftText,
   STAGE_LABELS,
 } from '../content/execution';
-import { CARD } from '../content/events';
+import { CALL_OUT, callOutText } from '../content/callOut';
+import { CARD, eventText } from '../content/events';
 import { formatNokAsMnok, formatWeek } from '../content/format';
+import { PLAN_ACTUAL } from '../content/debriefPlan';
+import { progressSentence } from '../content/scene';
 import { MILESTONE_NAME } from '../content/schedule';
 import { BAND_NAME, withTarget } from '../content/frame';
 import { PARTS } from '../engine/concept';
@@ -28,8 +32,10 @@ import { deriveCard, derivePaths, deriveRun, type PathFigures } from '../engine/
 import { eventOptions, forecastOptions, maxHire, type Option } from '../engine/options';
 import { type Command, type Playthrough, pendingEvent, reduce, start } from '../engine/playthrough';
 import { knownRisks } from '../engine/risks';
-import { type AppDeps, mountApp } from './app';
-import { reserveUsedUp } from './surfaces/execution';
+import { type AppDeps, CALL_OUT_MS, mountApp } from './app';
+import { buildProgress } from './scene/sceneState';
+import { chipsFor } from '../content/prepared';
+import { eventsSoFar, reserveUsedUp } from './surfaces/execution';
 
 const estimatesC: Record<Part, number> = { permit: 12, ground: 10, frame: 7, envelope: 8, interior: 8, handover: 4 };
 
@@ -72,11 +78,16 @@ function change(el: HTMLInputElement, value?: string) {
  * Plays stage 1 with example (c)'s plan and approves it; returns the root with "Start byggingen" showing.
  * `frameWeek` types a week for Råbygg ferdig (story 4.9).
  */
-function approvedC(seed: number, clock: ReturnType<typeof fakeClock>, frameWeek?: number): HTMLElement {
+function approvedC(
+  seed: number,
+  clock: ReturnType<typeof fakeClock>,
+  frameWeek?: number,
+  extra: Partial<AppDeps> = {},
+): HTMLElement {
   window.history.replaceState(null, '', `/?ramme&seed=${seed}`);
   document.body.innerHTML = '<div id="app"></div>';
   const root = q(document.body, '#app');
-  const deps: AppDeps = { now: () => 0, seed: () => seed, clock };
+  const deps: AppDeps = { now: () => 0, seed: () => seed, clock, ...extra };
   mountApp(root, deps);
   q(root, '[data-action="start"]').click();
   q(root, '[data-action="meetingSkip"]').click();
@@ -99,9 +110,9 @@ function approvedC(seed: number, clock: ReturnType<typeof fakeClock>, frameWeek?
   return root;
 }
 
-function running(seed = 115, frameWeek?: number) {
+function running(seed = 115, frameWeek?: number, extra: Partial<AppDeps> = {}) {
   const clock = fakeClock();
-  const root = approvedC(seed, clock, frameWeek);
+  const root = approvedC(seed, clock, frameWeek, extra);
   q(root, '[data-action="startRun"]').click();
   return { root, clock };
 }
@@ -179,7 +190,8 @@ describe('story 4.6 the execution surface', () => {
     expect(week(root)).toBe(RUN.week(0));
     expect(root.querySelectorAll('.run-part')).toHaveLength(6);
     expect(document.activeElement).toBe(q(root, '[data-region="form"] .step-title'));
-    expect(q(root, '[data-region="consequence"]').hidden).toBe(true);
+    // Stage 2 polish: the consequence card's place holds "Hendelser så langt".
+    expect(q(root, '[data-region="consequence"]').hidden).toBe(false);
     expect(clock.running).toBe(true);
   });
 
@@ -400,8 +412,18 @@ describe('story 4.7 the event card', () => {
       expect(clock.running).toBe(false);
       expect(q(root, '.project-stage').textContent).toBe(STAGE_LABELS.debrief);
       const f = deriveRun(current(), 999);
-      expect(q(root, '[data-final="cost"]').textContent).toBe(formatNokAsMnok(f.run.cost));
-      expect(q(root, '[data-final="week"]').textContent).toBe(`uke ${f.run.week}`);
+      // Story 5.4: the debrief on the real playthrough, its final the same as stage 2's run.
+      const shown = (sel: string) => q(root, sel).textContent?.replaceAll(' ', ' ');
+      expect(shown('[data-result="cost"] .debrief-figure')).toBe(formatNokAsMnok(f.run.cost).replaceAll(' ', ' '));
+      expect(shown('[data-result="week"] .debrief-figure')).toBe(`uke ${f.run.week}`);
+      const sections = [...root.querySelectorAll<HTMLElement>('[data-region="form"] section.debrief-section')];
+      expect(sections.map(el => el.dataset.section)).toEqual(['resultat', 'bro', 'viktigst', 'plan']);
+      const links = [...root.querySelectorAll('[data-region="step-rail"] a')].map(a => a.getAttribute('href'));
+      expect(links).toEqual(sections.map(el => `#${el.id}`));
+      expect(root.querySelectorAll('.top-bar [data-figure] .badge')).toHaveLength(2);
+      expect(root.querySelector('.app-frame')?.getAttribute('data-stage')).toBe('debrief');
+      expect(root.querySelector('[data-region="adviser"]')).not.toBeNull();
+      expect(root.querySelector('.debrief-log [data-action="downloadLog"]')).not.toBeNull();
     }
   });
 });
@@ -490,6 +512,8 @@ describe('story 4.8 path comparison', () => {
       q(root, '[data-action="continueRun"]').click();
     }
     expect(current().stage).toBe('debrief');
+    // Stage 2 polish: "Hendelser så langt" is stage 2's; stage 3 hides it.
+    expect(q(root, '[data-region="consequence"]').hidden).toBe(true);
   });
 });
 
@@ -537,11 +561,208 @@ describe('R31 milestone status in the rail (story 4.9)', () => {
 
   it('R31 a part that finishes by its milestone week shows Nådd from the week it finishes', () => {
     const { root } = running(1, 200);
+    // Stage 3's rail links to the debrief instead, so the last row is read while the run still shows.
+    let last: string[] = [];
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      last = rows(root)[0];
+      decide(root, optionsNow()[0].id);
+    }
+    expect(last).toEqual([MILESTONE_NAME.frame, formatWeek(200), MILESTONES_RUN.state.reached]);
+  });
+});
+
+describe('story 4.10 the 3D card follows the run', () => {
+  const text = (root: HTMLElement) => q(root, '[data-region="view3d"] [data-part="text"]').textContent ?? '';
+
+  it('week 0 and each tick: the sentence follows playback, with no camera input', () => {
+    const { root, clock } = running();
+    expect(text(root)).toMatch(
+      /^Uke 0: prosjektering og tillatelse er 0 % ferdig, tomta venter på byggestart\. 7 etasjer i stål/,
+    );
+    clock.tick(3);
+    expect(text(root)).toMatch(/^Uke 3: prosjektering og tillatelse er 25 % ferdig/);
+  });
+
+  it('at an event the building stands still and the text names the event; stage 3 shows it finished', () => {
+    const { root, clock } = running(1);
+    clock.tick(200);
+    const p = pendingEvent(current())!;
+    const title = eventText(p.event, current().approved!.durations[p.event.part], p.W).title;
+    expect(text(root)).toContain(`Byggingen står stille: ${title}.`);
+    const f = deriveRun(current(), p.week);
+    // Story 4.11: the crew on site is part of the sentence (no one hired yet: 24).
+    expect(text(root)).toContain(progressSentence(buildProgress(f.timeline.parts, 7, f.timeline.week, title), 7, 24));
     while (current().stage === 'run') {
       advance(root);
       if (current().stage !== 'run') break;
       decide(root, optionsNow()[0].id);
     }
-    expect(rows(root)[0]).toEqual([MILESTONE_NAME.frame, formatWeek(200), MILESTONES_RUN.state.reached]);
+    const end = deriveRun(current(), 0).run.week;
+    expect(text(root)).toMatch(new RegExp(`^Uke ${end}: bygget er ferdig og overlevert\\. 7 etasjer i stål`));
+  });
+});
+
+describe('stage 2 polish (2026-12-08)', () => {
+  const chipLabels = (root: HTMLElement) =>
+    [...root.querySelectorAll('[data-region="adviser-chips"] .adviser-chip')].map(c => c.textContent);
+  const lastSvar = (root: HTMLElement) => [...root.querySelectorAll('.adviser-message')].at(-1)?.textContent ?? '';
+
+  it('Rådgiver shows the chips for the build, and a chip answers with the reserve the top bar shows', () => {
+    const { root } = running();
+    expect(chipLabels(root)).toEqual(chipsFor('bygging').map(a => a.question));
+    const chip = [...root.querySelectorAll<HTMLElement>('.adviser-chip')].find(
+      c => c.textContent === 'Hva er reserven til?',
+    )!;
+    chip.click();
+    const [cost, weeks] = (figure(root, 'reserve') ?? '').split(' · ');
+    expect(lastSvar(root)).toContain(`igjen ${cost} og ${weeks}`);
+  });
+
+  it('free text in stage 2 is answered about the build, not Legg frem', () => {
+    const { root } = running();
+    const field = q<HTMLInputElement>(root, '#adviser-question');
+    field.value = 'Hva betyr prognosen nå?';
+    q(root, '[data-action="ask"]').click();
+    expect(lastSvar(root)).toContain('Prognosen regnes på nytt');
+  });
+
+  it('"Pause" is a dark pill; "Hopp til neste hendelse" stays a link', () => {
+    const { root } = running();
+    expect(q(root, '[data-action="togglePlay"]').className).toContain('button-primary');
+    expect(q(root, '[data-action="skipToEvent"]').className).toContain('button-secondary');
+  });
+
+  it('"Hendelser så langt" says none at first, then lists the decided event with its change to the forecast', () => {
+    const { root } = running();
+    const card = q(root, '[data-region="consequence"]');
+    expect(card.textContent).toContain(EVENTS_SO_FAR.title);
+    expect(card.textContent).toContain(EVENTS_SO_FAR.none);
+    advance(root);
+    decide(root, optionsNow()[0].id);
+    const [row] = eventsSoFar(current());
+    expect(row).toBeDefined();
+    const item = q(card, '.events-so-far-item');
+    expect(item.textContent).toContain(row.title);
+    expect(item.textContent).toContain(EVENTS_SO_FAR.chosen(row.chosen));
+    expect(item.textContent).toContain(CARD.delta(row.weeks, row.cost));
+  });
+});
+
+describe('story 5.5 plan against actual in stage 3', () => {
+  it('a finished run shows Plan mot faktisk: both bars per part, the table, the milestones and the past warnings', () => {
+    const { root } = running(1);
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      decide(root, optionsNow()[0].id);
+    }
+    const section = q(root, '[data-section="plan"]');
+    expect(q(section, 'h2').textContent).toBe(PLAN_ACTUAL.title);
+    expect(section.querySelectorAll('.g-plan')).toHaveLength(6);
+    expect(section.querySelectorAll('.g-actual')).toHaveLength(6);
+    const f = deriveRun(current(), 0);
+    const rows = [...section.querySelectorAll('.plan-actual-table tbody tr[data-part]')].slice(0, 6);
+    expect(rows.map(r => r.querySelectorAll('td')[1].textContent)).toEqual(
+      PARTS.map(p => PLAN_ACTUAL.span(f.run.parts[p].start, f.run.parts[p].finish)),
+    );
+    // A late part is named in text, not by colour alone.
+    for (const r of rows)
+      if (r.hasAttribute('data-late')) expect(r.querySelectorAll('td')[2].textContent).toMatch(/for sent$/);
+    expect(section.querySelectorAll('.plan-actual-milestone').length).toBe(current().approved!.milestones.length);
+    expect(section.querySelector('.plan-actual-warnings, .plan-actual-none')).not.toBeNull();
+  });
+});
+
+describe('story 4.11 the working site follows the crew', () => {
+  const text = (root: HTMLElement) => q(root, '[data-region="view3d"] [data-part="text"]').textContent ?? '';
+  const hireOffered = (state: Playthrough) => {
+    const p = pendingEvent(state)!;
+    const plan = state.approved!;
+    return eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode }).some(
+      o => o.id === 'hire',
+    );
+  };
+
+  it('24 on site from groundworks; "Leie inn arbeidere" with 12 gives 36 until that part is done, then 24 again', () => {
+    const seed = findSeed(hireOffered, () => 'delay');
+    const { root, clock } = running(seed);
+    while (!hireOffered(current())) {
+      advance(root);
+      decide(root, 'delay');
+    }
+    advance(root);
+    const part = pendingEvent(current())!.event.part;
+    expect(text(root)).toContain('24 arbeidere på plassen.');
+    choose(root, 'hire');
+    q(root, '[data-action="confirmChoice"]').click();
+    expect(text(root)).toContain('36 arbeidere på plassen.');
+    root.querySelector<HTMLElement>('[data-action="continueRun"]')?.click();
+    // Play on until the hired part is done: the crew is back to 24 (or the site is cleared at the end).
+    const shownWeek = () => Number(/^Uke (\d+)/.exec(text(root))?.[1]);
+    for (let i = 0; i < 400 && current().stage === 'run'; i++) {
+      if (shownWeek() >= deriveRun(current(), 0).run.parts[part].finish) break;
+      if (root.querySelector('.event-card')) decide(root, optionsNow()[0].id);
+      else clock.tick(1);
+    }
+    expect(text(root)).not.toContain('36 arbeidere');
+    expect(text(root)).toMatch(/24 arbeidere på plassen\.|bygget er ferdig/);
+  });
+});
+
+describe('story 4.11 part B the call-out before the event card', () => {
+  const status = (root: HTMLElement) => q(root, '[data-region="view3d"] [data-part="callout"]').textContent ?? '';
+  /** A fake delay: holds the scheduled function until `fire()`. */
+  function fakeDelay() {
+    let fn: (() => void) | null = null;
+    const delay = vi.fn((_ms: number, f: () => void) => {
+      fn = f;
+      return () => {
+        fn = null;
+      };
+    });
+    return { delay, fire: () => fn?.() };
+  }
+
+  it('the run stops: the line is read out at once, the card opens only after 1.5 s', () => {
+    const d = fakeDelay();
+    const { root } = running(115, undefined, { delay: d.delay });
+    q(root, '[data-action="skipToEvent"]').click();
+    const id = pendingEvent(current())!.event.id;
+    expect(status(root)).toBe(callOutText(CALL_OUT[id]));
+    expect(root.querySelector('.event-card')).toBeNull();
+    expect(d.delay).toHaveBeenCalledWith(CALL_OUT_MS, expect.any(Function));
+    d.fire();
+    expect(root.querySelector('.event-card')).not.toBeNull();
+    expect(status(root)).toBe(callOutText(CALL_OUT[id]));
+  });
+
+  it('without a delay (or under reduced motion) the card opens at once, and the line still shows', () => {
+    const { root } = running();
+    q(root, '[data-action="skipToEvent"]').click();
+    expect(root.querySelector('.event-card')).not.toBeNull();
+    expect(status(root)).toBe(callOutText(CALL_OUT[pendingEvent(current())!.event.id]));
+  });
+
+  it('under prefers-reduced-motion the card opens at once even with a delay', () => {
+    const d = fakeDelay();
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce') }));
+    try {
+      const { root } = running(115, undefined, { delay: d.delay });
+      q(root, '[data-action="skipToEvent"]').click();
+      expect(root.querySelector('.event-card')).not.toBeNull();
+      expect(d.delay).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('after the decision the line is gone', () => {
+    const { root } = running();
+    advance(root);
+    choose(root, optionsNow()[0].id);
+    q(root, '[data-action="confirmChoice"]').click();
+    expect(status(root)).toBe('');
   });
 });

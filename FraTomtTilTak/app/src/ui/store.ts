@@ -9,6 +9,7 @@ import type { Recommendation } from '../engine/adviser/recommend';
 import type { Suggestion } from '../engine/adviser/suggest';
 import type { CapacityRecord, CapWarning, OptionId } from '../engine/options';
 import type { Warning, WarningKey } from '../engine/adviser/warn';
+import type { AdviserTopic } from '../content/prepared';
 import { type Command, type Playthrough, reduce, type Step } from '../engine/playthrough';
 import type { Band } from '../engine/targets';
 
@@ -33,7 +34,7 @@ export type AdviserMessage =
       readonly facts: readonly Fact[];
       readonly prepared?: true;
     }
-  | { readonly kind: 'steer'; readonly step: Step }
+  | { readonly kind: 'steer'; readonly step: AdviserTopic }
   // Story 3.9: a language-model answer to free text that passed the figure check. Like the question, it
   // holds text, since the model wrote it; `basis` names the facts it rests on.
   | { readonly kind: 'modelSvar'; readonly text: string; readonly basis: string }
@@ -63,6 +64,8 @@ export interface UiState {
   readonly reserveNoted: boolean;
   /** Story 4.7: the event index the card is open for, or null. */
   readonly cardFor: number | null;
+  /** Story 4.11 part B: the event index whose call-out has had its 1.5 s, so its card may open; or null. */
+  readonly calledOut: number | null;
   /** Story 4.7: the option selected on the card, not yet committed. */
   readonly chosen: OptionId | null;
   /** Story 4.7: the hire stepper's workers. */
@@ -71,6 +74,8 @@ export interface UiState {
   readonly cardNotes: readonly string[];
   /** Story 4.8: the event index whose path comparison is shown, or null. */
   readonly comparing: number | null;
+  /** Story 2.14: the student chose a structural system in Konsept (the preselected one alone is not a choice). */
+  readonly systemChosen: boolean;
 }
 
 /** A new playthrough opens on the first meeting line. */
@@ -84,10 +89,12 @@ export const INITIAL_UI: UiState = Object.freeze({
   playing: false,
   reserveNoted: false,
   cardFor: null,
+  calledOut: null,
   chosen: null,
   hire: params.S32.value.start,
   cardNotes: Object.freeze([]),
   comparing: null,
+  systemChosen: false,
 });
 
 export interface Store {

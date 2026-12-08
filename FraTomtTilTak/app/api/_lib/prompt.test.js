@@ -4,7 +4,17 @@ import { SYSTEM_PROMPT, userMessage } from './prompt.js';
 
 describe('SYSTEM_PROMPT', () => {
   it('holds the scenario: the client, the steps of stage one, stage two and the bands', () => {
-    for (const piece of ['Oslo', 'konsept', 'tidsplan', 'risiko', 'leggFrem', 'Stage two', 'På mål', 'Klart over'])
+    for (const piece of [
+      'Oslo',
+      'konsept',
+      'tidsplan',
+      'risiko',
+      'leggFrem',
+      'Stage two',
+      'bygging',
+      'På mål',
+      'Klart over',
+    ])
       expect(SYSTEM_PROMPT).toContain(piece);
   });
 
@@ -29,9 +39,16 @@ describe('SYSTEM_PROMPT', () => {
       expect(SYSTEM_PROMPT).toContain(piece);
     // The figure rules are unchanged.
     expect(SYSTEM_PROMPT).toContain('Every number you write must appear exactly as written in one of the facts');
-    expect(SYSTEM_PROMPT).toContain('Do not calculate new numbers');
+    expect(SYSTEM_PROMPT).toContain('Calculate only with the calculate tool');
+    expect(SYSTEM_PROMPT).toContain('or be a result the calculate tool gave you, written exactly as it gave it');
     expect(SYSTEM_PROMPT).toContain('Do not use any other digits at all');
     expect(SYSTEM_PROMPT).toContain('If a good answer needs a figure that is not in the facts');
+  });
+
+  it("says the facts hold the whole plan, the student's step or the run first (story 3.14)", () => {
+    expect(SYSTEM_PROMPT).toContain('The facts hold the whole plan');
+    expect(SYSTEM_PROMPT).toContain("first the facts of the student's step (in stage two, the run)");
+    expect(SYSTEM_PROMPT).not.toContain('the facts belong to that step');
   });
 
   it('has no digits, so every figure the model may write comes from the facts', () => {
@@ -53,5 +70,28 @@ describe('userMessage', () => {
     expect(msg).toContain('- Råbygg, referanse: 18 uker');
     expect(msg).toContain('Student: Hei');
     expect(msg).toContain('<question>Hvor lang tid tar råbygget?</question>');
+  });
+});
+
+describe('SYSTEM_PROMPT: intent and terms (story 3.16)', () => {
+  it('names the four learning goals and what each step is about', () => {
+    for (const piece of [
+      'What the game teaches',
+      'Time costs money',
+      'Resources have limits',
+      'Risk is managed, not just suffered',
+      'AI advice is worth weighing',
+      'reduce, transfer or avoid',
+      'overtime or hiring',
+    ])
+      expect(SYSTEM_PROMPT).toContain(piece);
+  });
+
+  it('tells the model to explain a term with its "Begrep" fact', () => {
+    expect(SYSTEM_PROMPT).toContain('explain it in the words of its "Begrep" fact');
+  });
+
+  it('adds no figure of its own', () => {
+    expect(SYSTEM_PROMPT).not.toMatch(/[0-9]/);
   });
 });

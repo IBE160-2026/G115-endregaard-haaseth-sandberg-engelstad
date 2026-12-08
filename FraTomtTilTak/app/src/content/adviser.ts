@@ -15,6 +15,7 @@ import { BAND_NAME, STEPS } from './frame';
 import { RESPONSE_NAME, RISK_NAME } from './risk';
 import { durationReasons } from './durations';
 import { PART_NAME } from './schedule';
+import type { AdviserTopic } from './prepared';
 
 /** Why a prepared answer was shown. Lives here, not in ai/, because content may not import ai (spine arrows). */
 export type FallbackReason = 'offline' | 'unavailable' | 'timeout' | 'limit' | 'guard';
@@ -128,17 +129,21 @@ export const modelBasis = (source: string) =>
  * Story 3.6: what each step is about and the chip the off-topic steer points to (EXPERIENCE.md, off-topic
  * question). The question is worded after one of the step's own chips, which are shown under the list.
  */
-const STEER: Record<Step, { topic: string; ask: string }> = {
+const STEER: Record<AdviserTopic, { topic: string; ask: string }> = {
   oppdrag: { topic: 'byggherrens bestilling og målene for prosjektet', ask: 'hva målene er' },
   konsept: { topic: 'antall etasjer og bæresystem', ask: 'hva som skiller bæresystemene' },
   tidsplan: { topic: 'tidsplanen', ask: 'hvor referansevarighetene kommer fra' },
   risiko: { topic: 'risikoene og reserven', ask: 'hvordan forventet kostnad regnes' },
   leggFrem: { topic: 'planen mot målene', ask: 'hvilke varsler som er åpne' },
+  bygging: { topic: 'prognosen, reserven og hendelsene', ask: 'hva prognosen betyr' },
 };
 
+/** The name the steer uses for a topic: the step's label, or "Bygging" in stage 2. */
+const TOPIC_NAME: Record<AdviserTopic, string> = { ...STEPS, bygging: 'Bygging' };
+
 /** The answer to an off-topic question: back to the current step and its suggested questions. */
-export const steerText = (step: Step): AdviserText => ({
-  text: `Det kan jeg ikke svare på her. I dette steget, ${STEPS[step]}, handler det om ${STEER[step].topic} – vil du vite ${STEER[step].ask}? Du kan også velge et av forslagene til spørsmål under.`,
+export const steerText = (step: AdviserTopic): AdviserText => ({
+  text: `Det kan jeg ikke svare på her. I dette steget, ${TOPIC_NAME[step]}, handler det om ${STEER[step].topic} – vil du vite ${STEER[step].ask}? Du kan også velge et av forslagene til spørsmål under.`,
   basis: BASIS.steps,
 });
 

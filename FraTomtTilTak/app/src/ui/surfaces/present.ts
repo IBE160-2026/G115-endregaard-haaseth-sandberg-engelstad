@@ -2,7 +2,7 @@
 // with R29 bands, and "Godkjenn planen", which opens the plan-approval dialog, the only modal. After
 // approval the step says the plan is approved. Figures come from `derive`; text from content.
 import { SYSTEM_LABEL } from '../../content/concept';
-import { BAND_NAME, STEPS } from '../../content/frame';
+import { STEPS } from '../../content/frame';
 import { formatNokAsMnok, formatWeek } from '../../content/format';
 import { RUN } from '../../content/execution';
 import { APPROVAL, PRESENT, warningText } from '../../content/present';
@@ -11,9 +11,8 @@ import { GANTT, MILESTONE_NAME } from '../../content/schedule';
 import { warn } from '../../engine/adviser/warn';
 import { derive } from '../../engine/derive';
 import type { Playthrough } from '../../engine/playthrough';
-import type { Band } from '../../engine/targets';
 import { ganttSvgHtml } from '../gantt';
-import { BAND_CLASS, conceptReason } from './concept';
+import { bandBadge, conceptReason } from './concept';
 import { ganttView } from './schedule';
 
 /** Ids the step and the dialog use for labels and descriptions. */
@@ -22,9 +21,6 @@ export const PRESENT_IDS = {
   dialogTitle: 'approval-title',
   dialogLock: 'approval-lock',
 } as const;
-
-const badge = (band: Band | undefined) =>
-  band ? ` <span class="badge ${BAND_CLASS[band]}" data-band="${band}">${BAND_NAME[band]}</span>` : '';
 
 /**
  * Why approval is blocked, or '' when `derive`'s `canApprove` allows it: a zoning breach gets the
@@ -49,8 +45,8 @@ function summaryHtml(state: Playthrough): string {
     <caption>${PRESENT.summaryCaption}</caption>
     <tbody>
       ${row('concept', PRESENT.concept, PRESENT.conceptValue(concept.floors, SYSTEM_LABEL[concept.system]))}
-      ${row('cost', PRESENT.cost, vsTarget(plan ? formatNokAsMnok(plan.cost) : null, formatNokAsMnok(targets.cost)) + badge(bands?.cost))}
-      ${row('week', PRESENT.week, vsTarget(plan ? formatWeek(plan.week) : null, formatWeek(targets.week)) + badge(bands?.week))}
+      ${row('cost', PRESENT.cost, vsTarget(plan ? formatNokAsMnok(plan.cost) : null, formatNokAsMnok(targets.cost)) + bandBadge(bands?.cost))}
+      ${row('week', PRESENT.week, vsTarget(plan ? formatWeek(plan.week) : null, formatWeek(targets.week)) + bandBadge(bands?.week))}
       ${row('exposure', PRESENT.exposure, exposureText(exposure.expectedTotal, exposure.expectedDelayTenths))}
       ${row('reserve', PRESENT.reserve, plan ? PRESENT.reserveValue(plan.reserve.weeks, plan.reserve.cost) : '–')}
       ${row('milestones', PRESENT.milestones, milestones)}

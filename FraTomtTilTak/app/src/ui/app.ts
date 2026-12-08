@@ -8,13 +8,28 @@ import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
-import { RUN, STAGE_LABELS } from '../content/execution';
+import { LOG_TEXT, logCsv, logRows } from '../content/decisionLog';
+import { CALL_OUT } from '../content/callOut';
+import { eventText } from '../content/events';
+import { EVENTS_SO_FAR, RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
-import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
+import {
+  type CardFigures,
+  derive,
+  deriveCard,
+  deriveDebrief,
+  derivePaths,
+  deriveRun,
+  type RunFigures,
+} from '../engine/derive';
+import type { DebriefView } from '../engine/debrief/types';
+import { DEBRIEF_RAIL } from '../content/debrief';
+import { type PlanVsActual, planVsActual } from '../engine/debrief/planActual';
 import { maxHire, type OptionId } from '../engine/options';
 import { PARTS } from '../engine/concept';
+import { timelineAt } from '../engine/replay';
 import { knownRisks, responseOutcomes } from '../engine/risks';
 import {
   type Difficulty,
@@ -22,6 +37,7 @@ import {
   MILESTONE_LIMITS,
   parseMnok,
   parseWeeks,
+  pendingEvent,
   STEP_ORDER,
   start,
   type Step,
@@ -29,11 +45,12 @@ import {
 import { mountLanding } from '../landing';
 import { ADVISER_QUESTION_ID } from './adviserWindow';
 import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } from './dom';
-import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
+import { debriefFiguresHtml, debriefRailHtml, frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
-import { type SceneState, sceneState } from './scene/sceneState';
+import { buildProgress, type SceneState, sceneLook, sceneState } from './scene/sceneState';
+import { SPEAKER_AT, siteState } from './scene/siteState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
   blocked,
@@ -44,6 +61,7 @@ import {
   conceptReason,
   consequenceHtml,
 } from './surfaces/concept';
+import { debriefHtml } from './surfaces/debrief';
 import { meetingHtml, meetingLineHtml, meetingNextLabel } from './surfaces/meeting';
 import { approvalBlockedReason, approvalDialogHtml, presentHtml } from './surfaces/present';
 import {
@@ -75,10 +93,12 @@ import {
   CARD_IDS,
   deltaTone,
   eventCardHtml,
-  finishedHtml,
+  debriefLogHtml,
   pathsHtml,
   isFinished,
   isWaiting,
+  eventsSoFar,
+  eventsSoFarHtml,
   progressPanelHtml,
   reserveUsedUp,
   runFiguresHtml,
@@ -87,6 +107,8 @@ import {
   runStatus,
   WEEK_MS,
 } from './surfaces/execution';
+import { debriefPlanHtml } from './surfaces/debriefPlan';
+import { logDialogHtml } from './surfaces/decisionLog';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
 import { wireAdviser } from './adviser';
 import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
@@ -113,6 +135,28 @@ export interface AppDeps {
    * called. main.ts passes setInterval; without it (tests) the run moves only by "Hopp til neste hendelse".
    */
   clock?: { every(ms: number, fn: () => void): () => void };
+  /** Story 5.7: saves a text file on the student's machine (the decision log). Tests pass a spy; the default downloads it. */
+  save?: (filename: string, text: string) => void;
+  /**
+   * Story 4.11 part B: calls fn once after ms, until the returned function cancels it. main.ts passes setTimeout;
+   * without it (tests), or under prefers-reduced-motion, the event card opens at once after the call-out.
+   */
+  delay?: (ms: number, fn: () => void) => () => void;
+}
+
+/** Story 4.11 part B: the event card opens this long after the call-out. */
+export const CALL_OUT_MS = 1_500;
+
+const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+/** Story 5.7: the default save: a Blob behind a temporary [download]. Nothing leaves the browser. */
+function saveFile(filename: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 /** The largest seed mulberry32 takes, 2^32 − 1. */
@@ -216,6 +260,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   // Story 4.7: what the form column holds in stages 2 and 3: 'panel', 'card:<index>' or 'debrief'.
   let shownForm = '';
   let stopClock: (() => void) | null = null;
+  /** Story 4.11 part B: the pending call-out timer, for one event index. */
+  let callOutTimer: { index: number; cancel: () => void } | null = null;
 
   /** The surface a step mounts into the form region. */
   function surface(step: Step, meetingLine: number): string {
@@ -255,13 +301,53 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
   }
 
-  /** The 3D card: the empty site during the meeting, the draft concept from Konsept on. Updated only on change. */
+  /**
+   * The 3D card: the empty site during the meeting, then the draft concept, as an outline until a system
+   * is chosen or Konsept is left (story 2.14). Updated only on change.
+   */
   function renderScene(step: Step): void {
-    const facts = step === 'oppdrag' ? null : conceptFacts(store.get());
+    const state = store.get();
+    const leftKonsept = state.log.some(e => e.kind === 'stepLeft' && e.step === 'konsept');
+    const look = sceneLook(step, store.getUi().systemChosen || leftKonsept);
+    const facts = look === 'empty' ? null : { ...conceptFacts(state), look };
     const key = JSON.stringify(facts);
     if (!card || key === shownScene) return;
     shownScene = key;
     card.update(sceneState(facts));
+  }
+
+  /**
+   * Story 4.10: the 3D card in stages 2 and 3, the building as far as it has come at the cursor. When the run
+   * waits at an event, the text names it. Stage 3 shows the finished building. Updated only on change.
+   */
+  function renderRunScene(f: RunFigures): void {
+    const state = store.get();
+    const running = state.stage === 'run';
+    const timeline = running ? f.timeline : timelineAt(f.run, f.run.week);
+    const pending = running && isWaiting(f) ? pendingEvent(state) : null;
+    const event = pending
+      ? eventText(pending.event, state.approved?.durations[pending.event.part] ?? 0, pending.W).title
+      : null;
+    const facts = conceptFacts(state);
+    const progress = buildProgress(timeline.parts, facts.floors, timeline.week, event);
+    // Story 4.11: the site in stage 2 only; hired workers count on the part they were hired for.
+    const ui = store.getUi();
+    const hired = state.log.reduce(
+      (h, e) =>
+        e.kind === 'eventDecided' && e.choice.option === 'hire' && e.event.part === progress.step
+          ? (e.choice.h ?? 0)
+          : h,
+      0,
+    );
+    const active = running && ui.playing && !isWaiting(f) && ui.comparing === null;
+    const site = running ? siteState(progress, hired, active) : undefined;
+    // Story 4.11 part B: the person the event concerns calls it out while the run waits (not over a path comparison).
+    const id = pending && ui.comparing === null ? pending.event.id : null;
+    const callOut = id ? { ...CALL_OUT[id], at: SPEAKER_AT[id] } : undefined;
+    const key = JSON.stringify({ facts, progress, site, callOut });
+    if (!card || key === shownScene) return;
+    shownScene = key;
+    card.update(sceneState({ ...facts, progress, ...(site ? { site } : {}), ...(callOut ? { callOut } : {}) }));
   }
 
   /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */
@@ -441,6 +527,27 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     markCards();
   }
 
+  /** Story 5.5: plan against actual for the finished run, with the warnings open at approval. */
+  function planView(f: RunFigures): PlanVsActual {
+    const state = store.get();
+    const approval = state.log.find(e => e.kind === 'planApproved');
+    const open = approval?.kind === 'planApproved' ? approval.openWarnings : [];
+    if (!state.approved) throw new Error('There is no debrief before the plan is approved');
+    return planVsActual(state.approved, f.run, open, f.targets);
+  }
+
+  /** Story 5.4: the debrief of the finished playthrough, computed once per state (many replays). */
+  let debriefFor: Playthrough | null = null;
+  let debriefCached: DebriefView | null = null;
+  function debriefView(): DebriefView {
+    const state = store.get();
+    if (debriefFor !== state || !debriefCached) {
+      debriefCached = deriveDebrief(state);
+      debriefFor = state;
+    }
+    return debriefCached;
+  }
+
   /** Stage 2's figures at the cursor (story 4.6). */
   const runFigures = (): RunFigures => deriveRun(store.get(), store.getUi().week);
 
@@ -462,27 +569,43 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     shownStage = state.stage;
     const stageLabel = root.querySelector<HTMLElement>('.project-stage');
     if (stageLabel) setText(stageLabel, STAGE_LABELS[state.stage === 'run' ? 'run' : 'debrief']);
+    const running = state.stage === 'run';
     const figures = region('key-figures');
-    if (figures) setHtml(figures, runFiguresHtml(f));
+    if (figures) setHtml(figures, running ? runFiguresHtml(f) : debriefFiguresHtml(debriefView()));
     const rail = region('step-rail');
-    if (rail) {
+    if (rail && running) {
       rail.setAttribute('aria-label', RUN.railLabel);
       setHtml(rail, runRailHtml(f));
+    } else if (rail && opened) {
+      // Story 5.4: in stage 3 the rail links to the debrief's sections.
+      rail.setAttribute('aria-label', DEBRIEF_RAIL);
+      setHtml(rail, `<ol class="steps">${debriefRailHtml()}</ol>`);
     }
     const form = region('form');
     if (opened) {
-      for (const name of ['consequence', 'gantt']) {
-        const card = region(name);
-        if (card) card.hidden = true;
+      const gantt = region('gantt');
+      if (gantt) gantt.hidden = true;
+      // Stage 2 polish: the consequence card's place holds "Hendelser så langt" during the run.
+      const consequence = region('consequence');
+      if (consequence) {
+        consequence.hidden = state.stage !== 'run';
+        consequence.setAttribute('aria-label', EVENTS_SO_FAR.title);
       }
       const view = region('view3d');
       if (view) view.hidden = false;
+      // Decision (b), 2026-12-08: in stage 3 the debrief column widens to about 60 %.
+      root.querySelector('.app-frame')?.setAttribute('data-stage', state.stage);
+      // Rådgiver's chips for the build (stage 2 polish); stage 1's chips no longer apply.
+      adviser.showChips('bygging');
     }
+    renderRunScene(f);
     // Story 4.7: the event card while the run waits. A new event resets the card's UiState and posts the
     // recommendation; storing them renders again, so this render stops here.
     // Story 4.8: the path comparison comes first; the next card waits until "Fortsett byggingen".
     const comparing = state.stage === 'run' ? ui.comparing : null;
-    const card = comparing === null && state.stage === 'run' && isWaiting(f) ? deriveCard(state, ui.hire) : null;
+    // Story 4.11 part B: a new event's card waits for its call-out (1.5 s); until then the panel stays.
+    const waiting = comparing === null && state.stage === 'run' && isWaiting(f) ? deriveCard(state, ui.hire) : null;
+    const card = waiting && callOutDone(waiting.pending.index) ? waiting : null;
     if (card && ui.cardFor !== card.pending.index) {
       store.setUi({
         cardFor: card.pending.index,
@@ -503,18 +626,20 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
             : 'panel';
     if (form && formKey !== shownForm) {
       shownForm = formKey;
+      const consequence = region('consequence');
+      if (consequence && state.stage === 'run') setHtml(consequence, eventsSoFarHtml(eventsSoFar(state)));
       const estimate = card ? (state.approved?.durations[card.pending.event.part] ?? 0) : 0;
       setHtml(
         form,
         state.stage !== 'run'
-          ? finishedHtml(f)
+          ? debriefHtml(debriefView(), debriefPlanHtml(planView(f)) + debriefLogHtml())
           : comparing !== null
             ? pathsHtml(derivePaths(state, comparing), chosenAt(comparing))
             : card
               ? eventCardHtml(card, estimate, ui.hire, ui.chosen)
               : progressPanelHtml(f, ui.playing),
       );
-      focus('.step-title');
+      focus(running ? '.step-title' : '.debrief-title');
     } else if (form && card) {
       updateCard(form, card);
     } else if (form && state.stage === 'run') {
@@ -531,6 +656,24 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       stopClock();
       stopClock = null;
     }
+  }
+
+  /**
+   * Story 4.11 part B: true once event `index`'s call-out has had its CALL_OUT_MS, or at once without a delay
+   * (tests) or under reduced motion. Otherwise starts the timer (once per event) and returns false.
+   */
+  function callOutDone(index: number): boolean {
+    const ui = store.getUi();
+    if (ui.cardFor === index || ui.calledOut === index || !deps.delay || reducedMotion()) return true;
+    if (callOutTimer?.index !== index) {
+      callOutTimer?.cancel();
+      const cancel = deps.delay(CALL_OUT_MS, () => {
+        callOutTimer = null;
+        if (root.isConnected) store.setUi({ calledOut: index });
+      });
+      callOutTimer = { index, cancel };
+    }
+    return false;
   }
 
   /** The open card's figures, stepper and warnings, updated in place so the radios keep focus. */
@@ -764,23 +907,30 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     if (e.key !== 'Tab') return;
     // The buttons and the term marks in the dialog, in document order.
-    const buttons = [...layer.querySelectorAll<HTMLElement>('button, .term[tabindex]')];
+    const buttons = [...layer.querySelectorAll<HTMLElement>('button, .term[tabindex], .log-scroll')];
     const at = buttons.indexOf(document.activeElement as HTMLElement);
     const step = e.shiftKey ? -1 : 1;
     e.preventDefault();
     buttons[(at + step + buttons.length) % buttons.length]?.focus();
   }
 
-  /** Opens the plan-approval dialog over a scrim; the frame behind it is inert; focus starts on "Gå tilbake". */
-  function openDialog(): void {
+  /** Where focus goes when the open dialog closes with returnFocus (the button that opened it). */
+  let dialogOpener: (() => HTMLElement | null | undefined) | null = null;
+
+  /**
+   * Opens a dialog over a scrim; the frame behind it is inert. The plan-approval dialog starts on "Gå tilbake"
+   * (story 2.9); the decision log on "Lukk" (story 5.7).
+   */
+  function openDialog(html: string, firstFocus: string, opener: () => HTMLElement | null | undefined): void {
     const layer = region('dialog');
     if (!layer) return;
-    setHtml(layer, approvalDialogHtml(store.get()));
+    setHtml(layer, html);
     layer.hidden = false;
     markTerms(layer);
     appFrame()?.setAttribute('inert', '');
     document.addEventListener('keydown', onDialogKey);
-    dialogButton('cancelApprove')?.focus();
+    dialogOpener = opener;
+    dialogButton(firstFocus)?.focus();
   }
 
   /** Closes the dialog; `returnFocus` puts focus back on "Godkjenn planen". */
@@ -792,13 +942,16 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     appFrame()?.removeAttribute('inert');
     document.removeEventListener('keydown', onDialogKey);
     terms.hide();
-    if (returnFocus) region('form')?.querySelector<HTMLElement>('[data-action="approve"]')?.focus();
+    if (returnFocus) dialogOpener?.()?.focus();
+    dialogOpener = null;
   }
 
   const handlers: ActionHandlers = {
     approve: () => {
       if (store.getUi().step !== 'leggFrem' || store.get().approved || approvalBlockedReason(store.get())) return;
-      openDialog();
+      openDialog(approvalDialogHtml(store.get()), 'cancelApprove', () =>
+        region('form')?.querySelector<HTMLElement>('[data-action="approve"]'),
+      );
     },
     confirmApprove: () => {
       if (store.getUi().step !== 'leggFrem' || approvalBlockedReason(store.get())) {
@@ -815,6 +968,18 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       form.querySelector<HTMLElement>('.present-approved-title')?.focus();
     },
     cancelApprove: () => closeDialog(true),
+    // Story 5.7: the decision log, read-only in every stage; "Last ned" in stage 3.
+    log: () => {
+      const finished = store.get().stage === 'debrief';
+      openDialog(logDialogHtml(logRows(store.get().log), finished), 'closeLog', () =>
+        root.querySelector<HTMLElement>('[data-action="log"]'),
+      );
+    },
+    closeLog: () => closeDialog(true),
+    downloadLog: () => {
+      if (store.get().stage !== 'debrief') return;
+      (deps.save ?? saveFile)(LOG_TEXT.filename, logCsv(logRows(store.get().log)));
+    },
     // Story 4.6: "Start byggingen" on the approved Legg frem opens stage 2, playing from week 0.
     startRun: () => {
       if (!store.get().approved || store.get().stage !== 'plan') return;
@@ -943,6 +1108,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   }
   card = mountFrame(root, handlers, deps.view3d);
   terms = wireTerms(root);
+  // Story 2.14: a click on the system that is already selected fires no change, but is a choice too.
+  root.addEventListener('click', e => {
+    const el = e.target as HTMLInputElement | null;
+    if (el?.dataset?.input !== 'system' || store.get().approved || store.getUi().systemChosen) return;
+    if (el.value === store.get().draft.concept.system) store.setUi({ systemChosen: true });
+  });
   // Opening "Vis som tabell" shows text that was skipped while closed.
   root.addEventListener('toggle', () => markCards(), true);
   // A press on the scrim or the dialog's text keeps focus where it is, inside the dialog.
@@ -975,6 +1146,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       system: (el, e) => {
         if (e.type !== 'change' || !el.checked) return;
         store.dispatch({ type: 'setSystem', at: deps.now(), system: el.value as System });
+        if (!store.getUi().systemChosen) store.setUi({ systemChosen: true });
       },
       // Duration fields: typing changes nothing until blur (change) or Enter (below).
       duration: (el, e) => {

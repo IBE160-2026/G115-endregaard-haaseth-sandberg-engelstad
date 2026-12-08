@@ -30,9 +30,23 @@ const nb1 = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFr
 
 /** Whole NOK as MNOK with 1 decimal, half away from zero, e.g. 170 229 000 → "170,2 MNOK" (non-breaking space before MNOK). */
 export function formatNokAsMnok(nok: number): string {
+  return `${formatNokAsMnokNumber(nok)}\u00a0MNOK`;
+}
+
+/** Whole NOK as an MNOK number with 1 decimal and no unit, half away from zero, e.g. 3 000 000 \u2192 "3,0". */
+export function formatNokAsMnokNumber(nok: number): string {
   // Integer rounding to tenths of an MNOK first, so binary noise cannot flip a half.
   const tenths = roundDiv(nok, NOK_PER_MNOK / 10);
-  return `${nb1.format(tenths / 10)}\u00a0MNOK`;
+  return nb1.format(tenths / 10);
+}
+
+/**
+ * A signed change in whole NOK as MNOK with 1 decimal: 4 800 000 \u2192 "+4,8 MNOK", \u22127 646 000 \u2192 "\u22127,6 MNOK".
+ * A change that rounds to 0,0 gets no sign.
+ */
+export function formatNokDeltaAsMnok(nok: number): string {
+  const s = formatNokAsMnok(nok);
+  return roundDiv(nok, NOK_PER_MNOK / 10) > 0 ? `+${s}` : s;
 }
 
 /** A week number as the student reads it, e.g. 67 → "uke 67". */

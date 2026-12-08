@@ -4,7 +4,7 @@
 import { formatNokAsMnok, formatWeek } from '../../content/format';
 import { BAND_NAME, withTarget } from '../../content/frame';
 import {
-  FINISHED,
+  EVENTS_SO_FAR,
   MILESTONES_RUN,
   PATHS,
   RESERVE_USED_UP,
@@ -13,12 +13,15 @@ import {
   type RunFigureId,
   reserveLeftText,
 } from '../../content/execution';
+import { LOG_TEXT } from '../../content/decisionLog';
 import { CARD, eventText, OPTION_NAME } from '../../content/events';
 import { MILESTONE_NAME, PART_NAME } from '../../content/schedule';
 import { PARTS } from '../../engine/concept';
 import { params } from '../../engine/data/params';
 import type { CardFigures, CardRow, MilestoneState, PathFigures, PathsFigures, RunFigures } from '../../engine/derive';
 import { maxHire, type OptionId } from '../../engine/options';
+import { decisionsOf, type EventDecided, type Playthrough } from '../../engine/playthrough';
+import { replay } from '../../engine/replay';
 import { BAND_CLASS } from './concept';
 
 /**
@@ -120,24 +123,78 @@ export function progressPanelHtml(f: RunFigures, playing: boolean): string {
   <h2 class="step-title" tabindex="-1">${RUN.title}</h2>
   <p class="run-status" data-region="run-status" role="status">${runStatus(f, playing)}</p>
   <div class="action-row">
-    <button type="button" class="button button-secondary" data-action="togglePlay">${playing ? RUN.pause : RUN.resume}</button>
+    <button type="button" class="button button-primary" data-action="togglePlay">${playing ? RUN.pause : RUN.resume}</button>
     <button type="button" class="button button-secondary" data-action="skipToEvent">${RUN.skip}</button>
   </div>
 </div>`;
 }
 
-/** Stage 3's placeholder until the debrief (Epic 5): the final cost and week. */
-export function finishedHtml(f: RunFigures): string {
-  const [cost, week] = FINISHED.value(f.visible.cost, f.visible.week);
+/** One decided event as the "Hendelser så langt" card shows it. */
+export interface EventSoFar {
+  readonly title: string;
+  readonly chosen: string;
+  /** What the decision changed in the full forecast: weeks and NOK. */
+  readonly weeks: number;
+  readonly cost: number;
+}
+
+/**
+ * Stage 2 polish: each decided event, newest first, with what it and the choice made changed in the forecast
+ * (the run with the decisions up to it against the run with those before it). Pure.
+ */
+export function eventsSoFar(state: Playthrough): EventSoFar[] {
+  const plan = state.approved;
+  if (!plan) return [];
+  const all = decisionsOf(state);
+  const forecast = (upTo: number) => replay(plan, state.draws, (_e, j) => (j <= upTo ? (all[j] ?? null) : null));
+  return state.log
+    .filter((e): e is EventDecided => e.kind === 'eventDecided')
+    .map(e => {
+      const before = forecast(e.index - 1);
+      const after = forecast(e.index);
+      const { option, h } = e.choice;
+      const name =
+        option === 'hire' && h !== undefined ? `${OPTION_NAME.hire} ${LOG_TEXT.hired(h)}` : OPTION_NAME[option];
+      return {
+        title: eventText(e.event, 0, 0).title,
+        chosen: name,
+        weeks: after.week - before.week,
+        cost: after.cost - before.cost,
+      };
+    })
+    .reverse();
+}
+
+/** The card under the progress panel: the events so far, or a line saying there are none yet. */
+export function eventsSoFarHtml(rows: readonly EventSoFar[]): string {
+  const items = rows
+    .map(
+      r => `
+    <li class="events-so-far-item">
+      <span class="events-so-far-title">${r.title}</span>
+      <span class="events-so-far-choice">${EVENTS_SO_FAR.chosen(r.chosen)}</span>
+      <span class="events-so-far-delta">${CARD.delta(r.weeks, r.cost)}</span>
+    </li>`,
+    )
+    .join('');
   return `
-<div class="run-panel run-finished">
-  <h2 class="step-title" tabindex="-1">${FINISHED.title}</h2>
-  <dl class="run-final">
-    <dt>${FINISHED.cost}</dt><dd data-final="cost">${cost}</dd>
-    <dt>${FINISHED.week}</dt><dd data-final="week">${week}</dd>
-  </dl>
-  <p>${FINISHED.text}</p>
-</div>`;
+<section class="events-so-far" aria-labelledby="events-so-far-title">
+  <h2 class="events-so-far-heading" id="events-so-far-title">${EVENTS_SO_FAR.title}</h2>
+  ${
+    rows.length
+      ? `<ol class="events-so-far-list">${items}
+  </ol>`
+      : `<p class="events-so-far-none">${EVENTS_SO_FAR.none}</p>`
+  }
+</section>`;
+}
+
+/** Stage 3 (story 5.7): "Last ned beslutningsloggen" at the end of the debrief page. */
+export function debriefLogHtml(): string {
+  return `
+<p class="debrief-log">
+  <button type="button" class="button button-secondary" data-action="downloadLog">${LOG_TEXT.downloadPanel}</button>
+</p>`;
 }
 
 // Story 4.7: the event card (UX-DR14, UX-DR15, UX-DR24).

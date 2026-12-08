@@ -127,3 +127,44 @@ describe('3D card teardown and failures (story 2.4)', () => {
     expect(el.querySelector('.view-stage')?.getAttribute('data-mode')).toBe('fallback');
   });
 });
+
+describe('the drawing of the outline (story 2.14)', () => {
+  it('draws outline floors without fill, and material floors as before', () => {
+    const facts = { floors: 5, system: 'cast', footprintM2: 460, plotM2: 767 } as const;
+    expect(elevationSvg(sceneState({ ...facts, look: 'outline' })).match(/elev-floor elev-outline/g)).toHaveLength(5);
+    expect(elevationSvg(sceneState(facts))).not.toContain('elev-outline');
+  });
+});
+
+describe('the call-out on the card (story 4.11 part B)', () => {
+  const callOut = { who: 'Graveren', line: 'Stopp. Her ligger det gamle murrester i grunnen.', at: 'pit' as const };
+  const waiting = sceneState({ floors: 7, system: 'steel', footprintM2: 329, plotM2: 548, callOut });
+  const status = (el: HTMLElement) => el.querySelector<HTMLElement>('[data-part="callout"]')!;
+
+  it('the status line reads "who: line" while the run waits, and is empty after the decision', () => {
+    const el = region();
+    const card = mountViewCard(el, steel7, undefined, false);
+    expect(status(el).getAttribute('role')).toBe('status');
+    expect(status(el).textContent).toBe('');
+    card.update(waiting);
+    expect(status(el).textContent).toBe('Graveren: Stopp. Her ligger det gamle murrester i grunnen.');
+    card.update(steel7);
+    expect(status(el).textContent).toBe('');
+  });
+
+  it('in the drawing the bubble shows at the top left, hidden from screen readers', () => {
+    const el = region();
+    mountViewCard(el, waiting, undefined, false);
+    const bubble = el.querySelector<HTMLElement>('.scene-bubble-fixed')!;
+    expect(bubble.getAttribute('aria-hidden')).toBe('true');
+    expect(bubble.textContent).toContain('murrester');
+  });
+
+  it('with the 3D view the card draws no bubble of its own (the view does)', async () => {
+    const el = region();
+    mountViewCard(el, waiting, () => Promise.resolve(fakeView()), true);
+    await flush();
+    expect(el.querySelector('.scene-bubble-fixed')).toBeNull();
+    expect(status(el).textContent).toContain('Graveren');
+  });
+});

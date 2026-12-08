@@ -7,6 +7,7 @@ import { STEPS, BAND_NAME } from '../../content/frame';
 import { params, type System } from '../../engine/data/params';
 import { derive } from '../../engine/derive';
 import type { Playthrough } from '../../engine/playthrough';
+import type { Band } from '../../engine/targets';
 import type { ConceptFacts } from '../scene/sceneState';
 
 /** The floors a student can choose (the slider's stops, as `reduce` accepts them). */
@@ -94,6 +95,10 @@ export const warningInfobarHtml = ({ lead, text }: { lead: string; text: string 
 
 /** The badge class for each R29 band; shared by every consequence table. */
 export const BAND_CLASS = { on: 'badge-ok', slightly: 'badge-warn', clearly: 'badge-bad' } as const;
+
+/** A band badge with a leading space, or '' without a band; shared by Legg frem, the debrief and its top bar. */
+export const bandBadge = (band: Band | undefined) =>
+  band ? ` <span class="badge ${BAND_CLASS[band]}" data-band="${band}">${BAND_NAME[band]}</span>` : '';
 
 /**
  * The consequence table for the draft concept (FR-6); an offending row is red and names its limit.

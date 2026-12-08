@@ -182,3 +182,73 @@ describe('model failures become a status, never a crash', () => {
     expect(res.status).toBe(502);
   });
 });
+
+describe('POST /api/adviser: the calculate tool (story 3.15)', () => {
+  const facts = [
+    { id: 'targetCost', label: 'Kostnadsmål', value: '171,0 MNOK' },
+    { id: 'forecastCost', label: 'Prognose kostnad', value: '163,4 MNOK' },
+  ];
+  const body = () => validBody({ facts });
+  const toolUse = (input, id = 'tu1') => ({
+    stop_reason: 'tool_use',
+    content: [{ type: 'tool_use', id, name: 'calculate', input }],
+  });
+  const answer = { answer: 'Prognosen er 7,6 MNOK under målet.', basis: 'Kostnadsmål, prognose', onTopic: true };
+  /** A client that answers each call with the next response in turn. */
+  function scripted(...responses) {
+    const create = vi.fn(async () => responses.shift());
+    return { create, makeClient: () => ({ messages: { create } }) };
+  }
+
+  it('runs the calculation, sends the result back, and lists it in the reply', async () => {
+    const fake = scripted(toolUse({ op: 'difference', facts: ['targetCost', 'forecastCost'] }), modelResponse(answer));
+    const res = await handleAdviser(post(body()), { env, makeClient: fake.makeClient, limiter: createLimiter() });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      ...answer,
+      calculations: [{ op: 'difference', facts: ['targetCost', 'forecastCost'], result: '7,6 MNOK' }],
+    });
+    const [first, options] = fake.create.mock.calls[0];
+    expect(first.tools[0].name).toBe('calculate');
+    expect(first.tool_choice).toEqual({ type: 'auto' });
+    expect(options.timeout).toBeLessThanOrEqual(LIMITS.modelTimeoutMs);
+    const second = fake.create.mock.calls[1][0].messages;
+    expect(second.at(-1)).toEqual({
+      role: 'user',
+      content: [{ type: 'tool_result', tool_use_id: 'tu1', content: '7,6 MNOK' }],
+    });
+  });
+
+  it('a calculation that fails goes back as an error and is not listed', async () => {
+    const fake = scripted(toolUse({ op: 'difference', facts: ['targetCost', 'nope'] }), modelResponse(okReply));
+    const res = await handleAdviser(post(body()), { env, makeClient: fake.makeClient, limiter: createLimiter() });
+    expect(await res.json()).toEqual(okReply);
+    const result = fake.create.mock.calls[1][0].messages.at(-1).content[0];
+    expect(result.is_error).toBe(true);
+  });
+
+  it('a model that keeps calling the tool past the rounds gives 502 (the prepared answer)', async () => {
+    const call = () => toolUse({ op: 'sum', facts: ['targetCost', 'forecastCost'] });
+    const fake = scripted(call(), call(), call(), call());
+    const res = await handleAdviser(post(body()), { env, makeClient: fake.makeClient, limiter: createLimiter() });
+    expect(res.status).toBe(502);
+    expect(fake.create).toHaveBeenCalledTimes(LIMITS.toolRounds);
+  });
+
+  it('the rounds share the 7 s budget: out of time before the next call gives 504', async () => {
+    let t = 0;
+    const now = () => t;
+    const create = vi.fn(async () => {
+      t += LIMITS.modelTimeoutMs; // the first call uses the whole budget
+      return toolUse({ op: 'sum', facts: ['targetCost', 'forecastCost'] });
+    });
+    const res = await handleAdviser(post(body()), {
+      env,
+      now,
+      makeClient: () => ({ messages: { create } }),
+      limiter: createLimiter(),
+    });
+    expect(res.status).toBe(504);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+});

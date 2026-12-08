@@ -4,10 +4,9 @@
 // as messages, never into a command.
 import { type AdviserSession, preparedAnswer } from '../ai/ask';
 import { CLIENT_LIMITS, type Fact, type Turn } from '../ai/contract';
-import { factsFor } from '../ai/facts';
+import { contextFactsFor, factsFor } from '../ai/facts';
 import { isOffTopic } from '../ai/prepared';
-import { PREPARED, preparedById } from '../content/prepared';
-import type { Step } from '../engine/playthrough';
+import { type AdviserTopic, PREPARED, preparedById } from '../content/prepared';
 import {
   ADVISER_CHIPS,
   ADVISER_MESSAGES,
@@ -26,7 +25,7 @@ export interface AdviserControl {
   /** Appends the messages not shown yet and scrolls the list to the newest; focus never moves. */
   render(): void;
   /** Writes the chips of a step; called only when the step opens, never on input. */
-  showChips(step: Step): void;
+  showChips(step: AdviserTopic): void;
   /** A chip pressed (story 3.5). */
   chip(el: HTMLElement): void;
   /** Send, or Enter in the field (story 3.6, 3.9). */
@@ -56,6 +55,9 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
     list.scrollTop = list.scrollHeight;
   }
 
+  /** What Rådgiver answers about: the open planning step, or "bygging" from stage 2 on. */
+  const topic = (): AdviserTopic => (store.get().stage === 'plan' ? store.getUi().step : 'bygging');
+
   /**
    * Free text without a server (story 3.6, FR-17): the question and, in the same update, the nearest
    * prepared answer for the open step, or a steer back to the step when no prepared answer shares a word
@@ -67,15 +69,17 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
     if (!field) return;
     const question = field.value.trim().slice(0, CLIENT_LIMITS.questionChars);
     if (!question) return;
-    const { step, messages } = store.getUi();
-    const facts = factsFor(store.get(), step);
+    const { messages, week } = store.getUi();
+    const step = topic();
+    const facts = factsFor(store.get(), step, week);
     field.value = '';
     field.focus();
     // Story 3.9: with the model live and calls left, the question goes to the server; otherwise (no key,
     // status not yet answered, or the limit used) it is answered at once and nothing waits on the network.
     if (session && live && !session.atLimit()) {
       store.setUi({ messages: [...messages, { kind: 'question', text: question }] });
-      void askModel(session, question, step, facts);
+      // Story 3.14: the model gets the whole plan; a fallback keeps the step's own facts.
+      void askModel(session, question, step, facts, contextFactsFor(store.get(), step, week));
       return;
     }
     const reply = preparedReply(question, step, facts);
@@ -87,7 +91,7 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
    * The answer from prepared answers (story 3.6): the nearest prepared answer for the step, or a steer back
    * to the step when no prepared answer shares a word with the question. Also every fallback in story 3.9.
    */
-  function preparedReply(question: string, step: Step, facts: Fact[]): AdviserMessage {
+  function preparedReply(question: string, step: AdviserTopic, facts: Fact[]): AdviserMessage {
     if (isOffTopic(question, PREPARED)) return { kind: 'steer', step };
     const answer = preparedAnswer({ step, question, facts }, PREPARED, 'offline');
     // The answer shown must share a word with the question; the step-only fallback may not (its first
@@ -109,14 +113,21 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
   /**
    * Story 3.9 (FR-17, AD-12): one question to the language model. "Rådgiver skriver …" shows until the answer
    * comes; the input stays enabled. A reply that passed the figure check shows with its basis; anything else
-   * gets the prepared reply, with no error. The step and facts are those the question was asked with.
+   * gets the prepared reply, with no error. The step and facts are those the question was asked with:
+   * `contextFacts` go to the model and guard its reply, `facts` render the fallback.
    */
-  async function askModel(s: AdviserSession, question: string, step: Step, facts: Fact[]): Promise<void> {
+  async function askModel(
+    s: AdviserSession,
+    question: string,
+    step: AdviserTopic,
+    facts: Fact[],
+    contextFacts: Fact[],
+  ): Promise<void> {
     pending += 1;
     renderStatus();
     let reply: AdviserMessage;
     try {
-      const answer = await s.ask({ step, question, facts, history: [...history] });
+      const answer = await s.ask({ step, question, facts, contextFacts, history: [...history] });
       reply =
         answer.source === 'model'
           ? { kind: 'modelSvar', text: answer.text, basis: answer.basis }
@@ -149,7 +160,7 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
     chip(el) {
       const answer = preparedById(el.dataset.answer ?? '');
       if (!answer) return;
-      const facts = factsFor(store.get(), answer.step);
+      const facts = factsFor(store.get(), answer.step, store.getUi().week);
       store.setUi({
         messages: [
           ...store.getUi().messages,

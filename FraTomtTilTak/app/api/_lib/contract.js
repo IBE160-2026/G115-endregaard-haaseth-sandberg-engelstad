@@ -18,7 +18,8 @@
  *   history: Turn[],
  *   facts: Fact[],
  * }} AdviserRequest
- * @typedef {{ answer: string, basis: string, onTopic: boolean }} AdviserReply
+ * @typedef {{ op: 'sum' | 'difference' | 'share' | 'ratio', facts: string[], result: string }} Calculation
+ * @typedef {{ answer: string, basis: string, onTopic: boolean, calculations?: Calculation[] }} AdviserReply
  */
 
 export const LIMITS = Object.freeze({
@@ -35,6 +36,9 @@ export const LIMITS = Object.freeze({
   callsPerIpPerHour: 60,
   /** SDK timeout. The client aborts at 8 s, so the server must give up first. */
   modelTimeoutMs: 7000,
+  /** Story 3.15: model calls per question (the first and up to two after tool results), and calculations per reply. */
+  toolRounds: 3,
+  calculations: 10,
 });
 
 const isString = (x, max, min = 0) => typeof x === 'string' && x.length >= min && x.length <= max;

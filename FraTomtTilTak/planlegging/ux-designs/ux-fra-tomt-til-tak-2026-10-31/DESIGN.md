@@ -138,7 +138,7 @@ spacing:
   '8': 32px
   nav-width: 220px
   form-column: 420px
-  adviser-min-height: 340px  # the adviser row never gets lower, so its chips and input stay visible at 720 px
+  adviser-min-height: 340px  # the adviser row never gets lower, so its chips and input stay visible at 720 px (280px below 720 px height)
   key-figure-min: 210px
 components:
   button-primary:
@@ -343,11 +343,11 @@ The frame is fixed across all stages:
 1. **Top bar** (full width, dark): project name and stage on the left, then key-figure cards for the targets, then warning count and decision log on the right. Always visible.
 2. **Step rail** (`{spacing.nav-width}`, left, dark): where the student is. Steps are rows between hairlines, with serif numbers. In stage 1 it lists the steps; in stages 2 and 3 its content changes (see EXPERIENCE.md).
 3. **Main area** (dark background): the step title in `{typography.title}`, then a two-column grid: a cream form/decision column of `{spacing.form-column}` and a flexible column holding the dark 3D card. The cream consequence card sits under the form.
-4. **Adviser window** (cream): the whole width of the right column, under the 3D card (under the Gantt card in Tidsplan). The right column splits about evenly between the 3D card and the adviser; the adviser row is never lower than `{spacing.adviser-min-height}`, so its chips and input stay visible at 1280 × 720. The message log fills the window between the header and the chips.
+4. **Adviser window** (cream): the whole width of the right column, under the 3D card (under the Gantt card in Tidsplan). The right column splits about evenly between the 3D card and the adviser; the adviser row is never lower than `{spacing.adviser-min-height}`, so its chips and input stay visible down to 1024 × 600. The message log fills the window between the header and the chips.
 
 The frame fits the window, so the page itself does not scroll: the form column (the form card with the consequence card under it) scrolls on its own. The adviser has its own grid cell, so it never covers the consequence table, a primary button or the targets. Why (Oskar, 2026-12-07): the window in the bottom-right corner was too small and easy to miss, and Rådgiver is there to teach, so it should be large and clearly on screen.
 
-Minimum supported viewport 1280 × 720; content max width 1440 px, centred above that. [ASSUMPTION]
+Minimum supported viewport 1024 × 600, so laptops with display scaling work (Oskar, 2026-12-08); content max width 1440 px, centred above that. Between 1024 and 1279 px the same three areas tighten: the rail is 168 px, the form column 360 px, the key-figure cards share the top bar (values 22 px) and paddings shrink. Below 720 px height the adviser row is at least 280 px. At 1280 px and above nothing changes.
 
 ## Elevation & Depth
 
@@ -378,9 +378,11 @@ Containers have small corners; things you press are round. `{rounded.sm}` (4 px)
 The 3D card shows a real-looking construction site in a city block, as realistic as the student's hardware allows (Oskar, 2026-12-07). Open-world city games such as GTA are the reference for *how real* it should feel; no assets, characters or style are taken from any game.
 
 - **The building**: real-resolution facade materials per structural system: brick, render, precast concrete, glass curtain wall and timber cladding. Windows have frames and depth; rooms behind them can be lit or dark.
+- **Step by step (story 2.14)**: in Konsept the building is an outline until a structural system is chosen: a thin translucent slab and cream edges per floor, no facade or windows. Choosing a system wipes its facade up the building in under half a second (a cut with reduced motion). Stage 2 continues this with the skeleton of story 4.10.
 - **Neighbourhood**: neighbouring buildings around the plot, streets, pavement, street lights and trees.
 - **A working site**: a tower crane that lifts, scaffolding, a site fence, containers and machines that move as the work progresses.
 - **People and traffic**: workers on the site, pedestrians and cars in the street.
+- **People are CC0 figures (story 4.11, Oskar 2026-12-08)**: the workers on the stage 2 site are Quaternius' CC0 characters with their animation library (`assets/models/quaternius/SOURCES.md`), dressed in code in work clothes, hi-vis vest and hard hat. This changes choice A of story 2.12 for people only; cars and trees are still built in code. Until the figures load, and if they fail, the simple figures built in code show.
 - **Quality**: aim for the best possible look; a gaming PC is fine. Slower machines automatically get a simpler scene (fewer people and cars, lower texture resolution, simpler shadows), and without WebGL the static drawing in the `view-*` colours is shown.
 - **Assets**: CC0 only (for example ambientCG materials, Poly Haven HDRIs and models), each listed in `assets/textures/SOURCES.md` or its equivalent, as in story 2.4. Never photos from project websites.
 - **Time of day**: open question. Story 2.4 uses realistic daylight; the landing page and the mockup show evening sun with lit windows, which fits the dark frame. [ASSUMPTION: the group decides; until then story 2.4's daylight stays.]

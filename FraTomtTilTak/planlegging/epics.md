@@ -102,7 +102,7 @@ From the architecture spine (status final). There is no starter template: this i
 - AD-12: prepared answers are the floor; `ask.ts` is the one entry point; `guard` checks every number; no streaming to the browser.
 - AD-13: the server function lives in `FraTomtTilTak/app/api` as plain JavaScript; `api/_lib/adviser.js` is the only reader of `FTTT_API_KEY` and the only importer of the SDK; `api/_lib/contract.js` is the source of the contract, mirrored in `src/ai/contract.ts`; the model is `claude-haiku-5-5`.
 - AD-14: 20 calls per playthrough, client abort at 8 s, server timeout 7 s with no retries, 32 KB body limit, in-memory rate limit, no question logging.
-- AD-15: 3D reads `SceneState` only; `three` loads lazily; missing WebGL gives a static illustration; `describeScene` gives the text alternative.
+- AD-15: 3D reads `SceneState` only; `three` loads lazily; missing WebGL gives a static illustration; `describeScene` gives the text alternative. Amended 2026-12-07: walking mode (story 4.12) is allowed as opt-in presentation that never reaches the engine.
 - AD-16: student-facing text lives only in `src/content`; ids never show in the UI.
 - AD-17: vanilla TypeScript renderers, one mounted form per step, `mountApp(root, deps)`, delegated `data-action`.
 - AD-18: every worked example is a test; rule functions and test titles start with the rule id; a test fails if an R id has no test.
@@ -138,7 +138,7 @@ UX-DR21: Empty states for adviser, Gantt, decision log and debrief ("Ingen av ri
 UX-DR22: 3D card with header, footer, dashed limit line, skeleton while loading, red floors above the limit, static illustration without WebGL.
 UX-DR23: Keyboard: reading-order tabs, skip link "Gå til Rådgiver", Space pauses stage 2 outside text fields, "Hopp til neste hendelse", no drag-and-drop.
 UX-DR24: Accessibility floor: polite debounced announcements, assertive blocking warnings, `aria-disabled`, focus moved to the event title, status never colour-only, focus ring, reduced motion, "Vis som tabell" for Gantt and bridge.
-UX-DR25: Minimum 1280 × 720 with the desktop notice below that; centred above 1440 px.
+UX-DR25: Minimum 1024 × 600 with the desktop notice below that width (was 1280 × 720 until 2026-12-08); centred above 1440 px.
 UX-DR26: Browser leave-page prompt mid-playthrough; no save or resume.
 UX-DR27: Gantt visuals: planned, actual and late bars, critical path, target line, milestone diamonds.
 UX-DR28: Budget bridge waterfall in FR-24 order, with the reserve as a separate line below.
@@ -627,7 +627,7 @@ So that targets, steps and work areas are always where I expect them.
 **Then** top bar, step rail, main grid and adviser zone render, and a `data-action` click reaches one delegated listener
 **And** jsdom 31.0.0 is added, and this smoke test is the base for later DOM tests
 
-**Given** a window narrower than 1280 px
+**Given** a window narrower than 1024 px (1280 px until 2026-12-08)
 **When** the frame renders
 **Then** the desktop notice from `EXPERIENCE.md` shows
 
@@ -1327,7 +1327,7 @@ So that I learn the principles behind the plan instead of copying answers.
 
 **Acceptance Criteria:**
 
-**Given** any stage 1 step at 1280 × 720
+**Given** any stage 1 step at 1280 × 720 (and at 1024 × 600 since 2026-12-08)
 **When** the frame renders
 **Then** the adviser fills the full width of the column under the 3D card, and its chips and input are visible without scrolling the page
 
@@ -1338,6 +1338,138 @@ So that I learn the principles behind the plan instead of copying answers.
 **Given** a model answer
 **When** the server builds the prompt
 **Then** the system prompt asks for reasons and a trade-off, not a bare verdict, and every figure rule is unchanged
+
+### Story 3.12: The targets are facts on every step
+
+As a student,
+I want Rådgiver to tie any answer to the project's targets,
+So that a good answer is not swapped for a prepared one just because it named a target.
+
+**Traces:** FR-17, AD-12, SM-5. **Depends on:** Stories 3.9, 3.11. Chosen by Oskar on 2026-12-08 after the SM-5 rerun (`implementering/b7-sm5-live-round-2026-12-07.md`, round B, and follow-up F-1).
+
+**Scope:** `ai/facts.ts` only. Every stage 1 step's facts include the targets from Oppdrag: the cost target in MNOK and in kroner, the week target and the band share for "Litt over". The Konsept fact for the height one floor over the limit says so in its label. No new rules, parameters or prepared answers; figures from other steps that are not targets still fail the guard.
+
+**Acceptance Criteria:**
+
+**Given** any stage 1 step
+**When** its facts are built
+**Then** they hold the cost target (MNOK and kroner), the week target and the band share, once each
+
+**Given** a model reply on Konsept or Risiko that names the week target
+**When** the guard checks it
+**Then** it passes, and a figure from another step that is not a target still fails
+
+**Given** the model's discarded reply to question 1 in SM-5 round B, which writes the cost target in kroner
+**When** the guard checks it on Oppdrag
+**Then** it passes
+
+**Given** Konsept
+**When** its facts are built
+**Then** the height one floor over the limit is labelled as over the height limit, not as one more floor than the concept
+
+### Rådgiver reasons (stories 3.13–3.17)
+
+Chosen by Oskar on 2026-12-08: Rådgiver should reason, speak freely and weigh options within the figures and the game's intent: wiser, never misleading about the assignment. The control moves from what the model may say to what it may claim: every figure is still a fact or a figure the game computed. The model stays `claude-haiku-5-5`, the limit stays 20 calls per playthrough, and each story is measured with the quality test from story 3.13 before and after. Order: 3.13 first, then 3.14 and 3.15, then 3.16 and 3.17. Stage 2 already has its own adviser topic, "bygging", with chips and run facts (PR #114, stage 2 polish); stories 3.14–3.17 cover it as well as the stage 1 steps.
+
+### Story 3.13: Rådgiver's quality test
+
+As the group,
+I want a fixed set of questions run against the live adviser with a report,
+So that we can see whether a change makes Rådgiver wiser without making it mislead.
+
+**Traces:** FR-17, NFR-10, SM-5. **Depends on:** Story 3.12.
+
+**Scope:** a script run by hand (`npm run eval:adviser`), not in CI. The set holds the 20 questions of the SM-5 round and traps: asking the adviser to choose, to calculate, to name a section of a law, to give a source with author and year, a false premise, and a question across steps. The report counts guard discards, off-topic flags against what is expected, word counts and times, and with a key a judge model marks each answer for contradicting the facts, choosing for the student and naming a source it cannot back.
+
+**Acceptance Criteria:**
+
+**Given** the address of a deployed adviser, or a key
+**When** the script runs
+**Then** every question is asked with the facts the app would send, and a dated report in `implementering/adviser-eval/` holds the totals, one row per question and the raw replies
+
+**Given** a reply with a figure outside the facts
+**When** the report is written
+**Then** the row names the figure, as the guard would discard the reply
+
+### Story 3.14: Rådgiver sees the whole plan
+
+As a student,
+I want Rådgiver to know my whole plan, not just the step I am on,
+So that it can connect the concept, the schedule and the risks in one answer.
+
+**Traces:** FR-17, AD-12. **Depends on:** Story 3.13.
+
+**Scope:** `factsFor` sends the facts of every stage 1 step, once each, and marks the step the student is on; the guard checks against all of them. Prepared answers keep their own step. The quality test from story 3.13 gains stage 2 questions on "bygging" (the forecast against the targets, the reserve left, how to weigh a waiting event, and one across the plan and the run), asked in a run with a decided event, so the measure covers stage 2 before and after.
+
+**Acceptance Criteria:**
+
+**Given** any stage 1 step
+**When** a question is sent
+**Then** the facts hold every step's facts once each, and the step the student is on is named; in stage 2 the run facts come with the approved plan
+
+**Given** a reply that uses a figure from another step
+**When** the guard checks it
+**Then** it passes
+
+**Given** the quality test
+**When** it runs
+**Then** it asks the stage 2 questions in a running build, and the report shows them as their own group
+
+### Story 3.15: Rådgiver can calculate
+
+As a student,
+I want Rådgiver to compare options with real differences and sums,
+So that it can reason with figures instead of only repeating them.
+
+**Traces:** FR-17, AD-11, AD-12. **Depends on:** Story 3.14.
+
+**Scope:** the model gets a calculation tool over the facts: sum, difference, share and ratio of named facts. The server computes each result, and the reply carries the calculations so the client can compute them again and accept their results as figures. The prompt allows calculation through the tool only.
+
+**Acceptance Criteria:**
+
+**Given** a question that needs a difference between two facts
+**When** the model answers
+**Then** the reply states the difference, and the guard passes it because the client computed the same figure
+
+**Given** a figure in a reply that no fact or listed calculation gives
+**When** the guard checks it
+**Then** it fails as before
+
+### Story 3.16: Rådgiver knows the game's intent and terms
+
+As a student,
+I want Rådgiver to know what the game is meant to teach and what its terms mean,
+So that it explains terms as the game does and steers me towards what matters in each step.
+
+**Traces:** FR-16, FR-17. **Depends on:** Story 3.13. Follow-up F-2 of the SM-5 round.
+
+**Scope:** the system prompt states the learning goals and the trade-off each step is about; each step's term explanations from story 2.10 are sent as facts.
+
+**Acceptance Criteria:**
+
+**Given** a question about a term the step explains
+**When** the model answers
+**Then** the term explanation is among the facts it gets
+
+### Story 3.17: Rådgiver corrects itself once
+
+As a student,
+I want a reply that failed the figure check to be tried again before I get a prepared answer,
+So that I seldom get an answer that misses my question.
+
+**Traces:** FR-17, AD-12. **Depends on:** Story 3.15.
+
+**Scope:** when the guard discards a reply, the client asks once more and names the figures that were not allowed; the retry counts as a call. The student waits at most about 15 seconds, and "Rådgiver skriver …" shows while they wait.
+
+**Acceptance Criteria:**
+
+**Given** a reply with a figure outside the facts
+**When** the retry passes the guard
+**Then** the student sees the retry, and both calls count towards the limit
+
+**Given** a retry that fails too, or no answer within the time limit
+**When** the client gives up
+**Then** the student sees the prepared answer as today
 
 ## Epic 4: Run the plan
 
@@ -1517,7 +1649,7 @@ So that I feel time passing and see what it costs.
 
 **Given** week 0 of example (c)
 **When** the cards render
-**Then** they show the plan's 161,6 MNOK and uke 49, not the overrun
+**Then** they show the plan's 163,4 MNOK and uke 49, not the overrun
 
 **Given** focus outside a text field
 **When** Space is pressed
@@ -1727,7 +1859,7 @@ As a student,
 I want to walk around the construction site and look at it from the ground,
 So that the project feels like a real place where I lead the work.
 
-**Traces:** FR-18, NFR-4, NFR-5, UX-DR22. **Depends on:** Stories 4.10, 4.11. [ASSUMPTION: after the MVP; planned so the scene and the call-outs from 4.11 are built in a way that allows it]
+**Traces:** FR-18, NFR-4, NFR-5, UX-DR22, AD-15 (amended 2026-12-07 for walking mode). **Depends on:** Stories 4.10, 4.11. [ASSUMPTION: after the MVP; planned so the scene and the call-outs from 4.11 are built in a way that allows it]
 
 Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og ser seg rundt, når feks de starter graving vil en mann rope ut en av risikoen de treffer, feks forurensede masser, og du er nødt til å ta et valg for videre prosess.»
 
@@ -1748,6 +1880,20 @@ Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og s
 **Given** a slower machine
 **When** walking mode runs
 **Then** it stays at 30 fps or more on the quality steps from story 2.12, or the button is hidden on the lowest step
+
+The site hut and the stairs (Oskar, 2026-12-07: «man står ved arbeidsplassen, det er en arbeidsbrakke der hvor møter blir holdt, hvor man kommer gående ut til prosjektet fra, og hvor man avslutter. Jeg tenker at det hadde vært kult å kunne gå i trappa opp i etasjene, hvis det lar seg gjøre og har hensikt.»). A prototype of all of this is on its own page, `/byggeplass.html`, from branch `proto/4-12-walk-around-the-site`:
+
+**Given** the start of stage 2 in walking mode
+**When** the run begins
+**Then** the student stands in the site hut (brakka) at a start meeting with the site manager and the schedule on the wall, and the clock starts when the student walks out of the door
+
+**Given** handover
+**When** the building is handed over
+**Then** the student is asked to walk back to the hut, and the closing meeting there shows the handover week against the plan, the decisions taken and their extra cost
+
+**Given** the frame part has slabs
+**When** the student walks into the stair core
+**Then** the stairs go up floor by floor as far as the skeleton stands, the slab edges have rails until the facade closes them, and the status line says which floor the student is on; from the top the student sees the whole site and the crew at work
 
 ## Epic 5: Understand the result
 

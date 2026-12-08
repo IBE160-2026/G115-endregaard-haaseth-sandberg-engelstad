@@ -1,7 +1,8 @@
-// The approved facts of a stage 1 step (story 3.5, AD-12): the figures that step's prepared answers
-// need, read from the engine (derive, suggest, warn, targets, params) and formatted by content. They
-// fill the prepared answers, and stories 3.6 and 3.9 send them to the model and guard its reply with
-// them. Pure: the same playthrough and step always give the same facts. No command is issued here.
+// The approved facts of each step (story 3.5, AD-12), stage 1's steps and stage 2's run: the figures
+// that step's prepared answers need, read from the engine (derive, suggest, warn, targets, params) and
+// formatted by content. They fill the prepared answers and the chips. Story 3.14: the model gets the whole plan instead
+// (`contextFactsFor`), and its reply is guarded with exactly those facts. Pure: the same playthrough and
+// step always give the same facts. No command is issued here.
 
 import { openWarningsPhrase, PLAN_STATUS } from '../content/adviser';
 import { SYSTEM_LABEL } from '../content/concept';
@@ -13,7 +14,7 @@ import {
   formatWeeks,
   formatWeeksTenths,
 } from '../content/format';
-import { WARNING_FACT_PREFIX } from '../content/prepared';
+import { type AdviserTopic, WARNING_FACT_PREFIX } from '../content/prepared';
 import { warningText } from '../content/present';
 import { durationReasons, monthsOf, projectLine } from '../content/durations';
 import { PART_NAME } from '../content/schedule';
@@ -31,12 +32,13 @@ import {
   zoningBreaches,
 } from '../engine/concept';
 import { fixed, params, type System } from '../engine/data/params';
-import { derive } from '../engine/derive';
-import type { Playthrough, Step } from '../engine/playthrough';
+import { derive, deriveRun } from '../engine/derive';
+import { type Playthrough, STEP_ORDER } from '../engine/playthrough';
 import { reserveSharePercent } from '../engine/risks';
 import { bandLimits } from '../engine/targets';
 import { NOK_PER_MNOK } from '../engine/units';
 import type { Fact } from './contract';
+import { termFacts } from './termFacts';
 
 const SYSTEMS = Object.keys(SYSTEM_LABEL) as System[];
 
@@ -61,22 +63,23 @@ function quietRange(reference: number): { low: number; high: number } {
   return { low, high };
 }
 
-/** The targets in the meeting's format, and the week target as a week. */
+/**
+ * The targets from Oppdrag, on every step (story 3.12): the adviser ties its answers to them, and a
+ * prepared answer is rendered from its own step's facts and these. The cost target also in kroner.
+ */
 function targetFacts(state: Playthrough): Fact[] {
   const { targets } = derive(state);
   return [
     fact('targetCost', 'Målet for budsjett', formatNokAsMnok(targets.cost)),
+    fact('targetCostKr', 'Målet for budsjett i kroner', `${formatInt(targets.cost)} kr`),
     fact('targetWeek', 'Målet for ferdigstillelse', formatWeek(targets.week)),
+    fact('bandShare', 'Litt over: opptil så mye over målet', percent(params.S41.value)),
   ];
 }
 
-const bandShare = () => fact('bandShare', 'Litt over: opptil så mye over målet', percent(params.S41.value));
-
-function oppdrag(state: Playthrough): Fact[] {
+function oppdrag(): Fact[] {
   return [
     fact('workplaces', 'Arbeidsplasser', formatInt(fixed.workplaces.value)),
-    ...targetFacts(state),
-    bandShare(),
     fact('mnok', 'Kroner i én MNOK', `${formatNokAsMnok(NOK_PER_MNOK)} = ${formatInt(NOK_PER_MNOK)} kr`),
   ];
 }
@@ -89,7 +92,7 @@ function konsept(state: Playthrough): Fact[] {
     fact('maxHeight', 'Høydegrense', metres(params.S9.value)),
     fact('floorHeight', 'Høyde per etasje', metres(params.S4.value)),
     fact('maxFloors', 'Flest etasjer innenfor høydegrensen', formatInt(most)),
-    fact('overHeight', 'Høyde med én etasje til', metres((most + 1) * params.S4.value)),
+    fact('overHeight', 'Høyde med én etasje over høydegrensen', metres((most + 1) * params.S4.value)),
     fact('maxPlot', 'Største tomteareal', `${formatInt(params.S10.value)} m²`),
     ...SYSTEMS.flatMap(system => {
       const c = { floors: concept.floors, system };
@@ -166,7 +169,6 @@ function tidsplan(state: Playthrough): Fact[] {
       'Rigg og drift per byggeuke',
       formatNokAsMnokFine(derive(state).concept.siteOverheadPerWeek),
     ),
-    ...targetFacts(state).filter(f => f.id === 'targetWeek'),
   ];
 }
 
@@ -195,8 +197,6 @@ function leggFrem(state: Playthrough): Fact[] {
   const limits = bandLimits(targets);
   const open = warn(state);
   return [
-    ...targetFacts(state),
-    bandShare(),
     fact('costLimit', 'Grensen for Litt over, budsjett', formatNokAsMnokFine(limits.cost)),
     fact('weekLimit', 'Grensen for Litt over, ferdigstillelse', formatWeek(limits.week)),
     fact('openWarnings', 'Åpne varsler', openWarningsPhrase(open.length)),
@@ -205,11 +205,57 @@ function leggFrem(state: Playthrough): Fact[] {
   ];
 }
 
-/** The approved facts for a stage 1 step's prepared answers. */
-export function factsFor(state: Playthrough, step: Step): Fact[] {
+/**
+ * Stage 2 polish (2026-12-08): the run at playback week `week` as stage 2's chips need it: the visible
+ * forecast (R34) and the reserve left (R13), the same figures as the top bar.
+ */
+function bygging(state: Playthrough, week: number): Fact[] {
+  const f = deriveRun(state, week);
+  return [
+    fact('runWeek', 'Uke i byggingen', formatWeek(week)),
+    fact('forecastCost', 'Prognose sluttkostnad', formatNokAsMnok(f.visible.cost)),
+    fact('forecastWeek', 'Prognose ferdig', formatWeek(f.visible.week)),
+    fact('reserveLeftCost', 'Reserve igjen, penger', formatNokAsMnok(f.reserveLeft.cost)),
+    fact('reserveLeftWeeks', 'Reserve igjen, tid', formatWeeks(f.reserveLeft.weeks)),
+  ];
+}
+
+/**
+ * The approved facts for a stage 1 step, or for stage 2 at playback week `week`: the topic's own, then the
+ * targets, then the game's term explanations (story 3.16).
+ */
+export function factsFor(state: Playthrough, step: AdviserTopic, week = 0): Fact[] {
+  return [...stepFacts(state, step, week), ...targetFacts(state), ...termFacts()];
+}
+
+/**
+ * Story 3.14 (decision 2a): the facts the model gets and its reply is guarded with, the whole plan. In stage
+ * 1 the topic's own facts first, then every other stage 1 step's in step order, then the targets; in stage 2
+ * the run's facts at playback week `week`, then the approved plan's steps, then the targets. Story 3.16 adds the
+ * term explanations last. Each id once, where it first comes. Prepared answers and chips keep `factsFor`.
+ */
+export function contextFactsFor(state: Playthrough, topic: AdviserTopic, week = 0): Fact[] {
+  const others = STEP_ORDER.filter(step => step !== topic);
+  const all = [
+    ...stepFacts(state, topic, week),
+    ...others.flatMap(step => stepFacts(state, step, week)),
+    ...targetFacts(state),
+    ...termFacts(),
+  ];
+  const seen = new Set<string>();
+  return all.filter(f => {
+    if (seen.has(f.id)) return false;
+    seen.add(f.id);
+    return true;
+  });
+}
+
+function stepFacts(state: Playthrough, step: AdviserTopic, week: number): Fact[] {
   switch (step) {
+    case 'bygging':
+      return bygging(state, week);
     case 'oppdrag':
-      return oppdrag(state);
+      return oppdrag();
     case 'konsept':
       return konsept(state);
     case 'tidsplan':

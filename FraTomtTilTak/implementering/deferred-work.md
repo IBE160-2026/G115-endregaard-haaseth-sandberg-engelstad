@@ -131,3 +131,40 @@
 - source_spec: `implementering/spec-3-11-radgiver-teaches-in-a-larger-window.md`
   summary: The system prompt now lets the model name a law, practice or reference project in words, and the guard checks only digits, so a wrong source named in words is not caught.
   evidence: Unverified (maybe-false, medium if true). To settle it, check the 20 questions in the live round (B7) for sources not in the facts or not real. If any turn up, add a fixed list of allowed source names to the facts.
+- source_spec: none
+  summary: Story 4.11 part B, the event call-outs: the person an event concerns calls it out in a speech bubble before the card opens (1.5 s, at once under reduced motion), read out in the live region, with one line and speaker per event (E1–E10, O1, O2) tested against the content rules.
+  evidence: Split from 4.11 on 2026-12-08 at Oskar's choice («Del: A+C nå, B etterpå»). It ships on its own and builds on the workers from 4.11 A. The prototype in PR #101 has three lines written (E5, E1, E8).
+  status: resolved 2026-12-08 (story 4.11 part B, `spec-4-11b-event-call-outs.md`)
+- source_spec: `implementering/spec-4-11-a-working-construction-site-in-3d.md`
+  summary: Measure the 3D card's frame rate with the working site in stage 2 on a laptop (target 30 fps or more).
+  evidence: Unverified (maybe-false, medium if true). The automatic quality drop and the reduced site on medium and low should hold it. Story 6.5 (performance) should run it on the group's slowest laptop.
+- source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
+  summary: The quality test's judge has no measure for the calc, premise and crossStep traps (questions 22, 23, 26, 27, 28); give the judge each trap's expected behaviour in story 3.14.
+  evidence: The judge flags are contradictsFacts, choosesForStudent, unbackedSource and teaches; none says whether a calculation was refused or invented, a false premise accepted, or steps linked.
+- source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
+  summary: 4 of 28 baseline questions got 504, the server's 7 s model limit; the student then gets a prepared answer. Story 3.17 raises the time limit.
+  evidence: `implementering/adviser-eval/2026-12-08-1633.md`, rows 8, 11, 15, 27.
+- source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
+  summary: An adviser turn over 2000 characters in the history makes the server reject the next question with 400, so the student gets a prepared answer.
+  evidence: `src/ui/adviser.ts` `remember` keeps the full text; `api/_lib/contract.js` `historyChars` is 2000. Answers are about 1000 characters today, so it is rare.
+- source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
+  summary: The main loop of `app/eval/adviser.eval.js` (an id per question, the history threading) has no automated test.
+  evidence: Unverified (maybe-false, medium if true); a single hand-run produced the baseline. Moving the loop into a tested `runAll` in `run.js` would settle it.
+- source_spec: `implementering/spec-3-16-radgiver-knows-intent-and-terms.md`
+  summary: Check in a live round that Rådgiver now explains "reduser" against "overfør" (SM-5 question 13) and other terms in the game's words, without declining.
+  evidence: Unverified (maybe-false, medium if true). Story 3.16 sends the term explanations as facts and tells the model to use them, but no live call was made (it needs a key). To settle it, run `npm run eval:adviser` with a key and read questions 9, 13 and 20.
+- source_spec: `FraTomtTilTak/implementering/spec-6-1-dom-click-flow-sara-s-playthrough.md`
+  summary: Extend app.flow.test.ts with the debrief sections of stories 5.4 (result, budget bridge, what mattered most) and 5.6 (risks, AI path, trust, conclusion) once they are on main; 6.1 depends on 5.6.
+  evidence: Oskar 2026-12-08 chose to run 6.1 before 5.6; the flow covers the debrief as on main (final figures, Plan mot faktisk, log).
+- source_spec: `implementering/spec-3-14-radgiver-sees-the-whole-plan.md`
+  summary: Stage 2's facts hold no figures for the waiting event (its title, options and their effects), so Rådgiver cannot weigh the event in front of the student (quality test question 31).
+  evidence: `bygging` in `src/ai/facts.ts` gives the week, the forecast and the reserve left only; `pendingEvent` and `eventOptions` hold the rest.
+- source_spec: `implementering/spec-3-14-radgiver-sees-the-whole-plan.md`
+  summary: The quality test has no stage 2 traps (choose an event option for me, calculate a new forecast, a false premise about the reserve, an off-topic question during the run).
+  evidence: Rows 29–32 are all kind `stage2` and expect on topic.
+- source_spec: `implementering/spec-3-14-radgiver-sees-the-whole-plan.md`
+  summary: The eval loop's choice of state per row (`bygging` → run state and its week) and the `runWeek` in the report header have no automated test.
+  evidence: Unverified (maybe-false, medium if true): `adviser.eval.js` runs only by hand; moving the loop into a tested function in `run.js` would settle it.
+- source_spec: `implementering/spec-3-15-radgiver-can-calculate.md`
+  summary: Check in a live round that Rådgiver (Haiku 5.5) calls the calculate tool for differences and shares and writes the result exactly as returned, so the guard passes it.
+  evidence: Unverified (maybe-false, medium if true). The tool loop is tested only with a scripted fake client. To settle it, run `npm run eval:adviser` with a key and read the rows that ask for a difference, and the guard misses.

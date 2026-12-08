@@ -12,12 +12,17 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { buildScene, createSurroundings, disposeScene, siteSize } from './building';
+import { BUILDING, buildScene, createSurroundings, disposeScene, siteSize } from './building';
 import { cameraAt, cityLayout, framing, swayAngle } from './city';
 import { createCity, loadCityAssets } from './cityScene';
 import { Materials } from './materials';
-import type { SceneState, View3d } from './sceneState';
+import { type SceneState, type View3d, wipes } from './sceneState';
 import { createSun, loadSky } from './sky';
+import { bubbleHtml } from './card';
+import { createSite, type Site } from './site';
+import { placeBubble } from './siteState';
+import { loadPeople } from '../walk/people';
+import { usePeople } from '../walk/world';
 import { createTraffic, type Traffic } from './traffic';
 import { fixedStep, STEP_SETTINGS, type Step, startStep, stepDown } from './quality';
 
@@ -26,6 +31,20 @@ import { fixedStep, STEP_SETTINGS, type Step, startStep, stepDown } from './qual
  * 3 s of visible time for 4 s; below 32 fps step down once and sample again.
  */
 const QUALITY = { sampleAfterMs: 3_000, sampleForMs: 4_000, minFps: 32 };
+
+/** Story 2.14: a change of look wipes up the building in this many seconds (at most 0.5 s). */
+const WIPE_SECONDS = 0.4;
+
+/** A look change in progress: the new building shows below `h`, the old one above it. */
+interface Wipe {
+  readonly leaving: THREE.Group;
+  readonly below: THREE.Plane;
+  readonly above: THREE.Plane;
+  /** The meshes and lines whose material was cloned for the wipe, with their own material. */
+  readonly restore: [THREE.Mesh | THREE.Line, THREE.Material | THREE.Material[]][];
+  readonly top: number;
+  t: number;
+}
 
 /**
  * Makes the view in `host`. It resolves when the plain scene (story 2.4's textures and the sky) has
@@ -80,7 +99,22 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   }
 
   let current: THREE.Group | null = null;
+  let shown: SceneState | null = null;
+  let wipe: Wipe | null = null;
   let traffic: Traffic | null = null;
+  /** Story 4.11: the working site in stage 2, made per concept. */
+  let site: Site | null = null;
+  let siteKey = '';
+  /**
+   * Story 4.11 part B: the speech bubble over the person calling out an event, placed after every frame.
+   * Decorative (`aria-hidden`): the card's status line reads the same words.
+   */
+  const bubble = document.createElement('div');
+  bubble.className = 'scene-bubble';
+  bubble.setAttribute('aria-hidden', 'true');
+  bubble.hidden = true;
+  host.append(bubble);
+  let bubbleKey = '';
   let hiResLoading = false;
   let disposed = false;
   let frame = framing(0, 1, 1);
@@ -114,9 +148,83 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   }
 
   function renderIfStill(): void {
-    if (!running && !disposed) composer.render();
+    if (!running && !disposed) {
+      composer.render();
+      placeSpeechBubble();
+    }
   }
 
+  /**
+   * Story 4.11: the working site for a stage 2 state; hidden in stage 1 and 3. A new concept makes a new
+   * site (its layout follows the footprint).
+   */
+  function showSite(state: SceneState): void {
+    showBubble(state);
+    if (state.kind !== 'building' || !state.site || !state.progress) {
+      if (site) site.group.visible = false;
+      return;
+    }
+    const key = `${state.floors}:${state.system}`;
+    if (!site || key !== siteKey) {
+      if (site) {
+        scene.remove(site.group);
+        site.dispose();
+      }
+      site = createSite({ floors: state.floors, system: state.system });
+      siteKey = key;
+      scene.add(site.group);
+    }
+    site.set(
+      state.site,
+      state.progress,
+      STEP_SETTINGS[step].siteFigures,
+      STEP_SETTINGS[step].siteMotion && !reducedMotion,
+      state.callOut,
+    );
+  }
+
+  /** Part B: the bubble's words from the state; written only when they change. */
+  function showBubble(state: SceneState): void {
+    const callOut = state.kind === 'building' && state.site ? state.callOut : undefined;
+    const key = callOut ? `${callOut.who}|${callOut.line}` : '';
+    if (key === bubbleKey) return;
+    bubbleKey = key;
+    bubble.hidden = !callOut;
+    bubble.style.visibility = 'hidden';
+    if (callOut) bubble.innerHTML = bubbleHtml(callOut);
+  }
+
+  /**
+   * Part B: puts the bubble over the speaker's head on screen, moved sideways off the floor being built
+   * (the top raised floor and the one above it, projected), and inside the card.
+   */
+  function placeSpeechBubble(): void {
+    const s = shown;
+    const at = site?.anchor();
+    if (bubble.hidden || s?.kind !== 'building') return;
+    const w = host.clientWidth;
+    const h = host.clientHeight;
+    const toScreen = (v: THREE.Vector3) => {
+      const p = v.project(camera);
+      return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h, behind: p.z > 1 };
+    };
+    const head = at ? toScreen(at.clone()) : null;
+    if (!head || head.behind) {
+      bubble.style.visibility = 'hidden';
+      return;
+    }
+    const top = s.progress?.skeleton ?? 0;
+    const ys = [Math.max(0, top - 1) * s.floorHeightM, (top + 1) * s.floorHeightM];
+    const corners = [-1, 1].flatMap(sx =>
+      [-1, 1].flatMap(sz => ys.map(y => toScreen(new THREE.Vector3((sx * s.widthM) / 2, y, (sz * s.depthM) / 2)))),
+    );
+    const xs = corners.map(c => c.x);
+    const yScreen = corners.map(c => c.y);
+    const avoid = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...yScreen), y1: Math.max(...yScreen) };
+    const p = placeBubble(head, { w: bubble.offsetWidth, h: bubble.offsetHeight }, avoid, { w, h });
+    bubble.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
+    bubble.style.visibility = 'visible';
+  }
   /** Applies a quality step: pixel ratio, ambient occlusion, shadow size, people and cars, 2K facades. */
   function apply(next: Step): void {
     step = next;
@@ -129,6 +237,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       sun.shadow.map = null;
     }
     if (traffic) traffic.group.visible = s.traffic;
+    if (shown) showSite(shown);
     mats.useHigh(s.hiRes);
     if (s.hiRes && !hiResLoading) {
       hiResLoading = true;
@@ -146,16 +255,68 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     resize();
   }
 
+  /** Clips the building parts of `group` to `plane`, on clones so the shared cached materials stay whole. */
+  function clip(group: THREE.Object3D, plane: THREE.Plane, restore: Wipe['restore']): void {
+    group.getObjectByName(BUILDING)?.traverse(o => {
+      if (!(o instanceof THREE.Mesh || o instanceof THREE.Line)) return;
+      const own = o.material as THREE.Material | THREE.Material[];
+      restore.push([o, own]);
+      const cloned = (m: THREE.Material) => Object.assign(m.clone(), { clippingPlanes: [plane] });
+      o.material = Array.isArray(own) ? own.map(cloned) : cloned(own);
+    });
+  }
+
+  /** Starts a wipe from `leaving` to `current`; only the leaving building shows, not its plot or limit line. */
+  function startWipe(leaving: THREE.Group, top: number): void {
+    for (const child of leaving.children) child.visible = child.name === BUILDING;
+    const below = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+    const above = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const restore: Wipe['restore'] = [];
+    if (current) clip(current, below, restore);
+    clip(leaving, above, restore);
+    renderer.localClippingEnabled = true;
+    wipe = { leaving, below, above, restore, top, t: 0 };
+    stepWipe(0);
+  }
+
+  /** Moves the wipe on by `dt` seconds, and ends it at the top. */
+  function stepWipe(dt: number): void {
+    if (!wipe) return;
+    wipe.t += dt;
+    const h = -1 + (wipe.top + 3) * Math.min(1, wipe.t / WIPE_SECONDS);
+    wipe.below.constant = h;
+    wipe.above.constant = -h;
+    if (wipe.t >= WIPE_SECONDS) endWipe();
+  }
+
+  /** Ends a wipe at once: the leaving group goes, and the building gets its own materials back. */
+  function endWipe(): void {
+    if (!wipe) return;
+    const { leaving, restore } = wipe;
+    wipe = null;
+    for (const [o, own] of restore) {
+      for (const m of [o.material].flat()) m.dispose();
+      o.material = own;
+    }
+    scene.remove(leaving);
+    disposeScene(leaving, mats);
+    renderer.localClippingEnabled = false;
+  }
+
   function tick(now: number): void {
     const dt = last ? Math.min((now - last) / 1_000, 0.1) : 0;
     last = now;
+    stepWipe(dt);
     if (!runningSince) runningSince = now;
     if (!reducedMotion) {
       elapsed += dt;
       placeCamera();
       if (traffic?.group.visible) traffic.update(dt);
+      // Story 4.11: the site moves only while the run plays (site.animate checks), never under reduced motion.
+      if (site && !reducedMotion && STEP_SETTINGS[step].siteMotion) site.animate(dt);
     }
     composer.render();
+    placeSpeechBubble();
     // Quality sample over visible time only: a pause restarts it (see run).
     if (!sampled && now - runningSince > QUALITY.sampleAfterMs) {
       if (!sampleStart) sampleStart = now;
@@ -177,6 +338,8 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     const on = wanted && visible && !disposed;
     if (on === running) return;
     running = on;
+    // A wipe never waits for the card to come back (Tidsplan hides it): it ends here, as a cut.
+    if (!on) endWipe();
     last = 0;
     runningSince = 0;
     sampleStart = 0;
@@ -185,6 +348,17 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   }
 
   // Story 2.12: the city block replaces the plain surroundings once all its files have loaded.
+  // Story 4.11: the CC0 people (Quaternius) replace the site's simple figures once they load, whatever the city
+  // does; if they fail, the simple figures stay.
+  loadPeople()
+    .then(people => {
+      if (disposed) return;
+      usePeople(people);
+      site?.pose();
+      renderIfStill();
+    })
+    .catch(() => {});
+
   const layout = cityLayout(...siteSize());
   loadCityAssets(mats)
     .then(assets => {
@@ -216,13 +390,21 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
 
   return {
     update(state: SceneState): void {
-      if (current) {
-        scene.remove(current);
-        disposeScene(current, mats);
-      }
+      endWipe();
+      const leaving = current;
       current = buildScene(state, mats);
       scene.add(current);
       const height = state.kind === 'building' ? state.heightM : state.heightLimitM;
+      // Story 2.14: a change of look wipes up the building while the loop runs; otherwise it cuts.
+      if (leaving && wipes(shown, state, running && !reducedMotion)) {
+        const before = shown?.kind === 'building' ? shown.heightM : 0;
+        startWipe(leaving, Math.max(height, before) + 3);
+      } else if (leaving) {
+        scene.remove(leaving);
+        disposeScene(leaving, mats);
+      }
+      shown = state;
+      showSite(state);
       frame = framing(height, state.plotWidthM, state.plotDepthM);
       target = new THREE.Vector3(0, frame.targetY, 0);
       placeCamera();
@@ -238,9 +420,12 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       disposed = true;
       resizeObserver.disconnect();
       visibility.disconnect();
+      endWipe();
       if (current) disposeScene(current, mats);
       disposeScene(surroundings, mats);
       if (traffic) disposeScene(traffic.group, mats);
+      site?.dispose();
+      bubble.remove();
       mats.dispose();
       sky?.dispose();
       sun.shadow.map?.dispose();

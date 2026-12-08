@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { PLAN_STATUS } from '../content/adviser';
-import { PREPARED } from '../content/prepared';
+import { factValue, PREPARED } from '../content/prepared';
 import { suggest } from '../engine/adviser/suggest';
 import { warn } from '../engine/adviser/warn';
 import { referenceDurations } from '../engine/concept';
 import type { Part, Response, Risk, System } from '../engine/data/params';
 import { type Command, type Playthrough, reduce, STEP_ORDER, start } from '../engine/playthrough';
-import { factsFor } from './facts';
+import { formatNokAsMnok, formatWeek } from '../content/format';
+import { reserveLeftText } from '../content/execution';
+import { deriveRun } from '../engine/derive';
+import { contextFactsFor, factsFor } from './facts';
 import { guard } from './guard';
+import { termFacts } from './termFacts';
 
 const at = 0;
 const run = (state: Playthrough, commands: Command[]) => commands.reduce(reduce, state);
@@ -63,6 +67,8 @@ const cases = [3, 7].flatMap(floors =>
 describe('factsFor (story 3.5)', () => {
   it.each(cases)('%s: every answer renders with its step facts and passes the guard', (_, state) => {
     for (const answer of PREPARED) {
+      // Stage 2's answers read the run, which exists only once the plan is approved.
+      if (answer.step === 'bygging' && !state.approved) continue;
       const facts = factsFor(state, answer.step);
       const text = answer.render(facts);
       expect(text.length, answer.id).toBeGreaterThan(0);
@@ -72,7 +78,8 @@ describe('factsFor (story 3.5)', () => {
 
   it('8 floors (over the height limit) still gives facts for every step', () => {
     const state = fresh(8, 'steel');
-    for (const answer of PREPARED) expect(() => answer.render(factsFor(state, answer.step))).not.toThrow();
+    for (const answer of PREPARED.filter(a => a.step !== 'bygging'))
+      expect(() => answer.render(factsFor(state, answer.step))).not.toThrow();
   });
 
   it('every fact has an id, a label and a value; ids are unique per step', () => {
@@ -82,6 +89,24 @@ describe('factsFor (story 3.5)', () => {
       for (const f of facts) {
         expect(f.label).not.toBe('');
         expect(f.value).not.toBe('');
+      }
+    }
+  });
+
+  it('stage 2 (bygging): the forecast and reserve as the top bar shows them, at any week (stage 2 polish)', () => {
+    const state = planned(7, 'steel', true);
+    for (const week of [0, 12, 30]) {
+      const facts = factsFor(state, 'bygging', week);
+      const f = deriveRun(state, week);
+      expect(factValue(facts, 'runWeek')).toBe(formatWeek(week));
+      expect(factValue(facts, 'forecastCost')).toBe(formatNokAsMnok(f.visible.cost));
+      expect(factValue(facts, 'forecastWeek')).toBe(formatWeek(f.visible.week));
+      expect(`${factValue(facts, 'reserveLeftCost')} · ${factValue(facts, 'reserveLeftWeeks')}`).toBe(
+        reserveLeftText(f.reserveLeft.cost, f.reserveLeft.weeks),
+      );
+      expect(new Set(facts.map(x => x.id)).size).toBe(facts.length);
+      for (const a of PREPARED.filter(x => x.step === 'bygging')) {
+        expect(guard([a.render(facts), a.basis], facts), a.id).toBe(true);
       }
     }
   });
@@ -241,5 +266,153 @@ describe('story 2.13 the rendered floor answer', () => {
     const text = answer.render(factsFor(fresh(7, 'steel'), 'konsept'));
     expect(text).toContain('Høyere enn 7 etasjer kommer du ikke');
     expect(text).not.toContain('passer med målet for ferdig uke');
+  });
+});
+
+describe('the targets on every step (story 3.12)', () => {
+  const TARGET_IDS = ['targetCost', 'targetCostKr', 'targetWeek', 'bandShare'];
+
+  it.each(cases)('%s: every step has the four target facts, once each', (_, state) => {
+    for (const step of STEP_ORDER) {
+      const ids = factsFor(state, step).map(f => f.id);
+      for (const id of TARGET_IDS)
+        expect(
+          ids.filter(i => i === id),
+          `${step}: ${id}`,
+        ).toHaveLength(1);
+    }
+  });
+
+  it('a reply that ties Konsept or Risiko to the week target passes the guard (SM-5 round B, questions 4, 5)', () => {
+    const state = fresh(5, 'cast');
+    for (const step of ['konsept', 'risiko'] as const) {
+      const facts = factsFor(state, step);
+      expect(guard([`Husk at målet er ferdig i ${factValue(facts, 'targetWeek')}.`], facts), step).toBe(true);
+    }
+  });
+
+  it('the discarded reply to question 1 now passes the guard on Oppdrag (SM-5 round B)', () => {
+    const facts = factsFor(fresh(5, 'cast'), 'oppdrag');
+    // The model's raw reply, as stored in implementering/b7-sm5-live-round-2026-12-07.md.
+    const reply =
+      'Målet for kostnad er den summen prosjektet skal holde seg innenfor, og i oppdraget er den satt til 171,0 MNOK. MNOK står for millioner kroner, og 1,0 MNOK er 1 000 000 kr, så målet er 171 000 000 kr. Det er ikke et tall du bare skal lese av; det er byggherrens ramme, og hele planen din, fra valg av konstruksjon til avsatt reserve, skal vurderes opp mot den. I spillet blir resultatet sammenlignet med målet i tre nivåer: På mål, Litt over og Klart over. Litt over betyr at kostnaden kan ligge opptil 5 % over målet, mens du havner i Klart over hvis den går lenger. Ved vanlig byggeprakis er det lurt å tenke gjennom hvor mye margin du trenger før du lover en pris, fordi uforutsette hendelser ofte gir tillegg underveis. Vurder derfor hvor stor avsetning du vil ha i forhold til målet, og hva som skjer hvis den brukes opp.';
+    expect(reply).toContain(factValue(facts, 'targetCostKr').replace(/ /g, ' '));
+    expect(guard([reply], facts)).toBe(true);
+  });
+
+  it('a figure from another step that is not a target still fails (SM-5 round B, question 11)', () => {
+    expect(guard(['Innredningen kan ta 12 uker.'], factsFor(fresh(5, 'cast'), 'risiko'))).toBe(false);
+  });
+
+  it("Konsept's height over the limit says it is over the limit (SM-5 follow-up F-1)", () => {
+    const over = factsFor(fresh(5, 'cast'), 'konsept').find(f => f.id === 'overHeight');
+    expect(over?.label).toBe('Høyde med én etasje over høydegrensen');
+  });
+});
+
+describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
+  const TARGET_IDS = ['targetCost', 'targetCostKr', 'targetWeek', 'bandShare'];
+  const ids = (facts: { id: string }[]) => facts.map(f => f.id);
+  /** Story 3.16: the term explanations follow the targets on every step. */
+  const TERM_FACT_IDS = termFacts().map(f => f.id);
+  const TAIL = [...TARGET_IDS, ...TERM_FACT_IDS];
+  /** The ids of `facts` not in `before`, in order. */
+  const missingIds = (facts: { id: string }[], before: Set<string>) => ids(facts).filter(id => !before.has(id));
+  const running = (state: Playthrough) => reduce(state, { type: 'startRun', at });
+
+  it("Risiko: Risiko's facts, then Oppdrag, Konsept, Tidsplan, Legg frem, then the targets; each id once", () => {
+    const state = planned(7, 'steel');
+    const got = ids(contextFactsFor(state, 'risiko'));
+    const expected: string[] = [];
+    const seen = new Set<string>();
+    const add = (list: string[]) => {
+      for (const id of list) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        expected.push(id);
+      }
+    };
+    const own = (step: Parameters<typeof factsFor>[1]) => ids(factsFor(state, step)).filter(id => !TAIL.includes(id));
+    for (const step of ['risiko', 'oppdrag', 'konsept', 'tidsplan', 'leggFrem'] as const) add(own(step));
+    add(TARGET_IDS);
+    add(TERM_FACT_IDS);
+    expect(got).toEqual(expected);
+    expect(new Set(got).size).toBe(got.length);
+    // The topic's own facts come first, as factsFor has them.
+    expect(got.slice(0, own('risiko').length)).toEqual(own('risiko'));
+    expect(got.slice(-TAIL.length)).toEqual(TAIL);
+    expect(missingIds(factsFor(state, 'tidsplan'), new Set(got))).toEqual([]);
+  });
+
+  it.each(cases)('%s: unique ids, at most 100, on every step and in stage 2', (_, state) => {
+    const topics = state.approved ? [...STEP_ORDER, 'bygging' as const] : STEP_ORDER;
+    const s = state.approved ? running(state) : state;
+    for (const topic of topics) {
+      for (const week of topic === 'bygging' ? [0, 12, 30] : [0]) {
+        const facts = contextFactsFor(s, topic, week);
+        expect(new Set(ids(facts)).size, topic).toBe(facts.length);
+        expect(facts.length, `${topic}: ${facts.length}`).toBeLessThanOrEqual(100);
+        // Every step's facts are there, so no figure of the plan is missing.
+        for (const step of STEP_ORDER) expect(missingIds(factsFor(s, step), new Set(ids(facts))), step).toEqual([]);
+      }
+    }
+  });
+
+  it('the most open warnings: a height breach, estimates missing or far off, no responses, no reserve, still at most 100', () => {
+    const parts = Object.keys(referenceDurations({ floors: 8, system: 'steel' })) as Part[];
+    const worst = [1, 999, null].map(weeks =>
+      run(fresh(8, 'steel'), [
+        ...parts.map((part): Command => ({ type: 'setDuration', at, part, weeks })),
+        { type: 'setReserveWeeks', at, weeks: 0 },
+        { type: 'setReserveCost', at, cost: 0 },
+      ]),
+    );
+    expect(Math.max(...worst.map(state => warn(state).length))).toBeGreaterThan(5);
+    for (const state of worst) {
+      for (const topic of STEP_ORDER) {
+        const facts = contextFactsFor(state, topic);
+        expect(new Set(ids(facts)).size, topic).toBe(facts.length);
+        expect(facts.length, `${topic}: ${facts.length}`).toBeLessThanOrEqual(100);
+      }
+    }
+  });
+
+  it('a fact id shared by two steps has the same value on both, so keeping the first loses nothing', () => {
+    for (const [, state] of cases) {
+      const values = new Map<string, string>();
+      for (const step of STEP_ORDER) {
+        for (const f of factsFor(state, step)) {
+          if (values.has(f.id)) expect(f.value, f.id).toBe(values.get(f.id));
+          else values.set(f.id, f.value);
+        }
+      }
+    }
+  });
+
+  it('a reply on Konsept that names a Tidsplan duration passes the guard; a figure in no step fails', () => {
+    const state = fresh(5, 'cast');
+    const longest = factValue(factsFor(state, 'tidsplan'), 'interiorHigh');
+    const reply = `Innredningen kan ta ${longest} uten varsel.`;
+    expect(guard([reply], factsFor(state, 'konsept'))).toBe(false);
+    expect(guard([reply], contextFactsFor(state, 'konsept'))).toBe(true);
+    expect(guard(['Innredningen kan ta 9999 uker.'], contextFactsFor(state, 'konsept'))).toBe(false);
+  });
+
+  it("stage 2: the run's facts first, then the plan's steps, then the targets and the terms", () => {
+    const state = running(planned(7, 'steel', true));
+    const got = ids(contextFactsFor(state, 'bygging', 12));
+    const run = ids(factsFor(state, 'bygging', 12)).filter(id => !TAIL.includes(id));
+    expect(got.slice(0, run.length)).toEqual(run);
+    const oppdrag = ids(factsFor(state, 'oppdrag')).filter(id => !TAIL.includes(id));
+    expect(got.slice(run.length, run.length + oppdrag.length)).toEqual(oppdrag);
+    expect(got.slice(-TAIL.length)).toEqual(TAIL);
+    expect(got).toContain('reference.interior');
+    expect(got).toContain('planStatus');
+  });
+
+  it('the stage 1 facts are not changed: factsFor stays the own step, the targets and the terms', () => {
+    const state = planned(7, 'steel');
+    expect(ids(factsFor(state, 'konsept')).length).toBeLessThan(ids(contextFactsFor(state, 'konsept')).length);
+    expect(ids(factsFor(state, 'oppdrag'))).toEqual(['workplaces', 'mnok', ...TARGET_IDS, ...TERM_FACT_IDS]);
   });
 });

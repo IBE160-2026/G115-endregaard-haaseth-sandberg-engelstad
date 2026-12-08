@@ -49,7 +49,7 @@ Every surface after the start screen shares one frame (layout in `DESIGN.md` Lay
 | Stage 1 · Risiko og reserve | "Neste" / rail | 3–4 known risks as rows with probability, impact and four response options with cost and effect; reserve in weeks and MNOK; risk exposure updates | FR-10–FR-12, FR-36 |
 | Stage 1 · Legg frem | "Neste" / rail | Back in the site office: whole plan against targets (concept, Gantt, cost, risk exposure, reserve), Rådgiver's overall assessment, open warnings, "Godkjenn planen" | FR-13 |
 | Stage 2 · Execution | Plan approved | 3D card shows construction progressing week by week; auto-advance between events; event card with options; path comparison after each decision; live forecast | FR-18–FR-22, FR-32–FR-35 |
-| Stage 3 · Debrief | Last week of stage 2 | One scrolling page in sections (below) | FR-23–FR-29, FR-38 |
+| Stage 3 · Debrief | Last week of stage 2 | One scrolling page in sections (below), in the form column widened to about 60 % of the main area; the 3D card and Rådgiver share the rest (Oskar, 2026-12-08) | FR-23–FR-29, FR-38 |
 | Decision log | Top bar, any time; debrief | Read-only list of every choice with time, Rådgiver's recommendation and any warning; download in the debrief | FR-29 |
 
 **Debrief section order:** (1) *Resultat* — final cost and week in bands; (2) *Budsjettbroen* — the climax; (3) *Det som betydde mest* — top three decisions by cost impact with MNOK and weeks, small ones (under 0.900 MNOK and under 3 weeks, S43) labelled "liten betydning"; estimate rows say what the plan hid, the others how the result changed (FR-38, R30); (4) *Plan mot faktisk* — Gantt overlay and milestones (FR-23, FR-32); (5) *Risikoer* — prepared vs occurred (FR-25); (6) *Din vei mot AI-veien* (FR-26); (7) *AI-tillit* — recommendations, followed, right, right-but-not-followed (FR-28); (8) *Konklusjon* — 2–3 sentences and one "Neste gang" per missed learning goal (FR-27, §4.10); (9) *Beslutningslogg* with "Last ned" (FR-29). [ASSUMPTION: order puts the budget bridge right after the result so the climax comes early.]
@@ -65,7 +65,7 @@ Product-specific rules for the adviser window (FR-14–FR-17, FR-36).
 - **Message types.** *Forslag* (a suggestion with a reason), *Varsel* (rule-based warning), *Svar* (answer to a chip or free text), *Vurdering* (overall assessment at Legg frem and after each stage 2 decision). Each ends with "Grunnlag: …" naming the rule or reference.
 - **Who speaks first.** Rådgiver posts one *Forslag* when the student enters a step and a *Varsel* the moment a rule fires. It does not comment on every slider tick. When two options differ little (rule R30) it says so instead of picking one.
 - **Never acts.** Rådgiver never changes a choice. "Bruk forslaget" in the Tidsplan step is a button in the form, triggered by the student, not by the adviser (FR-9).
-- **Chips.** 3–5 suggested questions per step; they change with the step and are always answerable without a key (FR-16). Term chips ("Hva er rigg og drift?") double as the plain-language help.
+- **Chips.** 3–5 suggested questions per step; they change with the step and are always answerable without a key (FR-16). Stage 2 has its own four, about the build: "Hva betyr prognosen?", "Hva er reserven til?", "Hva gjør jeg når en hendelse kommer?", "Hva er kritisk linje?"; free text there is answered about the build too (Oskar, 2026-12-08). Term chips ("Hva er rigg og drift?") double as the plain-language help.
 - **Free text.** The input is always enabled. With a key, the answer comes from the language model within approved facts; without a key or on failure, the nearest prepared answer is shown (FR-17). Off-topic questions are steered back to the current step.
 - **History.** Messages persist across steps within the playthrough; the window scrolls to the newest. [ASSUMPTION]
 - **Warnings are mirrored.** A warning appears in two places: an InfoBar on the form (where the problem is) and a *Varsel* message (why, with reference values). The top-bar warning count includes it, and it is written to the decision log (FR-15).
@@ -106,6 +106,7 @@ Behavioural. Visual specs live in `DESIGN.md` Components.
 | Plan-approval dialog | Legg frem | Summarises open warnings, states "Planen låses som utgangspunkt for byggingen." Buttons: "Godkjenn planen" / "Gå tilbake". Focus starts on "Gå tilbake". [ASSUMPTION] |
 | Event card | Stage 2 | Clock stops; card replaces the progress panel in the form column. Options are radio rows; "Bekreft valg" commits. Rådgiver's recommendation is tagged on its option and explained in the window. |
 | Crew stepper | Stage 2 hiring option | Plus/minus with number of hired workers, in steps of 4 from 4 to 16, starting at 12 (R21, S32, S37). At 4 the minus is disabled. At site capacity (24 planned + 16 hired = 40) the plus is disabled with "Maks 40 på byggeplassen samtidig" beside it, and Rådgiver explains why (FR-33). The figure 40 is S36 (R32), confirmed by the group 2026-11-18. |
+| Events so far | Stage 2, the consequence card's place under the form | "Hendelser så langt": each decided event, newest first, with the choice made and what it changed in the forecast ("+4 uker · +3,2 MNOK"); "Ingen hendelser ennå." before the first. The run controls: "Pause"/"Fortsett" a dark pill, "Hopp til neste hendelse" an underlined link (Oskar, 2026-12-08). |
 | Path comparison | Stage 2, after each decision; debrief | "Din vei" and "AI-veien" side by side, both from the same state, week and cost against targets with bands (FR-22). "Fortsett byggingen" resumes. |
 | Term explanation | Anywhere | First occurrence per surface is dotted-underlined; hover or focus opens a short popover; Esc closes. Same text as the matching chip answer. |
 | Decision-log download | Debrief | One file, one entry per decision (FR-29). [ASSUMPTION: format decided in architecture.] |
@@ -159,7 +160,7 @@ Behavioural. Visual contrast is set in `DESIGN.md` (all text tokens pass WCAG AA
 
 ## Responsive & Platform
 
-Desktop only (NFR-7). Minimum 1280 × 720; below that width a notice says "Fra tomt til tak er laget for PC. Gjør vinduet bredere eller bruk en datamaskin." [ASSUMPTION] Above 1440 px the frame centres. The frame does not reflow into a single column.
+Desktop only (NFR-7). Minimum 1024 × 600 (laptops with display scaling, Oskar 2026-12-08); between 1024 and 1279 px the frame tightens as in DESIGN.md. Below 1024 px a notice says "Fra tomt til tak er laget for PC. Gjør vinduet bredere eller bruk en datamaskin." [ASSUMPTION] Above 1440 px the frame centres. The frame does not reflow into a single column.
 
 ## Inspiration & Anti-patterns
 

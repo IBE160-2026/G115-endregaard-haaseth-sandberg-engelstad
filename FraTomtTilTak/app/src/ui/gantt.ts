@@ -53,6 +53,25 @@ const WIDTH = LABEL_W + CHART_W + RIGHT;
 /** Week steps for the axis: the smallest that keeps it to at most 12 labels. */
 const AXIS_STEPS = [10, 20, 50, 100, 200, 500, 1000];
 
+/** The chart's layout in SVG units; story 5.5's plan-against-actual chart uses the same. */
+export const GANTT_LAYOUT = { LABEL_W, CHART_W, ROW_H, TOP, BOTTOM, WIDTH } as const;
+
+/**
+ * The time axis for weeks up to `last`: the step, the span, the x of a week, and the grid and labels for a
+ * chart `height` high (story 5.5 lifted this from ganttSvgHtml).
+ */
+export function ganttAxis(last: number, height: number): { x: (week: number) => number; svg: string } {
+  const step = AXIS_STEPS.find(st => Math.ceil(last / st) <= 12) ?? AXIS_STEPS[AXIS_STEPS.length - 1];
+  const span = Math.ceil(last / step) * step;
+  const x = (week: number) => LABEL_W + (week / span) * CHART_W;
+  const lines: string[] = [];
+  for (let w = 0; w <= span; w += step) {
+    lines.push(`<line x1="${x(w)}" y1="${TOP - 4}" x2="${x(w)}" y2="${height - BOTTOM}" class="g-grid"/>`);
+    lines.push(`<text x="${x(w)}" y="${TOP - 10}" class="g-axis" text-anchor="middle">${GANTT.axis(w)}</text>`);
+  }
+  return { x, svg: lines.join('') };
+}
+
 /** The chart as an SVG string. */
 export function ganttSvgHtml(view: GanttView): string {
   const rows = ganttRows(view.durations);
@@ -60,16 +79,10 @@ export function ganttSvgHtml(view: GanttView): string {
   const end = rows.at(-1)?.to ?? null;
   const marked = view.milestones.filter((m): m is { part: Part; week: number } => m.week !== null);
   const last = Math.max(view.targetWeek, ...placed.map(r => r.to as number), ...marked.map(m => m.week)) + 4;
-  const step = AXIS_STEPS.find(st => Math.ceil(last / st) <= 12) ?? AXIS_STEPS[AXIS_STEPS.length - 1];
-  const span = Math.ceil(last / step) * step;
-  const x = (week: number) => LABEL_W + (week / span) * CHART_W;
   const height = TOP + rows.length * ROW_H + BOTTOM;
-  const parts: string[] = [];
-
-  for (let w = 0; w <= span; w += step) {
-    parts.push(`<line x1="${x(w)}" y1="${TOP - 4}" x2="${x(w)}" y2="${height - BOTTOM}" class="g-grid"/>`);
-    parts.push(`<text x="${x(w)}" y="${TOP - 10}" class="g-axis" text-anchor="middle">${GANTT.axis(w)}</text>`);
-  }
+  const axis = ganttAxis(last, height);
+  const x = axis.x;
+  const parts: string[] = [axis.svg];
   rows.forEach((r, i) => {
     const y = TOP + i * ROW_H;
     if (i % 2 === 0) parts.push(`<rect x="0" y="${y}" width="${WIDTH}" height="${ROW_H}" class="g-stripe"/>`);

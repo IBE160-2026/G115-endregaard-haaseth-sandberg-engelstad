@@ -2,13 +2,15 @@
 // The text alternative says everything the picture shows, so status is never colour alone.
 // It takes plain values, so content does not import ui (spine arrows).
 
-import type { System } from '../engine/data/params';
+import type { Part, System } from '../engine/data/params';
 import { formatInt } from './format';
 
 /** What the text needs to know about the card's state (a subset of ui/scene's SceneState). */
 export type SceneText =
   | {
       readonly kind: 'building';
+      /** Story 2.14: an outline of the floors until a system is chosen, then the material. */
+      readonly look: 'outline' | 'material';
       readonly floors: number;
       readonly system: System;
       readonly footprintM2: number;
@@ -16,8 +18,55 @@ export type SceneText =
       readonly heightM: number;
       readonly heightLimitM: number;
       readonly floorsOverLimit: number;
+      /** Story 4.10: how far the building has come in stage 2; absent in stage 1. */
+      readonly progress?: SceneProgress;
+      /** Story 4.11: workers on the plot in stage 2. */
+      readonly workers?: number;
     }
   | { readonly kind: 'empty'; readonly plotM2: number; readonly heightLimitM: number };
+
+/** What the progress sentence needs (a subset of ui/scene's BuildProgress). */
+export interface SceneProgress {
+  readonly week: number;
+  readonly step: Part | 'finished';
+  readonly percent: number;
+  readonly ground: 'none' | 'pit' | 'foundation';
+  readonly skeleton: number;
+  readonly closed: number;
+  readonly event: string | null;
+}
+
+/** Each part as the subject of the progress sentence ("råbygget er 60 % ferdig"). */
+export const PROGRESS_SUBJECT: Record<Part, string> = {
+  permit: 'prosjektering og tillatelse',
+  ground: 'grunnarbeidet',
+  frame: 'råbygget',
+  envelope: 'tett bygg',
+  interior: 'teknikk og innredning',
+  handover: 'overleveringen',
+};
+
+/** Story 4.11: the workers on the plot, e.g. "36 arbeidere på plassen." */
+export const workersSentence = (n: number) => `${n} ${n === 1 ? 'arbeider' : 'arbeidere'} på plassen.`;
+
+/**
+ * Story 4.10: the first sentence of the text in stage 2, e.g. "Uke 34: råbygget er 60 % ferdig, 5 av 7 etasjer reist."
+ * Story 4.11 adds the workers on the plot when there are any.
+ */
+export function progressSentence(p: SceneProgress, floors: number, workers = 0): string {
+  const crew = workers > 0 ? ` ${workersSentence(workers)}` : '';
+  const event = p.event ? ` Byggingen står stille: ${p.event}.` : '';
+  if (p.step === 'finished') return `Uke ${p.week}: bygget er ferdig og overlevert.${crew}${event}`;
+  const what: Record<Part, string> = {
+    permit: 'tomta venter på byggestart',
+    ground: p.ground === 'foundation' ? 'fundamentet og grunnplata støpes' : 'byggegropen graves',
+    frame: `${p.skeleton} av ${floors} etasjer reist`,
+    envelope: `fasaden lukker ${p.closed} av ${floors} etasjer`,
+    interior: 'rommene får lys og innredning',
+    handover: 'bygget gjøres klart til overlevering',
+  };
+  return `Uke ${p.week}: ${PROGRESS_SUBJECT[p.step]} er ${p.percent} % ferdig, ${what[p.step]}.${crew}${event}`;
+}
 
 /** The structural system as a short word (header) and in a sentence ("i …"). */
 export const SYSTEM_WORD: Record<System, { short: string; inSentence: string }> = {
@@ -28,6 +77,8 @@ export const SYSTEM_WORD: Record<System, { short: string; inSentence: string }> 
 };
 
 export const EMPTY_HEADER = 'Tom tomt';
+/** The outline look (story 2.14) in the header, where the system would stand. */
+export const OUTLINE_WORD = 'omriss';
 export const OVER_LIMIT_BADGE = 'Over grensen';
 export const LOADING = 'Laster 3D-visningen …';
 export const FALLBACK_NOTE = 'Tegning: 3D-visning er ikke tilgjengelig på denne maskinen.';
@@ -40,7 +91,8 @@ export const SETTING = 'i et bykvartal ved en gate';
 /** The card header, e.g. "7 etasjer · stål · fotavtrykk 329 m²". */
 export function sceneHeader(s: SceneText): string {
   if (s.kind === 'empty') return EMPTY_HEADER;
-  return `${floorsWord(s.floors)} · ${SYSTEM_WORD[s.system].short} · fotavtrykk ${formatInt(s.footprintM2)} m²`;
+  const look = s.look === 'outline' ? OUTLINE_WORD : SYSTEM_WORD[s.system].short;
+  return `${floorsWord(s.floors)} · ${look} · fotavtrykk ${formatInt(s.footprintM2)} m²`;
 }
 
 /** The card footer with the measures, e.g. "Høyde 28 m · grense 28 m · tomt 548 m²". */
@@ -52,9 +104,12 @@ export function sceneFooter(s: SceneText): string {
 /** The text alternative: the whole picture in one or two sentences. */
 export function describeScene(s: SceneText): string {
   if (s.kind === 'empty') return `Tom tomt på ${formatInt(s.plotM2)} m² ${SETTING}. Høydegrense ${s.heightLimitM} m.`;
+  const plot = `på en tomt på ${formatInt(s.plotM2)} m² ${SETTING}. Høydegrense ${s.heightLimitM} m.`;
   const base =
-    `${floorsWord(s.floors)} ${SYSTEM_WORD[s.system].inSentence}, ${s.heightM} m høyt, ` +
-    `fotavtrykk ${formatInt(s.footprintM2)} m² på en tomt på ${formatInt(s.plotM2)} m² ${SETTING}. ` +
-    `Høydegrense ${s.heightLimitM} m.`;
-  return s.floorsOverLimit > 0 ? `${base} ${floorsWord(s.floorsOverLimit)} over grensen.` : base;
+    s.look === 'outline'
+      ? `Omriss av ${floorsWord(s.floors)}, ${s.heightM} m høyt, ${plot}`
+      : `${floorsWord(s.floors)} ${SYSTEM_WORD[s.system].inSentence}, ${s.heightM} m høyt, ` +
+        `fotavtrykk ${formatInt(s.footprintM2)} m² ${plot}`;
+  const full = s.floorsOverLimit > 0 ? `${base} ${floorsWord(s.floorsOverLimit)} over grensen.` : base;
+  return s.progress ? `${progressSentence(s.progress, s.floors, s.workers)} ${full}` : full;
 }
