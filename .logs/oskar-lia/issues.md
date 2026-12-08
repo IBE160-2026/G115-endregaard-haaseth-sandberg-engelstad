@@ -132,3 +132,4 @@
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — Vercel-byggekvoten nådd («retry in 24 hours»): Production har ikke 3.14 før neste deploy; sjekk at main deployer, ev. Redeploy
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — «Etter»-måling for 3.14 mot Production når den er deployet; sammenlign med adviser-eval/2026-12-08-1705.md
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — Stadium 2: Rådgiver mangler fakta om hendelsen som venter (spørsmål 31), og kvalitetstesten mangler feller i stadium 2
+- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 3.16: live-sjekk med nøkkel (Elisabeth) at Rådgiver forklarer «reduser» mot «overfør» (spørsmål 13) og andre begreper med spillets ord
