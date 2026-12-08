@@ -21,6 +21,8 @@ import { createSun, loadSky } from './sky';
 import { bubbleHtml } from './card';
 import { createSite, type Site } from './site';
 import { placeBubble } from './siteState';
+import { loadPeople } from '../walk/people';
+import { usePeople } from '../walk/world';
 import { createTraffic, type Traffic } from './traffic';
 import { fixedStep, STEP_SETTINGS, type Step, startStep, stepDown } from './quality';
 
@@ -172,7 +174,13 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       siteKey = key;
       scene.add(site.group);
     }
-    site.set(state.site, state.progress, STEP_SETTINGS[step].siteFigures, state.callOut);
+    site.set(
+      state.site,
+      state.progress,
+      STEP_SETTINGS[step].siteFigures,
+      STEP_SETTINGS[step].siteMotion && !reducedMotion,
+      state.callOut,
+    );
   }
 
   /** Part B: the bubble's words from the state; written only when they change. */
@@ -340,6 +348,17 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   }
 
   // Story 2.12: the city block replaces the plain surroundings once all its files have loaded.
+  // Story 4.11: the CC0 people (Quaternius) replace the site's simple figures once they load, whatever the city
+  // does; if they fail, the simple figures stay.
+  loadPeople()
+    .then(people => {
+      if (disposed) return;
+      usePeople(people);
+      site?.pose();
+      renderIfStill();
+    })
+    .catch(() => {});
+
   const layout = cityLayout(...siteSize());
   loadCityAssets(mats)
     .then(assets => {

@@ -13,7 +13,7 @@ import {
   formatWeeks,
   formatWeeksTenths,
 } from '../content/format';
-import { WARNING_FACT_PREFIX } from '../content/prepared';
+import { type AdviserTopic, WARNING_FACT_PREFIX } from '../content/prepared';
 import { warningText } from '../content/present';
 import { durationReasons, monthsOf, projectLine } from '../content/durations';
 import { PART_NAME } from '../content/schedule';
@@ -31,8 +31,8 @@ import {
   zoningBreaches,
 } from '../engine/concept';
 import { fixed, params, type System } from '../engine/data/params';
-import { derive } from '../engine/derive';
-import type { Playthrough, Step } from '../engine/playthrough';
+import { derive, deriveRun } from '../engine/derive';
+import type { Playthrough } from '../engine/playthrough';
 import { reserveSharePercent } from '../engine/risks';
 import { bandLimits } from '../engine/targets';
 import { NOK_PER_MNOK } from '../engine/units';
@@ -203,13 +203,33 @@ function leggFrem(state: Playthrough): Fact[] {
   ];
 }
 
-/** The approved facts for a stage 1 step: the step's own, then the targets. */
-export function factsFor(state: Playthrough, step: Step): Fact[] {
-  return [...stepFacts(state, step), ...targetFacts(state)];
+/**
+ * Stage 2 polish (2026-12-08): the run at playback week `week` as stage 2's chips need it: the visible
+ * forecast (R34) and the reserve left (R13), the same figures as the top bar.
+ */
+function bygging(state: Playthrough, week: number): Fact[] {
+  const f = deriveRun(state, week);
+  return [
+    fact('runWeek', 'Uke i byggingen', formatWeek(week)),
+    fact('forecastCost', 'Prognose sluttkostnad', formatNokAsMnok(f.visible.cost)),
+    fact('forecastWeek', 'Prognose ferdig', formatWeek(f.visible.week)),
+    fact('reserveLeftCost', 'Reserve igjen, penger', formatNokAsMnok(f.reserveLeft.cost)),
+    fact('reserveLeftWeeks', 'Reserve igjen, tid', formatWeeks(f.reserveLeft.weeks)),
+  ];
 }
 
-function stepFacts(state: Playthrough, step: Step): Fact[] {
+/**
+ * The approved facts for a stage 1 step, or for stage 2 at playback week `week`: the topic's own, then the
+ * targets.
+ */
+export function factsFor(state: Playthrough, step: AdviserTopic, week = 0): Fact[] {
+  return [...stepFacts(state, step, week), ...targetFacts(state)];
+}
+
+function stepFacts(state: Playthrough, step: AdviserTopic, week: number): Fact[] {
   switch (step) {
+    case 'bygging':
+      return bygging(state, week);
     case 'oppdrag':
       return oppdrag();
     case 'konsept':

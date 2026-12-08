@@ -10,6 +10,7 @@ vi.mock('../engine/playthrough', async importOriginal => {
 });
 
 import {
+  EVENTS_SO_FAR,
   MILESTONES_RUN,
   PATHS,
   RESERVE_USED_UP,
@@ -33,7 +34,8 @@ import { type Command, type Playthrough, pendingEvent, reduce, start } from '../
 import { knownRisks } from '../engine/risks';
 import { type AppDeps, CALL_OUT_MS, mountApp } from './app';
 import { buildProgress } from './scene/sceneState';
-import { reserveUsedUp } from './surfaces/execution';
+import { chipsFor } from '../content/prepared';
+import { eventsSoFar, reserveUsedUp } from './surfaces/execution';
 
 const estimatesC: Record<Part, number> = { permit: 12, ground: 10, frame: 7, envelope: 8, interior: 8, handover: 4 };
 
@@ -188,7 +190,8 @@ describe('story 4.6 the execution surface', () => {
     expect(week(root)).toBe(RUN.week(0));
     expect(root.querySelectorAll('.run-part')).toHaveLength(6);
     expect(document.activeElement).toBe(q(root, '[data-region="form"] .step-title'));
-    expect(q(root, '[data-region="consequence"]').hidden).toBe(true);
+    // Stage 2 polish: the consequence card's place holds "Hendelser så langt".
+    expect(q(root, '[data-region="consequence"]').hidden).toBe(false);
     expect(clock.running).toBe(true);
   });
 
@@ -499,6 +502,8 @@ describe('story 4.8 path comparison', () => {
       q(root, '[data-action="continueRun"]').click();
     }
     expect(current().stage).toBe('debrief');
+    // Stage 2 polish: "Hendelser så langt" is stage 2's; stage 3 hides it.
+    expect(q(root, '[data-region="consequence"]').hidden).toBe(true);
   });
 });
 
@@ -583,6 +588,52 @@ describe('story 4.10 the 3D card follows the run', () => {
     }
     const end = deriveRun(current(), 0).run.week;
     expect(text(root)).toMatch(new RegExp(`^Uke ${end}: bygget er ferdig og overlevert\\. 7 etasjer i stål`));
+  });
+});
+
+describe('stage 2 polish (2026-12-08)', () => {
+  const chipLabels = (root: HTMLElement) =>
+    [...root.querySelectorAll('[data-region="adviser-chips"] .adviser-chip')].map(c => c.textContent);
+  const lastSvar = (root: HTMLElement) => [...root.querySelectorAll('.adviser-message')].at(-1)?.textContent ?? '';
+
+  it('Rådgiver shows the chips for the build, and a chip answers with the reserve the top bar shows', () => {
+    const { root } = running();
+    expect(chipLabels(root)).toEqual(chipsFor('bygging').map(a => a.question));
+    const chip = [...root.querySelectorAll<HTMLElement>('.adviser-chip')].find(
+      c => c.textContent === 'Hva er reserven til?',
+    )!;
+    chip.click();
+    const [cost, weeks] = (figure(root, 'reserve') ?? '').split(' · ');
+    expect(lastSvar(root)).toContain(`igjen ${cost} og ${weeks}`);
+  });
+
+  it('free text in stage 2 is answered about the build, not Legg frem', () => {
+    const { root } = running();
+    const field = q<HTMLInputElement>(root, '#adviser-question');
+    field.value = 'Hva betyr prognosen nå?';
+    q(root, '[data-action="ask"]').click();
+    expect(lastSvar(root)).toContain('Prognosen regnes på nytt');
+  });
+
+  it('"Pause" is a dark pill; "Hopp til neste hendelse" stays a link', () => {
+    const { root } = running();
+    expect(q(root, '[data-action="togglePlay"]').className).toContain('button-primary');
+    expect(q(root, '[data-action="skipToEvent"]').className).toContain('button-secondary');
+  });
+
+  it('"Hendelser så langt" says none at first, then lists the decided event with its change to the forecast', () => {
+    const { root } = running();
+    const card = q(root, '[data-region="consequence"]');
+    expect(card.textContent).toContain(EVENTS_SO_FAR.title);
+    expect(card.textContent).toContain(EVENTS_SO_FAR.none);
+    advance(root);
+    decide(root, optionsNow()[0].id);
+    const [row] = eventsSoFar(current());
+    expect(row).toBeDefined();
+    const item = q(card, '.events-so-far-item');
+    expect(item.textContent).toContain(row.title);
+    expect(item.textContent).toContain(EVENTS_SO_FAR.chosen(row.chosen));
+    expect(item.textContent).toContain(CARD.delta(row.weeks, row.cost));
   });
 });
 

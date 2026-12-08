@@ -188,3 +188,42 @@ Etter at PR #101 var flettet, ba Oskar meg ta neste steg, nr. 1: story 4.11, en 
 - Pushe `feat/4-11-working-site` og lage PR. Sett 4-11 til `done` i PR-en som flettes.
 - 4.11 del B, utropene, som egen spec (står i `deferred-work.md`).
 - Måle bildefrekvensen i kortet på en ekte bærbar med inntil 40 CC0-figurer.
+
+## 2026-12-08 kl. 16:20 — Oskar Lia
+
+### Oppgave
+Oskar ba meg pushe, lage PR og flette. Det viste seg at en annen økt allerede hadde flettet 4.11 del A + C (PR #113), uten CC0-figurer, lastebiler og pumpe. Oskar ville ha dem med i spillet med en gang: «jeg vil ha med cc0, lastebiler osv med i spillet. Hvorfor ikke gjøre det med en gang?»
+
+### Plan
+- Ikke pushe min egen versjon av 4.11 (`feat/4-11-working-site`, `1e1753c`). Den kolliderte med PR #113 i 19 filer.
+- Lage en ny gren fra `main` og legge til det som manglet i versjonen fra PR #113.
+
+### Resultat
+- **PR #117 er flettet (`7448278`):**
+  - 3D-kortet laster CC0-figurene uavhengig av bykvartalet, og de står i riktig positur når kortet står stille.
+  - `trucksFor` gir tippbiler mens det graves, betongbil og betongpumpe under råbygget, og varebil under tett bygg og innredning.
+  - `set(..., motion)`: på lav kvalitet og med redusert bevegelse dukker innleide opp i stedet for å vente ved porten.
+  - Tre nye tester. 1414 enhetstester består, og CI og Playwright er grønne.
+  - Bildene fra nettleseren viser tippbil og gravemaskin i grunnarbeidet, og varebil, kran, stillas og arbeidere under tett bygg.
+- Grenene `feat/4-11-working-site` og `feat/4-11-cc0-trucks` er slettet lokalt, og worktreene er fjernet. Den gamle commiten `1e1753c` finnes bare i reflog. Den hadde blant annet testene for `createSite`, men de passer ikke til versjonen i `main`.
+- Valg A fra 2.12 er endret for mennesker. Det står i `SOURCES.md` og i PR-en.
+- Hovedmappa står på en annen økts gren, `feat/4-11b-event-call-outs`, som jobber med del B (utropene).
+
+### Åpne punkter
+- Bildefrekvensen må fortsatt måles på en ekte bærbar (står i `issues.md`).
+- DESIGN.md «3D scene»: legg inn en linje om at menneskene er CC0-figurer.
+
+## 2026-12-08 kl. 16:30 — Oskar Lia
+
+### Oppgave
+Oskar ba meg legge inn linja om CC0-figurene i DESIGN.md.
+
+### Plan
+- Legge inn én punktlinje i `DESIGN.md`, avsnittet «3D scene», på egen gren med PR.
+
+### Resultat
+- PR #118 (`docs/design-cc0-people`): menneskene i 3D-kortet er Quaternius sine CC0-figurer siden story 4.11. De er kledd i arbeidsklær, vest og hjelm i kode. Valg A fra 2.12 er endret bare for mennesker, og de enkle figurene vises før lastingen og hvis den feiler.
+- PR-en er flettet (`e4313df`) etter grønn CI, og grenen og worktreen er fjernet.
+
+### Åpne punkter
+Ingen nye.

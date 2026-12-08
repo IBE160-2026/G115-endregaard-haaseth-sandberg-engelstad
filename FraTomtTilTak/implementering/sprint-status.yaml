@@ -83,6 +83,11 @@ development_status:
   3-9-live-adviser-client: done
   3-11-radgiver-teaches-in-a-larger-window: done
   3-12-targets-as-facts-on-every-step: done
+  3-13-radgiver-quality-test: done
+  3-14-radgiver-sees-the-whole-plan: backlog
+  3-15-radgiver-can-calculate: backlog
+  3-16-radgiver-knows-intent-and-terms: backlog
+  3-17-radgiver-corrects-itself-once: backlog
   epic-3-retrospective: done
 
   epic-4: in-progress

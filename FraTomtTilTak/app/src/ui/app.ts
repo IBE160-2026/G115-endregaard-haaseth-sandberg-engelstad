@@ -11,7 +11,7 @@ import { DEFAULT_DIFFICULTY } from '../content/start';
 import { LOG_TEXT, logCsv, logRows } from '../content/decisionLog';
 import { CALL_OUT } from '../content/callOut';
 import { eventText } from '../content/events';
-import { RUN, STAGE_LABELS } from '../content/execution';
+import { EVENTS_SO_FAR, RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
@@ -86,6 +86,8 @@ import {
   pathsHtml,
   isFinished,
   isWaiting,
+  eventsSoFar,
+  eventsSoFarHtml,
   progressPanelHtml,
   reserveUsedUp,
   runFiguresHtml,
@@ -553,12 +555,18 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     const form = region('form');
     if (opened) {
-      for (const name of ['consequence', 'gantt']) {
-        const card = region(name);
-        if (card) card.hidden = true;
+      const gantt = region('gantt');
+      if (gantt) gantt.hidden = true;
+      // Stage 2 polish: the consequence card's place holds "Hendelser så langt" during the run.
+      const consequence = region('consequence');
+      if (consequence) {
+        consequence.hidden = state.stage !== 'run';
+        consequence.setAttribute('aria-label', EVENTS_SO_FAR.title);
       }
       const view = region('view3d');
       if (view) view.hidden = false;
+      // Rådgiver's chips for the build (stage 2 polish); stage 1's chips no longer apply.
+      adviser.showChips('bygging');
     }
     renderRunScene(f);
     // Story 4.7: the event card while the run waits. A new event resets the card's UiState and posts the
@@ -588,6 +596,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
             : 'panel';
     if (form && formKey !== shownForm) {
       shownForm = formKey;
+      const consequence = region('consequence');
+      if (consequence && state.stage === 'run') setHtml(consequence, eventsSoFarHtml(eventsSoFar(state)));
       const estimate = card ? (state.approved?.durations[card.pending.event.part] ?? 0) : 0;
       setHtml(
         form,

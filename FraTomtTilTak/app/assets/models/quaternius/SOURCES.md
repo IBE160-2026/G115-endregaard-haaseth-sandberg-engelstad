@@ -1,7 +1,6 @@
-# People for the walk-around prototype (story 4.12)
+# People for the walk-around prototype (story 4.12) and the 3D card (story 4.11)
 
-Used only by the prototype page `/byggeplass.html`, not by the game (Oskar, 2026-12-08: "bruk CC0-figurer bare i
-prototypen"). Every file here is **CC0 1.0** (public domain), by Quaternius: free to use, change and publish, no
+Used by the prototype page `/byggeplass.html` and, since story 4.11, by the game's 3D card in stage 2 (Oskar, 2026-12-08: first "bruk CC0-figurer bare i prototypen", then "jeg vil ha med cc0, lastebiler osv med i spillet"; this changes choice A of story 2.12 for people only). Every file here is **CC0 1.0** (public domain), by Quaternius: free to use, change and publish, no
 attribution required. The source is listed anyway.
 
 | File                                                              | From                                                                                                                                       | Licence |
