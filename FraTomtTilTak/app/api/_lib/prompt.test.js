@@ -4,7 +4,17 @@ import { SYSTEM_PROMPT, userMessage } from './prompt.js';
 
 describe('SYSTEM_PROMPT', () => {
   it('holds the scenario: the client, the steps of stage one, stage two and the bands', () => {
-    for (const piece of ['Oslo', 'konsept', 'tidsplan', 'risiko', 'leggFrem', 'Stage two', 'På mål', 'Klart over'])
+    for (const piece of [
+      'Oslo',
+      'konsept',
+      'tidsplan',
+      'risiko',
+      'leggFrem',
+      'Stage two',
+      'bygging',
+      'På mål',
+      'Klart over',
+    ])
       expect(SYSTEM_PROMPT).toContain(piece);
   });
 

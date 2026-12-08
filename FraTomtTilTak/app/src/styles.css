@@ -2051,3 +2051,43 @@ body:has(.dialog-layer:not([hidden])) {
 .run-finished [data-action="downloadLog"] {
   align-self: flex-start;
 }
+
+/* Stage 2 polish (2026-12-08): "Hendelser så langt" in the consequence card's place, newest event first. */
+.app-frame .events-so-far-heading {
+  margin: 0 0 var(--space-2);
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
+}
+
+.app-frame .events-so-far-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-frame .events-so-far-item {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border-row);
+}
+
+.app-frame .events-so-far-item:first-child {
+  border-top: none;
+}
+
+.app-frame .events-so-far-title {
+  font: var(--type-card-title);
+}
+
+.app-frame .events-so-far-choice,
+.app-frame .events-so-far-none {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.app-frame .events-so-far-delta {
+  font-variant-numeric: tabular-nums;
+}
