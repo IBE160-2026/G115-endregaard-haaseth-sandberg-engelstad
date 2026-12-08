@@ -9,6 +9,7 @@ import type { Recommendation } from '../engine/adviser/recommend';
 import type { Suggestion } from '../engine/adviser/suggest';
 import type { CapacityRecord, CapWarning, OptionId } from '../engine/options';
 import type { Warning, WarningKey } from '../engine/adviser/warn';
+import type { AdviserTopic } from '../content/prepared';
 import { type Command, type Playthrough, reduce, type Step } from '../engine/playthrough';
 import type { Band } from '../engine/targets';
 
@@ -33,7 +34,7 @@ export type AdviserMessage =
       readonly facts: readonly Fact[];
       readonly prepared?: true;
     }
-  | { readonly kind: 'steer'; readonly step: Step }
+  | { readonly kind: 'steer'; readonly step: AdviserTopic }
   // Story 3.9: a language-model answer to free text that passed the figure check. Like the question, it
   // holds text, since the model wrote it; `basis` names the facts it rests on.
   | { readonly kind: 'modelSvar'; readonly text: string; readonly basis: string }

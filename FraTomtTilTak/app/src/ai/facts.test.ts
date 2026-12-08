@@ -6,6 +6,9 @@ import { warn } from '../engine/adviser/warn';
 import { referenceDurations } from '../engine/concept';
 import type { Part, Response, Risk, System } from '../engine/data/params';
 import { type Command, type Playthrough, reduce, STEP_ORDER, start } from '../engine/playthrough';
+import { formatNokAsMnok, formatWeek } from '../content/format';
+import { reserveLeftText } from '../content/execution';
+import { deriveRun } from '../engine/derive';
 import { factsFor } from './facts';
 import { guard } from './guard';
 
@@ -63,6 +66,8 @@ const cases = [3, 7].flatMap(floors =>
 describe('factsFor (story 3.5)', () => {
   it.each(cases)('%s: every answer renders with its step facts and passes the guard', (_, state) => {
     for (const answer of PREPARED) {
+      // Stage 2's answers read the run, which exists only once the plan is approved.
+      if (answer.step === 'bygging' && !state.approved) continue;
       const facts = factsFor(state, answer.step);
       const text = answer.render(facts);
       expect(text.length, answer.id).toBeGreaterThan(0);
@@ -72,7 +77,8 @@ describe('factsFor (story 3.5)', () => {
 
   it('8 floors (over the height limit) still gives facts for every step', () => {
     const state = fresh(8, 'steel');
-    for (const answer of PREPARED) expect(() => answer.render(factsFor(state, answer.step))).not.toThrow();
+    for (const answer of PREPARED.filter(a => a.step !== 'bygging'))
+      expect(() => answer.render(factsFor(state, answer.step))).not.toThrow();
   });
 
   it('every fact has an id, a label and a value; ids are unique per step', () => {
@@ -82,6 +88,24 @@ describe('factsFor (story 3.5)', () => {
       for (const f of facts) {
         expect(f.label).not.toBe('');
         expect(f.value).not.toBe('');
+      }
+    }
+  });
+
+  it('stage 2 (bygging): the forecast and reserve as the top bar shows them, at any week (stage 2 polish)', () => {
+    const state = planned(7, 'steel', true);
+    for (const week of [0, 12, 30]) {
+      const facts = factsFor(state, 'bygging', week);
+      const f = deriveRun(state, week);
+      expect(factValue(facts, 'runWeek')).toBe(formatWeek(week));
+      expect(factValue(facts, 'forecastCost')).toBe(formatNokAsMnok(f.visible.cost));
+      expect(factValue(facts, 'forecastWeek')).toBe(formatWeek(f.visible.week));
+      expect(`${factValue(facts, 'reserveLeftCost')} · ${factValue(facts, 'reserveLeftWeeks')}`).toBe(
+        reserveLeftText(f.reserveLeft.cost, f.reserveLeft.weeks),
+      );
+      expect(new Set(facts.map(x => x.id)).size).toBe(facts.length);
+      for (const a of PREPARED.filter(x => x.step === 'bygging')) {
+        expect(guard([a.render(facts), a.basis], facts), a.id).toBe(true);
       }
     }
   });
