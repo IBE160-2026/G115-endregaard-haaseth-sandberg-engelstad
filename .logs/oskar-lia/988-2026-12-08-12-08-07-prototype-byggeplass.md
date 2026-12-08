@@ -223,7 +223,7 @@ Oskar ba meg legge inn linja om CC0-figurene i DESIGN.md.
 
 ### Resultat
 - PR #118 (`docs/design-cc0-people`): menneskene i 3D-kortet er Quaternius sine CC0-figurer siden story 4.11. De er kledd i arbeidsklær, vest og hjelm i kode. Valg A fra 2.12 er endret bare for mennesker, og de enkle figurene vises før lastingen og hvis den feiler.
-- PR-en er ikke flettet.
+- PR-en er flettet (`e4313df`) etter grønn CI, og grenen og worktreen er fjernet.
 
 ### Åpne punkter
 Ingen nye.
