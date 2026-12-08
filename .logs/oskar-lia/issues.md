@@ -121,3 +121,5 @@
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — B1: legg R9-kilden inn i Plan mot faktisk når gruppa har valgt referanseprosjekter
 - [ ] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — vise gruppa PR #101 (prototype 4.12 på `/byggeplass.html`, flettet 98b5aa5) og endringen i AD-15 (gåmodus er lov som frivillig visning)
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 4.11 del B: utrop i snakkeboble før hendelseskortet (deferred-work.md)
+- [ ] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — 4.11 del B (utrop i snakkeboble før hendelseskortet) som egen spec etter del A + C (står i deferred-work.md)
+- [ ] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — mål bildefrekvensen i 3D-kortet i stadium 2 på en ekte bærbar med byggeplassen og inntil 40 CC0-figurer (kravet er minst 30 bilder i sekundet)
