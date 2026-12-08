@@ -5,6 +5,7 @@ created: '2026-12-08'
 status: 'in-progress'
 route: 'dispatch'
 review_loop_iteration: 0
+baseline_commit: 'ec1e2a7b3a500824d85f686131d03ad377af070b'
 context:
   - '{project-root}/FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md'
 ---
