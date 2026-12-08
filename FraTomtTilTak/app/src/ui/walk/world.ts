@@ -5,7 +5,16 @@
 
 import * as THREE from 'three';
 import { FACADE, type Materials, metricBox, metricPlane, SURFACE } from '../scene/materials';
-import { GROUND_SLAB, type Layout, type Rect, type SiteState, slabs, stairwell, type Timeline } from './site';
+import {
+  floorPlan,
+  GROUND_SLAB,
+  type Layout,
+  type Rect,
+  type SiteState,
+  slabs,
+  stairwell,
+  type Timeline,
+} from './site';
 
 /** The prototype's own colours; one instance per world, disposed with it. */
 export class Palette {
@@ -34,6 +43,11 @@ export class Palette {
   readonly machine = new THREE.MeshStandardMaterial({ color: 0xf2b632, roughness: 0.5 });
   readonly dark = new THREE.MeshStandardMaterial({ color: 0x2b2b2a, roughness: 0.8 });
   readonly cable = new THREE.LineBasicMaterial({ color: 0x222222 });
+  readonly parquet = new THREE.MeshStandardMaterial({ color: 0xb48a5c, roughness: 0.55 });
+  readonly lino = new THREE.MeshStandardMaterial({ color: 0x8e908b, roughness: 0.4 });
+  readonly panelOn = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d6, emissiveIntensity: 1.4 });
+  readonly panelOff = new THREE.MeshStandardMaterial({ color: 0xd9d6cf, roughness: 0.6 });
+  readonly seat = new THREE.MeshStandardMaterial({ color: 0x3f5d7a, roughness: 0.7 });
   readonly rust = new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: 0.8, metalness: 0.4 });
   readonly toiletBlue = new THREE.MeshStandardMaterial({ color: 0x2f6fb0, roughness: 0.6 });
   readonly toiletGreen = new THREE.MeshStandardMaterial({ color: 0x3f8a4a, roughness: 0.6 });
@@ -94,7 +108,8 @@ function block(
   mesh.scale.set(Math.max(0.001, x1 - x0), Math.max(0.001, y1 - y0), Math.max(0.001, z1 - z0));
   mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   mesh.castShadow = shadow;
-  mesh.receiveShadow = true;
+  // Thin parts that cast no shadow receive none either: shadow maps stripe them (acne) at this size.
+  mesh.receiveShadow = shadow || Math.min(x1 - x0, y1 - y0, z1 - z0) > 0.2;
   return mesh;
 }
 
@@ -327,6 +342,9 @@ export function drawBoard(
 /** Changes in this key are what makes the building group worth rebuilding. */
 export function siteKey(s: SiteState): string {
   return [
+    s.part,
+    s.roomFloors,
+    s.part === 'frame' && s.progress > 0.7,
     s.pitDepth.toFixed(1),
     s.foundation,
     Math.floor(s.frameFloors * 6),
@@ -479,7 +497,67 @@ export function buildSite(l: Layout, s: SiteState, mats: Materials, pal: Palette
       group.add(rails);
     }
   }
+  if (s.roomFloors > 0) rooms(group, l, s, pal);
   return group;
+}
+
+/**
+ * The fitted floors: partition walls with door openings, parquet in the rooms and lino in the corridor,
+ * ceiling lights that come on in the same order as the windows, and desks once the building is handed over.
+ */
+function rooms(group: THREE.Group, l: Layout, s: SiteState, pal: Palette): void {
+  const plan = floorPlan(l);
+  const furnished = s.part === 'handover' || s.part === 'done';
+  for (let k = 0; k < Math.min(s.roomFloors, l.floors); k++) {
+    const y0 = k === 0 ? GROUND_SLAB : k * l.fh;
+    const top = (k + 1) * l.fh - 0.3;
+    for (const w of plan.walls) group.add(over(pal.inner, w, y0, top));
+    for (const r of plan.rooms) {
+      const z = r.side === 'N' ? plan.corridor.z0 : plan.corridor.z1;
+      group.add(block(pal.inner, r.doorX - 0.5, r.doorX + 0.5, y0 + 2.1, top, z - 0.055, z + 0.055, false));
+      group.add(block(pal.frame, r.doorX - 0.5, r.doorX - 0.45, y0, y0 + 2.1, z - 0.07, z + 0.07, false));
+      group.add(block(pal.frame, r.doorX + 0.45, r.doorX + 0.5, y0, y0 + 2.1, z - 0.07, z + 0.07, false));
+      group.add(over(pal.parquet, r, y0, y0 + 0.012, false));
+    }
+    group.add(over(pal.lino, plan.corridor, y0, y0 + 0.012, false));
+    plan.rooms.forEach((r, i) => {
+      const cx = (r.x0 + r.x1) / 2;
+      const cz = (r.z0 + r.z1) / 2;
+      const on = rank(7 + (r.side === 'N' ? 0 : 1), k, i) < s.lit;
+      group.add(block(on ? pal.panelOn : pal.panelOff, cx - 0.6, cx + 0.6, top - 0.04, top, cz - 0.3, cz + 0.3, false));
+      if (!furnished) return;
+      // Two desks with chairs, facing the window.
+      const north = r.side === 'N';
+      const deskZ = north ? r.z0 + 1.4 : r.z1 - 1.4;
+      const chairZ = north ? deskZ + 0.8 : deskZ - 0.8;
+      const back = north ? chairZ + 0.22 : chairZ - 0.22;
+      for (const dx of [-1.1, 1.1]) {
+        const x = cx + dx;
+        group.add(block(pal.wood, x - 0.7, x + 0.7, y0 + 0.72, y0 + 0.76, deskZ - 0.4, deskZ + 0.4, false));
+        group.add(block(pal.dark, x - 0.65, x - 0.6, y0, y0 + 0.72, deskZ - 0.35, deskZ + 0.35, false));
+        group.add(block(pal.dark, x + 0.6, x + 0.65, y0, y0 + 0.72, deskZ - 0.35, deskZ + 0.35, false));
+        group.add(block(pal.seat, x - 0.25, x + 0.25, y0 + 0.42, y0 + 0.5, chairZ - 0.25, chairZ + 0.25, false));
+        group.add(block(pal.seat, x - 0.25, x + 0.25, y0 + 0.5, y0 + 1.0, back - 0.03, back + 0.03, false));
+        group.add(block(pal.dark, x - 0.03, x + 0.03, y0, y0 + 0.42, chairZ - 0.03, chairZ + 0.03, false));
+      }
+    });
+    // A row of lights down the corridor.
+    const c = plan.corridor;
+    const mid = (c.z0 + c.z1) / 2;
+    for (let x = c.x0 + 2; x < c.x1 - 1; x += 4)
+      group.add(
+        block(
+          s.lit > 0.2 ? pal.panelOn : pal.panelOff,
+          x - 0.5,
+          x + 0.5,
+          top - 0.04,
+          top,
+          mid - 0.15,
+          mid + 0.15,
+          false,
+        ),
+      );
+  }
 }
 
 /** A fixed 0–1 rank per window, so rooms light up in the same order every time (as isLit on the 3D card). */

@@ -146,6 +146,8 @@ export interface SiteState {
   readonly closedFloors: number;
   /** Share of rooms lit, 0–1. */
   readonly lit: number;
+  /** Floors (from the ground up) whose rooms are fitted: partition walls, doors, floor finish and lights. */
+  readonly roomFloors: number;
   readonly crane: boolean;
   readonly excavator: boolean;
 }
@@ -174,6 +176,7 @@ export function siteAt(t: Timeline, week: number, floors: number): SiteState {
     frameFloors: frame * floors,
     closedFloors: Math.floor(envelope * floors + 1e-9),
     lit: part === 'handover' || part === 'done' ? 1 : interior * 0.85,
+    roomFloors: Math.min(floors, Math.floor(interior * floors * 1.15 + 1e-9)),
     crane: part === 'frame' || part === 'envelope',
     excavator: part === 'ground' && digging,
   };
@@ -200,6 +203,90 @@ export const heightOf = (s: Surface, x: number): number =>
 export function stairwell(l: Layout): Rect {
   const s = l.stair;
   return rect(s.x, s.x + s.run + s.landing, s.z, s.z + 2 * s.lane + 0.2);
+}
+
+// ── The floor plan: a corridor, rooms on both sides, the stair lobby ────────────────────────────────
+
+export interface Room extends Rect {
+  /** Which side of the corridor: north (−z) or south (+z). */
+  readonly side: 'N' | 'S';
+  /** Where the door to the corridor is, along x. */
+  readonly doorX: number;
+}
+
+export interface Plan {
+  /** The corridor along the building, just south of the stair core. */
+  readonly corridor: Rect;
+  /** The stair lobby: the core and the space west of it, open to the corridor. */
+  readonly lobby: Rect;
+  readonly rooms: readonly Room[];
+  /** The partition walls, 12 cm thick, with gaps for the doors. */
+  readonly walls: readonly Rect[];
+}
+
+const WALL = 0.12;
+const DOOR = 1.0;
+
+/** The same plan on every floor; the ground floor's south room on the entrance axis is the entrance hall. */
+export function floorPlan(l: Layout): Plan {
+  const b = l.building;
+  const c = core(l);
+  const k0 = c.z1;
+  const k1 = k0 + 2;
+  const corridor = rect(b.x0, b.x1, k0, k1);
+  const lobby = rect(c.x0 - 2.2, c.x1, b.z0, k0);
+  const cx = (b.x0 + b.x1) / 2;
+  const rooms: Room[] = [];
+  const split = (x0: number, x1: number, z0: number, z1: number, side: 'N' | 'S') => {
+    const n = Math.max(1, Math.round((x1 - x0) / 5.5));
+    for (let i = 0; i < n; i++) {
+      const a = x0 + ((x1 - x0) * i) / n;
+      const e = x0 + ((x1 - x0) * (i + 1)) / n;
+      // The room on the entrance axis keeps its door on that axis, so the hall leads straight on.
+      const doorX = side === 'S' && cx > a && cx < e ? cx : (a + e) / 2;
+      rooms.push({ ...rect(a, e, z0, z1), side, doorX });
+    }
+  };
+  split(b.x0, lobby.x0, b.z0, k0, 'N');
+  split(lobby.x1, b.x1, b.z0, k0, 'N');
+  split(b.x0, b.x1, k1, b.z1, 'S');
+  const walls: Rect[] = [];
+  const h = WALL / 2;
+  /** A wall along z = at from x0 to x1, with door gaps at the given xs. */
+  const along = (x0: number, x1: number, at: number, doors: number[]) => {
+    let from = x0;
+    for (const d of [...doors].sort((p, q) => p - q)) {
+      if (d - DOOR / 2 > from) walls.push(rect(from, d - DOOR / 2, at - h, at + h));
+      from = d + DOOR / 2;
+    }
+    if (x1 > from) walls.push(rect(from, x1, at - h, at + h));
+  };
+  const north = rooms.filter(r => r.side === 'N');
+  const south = rooms.filter(r => r.side === 'S');
+  along(
+    b.x0,
+    lobby.x0,
+    k0,
+    north.filter(r => r.x1 <= lobby.x0 + 0.01).map(r => r.doorX),
+  );
+  along(
+    lobby.x1,
+    b.x1,
+    k0,
+    north.filter(r => r.x0 >= lobby.x1 - 0.01).map(r => r.doorX),
+  );
+  along(
+    b.x0,
+    b.x1,
+    k1,
+    south.map(r => r.doorX),
+  );
+  // The lobby's side walls, and the walls between rooms.
+  walls.push(rect(lobby.x0 - h, lobby.x0 + h, b.z0, k0), rect(lobby.x1 - h, lobby.x1 + h, b.z0, c.z0));
+  for (const r of rooms) {
+    if (r.x0 > b.x0 + 0.01 && Math.abs(r.x0 - lobby.x1) > 0.01) walls.push(rect(r.x0 - h, r.x0 + h, r.z0, r.z1));
+  }
+  return { corridor, lobby, rooms, walls };
 }
 
 /** Whole floors with a slab, from the state (the ground slab is floor 0). */
@@ -312,6 +399,14 @@ export function obstacles(l: Layout, state: SiteState): Box[] {
     out.push(box(rect(s.x, well.x1, well.z1, well.z1 + 0.2), 0, n * fh + 1.1));
     out.push(box(rect(s.x - 0.2, s.x, s.z, s.z + s.lane), n * fh, n * fh + 1.1));
   }
+  // Partition walls on the floors whose rooms are fitted.
+  if (state.roomFloors > 0) {
+    const plan = floorPlan(l);
+    for (let k = 0; k < state.roomFloors; k++) {
+      const y0 = k === 0 ? GROUND_SLAB : k * fh;
+      for (const w of plan.walls) out.push(box(w, y0, y0 + fh - 0.3));
+    }
+  }
   // Each slab: a facade when its floor is closed, otherwise an edge rail (rekkverk); the roof gets a rail.
   for (let k = 0; k <= n; k++) {
     const y0 = k === 0 ? GROUND_SLAB : k * fh;
@@ -377,6 +472,7 @@ export function whereIs(l: Layout, state: SiteState, x: number, z: number, y: nu
     if (Math.abs(level - Math.round(level)) > 0.08) return { kind: 'stairs' };
   }
   if (y > l.fh * 0.9) return { kind: 'floor', floor: Math.round(y / l.fh) + 1 };
+  if (state.foundation && inside(l.building, x, z)) return { kind: 'floor', floor: 1 };
   if (state.pitDepth > 0 && inside(l.pit, x, z, 3)) return { kind: 'pit' };
   return { kind: 'ground' };
 }
@@ -462,6 +558,49 @@ function door(l: Layout): [Waypoint, Waypoint] {
   ];
 }
 
+/** Where a point is on a fitted floor: in a room (its index), in the corridor, or in the stair lobby. */
+function zoneOf(plan: Plan, p: { x: number; z: number }): number | 'corridor' | 'lobby' {
+  const i = plan.rooms.findIndex(r => inside(r, p.x, p.z));
+  if (i >= 0) return i;
+  return inside(plan.lobby, p.x, p.z) ? 'lobby' : 'corridor';
+}
+
+/** From a to b on a floor with rooms: out of a's room by its door, along the corridor, into b's room by its door. */
+function roomPath(l: Layout, a: { x: number; z: number }, b: Waypoint): Waypoint[] {
+  const plan = floorPlan(l);
+  const level = b.level;
+  const mid = (plan.corridor.z0 + plan.corridor.z1) / 2;
+  const lobbyX = (plan.lobby.x0 + core(l).x0) / 2;
+  const za = zoneOf(plan, a);
+  const zb = zoneOf(plan, b);
+  if (za === zb) return za === 'lobby' ? around(l, a, b) : [b];
+  const doorway = (zone: number | 'lobby'): Waypoint[] => {
+    if (zone === 'lobby')
+      return [
+        { x: lobbyX, z: plan.corridor.z0 - 0.7, level },
+        { x: lobbyX, z: mid, level },
+      ];
+    const r = plan.rooms[zone];
+    const inner = r.side === 'N' ? plan.corridor.z0 - 0.7 : plan.corridor.z1 + 0.7;
+    return [
+      { x: r.doorX, z: inner, level },
+      { x: r.doorX, z: mid, level },
+    ];
+  };
+  const out: Waypoint[] = [];
+  if (za !== 'corridor') {
+    const exit = doorway(za);
+    out.push(...(za === 'lobby' ? around(l, a, exit[0]) : [exit[0]]), exit[1]);
+  }
+  if (zb === 'corridor') out.push(b);
+  else {
+    const entry = doorway(zb);
+    out.push({ x: entry[1].x, z: mid, level }, entry[0]);
+    out.push(...(zb === 'lobby' ? around(l, entry[0], b) : [b]));
+  }
+  return out.filter((p, i, all) => i === 0 || Math.hypot(p.x - all[i - 1].x, p.z - all[i - 1].z) > 0.01);
+}
+
 /**
  * A worker's way from `from` to `to`: across a slab round the core, in and out through the front door when
  * the ground floor is closed, and up or down the stairs one flight pair at a time. The pit is reached by
@@ -480,17 +619,24 @@ export function route(l: Layout, state: SiteState, from: Waypoint, to: Waypoint)
     }
   };
   /** On the ground: through the door if the facade is closed and the move crosses it. */
+  /** Across one floor: through the room doors and the corridor when the rooms are fitted, else round the core. */
+  const across = (target: Waypoint): Waypoint[] => {
+    const level = target.level;
+    if (level >= state.roomFloors || !inside(l.building, here.x, here.z) || !inside(l.building, target.x, target.z))
+      return around(l, here, target);
+    return roomPath(l, here, target);
+  };
   const groundTo = (target: Waypoint) => {
     const inA = inside(l.building, here.x, here.z);
     const inB = inside(l.building, target.x, target.z);
     if (doorClosed && inA !== inB) {
       const [outside, inner] = door(l);
-      if (inA) go([...around(l, here, inner), outside]);
+      if (inA) go([...across(inner), outside]);
       else go([outside, inner]);
     }
-    go(around(l, here, target));
+    go(across(target));
   };
-  const onLevel = (level: number, target: Waypoint) => (level === 0 ? groundTo(target) : go(around(l, here, target)));
+  const onLevel = (level: number, target: Waypoint) => (level === 0 ? groundTo(target) : go(across(target)));
   let level = from.level;
   if (level !== to.level && from.level >= 0) {
     const up = to.level > level;

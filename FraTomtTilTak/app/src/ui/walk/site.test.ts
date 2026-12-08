@@ -3,6 +3,7 @@ import { params } from '../../engine/data/params';
 import {
   CONCEPT,
   core,
+  floorPlan,
   levelY,
   type Mover,
   route,
@@ -150,6 +151,7 @@ describe('the walk-around site (story 4.12 prototype)', () => {
       const list = surfaces(l, state);
       const well = stairwell(l);
       const c = core(l);
+      const walls = floorPlan(l).walls;
       let steps = 0;
       while (m.path.length > 0 && steps < 20_000) {
         stepMover(l, state, list, m, 0.05);
@@ -161,6 +163,8 @@ describe('the walk-around site (story 4.12 prototype)', () => {
         const entrance = m.x < well.x0 && m.z > well.z0 && m.z < well.z1;
         if (!entrance) expect(inside(c, m.x, m.z, -0.05)).toBe(false);
         if (m.level > 0) expect(inside(l.building, m.x, m.z)).toBe(true);
+        // Never through a partition wall on a fitted floor.
+        if (m.level < state.roomFloors) for (const w of walls) expect(inside(w, m.x, m.z, -0.02)).toBe(false);
       }
       expect(m.path).toEqual([]);
       return m;
@@ -203,6 +207,32 @@ describe('the walk-around site (story 4.12 prototype)', () => {
       const b = { x: c.x1 + 3, z: mid, level: 3 };
       const m = follow(state, { ...a, y: 3 * l.fh, path: route(l, state, a, b) });
       expect(m.x).toBeCloseTo(b.x, 5);
+    });
+
+    it('walks through the doors and the corridor once the rooms are fitted', () => {
+      const state = siteAt(t, t.end, CONCEPT.floors);
+      expect(state.roomFloors).toBe(5);
+      const plan = floorPlan(l);
+      const ne = plan.rooms.filter(r => r.side === 'N').at(-1);
+      const sw = plan.rooms.find(r => r.side === 'S');
+      if (!ne || !sw) throw new Error('no rooms');
+      const yard = { x: l.building.x0 + 2, z: l.building.z1 + 4, level: 0 };
+      const inNe = { x: (ne.x0 + ne.x1) / 2, z: (ne.z0 + ne.z1) / 2, level: 3 };
+      const inSw = { x: (sw.x0 + sw.x1) / 2, z: (sw.z0 + sw.z1) / 2, level: 0 };
+      const m = follow(state, { ...yard, y: 0, path: route(l, state, yard, inNe) });
+      expect(m.y).toBeCloseTo(3 * l.fh, 5);
+      follow(state, Object.assign(m, { path: route(l, state, m, inSw) }));
+      expect(m.level).toBe(0);
+    });
+
+    it('lays out rooms on both sides of the corridor, each with a door', () => {
+      const plan = floorPlan(l);
+      expect(plan.rooms.filter(r => r.side === 'N').length).toBeGreaterThan(1);
+      expect(plan.rooms.filter(r => r.side === 'S').length).toBeGreaterThan(2);
+      for (const r of plan.rooms) {
+        const doorZ = r.side === 'N' ? plan.corridor.z0 : plan.corridor.z1;
+        expect(plan.walls.some(w => inside(w, r.doorX, doorZ))).toBe(false);
+      }
     });
   });
 });

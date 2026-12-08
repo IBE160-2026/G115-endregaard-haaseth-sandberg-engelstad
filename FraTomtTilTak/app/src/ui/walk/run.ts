@@ -142,7 +142,9 @@ const sun = createSun(60, 2_048);
 const cx = (layout.building.x0 + layout.building.x1) / 2;
 const cz = (layout.building.z0 + layout.building.z1) / 2;
 sun.target.position.set(cx * 0.5, 0, cz * 0.5);
-scene.add(sun, sun.target, new THREE.HemisphereLight(0xdfe8f0, 0x6b5a45, 0.35));
+/** Daylight from the sky; stronger indoors, where the sun does not reach and the room lights would. */
+const skyLight = new THREE.HemisphereLight(0xdfe8f0, 0x6b5a45, 0.35);
+scene.add(sun, sun.target, skyLight);
 
 let siteGroup: THREE.Group | null = null;
 let key = '';
@@ -720,6 +722,8 @@ function tick(now: number): void {
     const p = layout.pit;
     excavator.group.position.set(p.x0 + 4, -state.pitDepth, (p.z0 + p.z1) / 2 + 2);
   }
+  const indoors = state.roomFloors > 0 && inside(layout.building, me.x, me.z) && me.y < state.roomFloors * layout.fh;
+  skyLight.intensity += ((indoors ? 1.6 : 0.35) - skyLight.intensity) * Math.min(1, dt * 4);
   updateWalkers(dt, running);
   if (Math.floor(week) !== shownWeek) {
     shownWeek = Math.floor(week);
