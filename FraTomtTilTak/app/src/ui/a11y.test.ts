@@ -30,7 +30,7 @@ const SURFACES: Record<string, { on: string; pinned: readonly string[] }> = {
   run: { on: '[data-action="skipToEvent"]', pinned: [TWICE, NOTICE] },
   eventCard: { on: '.event-card', pinned: [TWICE, NOTICE] },
   paths: { on: '[data-action="continueRun"]', pinned: [TWICE, NOTICE] },
-  debrief: { on: '.run-finished', pinned: [NOTICE] },
+  debrief: { on: '.debrief-section', pinned: [NOTICE] },
   log: { on: '.dialog-log', pinned: [NOTICE] },
 };
 
@@ -128,7 +128,7 @@ describe('story 6.4 axe on every surface', () => {
 
 /** Decides every remaining event with its first option and plays to stage 3 (no figures checked here, so no shadow). */
 function finish(root: HTMLElement, clock: ReturnType<typeof fakeClock>): void {
-  for (let i = 0; i < 30 && !root.querySelector('.run-finished'); i++) {
+  for (let i = 0; i < 30 && !root.querySelector('.debrief-section'); i++) {
     if (!root.querySelector('.event-card')) root.querySelector<HTMLElement>('[data-action="skipToEvent"]')?.click();
     const option = root.querySelector<HTMLInputElement>('input[data-input="eventOption"]');
     if (option) {
