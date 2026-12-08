@@ -3,6 +3,7 @@
 
 import type { Concept } from '../../engine/concept';
 import { params } from '../../engine/data/params';
+import type { GameEvent } from '../../engine/events';
 import { type Layout, type Rect, siteLayout, type SiteState as WalkSite } from '../walk/site';
 import type { BuildProgress } from './sceneState';
 /** What stands on the card's plot in a week (story 4.11). */
@@ -127,4 +128,91 @@ export function toWalkSite(p: BuildProgress, site: CardSite): WalkSite {
     crane: site.crane,
     excavator: site.excavator,
   };
+}
+
+// ── Story 4.11 part B: who calls out an event, and where the bubble goes ────────────────────────────
+
+/** Where the person calling out an event stands on the card's site. */
+export type Speaker = 'pit' | 'crane' | 'front' | 'hut' | 'gate';
+
+/** Each event's speaker: in the pit for the ground, the crane driver, a worker, the site office, the client. */
+export const SPEAKER_AT: Record<GameEvent['id'], Speaker> = {
+  E1: 'hut',
+  E2: 'crane',
+  E3: 'hut',
+  E4: 'pit',
+  E5: 'pit',
+  E8: 'gate',
+  E9: 'front',
+  E10: 'front',
+  O1: 'pit',
+  O2: 'hut',
+};
+
+/** The call-out in the scene: who says what, and where they stand (text from content/callOut.ts). */
+export interface SceneCallOut {
+  readonly who: string;
+  readonly line: string;
+  readonly at: Speaker;
+}
+
+/**
+ * Where the speaker's feet are, [x, y, z] in the card's metres; null for the crane driver, whose bubble
+ * points at the cab. Every spot is outside the footprint, so the speaker never stands in the building.
+ */
+export function speakerSpot(at: Speaker, l: Layout): [number, number, number] | null {
+  const b = l.building;
+  switch (at) {
+    case 'pit':
+      return [(l.pit.x0 + l.pit.x1) / 2 + 3, 0, l.pit.z1 + 0.8];
+    case 'front':
+      return [b.x1 + 2, 0, b.z1 + 2];
+    case 'hut':
+      return [l.hut.x1 + 1.5, 0, l.hut.doorZ];
+    case 'gate':
+      return [l.gate.x, 0, l.gate.z - 2];
+    default:
+      return null;
+  }
+}
+
+/** A box on screen, pixels from the top left. */
+export interface ScreenBox {
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+}
+
+/** Space between the bubble and what it avoids or points at, pixels. */
+const GAP = 12;
+
+const overlaps = (a: ScreenBox, b: ScreenBox) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+
+/**
+ * Where the bubble's top left goes, in pixels: centred above the speaker's head (`anchor`), moved sideways
+ * off `avoid` (the floor being built, on screen) to the side the speaker is on, or above it when neither
+ * side has room, and kept inside the view.
+ */
+export function placeBubble(
+  anchor: { readonly x: number; readonly y: number },
+  size: { readonly w: number; readonly h: number },
+  avoid: ScreenBox | null,
+  view: { readonly w: number; readonly h: number },
+): { x: number; y: number } {
+  const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+  let x = anchor.x - size.w / 2;
+  let y = anchor.y - size.h - GAP;
+  const box = { x0: x, y0: y, x1: x + size.w, y1: y + size.h };
+  if (avoid && overlaps(box, avoid)) {
+    const left = avoid.x0 - GAP - size.w;
+    const right = avoid.x1 + GAP;
+    const fitsLeft = left >= 0;
+    const fitsRight = right + size.w <= view.w;
+    const preferLeft = anchor.x < (avoid.x0 + avoid.x1) / 2;
+    if (fitsLeft && (preferLeft || !fitsRight)) x = left;
+    else if (fitsRight) x = right;
+    else y = avoid.y0 - GAP - size.h;
+  }
+  return { x: clamp(x, 4, view.w - size.w - 4), y: clamp(y, 4, view.h - size.h - 4) };
 }

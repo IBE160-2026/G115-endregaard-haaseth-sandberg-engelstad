@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { STEP_SETTINGS } from './quality';
 import type { BuildProgress } from './sceneState';
-import { cardLayout, figureCount, ringLength, ringPoint, siteState, workerSpots } from './siteState';
+import {
+  cardLayout,
+  figureCount,
+  placeBubble,
+  ringLength,
+  ringPoint,
+  SPEAKER_AT,
+  siteState,
+  speakerSpot,
+  workerSpots,
+} from './siteState';
 
 const progress = (step: BuildProgress['step'], skeleton = 0): BuildProgress => ({
   week: 20,
@@ -100,5 +110,57 @@ describe('where the site stands on the card (story 4.11)', () => {
       expect(s.z).toBeLessThan((b.z0 + b.z1) / 2);
     }
     expect(workerSpots(24, b, false).every(s => s.kind === 'ring')).toBe(true);
+  });
+});
+
+describe('who calls out an event, and where (story 4.11 part B)', () => {
+  const l = cardLayout({ floors: 7, system: 'steel' });
+  const b = l.building;
+
+  it('every event has a speaker; the crane driver has no spot (the bubble points at the cab)', () => {
+    expect(Object.keys(SPEAKER_AT)).toHaveLength(10);
+    expect(SPEAKER_AT.E5).toBe('pit');
+    expect(SPEAKER_AT.E2).toBe('crane');
+    expect(SPEAKER_AT.E8).toBe('gate');
+    expect(speakerSpot('crane', l)).toBeNull();
+  });
+
+  it('every speaker stands outside the footprint', () => {
+    for (const at of ['pit', 'front', 'hut', 'gate'] as const) {
+      const [x, , z] = speakerSpot(at, l)!;
+      expect(x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1).toBe(true);
+    }
+  });
+});
+
+describe('where the bubble goes (story 4.11 part B)', () => {
+  const view = { w: 800, h: 450 };
+  const size = { w: 200, h: 60 };
+  const floor = { x0: 300, y0: 150, x1: 500, y1: 200 };
+  const box = (p: { x: number; y: number }) => ({ x0: p.x, y0: p.y, x1: p.x + size.w, y1: p.y + size.h });
+  const clear = (a: ReturnType<typeof box>) =>
+    a.x1 <= floor.x0 || a.x0 >= floor.x1 || a.y1 <= floor.y0 || a.y0 >= floor.y1;
+
+  it('centred above the head when nothing is in the way', () => {
+    expect(placeBubble({ x: 400, y: 400 }, size, floor, view)).toEqual({ x: 300, y: 328 });
+  });
+
+  it('moved sideways off the floor being built, to the speaker’s side, and kept in the view', () => {
+    const left = box(placeBubble({ x: 360, y: 230 }, size, floor, view));
+    expect(clear(left)).toBe(true);
+    expect(left.x1).toBeLessThanOrEqual(floor.x0);
+    const right = box(placeBubble({ x: 450, y: 230 }, size, floor, view));
+    expect(clear(right)).toBe(true);
+    expect(right.x0).toBeGreaterThanOrEqual(floor.x1);
+    for (const b of [left, right]) {
+      expect(b.x0).toBeGreaterThanOrEqual(0);
+      expect(b.x1).toBeLessThanOrEqual(view.w);
+    }
+  });
+
+  it('above the floor when neither side has room', () => {
+    const wide = { x0: 100, y0: 250, x1: 700, y1: 300 };
+    const p = placeBubble({ x: 400, y: 290 }, size, wide, view);
+    expect(p.y + size.h).toBeLessThanOrEqual(wide.y0);
   });
 });

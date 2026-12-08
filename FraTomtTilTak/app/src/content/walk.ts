@@ -57,14 +57,8 @@ export const END_MEETING = {
   again: 'Start på nytt',
 } as const;
 
-/** Who calls out an event, and what they say (story 4.11's call-outs). */
-export const CALL_OUT = {
-  E4: { who: 'Graveren', line: 'Stopp. Her ligger det gamle murrester i grunnen.' },
-  E2: { who: 'Kranføreren på radio', line: 'Vinden er for sterk. Vi stopper kranen til den løyer.' },
-  E5: { who: 'Arbeider i byggegropen', line: 'Her er det forurenset masse. Vi må stoppe.' },
-  E1: { who: 'Bas på råbygget', line: 'Vi ligger etter. Råbygget tar lengre tid enn planlagt.' },
-  E8: { who: 'Byggherren', line: 'Vi vil gjerne endre planløsningen i en etasje.' },
-} as const;
+/** Who calls out an event, and what they say: one source with the 3D card (story 4.11 part B). */
+export { CALL_OUT } from './callOut';
 
 export const HIRE = {
   label: 'Antall innleide',
