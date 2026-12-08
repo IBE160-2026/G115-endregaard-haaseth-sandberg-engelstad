@@ -224,6 +224,20 @@ reserve), Legg frem; the dialog is cream over the dark scrim, its title in Instr
 Row 7: eight font requests, all to `/node_modules/@fontsource/…`, none to Google. Row 8: the landing page renders as
 before (title in Instrument Serif, dark page, no frame). Not covered: a screen reader, and a real (non-headless) GPU.
 
+## Laptops with display scaling (2026-12-08)
+
+On a real Windows laptop, open `?ramme` in Chrome or Edge with Windows display scaling at 125 % and 150 %
+(`ms-settings:display`), the browser at 100 % zoom and the window maximised. `e2e/adviser-layout.spec.ts` covers
+1024 × 600 and 1280 × 720 headless.
+
+| #   | Action                                      | Expected                                                                                                        |
+| --- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | Start screen, each scaling                  | The start card, no desktop notice                                                                               |
+| 2   | Konsept, Tidsplan, Risiko, Legg frem        | No sideways scroll of the page; key-figure labels whole; the adviser's chips and input on screen without scroll |
+| 3   | Tidsplan                                    | "hele uker" and "Bruk forslaget" on one line each; the Gantt scrolls inside its card                            |
+| 4   | Approve the plan, start the run             | Stage 2 fits the window; "Pause" reachable; the three key figures whole                                         |
+| 5   | Browser zoom 125 % on a 1280 px wide window | Below 1024 px CSS width the desktop notice shows instead of the frame                                           |
+
 ## Deploy and local adviser (story 3.8)
 
 Rows 1–3 need a deploy without `FTTT_API_KEY`. That is Production, which runs the story 3.8 code only after the

@@ -138,7 +138,7 @@ UX-DR21: Empty states for adviser, Gantt, decision log and debrief ("Ingen av ri
 UX-DR22: 3D card with header, footer, dashed limit line, skeleton while loading, red floors above the limit, static illustration without WebGL.
 UX-DR23: Keyboard: reading-order tabs, skip link "Gå til Rådgiver", Space pauses stage 2 outside text fields, "Hopp til neste hendelse", no drag-and-drop.
 UX-DR24: Accessibility floor: polite debounced announcements, assertive blocking warnings, `aria-disabled`, focus moved to the event title, status never colour-only, focus ring, reduced motion, "Vis som tabell" for Gantt and bridge.
-UX-DR25: Minimum 1280 × 720 with the desktop notice below that; centred above 1440 px.
+UX-DR25: Minimum 1024 × 600 with the desktop notice below that width (was 1280 × 720 until 2026-12-08); centred above 1440 px.
 UX-DR26: Browser leave-page prompt mid-playthrough; no save or resume.
 UX-DR27: Gantt visuals: planned, actual and late bars, critical path, target line, milestone diamonds.
 UX-DR28: Budget bridge waterfall in FR-24 order, with the reserve as a separate line below.
@@ -627,7 +627,7 @@ So that targets, steps and work areas are always where I expect them.
 **Then** top bar, step rail, main grid and adviser zone render, and a `data-action` click reaches one delegated listener
 **And** jsdom 31.0.0 is added, and this smoke test is the base for later DOM tests
 
-**Given** a window narrower than 1280 px
+**Given** a window narrower than 1024 px (1280 px until 2026-12-08)
 **When** the frame renders
 **Then** the desktop notice from `EXPERIENCE.md` shows
 
@@ -1327,7 +1327,7 @@ So that I learn the principles behind the plan instead of copying answers.
 
 **Acceptance Criteria:**
 
-**Given** any stage 1 step at 1280 × 720
+**Given** any stage 1 step at 1280 × 720 (and at 1024 × 600 since 2026-12-08)
 **When** the frame renders
 **Then** the adviser fills the full width of the column under the 3D card, and its chips and input are visible without scrolling the page
 

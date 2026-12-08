@@ -159,7 +159,7 @@ Behavioural. Visual contrast is set in `DESIGN.md` (all text tokens pass WCAG AA
 
 ## Responsive & Platform
 
-Desktop only (NFR-7). Minimum 1280 × 720; below that width a notice says "Fra tomt til tak er laget for PC. Gjør vinduet bredere eller bruk en datamaskin." [ASSUMPTION] Above 1440 px the frame centres. The frame does not reflow into a single column.
+Desktop only (NFR-7). Minimum 1024 × 600 (laptops with display scaling, Oskar 2026-12-08); between 1024 and 1279 px the frame tightens as in DESIGN.md. Below 1024 px a notice says "Fra tomt til tak er laget for PC. Gjør vinduet bredere eller bruk en datamaskin." [ASSUMPTION] Above 1440 px the frame centres. The frame does not reflow into a single column.
 
 ## Inspiration & Anti-patterns
 
