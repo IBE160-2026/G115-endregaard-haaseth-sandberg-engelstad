@@ -2,7 +2,7 @@
 title: 'The app works on laptops with display scaling (below 1280 px)'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '6ae52815bf0bed6433a17def086860482385a047'
 review_loop_iteration: 0
@@ -62,11 +62,25 @@ context: []
 
 - `styles.css`: `--frame-min-width` 1024px, `--frame-min-height` 600px; the two notice queries at 1024; a `(width < 1280px)` block (rail 168, form 360, key figures share the bar with `flex: 1 1 0`, values 22 px, project name 18 px, tighter paddings, `nowrap` on "hele uker" and "Bruk forslaget"); a `(height < 720px)` block sets the adviser row to 280px.
 - e2e: `setField`/`approvePlanC` moved from `stage2.spec.ts` to `helpers.ts`; `adviser-layout.spec.ts` runs at 1280 × 720 and 1024 × 600 (Konsept, Tidsplan, stage 2: no page scroll either way, key-figure text not clipped) and checks the notice at 1000 px.
+- Review patch: the e2e matrix has 1280 × 600 too, and the stage 2 test reaches the first event card.
+- Verification: npm test 1300 passed; tsc, lint, build, check:bundle clean; e2e 17 passed, 11 skipped. One earlier full run had the mobile smoke test (axe on the frame) fail once under load; it passed alone and in the next full run (flaky, not caused by this change: the mobile project only sees the notice).
 - Seen in screenshots: at 1024 × 600 the adviser log shows about two lines above the chips (it scrolls); stage 2 budget value wraps to two lines. Both readable; left as is.
 
 ## Spec Change Log
 
 ## Review Triage Log
+
+Review in-session (blind, edge-case and verification-gap lenses), 2026-12-08.
+
+| # | Layer | Finding | Verdict | Route |
+|---|-------|---------|---------|-------|
+| 1 | verification | the `(height < 720px)` rule is only tested at 1024 × 600, never on a wide short window (1280 × 600, the commonest scaled laptop) | medium: a regression there would pass CI | patch: 1280 × 600 added to the e2e matrix |
+| 2 | verification | the stage 2 event card (options in the form column) is not checked at the narrow width | medium: the decision UI is the densest stage 2 view | patch: the stage 2 test skips to the first event and checks the last option is reachable and the page fits |
+| 3 | blind | at 1024 px the stage 2 budget value wraps to two lines | low: readable, no clipping (the e2e clip check passes) | reject |
+| 4 | blind | at 600 px height the adviser log shows about two lines above the chips | low: it scrolls; the trade-off of the 600 px decision | reject |
+| 5 | edge | below 600 px height the page scrolls vertically | false: intended, `height: max(100vh, 600px)` | reject |
+| 6 | edge | later base rules could undo the narrow-block overrides (cascade order) | false: the overridden base rules (`.key-figure*`, `.project-name`, `.top-bar`, `.main-grid`) come before the block, and `.use-suggestion`/`.duration-unit` set no `white-space`; screenshots confirm | reject |
+| 7 | blind | stage 2 part names in the 168 px rail wrap to two lines | low: readable | reject |
 
 ## Verification
 

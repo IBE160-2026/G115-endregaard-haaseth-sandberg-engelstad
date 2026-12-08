@@ -29,6 +29,8 @@ async function expectAdviserOnScreen(page: Page): Promise<void> {
 for (const [width, height] of [
   [1280, 720],
   [1024, 600],
+  // A wide but short window: the adviser row's lower minimum applies without the tighter frame.
+  [1280, 600],
 ] as const) {
   test.describe(`at ${width} × ${height}`, () => {
     test.use({ viewport: { width, height } });
@@ -50,7 +52,9 @@ for (const [width, height] of [
       expect(errors).toEqual([]);
     });
 
-    test('stage 2 fits the window, with the run button and key figures on screen', async ({ page }) => {
+    test('stage 2 fits the window, with the run button, key figures and the first event card on screen', async ({
+      page,
+    }) => {
       test.setTimeout(90_000);
       const errors = watchErrors(page);
       await approvePlanC(page);
@@ -70,6 +74,14 @@ for (const [width, height] of [
         );
         expect(clipped).toBe(false);
       }
+      await expectPageFits(page);
+
+      // Seed 115 with plan (c): the first event waits for a choice; its options are reachable in the form column.
+      await page.locator('[data-action="skipToEvent"]').click();
+      await expect(page.locator('.event-title')).toHaveText('Forurenset grunn');
+      const lastOption = page.locator('.event-options input').last();
+      await lastOption.scrollIntoViewIfNeeded();
+      await expect(lastOption).toBeInViewport();
       await expectPageFits(page);
       expect(errors).toEqual([]);
     });
