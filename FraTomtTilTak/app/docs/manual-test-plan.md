@@ -37,6 +37,17 @@ Open `?ramme`, Start, "Hopp over", then try each system at 3 and 8 floors in Kon
 | 8   | Reduced motion on                                    | People, cars and the camera stand still                                                                                                                 |
 | 9   | DevTools Network: block `models/`                    | The plain scene stays, without error                                                                                                                    |
 
+Round 1: 2026-12-08, Claude for Oskar Lia, build `0e01f30` (`npm run dev`), headless Chrome at 1440 × 900 through
+Playwright, seed 1. Rows 3, 5, 6, 8 and 9 pass. Row 1 passes for the block (streets, raised pavements, street
+lights, trees, neighbours of several heights), but the plain site first could not be seen: a software-WebGL screenshot
+takes about 9 s. Row 3: people on the pavements and cars in the lanes, none on the plot. Rows 5–6: no people or cars,
+the block still there. Row 8: two frames 0,7 s apart are identical. Row 9: the card stays in 3D with the plain scene,
+no error. **Row 2 fails in part:** at 8 floors in material (steel, CLT, two frames 5 s apart), the roof and the dashed
+limit line are above the top edge of the card; only the red top floor shows the breach. At 3 floors and in the
+outline at 8 the whole building and the line are in frame. No neighbour or tree hides the building. **Not covered:**
+watching for a minute, the lit rooms (row 4: the lit windows are hard to tell from the facade at `lav`), and the
+automatic step down (row 7), which needs a real GPU to mean anything.
+
 ## Building step by step (story 2.14)
 
 Open `?ramme`, Start, "Hopp over". Konsept opens with 5 floors cast-in-place preselected.
@@ -51,6 +62,18 @@ Open `?ramme`, Start, "Hopp over". Konsept opens with 5 floors cast-in-place pre
 | 6   | New playthrough, "Neste" without touching system | Tidsplan shows the cast building; back in Konsept it stays in material                                       |
 | 7   | Reduced motion on, repeat 3                      | The facade appears at once, no wipe                                                                          |
 | 8   | No WebGL (`--disable-3d-apis`)                   | The drawing shows outline floors without fill in Konsept, filled after a choice; the text says "Omriss av …" |
+
+Round 1: 2026-12-08, Claude for Oskar Lia, build `0e01f30` (`npm run dev`), headless Chrome at 1440 × 900 through
+Playwright, `?ramme&seed=1&kvalitet=lav`. Rows 1, 2 and 4–8 pass; row 3 passes in its end state only.
+Row 1: header "5 etasjer · omriss · fotavtrykk 460 m²", text "Omriss av 5 etasjer, 20 m høyt, …"; the screenshot
+shows light slabs and edges, no facade. Row 2: header "8 etasjer · omriss · fotavtrykk 288 m²", the badge "Over
+grensen", text "… 1 etasje over grensen."; the top floor is red. Rows 3–4: the headers change to "massivtre" and
+"stål", and the screenshots show those facades. Row 5: a click on the checked cast radio changes "omriss" to
+"plasstøpt betong". Row 6: Tidsplan and Konsept afterwards both show cast. Row 7: CLT appears with no error.
+Row 8: the drawing has 5 outline floors and 0 filled ones, then 0 and 5 after the choice; the text follows.
+No page errors. **Not covered:** the wipe itself (row 3) and that it is skipped under reduced motion (row 7):
+with software WebGL a screenshot takes about 9 s, so the 0,4 s wipe is over before one is taken. Unit tests cover
+when it runs (`wipes` in `sceneState.test.ts`); how it looks needs a real GPU.
 
 ## Konsept step (story 2.5)
 
@@ -98,6 +121,14 @@ Open `?ramme`, Start, "Hopp over", choose 7 floors and steel, then "Neste: Tidsp
 | 3   | "Bruk forslaget" on Råbygg                            | The note under the row: "Fra Rådgivers forslag (referanse … uker): … per etasje, anslag"                                                                                                                                                                      |
 | 4   | Chip "Hvor kommer referansevarighetene fra?" (no key) | The six weeks, the three reasons, the construction time in weeks and months, and Statens hus and Youngs gate to compare                                                                                                                                       |
 | 5   | With a key: "Hvorfor 12 uker for prosjektering?"      | The answer gives the reason; no figure outside the facts (otherwise a prepared answer replaces it)                                                                                                                                                            |
+
+Round 1: 2026-12-08, Claude for Oskar Lia, build `0e01f30` (`npm run dev`, no key), headless Chrome at 1440 × 900
+through Playwright, seed 1. Rows 1–4 pass. Row 1: the Forslag gives 12, 13, 8, 10, 10 and 5 weeks, then § 21-7,
+"7 etasjer × 1,2 uker = 8 uker … anslag", the four shares of 52 weeks from Elvebredden, and "Grunnlag: …" last.
+Row 2: "7 etasjer × 1,0 uker = 7 uker" and Valle Wood in Oslo. Row 3: the note under Råbygg reads "Fra Rådgivers
+forslag (referanse 7 uker): 1,0 uker per etasje, anslag". Row 4: the answer has the six weeks, the three reasons,
+"45 uker, rundt 10 måneder", and Statens hus and Youngs gate. No page errors. **Open:** row 5 needs a key; Elisabeth
+has the keys and runs it.
 
 ## Tidsplan milestones (story 2.7)
 
