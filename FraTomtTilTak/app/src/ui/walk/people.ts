@@ -158,17 +158,17 @@ export function createBody(assets: PeopleAssets, look: Look, seed: number): Body
   if (look.hat !== null) {
     const hat = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({ color: look.hat, roughness: 0.35 });
-    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.135, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), mat);
-    shell.scale.set(1, 0.9, 1.12);
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.165, 0.012, 20), mat);
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.122, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), mat);
+    shell.scale.set(1, 0.92, 1.1);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.134, 0.138, 0.012, 20), mat);
     brim.scale.set(1, 1, 1.15);
-    brim.position.set(0, 0.002, 0.015);
-    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, 0.26), mat);
-    ridge.position.set(0, 0.118, 0.01);
+    brim.position.set(0, 0.002, 0.012);
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.016, 0.22), mat);
+    ridge.position.set(0, 0.108, 0.008);
     for (const mesh of [shell, brim, ridge]) mesh.castShadow = true;
     hat.add(shell, brim, ridge);
     const top = look.female ? 1.74 : 1.78;
-    attach('Head', hat, new THREE.Vector3(0, top - 0.09, 0.0));
+    attach('Head', hat, new THREE.Vector3(0, top - 0.07, -0.005));
   }
 
   if (look.hat === null) {
