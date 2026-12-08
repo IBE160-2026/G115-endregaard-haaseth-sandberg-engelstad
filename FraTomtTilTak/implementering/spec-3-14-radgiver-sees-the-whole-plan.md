@@ -2,7 +2,7 @@
 title: 'Story 3.14: Rådgiver sees the whole plan'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context: []
@@ -72,3 +72,24 @@ baseline_commit: 'b45addfc2a89012ba0323447dc510777d8bdd3d0'
 - The eval keeps the step's own facts on each row (`stepFacts`) so `shownText` renders the fallback as the app does; the judge gets the facts sent.
 - The prompt's stage two line now says "Its own facts" so it does not contradict the whole-plan line.
 - No "after" run was made: that needs a deploy of this branch.
+
+## Review Triage Log
+
+Three layers (blind hunter, edge-case hunter, verification gap), 2026-12-08.
+
+- medium, patched: no test drove a live stage 2 question through `adviser.ts`, so the run week sent to `contextFactsFor` was unchecked; a UI test at week 3 now asserts the body.
+- medium, patched: the ≤100 limit was tested on suggested plans only; a worst-case plan (height breach, no reserve, no responses, extreme or empty estimates) now stays ≤100 on every step.
+- low, patched: the Konsept POST test checked three facts; it now checks the whole list.
+- low, patched: the judge prompt did not know the facts cover the whole plan or that stage 2 rows run the approved plan; one sentence added, and a figure under the wrong label counts as a contradiction.
+- low, patched: stale comments in `facts.ts` (file header, "checked" for prepared answers); `fresh_` renamed `missingIds`.
+- low, patched: README said 28 and 32 calls; now 32, over the 60-per-hour limit for two runs, and reports before 3.14 compare through Stage 1 only.
+- medium, deferred: stage 2 facts hold no figures for the waiting event, so question 31 has nothing to stand on.
+- medium, deferred: stage 2 has no traps (choose an option, calculate a forecast, false premise, off topic).
+- maybe-false, deferred: the eval loop's stage routing and `runWeek` wiring have no automated test.
+- low, rejected: no test pins the request size under 32 kB; at most 100 facts (about 6–10 kB) plus six turns of 2000 characters and a 500-character question stays well under.
+- low, rejected: `eventOptions(...)[0]` without a check in `runState`; it fails loudly, and every event has options.
+- low, rejected: stage 1 history carried into stage 2 rows in the eval; the app keeps history across the stage change too, and the "before" report was made this way, so changing it would break the comparison.
+- rejected (intended): the guard allows any figure in the plan, so a figure under the wrong label passes; that is Oskar's decision 2a, and the judge now counts it as a contradiction.
+- false: an empty `contextFacts` array; no caller passes one.
+- false: more than 32 kB body; see the size note above.
+- false: the spec's in-review against sprint-status in-progress; the workflow sets both to done at the end.
