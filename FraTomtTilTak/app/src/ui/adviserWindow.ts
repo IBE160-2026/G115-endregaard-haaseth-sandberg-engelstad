@@ -27,8 +27,7 @@ import {
   vurderingText,
 } from '../content/adviser';
 import { CLIENT_LIMITS } from '../ai/contract';
-import { chipsFor, preparedById } from '../content/prepared';
-import type { Step } from '../engine/playthrough';
+import { type AdviserTopic, chipsFor, preparedById } from '../content/prepared';
 import type { AdviserMessage } from './store';
 
 /** The `data-region` of the message list. */
@@ -66,7 +65,7 @@ export function adviserWindowHtml(): string {
 }
 
 /** The chips of a step: one button per prepared answer, its question as the label. */
-export function chipsHtml(step: Step): string {
+export function chipsHtml(step: AdviserTopic): string {
   return chipsFor(step)
     .map(
       a =>

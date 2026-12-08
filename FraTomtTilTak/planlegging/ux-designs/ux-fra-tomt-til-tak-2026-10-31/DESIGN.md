@@ -382,6 +382,7 @@ The 3D card shows a real-looking construction site in a city block, as realistic
 - **Neighbourhood**: neighbouring buildings around the plot, streets, pavement, street lights and trees.
 - **A working site**: a tower crane that lifts, scaffolding, a site fence, containers and machines that move as the work progresses.
 - **People and traffic**: workers on the site, pedestrians and cars in the street.
+- **People are CC0 figures (story 4.11, Oskar 2026-12-08)**: the workers on the stage 2 site are Quaternius' CC0 characters with their animation library (`assets/models/quaternius/SOURCES.md`), dressed in code in work clothes, hi-vis vest and hard hat. This changes choice A of story 2.12 for people only; cars and trees are still built in code. Until the figures load, and if they fail, the simple figures built in code show.
 - **Quality**: aim for the best possible look; a gaming PC is fine. Slower machines automatically get a simpler scene (fewer people and cars, lower texture resolution, simpler shadows), and without WebGL the static drawing in the `view-*` colours is shown.
 - **Assets**: CC0 only (for example ambientCG materials, Poly Haven HDRIs and models), each listed in `assets/textures/SOURCES.md` or its equivalent, as in story 2.4. Never photos from project websites.
 - **Time of day**: open question. Story 2.4 uses realistic daylight; the landing page and the mockup show evening sun with lit windows, which fits the dark frame. [ASSUMPTION: the group decides; until then story 2.4's daylight stays.]

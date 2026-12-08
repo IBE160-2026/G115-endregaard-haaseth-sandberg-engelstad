@@ -41,6 +41,13 @@ export const RUN = {
     `Uke ${week}: noe har skjedd på byggeplassen. Byggingen står stille til du har bestemt deg.`,
 } as const;
 
+/** Stage 2 polish (2026-12-08): the card under the progress panel, newest event first. */
+export const EVENTS_SO_FAR = {
+  title: 'Hendelser så langt',
+  none: 'Ingen hendelser ennå.',
+  chosen: (option: string) => `Du valgte ${option}.`,
+} as const;
+
 /** Story 4.9: the milestones in the rail (R31, FR-32). The state is always in words, never colour alone. */
 export const MILESTONES_RUN = {
   title: 'Milepæler',

@@ -13,6 +13,12 @@ import { PART_NAME } from './schedule';
 import { type TermId, TERMS } from './terms';
 
 /** One approved fact, the same shape as ai/contract.ts's Fact (content may not import ai). */
+/**
+ * What Rådgiver is answering about: a stage 1 step, or "bygging" for stage 2 (stage 2 polish, 2026-12-08). The
+ * engine's `Step` stays the five planning steps.
+ */
+export type AdviserTopic = Step | 'bygging';
+
 export interface PreparedFact {
   readonly id: string;
   readonly label: string;
@@ -21,8 +27,8 @@ export interface PreparedFact {
 
 export interface PreparedAnswer {
   readonly id: string;
-  /** The stage 1 step whose chips hold this answer. */
-  readonly step: Step;
+  /** The stage 1 step, or stage 2's "bygging", whose chips hold this answer. */
+  readonly step: AdviserTopic;
   /** The suggested question: the chip's label, also used for matching free text. */
   readonly question: string;
   /** Extra words that should match this answer. */
@@ -53,7 +59,7 @@ const list = (items: readonly string[]) =>
 export const WARNING_FACT_PREFIX = 'warning.';
 
 /** A term chip: the answer is the term's popover text, word for word. */
-function term(id: TermId, step: Step, question: string): PreparedAnswer {
+function term(id: TermId, step: AdviserTopic, question: string): PreparedAnswer {
   return {
     id: `term-${id}`,
     step,
@@ -299,10 +305,54 @@ export const PREPARED: readonly PreparedAnswer[] = [
       ].join(' '),
     basis: BASIS.approval,
   },
+  // Stage 2 polish (2026-12-08): stage 2's own chips, filled from the run at the week shown.
+  {
+    id: 'bygging-prognose',
+    step: 'bygging',
+    question: 'Hva betyr prognosen?',
+    keywords: ['prognose', 'prognosen', 'sluttkostnad', 'ferdig'],
+    render: f =>
+      [
+        `I ${factValue(f, 'runWeek')} viser prognosen ${factValue(f, 'forecastCost')} og ferdig ${factValue(f, 'forecastWeek')}, mot målene ${factValue(f, 'targetCost')} og ${factValue(f, 'targetWeek')}.`,
+        'Prognosen regnes på nytt hver uke og etter hvert valg. En del som ikke har startet, teller med ditt anslag til den starter, så prognosen kan flytte seg når en del begynner.',
+        'Det er vanlig styring i byggeprosjekter, fordi du bare kan rette kursen i tide når du ser forventet sluttresultat mot planen, ikke bare det som er brukt.',
+        'Det du bør spørre deg: hvilke deler gjenstår, og hvor sikre var anslagene dine for dem?',
+      ].join(' '),
+    basis: BASIS.forecast,
+  },
+  {
+    id: 'bygging-reserve',
+    step: 'bygging',
+    question: 'Hva er reserven til?',
+    keywords: ['reserve', 'reserven', 'buffer', 'igjen'],
+    render: f =>
+      [
+        `Reserven er tid og penger du satte av i planen til det som går galt. Nå er det igjen ${factValue(f, 'reserveLeftCost')} og ${factValue(f, 'reserveLeftWeeks')}.`,
+        'Forsinkelser og ekstra kostnader tas av reserven først. Når den er brukt opp, slår hver ny forsinkelse rett ut mot målene.',
+        'En reserve er vanlig praksis fordi ingen plan treffer helt; poenget er å bruke den bevisst.',
+        'Det du bør veie: er det verdt å bruke reserven nå, eller trenger du den til det som kan komme senere?',
+      ].join(' '),
+    basis: BASIS.forecast,
+  },
+  {
+    id: 'bygging-hendelse',
+    step: 'bygging',
+    question: 'Hva gjør jeg når en hendelse kommer?',
+    keywords: ['hendelse', 'hendelser', 'valg', 'velge', 'velger', 'stopper'],
+    render: f =>
+      [
+        'Når en hendelse kommer, stopper byggingen til du har valgt. Hvert valg viser hva det gjør med prognosen nå og senere, i uker og MNOK, og jeg merker valget jeg anbefaler og sier hvorfor.',
+        `Sammenlign valgene med det som er igjen av reserven, ${factValue(f, 'reserveLeftCost')} og ${factValue(f, 'reserveLeftWeeks')}, og med målene, ${factValue(f, 'targetCost')} og ${factValue(f, 'targetWeek')}.`,
+        'Det er ditt valg; jeg anbefaler bare. En uke spart kan være verdt mer enn den koster, fordi rigg og drift løper hver uke.',
+        'Det du bør veie: hva koster valget nå, og hva sparer det senere?',
+      ].join(' '),
+    basis: BASIS.options,
+  },
+  { ...term('kritiskLinje', 'bygging', 'Hva er kritisk linje?'), id: 'term-kritiskLinje-bygging' },
 ];
 
-/** The chips of a stage 1 step, in order. */
-export const chipsFor = (step: Step): readonly PreparedAnswer[] =>
+/** The chips of a stage 1 step or of stage 2, in order. */
+export const chipsFor = (step: AdviserTopic): readonly PreparedAnswer[] =>
   PREPARED.filter(a => a.step === step && a.chip !== false);
 
 /** The prepared answer with this id, or undefined. */

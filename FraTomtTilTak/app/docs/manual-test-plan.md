@@ -238,6 +238,20 @@ On a real Windows laptop, open `?ramme` in Chrome or Edge with Windows display s
 | 4   | Approve the plan, start the run             | Stage 2 fits the window; "Pause" reachable; the three key figures whole                                         |
 | 5   | Browser zoom 125 % on a 1280 px wide window | Below 1024 px CSS width the desktop notice shows instead of the frame                                           |
 
+## Stage 2 polish (2026-12-08)
+
+Open `?ramme&seed=115`, play plan (c) (7 floors steel, estimates 12/10/7/8/8/4, accept every risk, reserve 4 weeks and
+3 MNOK), approve and press "Start byggingen".
+
+| #   | Action                                  | Expected                                                                                                             |
+| --- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1   | Look at Rådgiver                        | Four chips about the build: prognosen, reserven, hendelse, kritisk linje; none from Legg frem                        |
+| 2   | Press "Hva er reserven til?"            | The answer names the reserve left as the top bar shows it, and ends with what to weigh                               |
+| 3   | Type "hva betyr prognosen?" and send    | The prognosis answer, with this week's forecast; not a Legg frem answer                                              |
+| 4   | Look at the panel                       | "Pause" is a dark pill; "Hopp til neste hendelse" an underlined link; Space still pauses                             |
+| 5   | Under the panel, before any event       | "Hendelser så langt" with "Ingen hendelser ennå."                                                                    |
+| 6   | Decide the first event, then "Fortsett" | The card lists "Forurenset grunn", "Du valgte …" and the change, e.g. "+4 uker · +3,2 MNOK"; newest first after more |
+
 ## Deploy and local adviser (story 3.8)
 
 Rows 1–3 need a deploy without `FTTT_API_KEY`. That is Production, which runs the story 3.8 code only after the
