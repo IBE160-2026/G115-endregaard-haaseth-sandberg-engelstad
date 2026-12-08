@@ -25,6 +25,10 @@ export const WALK = {
   workers: (n: number) => `${formatInt(n)} arbeidere på plassen`,
   week: (week: number) => formatWeek(week).replace('uke', 'Uke'),
   board: 'Fremdriftsplan',
+  /** The wind meter in the bar, and a warning from 15 m/s (cranes stop at about 20). */
+  wind: (ms: number) => `Vind ${formatInt(ms)} m/s`,
+  windHigh: 'Sterk vind',
+  waiting: 'Arbeidet står stille',
   part: (part: Part | 'done') => (part === 'done' ? 'Ferdig' : PART_NAME[part]),
 } as const;
 
@@ -55,6 +59,8 @@ export const END_MEETING = {
 
 /** Who calls out an event, and what they say (story 4.11's call-outs). */
 export const CALL_OUT = {
+  E4: { who: 'Graveren', line: 'Stopp. Her ligger det gamle murrester i grunnen.' },
+  E2: { who: 'Kranføreren på radio', line: 'Vinden er for sterk. Vi stopper kranen til den løyer.' },
   E5: { who: 'Arbeider i byggegropen', line: 'Her er det forurenset masse. Vi må stoppe.' },
   E1: { who: 'Bas på råbygget', line: 'Vi ligger etter. Råbygget tar lengre tid enn planlagt.' },
   E8: { who: 'Byggherren', line: 'Vi vil gjerne endre planløsningen i en etasje.' },

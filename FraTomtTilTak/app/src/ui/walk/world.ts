@@ -596,6 +596,10 @@ export interface Crane {
   readonly group: THREE.Group;
   /** Runs the lift cycle; `slabTop` is the height of the slab the loads go to. */
   update(dt: number, slabTop?: number): void;
+  /** Stops lifting in high wind: the hook goes up and the jib swings free with the wind (it weathervanes). */
+  setStopped(on: boolean): void;
+  /** Where the cab is, for a call-out from the crane driver. */
+  cabPosition(): THREE.Vector3;
 }
 
 /** A tower crane: lattice-ish mast, jib and counter-jib, a cab and a hook that swings over the building. */
@@ -700,13 +704,35 @@ export function createCrane(l: Layout, pal: Palette): Crane {
   };
   place();
   group.add(top);
+  let stopped = false;
+  /** Downwind (the wind blows towards +x): the jib, which points along its local −x, turns to angle π. */
+  const downwind = Math.PI;
   return {
     group,
     update(dt, slabTop = 0) {
-      time += dt;
       dropY = slabTop;
       craneDriver.animate(dt, 0, false);
-      place();
+      if (!stopped) {
+        time += dt;
+        place();
+        return;
+      }
+      // Slewing free: the jib drifts downwind and swings a little in the gusts; the hook is up and empty.
+      const gust = Math.sin(performance.now() / 1_700) * 0.12;
+      top.rotation.y +=
+        Math.atan2(Math.sin(downwind + gust - top.rotation.y), Math.cos(downwind + gust - top.rotation.y)) *
+        Math.min(1, dt * 0.4);
+      const up = c.height - high;
+      hook.position.y += (-up - hook.position.y) * Math.min(1, dt * 0.8);
+      cable.scale.y = -hook.position.y;
+      cable.position.y = hook.position.y / 2;
+      load.visible = false;
+    },
+    setStopped(on) {
+      stopped = on;
+    },
+    cabPosition() {
+      return new THREE.Vector3(0, -1.2, 1.4).applyMatrix4(top.matrixWorld);
     },
   };
 }
@@ -1384,7 +1410,8 @@ export function createPump(l: Layout, pal: Palette): Pump {
 export interface Dust {
   readonly group: THREE.Group;
   puff(x: number, y: number, z: number): void;
-  update(dt: number): void;
+  /** `wind` in m/s carries the puffs towards +x. */
+  update(dt: number, wind?: number): void;
 }
 
 const PUFF = new THREE.SphereGeometry(0.5, 8, 6);
@@ -1417,7 +1444,7 @@ export function createDust(): Dust {
       p.m.position.set(x + (Math.random() - 0.5), y, z + (Math.random() - 0.5));
       p.m.visible = true;
     },
-    update(dt) {
+    update(dt, wind = 0) {
       for (const p of pool) {
         if (!p.m.visible) continue;
         p.age += dt;
@@ -1426,12 +1453,157 @@ export function createDust(): Dust {
           p.m.visible = false;
           continue;
         }
-        p.m.position.x += p.vx * dt;
+        p.m.position.x += (p.vx + wind * 0.25) * dt;
         p.m.position.z += p.vz * dt;
         p.m.position.y += 0.5 * dt;
         p.m.scale.setScalar(0.6 + t * 2.2);
         p.mat.opacity = 0.35 * (1 - t);
       }
+    },
+  };
+}
+
+// ── Wind and the archaeological dig ─────────────────────────────────────────────────────────────────
+
+export interface WindGear {
+  readonly group: THREE.Group;
+  /** Shows the wind: `speed` in m/s, blowing towards +x. */
+  update(dt: number, speed: number): void;
+}
+
+/** A windsock and a flag on two poles by the gate, so the student sees the wind rise before the crane stops. */
+export function createWindGear(l: Layout, pal: Palette): WindGear {
+  const group = new THREE.Group();
+  const x = l.gate.x - l.gate.width / 2 - 6;
+  const z = l.plot.z1 - 1;
+  group.add(block(pal.post, x - 0.05, x + 0.05, 0, 6, z - 0.05, z + 0.05));
+  const sockPivot = new THREE.Group();
+  sockPivot.position.set(x, 6, z);
+  group.add(sockPivot);
+  const sock = new THREE.Group();
+  sockPivot.add(sock);
+  // Five rings, red and white, getting narrower: a cone along +x from the pivot.
+  for (let i = 0; i < 5; i++) {
+    const ring = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.3 - i * 0.045, 0.34 - i * 0.045, 0.45, 12, 1, true).rotateZ(Math.PI / 2),
+      i % 2 ? pal.white : pal.red,
+    );
+    (ring.material as THREE.Material).side = THREE.DoubleSide;
+    ring.position.x = 0.25 + i * 0.45;
+    sock.add(ring);
+  }
+  const fx = x + 3;
+  group.add(block(pal.post, fx - 0.04, fx + 0.04, 0, 7, z - 0.04, z + 0.04));
+  const flag = new THREE.Group();
+  flag.position.set(fx, 6.6, z);
+  group.add(flag);
+  const cloth: THREE.Mesh[] = [];
+  for (let i = 0; i < 6; i++) {
+    const strip = block(i % 2 ? pal.vest : pal.white, i * 0.25, (i + 1) * 0.25, -0.4, 0.4, -0.01, 0.01, false);
+    flag.add(strip);
+    cloth.push(strip);
+  }
+  let time = 0;
+  return {
+    group,
+    update(dt, speed) {
+      time += dt;
+      const fill = Math.min(1, speed / 15);
+      // The sock hangs at no wind and stands straight out at 15 m/s; it flutters more as the wind rises.
+      sock.rotation.z = -(1 - fill) * 1.3 + Math.sin(time * (3 + speed * 0.4)) * 0.05 * fill;
+      sock.rotation.y = Math.sin(time * 1.3) * 0.15 * (1 - fill * 0.5);
+      for (const [i, strip] of cloth.entries()) {
+        const wave = Math.sin(time * (2 + speed * 0.5) - i * 0.9) * (0.05 + 0.25 * fill);
+        strip.position.z = wave * (i / 5);
+        strip.position.y = -(1 - fill) * i * 0.18;
+      }
+    },
+  };
+}
+
+export interface Dig {
+  readonly group: THREE.Group;
+  /** Places the dig on the pit floor and works the archaeologists. */
+  update(dt: number, pitDepth: number): void;
+}
+
+/** The archaeologists' dig in a corner of the pit: medieval wall remains, a grid of pegs and string, a tent and three people with trowels. */
+export function createDig(l: Layout, pal: Palette): Dig {
+  const group = new THREE.Group();
+  // In the far corner from the excavator, which works at the pit's west end.
+  const x0 = l.pit.x1 - 10;
+  const z0 = l.pit.z0 + 2.5;
+  const w = 7;
+  const d = 5;
+  // Old wall courses showing in the clay.
+  const stone = new THREE.MeshStandardMaterial({ color: 0x8c8274, roughness: 1 });
+  for (let i = 0; i < 9; i++) {
+    const sx = x0 + 1 + i * 0.6;
+    group.add(block(stone, sx, sx + 0.5, 0, 0.25 + (i % 3) * 0.08, z0 + 2, z0 + 2.4));
+  }
+  for (let i = 0; i < 5; i++) {
+    const sz = z0 + 0.6 + i * 0.6;
+    group.add(block(stone, x0 + 1, x0 + 1.4, 0, 0.2 + (i % 2) * 0.1, sz, sz + 0.5));
+  }
+  // Pegs and string around the dig.
+  for (const [px, pz] of [
+    [x0, z0],
+    [x0 + w, z0],
+    [x0 + w, z0 + d],
+    [x0, z0 + d],
+  ])
+    group.add(block(pal.wood, px - 0.03, px + 0.03, 0, 0.5, pz - 0.03, pz + 0.03, false));
+  for (const [ax, az, bx, bz] of [
+    [x0, z0, x0 + w, z0],
+    [x0 + w, z0, x0 + w, z0 + d],
+    [x0, z0 + d, x0 + w, z0 + d],
+    [x0, z0, x0, z0 + d],
+  ]) {
+    const len = Math.hypot(bx - ax, bz - az);
+    const line = block(pal.vest, -len / 2, len / 2, -0.008, 0.008, -0.008, 0.008, false);
+    line.position.set((ax + bx) / 2, 0.45, (az + bz) / 2);
+    line.rotation.y = -Math.atan2(bz - az, bx - ax);
+    group.add(line);
+  }
+  // A white gazebo over part of the dig.
+  const tx = x0 + w - 2.2;
+  const tz = z0 + 1.6;
+  for (const [px, pz] of [
+    [-1.5, -1.5],
+    [1.5, -1.5],
+    [1.5, 1.5],
+    [-1.5, 1.5],
+  ])
+    group.add(block(pal.post, tx + px - 0.04, tx + px + 0.04, 0, 2.3, tz + pz - 0.04, tz + pz + 0.04, false));
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.25, 0.8, 4).rotateY(Math.PI / 4), pal.white);
+  roof.position.set(tx, 2.7, tz);
+  roof.castShadow = true;
+  group.add(roof);
+  // Three archaeologists kneeling with trowels, and a sieve on a stand.
+  const people: Figure[] = [];
+  for (const [px, pz, rot] of [
+    [x0 + 2.2, z0 + 1.2, 0.3],
+    [x0 + 4.2, z0 + 3.2, 2.6],
+    [tx, tz, -1.2],
+  ]) {
+    const f = createFigure(pal, 'civilian');
+    f.sit();
+    f.group.position.set(px, -0.45, pz);
+    f.group.rotation.y = rot;
+    group.add(f.group);
+    people.push(f);
+  }
+  group.add(block(pal.wood, x0 + w - 1, x0 + w - 0.2, 0.8, 0.9, z0 + d - 1.2, z0 + d - 0.4, false));
+  for (const [px, pz] of [
+    [x0 + w - 0.95, z0 + d - 1.15],
+    [x0 + w - 0.25, z0 + d - 0.45],
+  ])
+    group.add(block(pal.dark, px - 0.02, px + 0.02, 0, 0.8, pz - 0.02, pz + 0.02, false));
+  return {
+    group,
+    update(dt, pitDepth) {
+      group.position.y = -pitDepth;
+      for (const f of people) f.animate(dt, 0, true);
     },
   };
 }

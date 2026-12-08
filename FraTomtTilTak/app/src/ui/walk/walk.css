@@ -328,3 +328,8 @@ body {
   inset: 50% 0 auto;
   text-align: center;
 }
+
+.walk-warn {
+  color: #e9b949;
+  font-weight: 600;
+}

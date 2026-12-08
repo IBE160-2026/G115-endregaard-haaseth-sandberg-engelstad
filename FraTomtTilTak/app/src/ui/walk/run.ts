@@ -51,10 +51,12 @@ import {
   buildStatic,
   buildYard,
   createCrane,
+  createDig,
   createDust,
   createExcavator,
   createPump,
   createStreetLife,
+  createWindGear,
   createTruck,
   createFigure,
   disposeGeometry,
@@ -83,6 +85,7 @@ root.innerHTML = `
     <dl class="walk-figures">
       <div><dt class="walk-week" data-region="week"></dt><dd data-region="part"></dd></div>
       <div><dd data-region="workers"></dd></div>
+      <div><dd data-region="wind"></dd></div>
       <div><dd data-region="where"></dd></div>
     </dl>
     <div class="walk-controls">
@@ -117,6 +120,16 @@ let durations = { ...planned };
 let tl = timeline(durations);
 const planEnd = tl.end;
 let week = tl.start;
+/**
+ * The weeks the project stands still (risk delays, the change request): the clock runs on, the site does not.
+ * `kind` says what the stop looks like: archaeologists in the pit (E4) or the crane stopped by wind (E2).
+ */
+const pauses: { at: number; weeks: number; kind: string }[] = [];
+const pausedWeeks = (w: number) => pauses.reduce((sum, p) => sum + Math.min(p.weeks, Math.max(0, w - p.at)), 0);
+/** The week the site has reached: the calendar week less the weeks it stood still. */
+const effective = (w: number) => w - pausedWeeks(w);
+const endWeek = () => tl.end + pauses.reduce((sum, p) => sum + p.weeks, 0);
+const pauseNow = (kind: string) => pauses.some(p => p.kind === kind && week >= p.at && week < p.at + p.weeks);
 type Mode = 'meeting' | 'ready' | 'running' | 'event' | 'ended' | 'closing';
 let mode: Mode = 'meeting';
 let paused = false;
@@ -185,9 +198,24 @@ const dust = createDust();
 scene.add(street.group, pump.group, dust.group);
 const lastTruckAt = trucks.map(() => ({ x: 0, z: 0 }));
 let dustTimer = 0;
+const wind = createWindGear(layout, pal);
+const dig = createDig(layout, pal);
+dig.group.visible = false;
+scene.add(wind.group, dig.group);
+/** Wind in m/s: a gusting breeze that rises towards a storm before E2, and lasts until `windUntil` (a week). */
+let windSpeed = 5;
+let windUntil = 0;
+let windTime = 0;
+/** While the crane is stopped by wind, the crew waits in the lee of the site hut. */
+let shelter = false;
+function setShelter(on: boolean): void {
+  if (shelter === on) return;
+  shelter = on;
+  for (const w of walkers) if (!w.hold && !w.leaving) assign(w);
+}
 
 function refresh(): void {
-  state = siteAt(tl, week, CONCEPT.floors);
+  state = siteAt(tl, effective(week), CONCEPT.floors);
   const next = siteKey(state);
   if (next === key) return;
   key = next;
@@ -325,6 +353,11 @@ function addWalker(kind: 'worker' | 'lead' | 'client', x: number, z: number, hir
 
 /** A spot to work at for the current part: in or beside the pit, on the slab being built, by the facade, inside. */
 function spot(): Waypoint {
+  if (shelter)
+    return { x: layout.hut.x1 + between(1.5, 6), z: between(layout.hut.z0 + 1, layout.hut.z1 - 1), level: 0 };
+  // While the archaeologists dig, the crew is out of the pit and waits along the barrier.
+  if (pauseNow('E4') && state.part === 'ground')
+    return { x: between(layout.pit.x0, layout.pit.x1), z: layout.pit.z1 + between(1.5, 3.5), level: 0 };
   const b = layout.building;
   const p = layout.pit;
   const keepOut = core(layout);
@@ -431,7 +464,10 @@ let client: Walker | null = null;
 
 interface Pending {
   readonly event: GameEvent;
-  readonly speaker: Walker;
+  /** The worker who calls out, if it is one of the crew (not the crane driver or the digger). */
+  readonly speaker: Walker | null;
+  /** Where the speech bubble points: the speaker's head. */
+  readonly anchor: () => THREE.Vector3;
   readonly estimate: number;
   readonly actual: number;
   options: Option[];
@@ -443,8 +479,10 @@ let cardAt = 0;
 
 /** The prototype's three events, each at a fixed point of its part. */
 const SCRIPT = [
+  { id: 'E4', part: 'ground', at: 0.15 },
   { id: 'E5', part: 'ground', at: 0.35 },
   { id: 'E1', part: 'frame', at: 0.4 },
+  { id: 'E2', part: 'frame', at: 0.65 },
   { id: 'E8', part: 'interior', at: 0.3 },
 ] as const;
 
@@ -457,15 +495,28 @@ function checkEvents(): void {
   }
 }
 
-function fire(id: 'E5' | 'E1' | 'E8'): void {
+function fire(id: (typeof SCRIPT)[number]['id']): void {
   mode = 'event';
-  let speaker: Walker;
+  let speaker: Walker | null = null;
+  let anchor = () => camera.position.clone();
   let event: GameEvent;
   let estimate = 0;
   let actual = 0;
   let options: Option[];
   const h = params.S32.value.start;
-  if (id === 'E5') {
+  if (id === 'E4' || id === 'E2') {
+    // The digger driver stops his machine; the crane driver calls over the radio from the cab.
+    if (id === 'E4') {
+      const e = excavator.group.position;
+      anchor = () => new THREE.Vector3(e.x + 0.4, e.y + 3.4, e.z + 0.4);
+    } else {
+      crane.setStopped(true);
+      setShelter(true);
+      anchor = () => crane.cabPosition();
+    }
+    event = { id, part: id === 'E4' ? 'ground' : 'frame' };
+    options = riskOptions(CONCEPT, { [id]: 'accept' }, id, event.part, durations[event.part], null);
+  } else if (id === 'E5') {
     // The nearest worker in the pit to the front edge, so the student can see him over the barrier.
     const inPit = walkers.filter(w => w.level < 0 && !w.hired);
     speaker = inPit.sort((a, b) => b.z - a.z)[0] ?? walkers[1];
@@ -497,24 +548,34 @@ function fire(id: 'E5' | 'E1' | 'E8'): void {
     event = { id: 'E8', part: 'interior' };
     options = changeRequestOptions();
   }
-  speaker.hold = true;
-  speaker.path = [];
-  speaker.fig.group.rotation.y = Math.atan2(me.x - speaker.x, me.z - speaker.z);
-  raiseArm(speaker.fig);
-  pending = { event, speaker, estimate, actual, options, h };
+  if (speaker) {
+    const who = speaker;
+    who.hold = true;
+    who.path = [];
+    who.fig.group.rotation.y = Math.atan2(me.x - who.x, me.z - who.z);
+    raiseArm(who.fig);
+    anchor = () =>
+      new THREE.Vector3(
+        who.fig.group.position.x,
+        who.fig.group.position.y + who.fig.headY + 0.3,
+        who.fig.group.position.z,
+      );
+  }
+  pending = { event, speaker, anchor, estimate, actual, options, h };
   const call = CALL_OUT[id];
   $('who').textContent = call.who;
   $('line').textContent = call.line;
   bubble.hidden = false;
   announce(`${call.who}: ${call.line}`);
   cardAt = performance.now() + (reducedMotion ? 0 : 1_500);
-  lookAt(speaker.x, levelY(layout, state, speaker.level, speaker.x, speaker.z) + 1.6, speaker.z);
+  const at = pending.anchor();
+  lookAt(at.x, at.y - 0.2, at.z);
 }
 
 /** The value line of an option, as on the game's event card. */
 function optionValue(p: Pending, o: Option): string {
   if (p.event.id === 'E1') return CARD.nowValue('frame', (o.effect.work ?? p.actual) + o.effect.idle, o.effect.cost);
-  const W = p.event.id === 'E5' ? durations.ground : 0;
+  const W = p.event.id === 'E8' ? 0 : durations[p.event.part];
   const work = o.effect.work === undefined ? 0 : o.effect.work - W;
   return CARD.delta(o.effect.idle + work, o.effect.cost);
 }
@@ -561,21 +622,29 @@ function confirm(p: Pending): void {
   const picked = dialog.querySelector<HTMLInputElement>('input[name="walk-option"]:checked');
   const o = p.options[Number(picked?.value ?? 0)];
   const id = p.event.id;
-  if (id === 'E5')
-    durations = {
-      ...durations,
-      ground: durations.ground + o.effect.idle + (o.effect.work === undefined ? 0 : o.effect.work - durations.ground),
-    };
-  else if (id === 'E1') durations = { ...durations, frame: (o.effect.work ?? p.actual) + o.effect.idle };
-  else durations = { ...durations, interior: durations.interior + o.effect.idle };
+  // Overtime or hiring changes how long the part takes; a delay stops the site for that many weeks.
+  if (id === 'E1') durations = { ...durations, frame: (o.effect.work ?? p.actual) + o.effect.idle };
+  else {
+    if (o.effect.work !== undefined) durations = { ...durations, [p.event.part]: o.effect.work };
+    if (o.effect.idle > 0) pauses.push({ at: week, weeks: o.effect.idle, kind: id });
+  }
+  // The wind lasts as long as the stop, and at least half a week when the crane is replaced.
+  if (id === 'E2') windUntil = week + Math.max(o.effect.idle, 0.5);
+  if (id === 'E4' && o.effect.idle > 0) {
+    dig.group.visible = true;
+    // The crew climbs out of the pit to make room for the archaeologists.
+    for (const w of walkers) if (!w.hold && !w.leaving && w !== p.speaker) assign(w);
+  }
   tl = timeline(durations);
   decisions++;
   extraCost += o.effect.cost;
   dialog.hidden = true;
   bubble.hidden = true;
-  lowerArm(p.speaker.fig);
-  p.speaker.hold = false;
-  if (p.speaker === client) {
+  if (p.speaker) {
+    lowerArm(p.speaker.fig);
+    p.speaker.hold = false;
+  }
+  if (p.speaker && p.speaker === client) {
     leave(client);
   }
   if (o.id === 'hire' && o.h) {
@@ -619,7 +688,7 @@ function showStartMeeting(): void {
 function showEndMeeting(): void {
   mode = 'closing';
   dialog.innerHTML = `<h2 id="walk-dialog-heading">${END_MEETING.heading}</h2>
-    <p>${END_MEETING.line(planEnd, Math.ceil(tl.end))}</p><p>${END_MEETING.decisions(decisions)}</p><p>${END_MEETING.cost(extraCost)}</p>
+    <p>${END_MEETING.line(planEnd, Math.ceil(endWeek()))}</p><p>${END_MEETING.decisions(decisions)}</p><p>${END_MEETING.cost(extraCost)}</p>
     <button type="button" class="walk-button walk-primary" data-action="again">${END_MEETING.again}</button>`;
   dialog.hidden = false;
   document.exitPointerLock?.();
@@ -662,15 +731,18 @@ function hud(): void {
   $('week').textContent = WALK.week(Math.floor(week));
   $('part').textContent = WALK.part(state.part);
   $('workers').textContent = WALK.workers(onSite());
+  const windEl = $('wind');
+  windEl.textContent = WALK.wind(Math.round(windSpeed));
+  windEl.classList.toggle('walk-warn', windSpeed >= 15);
+  windEl.title = windSpeed >= 15 ? WALK.windHigh : '';
+  if (pauses.some(p => week >= p.at && week < p.at + p.weeks))
+    $('part').textContent = `${WALK.part(state.part)} · ${WALK.waiting}`;
   $('where').textContent = mode === 'ended' ? END_MEETING.call : where();
 }
 
 function placeBubble(): void {
   if (bubble.hidden || !pending) return;
-  const f = pending.speaker.fig.group;
-  const v = new THREE.Vector3(f.position.x, f.position.y + pending.speaker.fig.headY + 0.3, f.position.z).project(
-    camera,
-  );
+  const v = pending.anchor().project(camera);
   if (v.z > 1) {
     bubble.style.opacity = '0';
     return;
@@ -704,10 +776,10 @@ function tick(now: number): void {
   }
   const running = mode === 'running' && !paused;
   if (running) {
-    week = Math.min(tl.end, week + SPEEDS[speed] * dt);
+    week = Math.min(endWeek(), week + SPEEDS[speed] * dt);
     refresh();
     checkEvents();
-    if (week >= tl.end && mode === 'running') {
+    if (week >= endWeek() && mode === 'running') {
       mode = 'ended';
       announce(END_MEETING.call);
     }
@@ -721,7 +793,7 @@ function tick(now: number): void {
   if (!reducedMotion) {
     crane.update(running ? dt : dt * 0.2, slabs(state) * layout.fh);
     street.update(dt);
-    excavator.update(running ? dt : 0);
+    excavator.update(running && !pauseNow('E4') ? dt : 0);
   }
   pump.group.visible = state.part === 'frame';
   if (pump.group.visible && !reducedMotion) pump.update(dt, slabs(state) * layout.fh);
@@ -739,11 +811,29 @@ function tick(now: number): void {
       dust.puff(p.x - Math.sin(t.truck.group.rotation.y) * 3, 0.3, p.z - Math.cos(t.truck.group.rotation.y) * 3);
     lastTruckAt[i] = { x: p.x, z: p.z };
   });
-  if (puffNow && state.excavator && running) {
+  if (puffNow && state.excavator && running && !pauseNow('E4')) {
     const e = excavator.group.position;
     dust.puff(e.x + 3 + Math.random() * 2, e.y + 0.4, e.z - 0.5 + Math.random());
   }
-  dust.update(dt);
+  dust.update(dt, windSpeed);
+  // The wind: it rises through the frame part towards the storm, blows while the crane stands, then drops.
+  windTime += dt;
+  const storm = pauseNow('E2') || week < windUntil || (mode === 'event' && pending?.event.id === 'E2');
+  const rising =
+    !fired.has('E2') && state.part === 'frame' ? Math.min(1, Math.max(0, (state.progress - 0.5) / 0.15)) : 0;
+  const breeze = 5 + 2 * Math.sin(windTime * 0.3) + Math.sin(windTime * 1.7);
+  const target = storm ? 21 + 3 * Math.sin(windTime * 0.9) : breeze + rising * 15;
+  windSpeed += (target - windSpeed) * Math.min(1, dt * 0.8);
+  wind.update(dt, windSpeed);
+  if (shelter && fired.has('E2') && !storm && mode !== 'event') {
+    crane.setStopped(false);
+    setShelter(false);
+  }
+  // The archaeologists work while the site waits for them, then pack up.
+  if (dig.group.visible) {
+    dig.update(dt, state.pitDepth);
+    if (!pauseNow('E4') && mode !== 'event') dig.group.visible = false;
+  }
   if (state.excavator) {
     const p = layout.pit;
     excavator.group.position.set(p.x0 + 4, -state.pitDepth, (p.z0 + p.z1) / 2 + 2);
