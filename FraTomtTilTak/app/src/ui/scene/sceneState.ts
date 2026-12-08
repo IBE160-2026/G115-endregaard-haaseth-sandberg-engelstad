@@ -5,6 +5,8 @@
 
 import { params, type System } from '../../engine/data/params';
 import type { Step } from '../../engine/playthrough';
+import { PARTS } from '../../engine/concept';
+import type { Part } from '../../engine/data/params';
 
 /**
  * How far the building is drawn (story 2.14): as an outline of its floors until the student has
@@ -20,6 +22,64 @@ export interface ConceptFacts {
   readonly plotM2: number;
   /** Story 2.14; without it the building is drawn in its material (stage 2, tests of 2.4). */
   readonly look?: Look;
+  /** Story 4.10: how far the building has come in stage 2; without it the building is finished. */
+  readonly progress?: BuildProgress;
+}
+
+/**
+ * Story 4.10: what stands on the plot in a week of stage 2. `step` is the first part not done
+ * (`finished` when all are). Floors count from the bottom: `closed` have facade and windows,
+ * `skeleton` (≥ closed) have the bare structure, the rest stay as outline.
+ */
+export interface BuildProgress {
+  readonly week: number;
+  readonly step: Part | 'finished';
+  /** Percent done of `step`, rounded; 100 when finished. */
+  readonly percent: number;
+  readonly ground: 'none' | 'pit' | 'foundation';
+  readonly skeleton: number;
+  readonly closed: number;
+  /** Share 0–1 of the rooms that are lit (Teknikk og innredning done so far). */
+  readonly lit: number;
+  /** The title of the event the run waits at, or null. */
+  readonly event: string | null;
+}
+
+/** Done weeks and duration of each part at a week (the shape of `Timeline.parts`). */
+export type PartsDone = Readonly<Record<Part, { readonly done: number; readonly of: number }>>;
+
+const share = (p: { done: number; of: number }) => (p.of <= 0 ? 1 : p.done / p.of);
+
+/**
+ * Story 4.10: the building's progress from the playback cursor. Pure; a zero-length part counts as done.
+ * Floors rise as ceil(share × floors), so a floor that has started counts as reist.
+ */
+export function buildProgress(
+  parts: PartsDone,
+  floors: number,
+  week: number,
+  event: string | null = null,
+): BuildProgress {
+  const step = PARTS.find(p => share(parts[p]) < 1) ?? 'finished';
+  const current = step === 'finished' ? PARTS.length : PARTS.indexOf(step);
+  // Parts before the current one are done, the current one is under way, later ones have not started.
+  const at = (p: Part) => {
+    const i = PARTS.indexOf(p);
+    return i < current ? 1 : i === current ? share(parts[p]) : 0;
+  };
+  const rise = (s: number) => Math.min(floors, Math.ceil(s * floors));
+  const ground = at('ground');
+  return {
+    week,
+    step,
+    percent: step === 'finished' ? 100 : Math.round(100 * share(parts[step])),
+    // The pit shows from the first week of groundworks, so the picture matches "byggegropen graves".
+    ground: ground >= 0.5 ? 'foundation' : step === 'ground' ? 'pit' : 'none',
+    skeleton: rise(at('frame')),
+    closed: rise(at('envelope')),
+    lit: at('interior'),
+    event,
+  };
 }
 
 export interface BuildingState {
@@ -39,6 +99,8 @@ export interface BuildingState {
   /** Plot as a rectangle with the same aspect, metres. */
   readonly plotWidthM: number;
   readonly plotDepthM: number;
+  /** Story 4.10: absent in stage 1, where the building is drawn finished. */
+  readonly progress?: BuildProgress;
 }
 
 /** No concept chosen yet: the empty site (S10) and the height limit. */
@@ -95,6 +157,7 @@ export function sceneState(facts: ConceptFacts | null): SceneState {
     plotDepthM,
     floorHeightM,
     heightLimitM,
+    ...(facts.progress ? { progress: facts.progress } : {}),
   };
 }
 

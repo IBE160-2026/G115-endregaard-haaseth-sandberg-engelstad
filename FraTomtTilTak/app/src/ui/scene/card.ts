@@ -30,6 +30,7 @@ const toText = (s: SceneState): SceneText =>
         heightM: s.heightM,
         heightLimitM: s.heightLimitM,
         floorsOverLimit: s.floorsOverLimit,
+        ...(s.progress ? { progress: s.progress } : {}),
       };
 
 /** A side elevation of the state as SVG: floors, ground, and the dashed limit line. Decorative. */
@@ -45,7 +46,9 @@ export function elevationSvg(s: SceneState): string {
       ? Array.from({ length: s.floors }, (_, f) => {
           const y = ground - (f + 1) * s.floorHeightM * scale;
           const over = f >= s.floors - s.floorsOverLimit;
-          const outline = s.look === 'outline' ? ' elev-outline' : '';
+          // Story 4.10: in stage 2 only the floors closed by the facade are solid; the rest show as outline.
+          const open = s.look === 'outline' || (s.progress !== undefined && f >= s.progress.closed);
+          const outline = open ? ' elev-outline' : '';
           const width = Math.min(120, Math.max(50, s.widthM * 3));
           return `<rect class="elev-floor${outline}${over ? ' elev-over' : ''}" x="${(W - width) / 2}" y="${y}" width="${width}" height="${s.floorHeightM * scale - 1}"/>`;
         }).join('')

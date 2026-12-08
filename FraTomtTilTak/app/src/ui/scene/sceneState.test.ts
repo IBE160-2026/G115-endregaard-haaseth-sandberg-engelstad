@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STEP_ORDER } from '../../engine/playthrough';
-import { ASPECT, lookChanged, sceneLook, sceneState, wipes } from './sceneState';
+import { ASPECT, buildProgress, lookChanged, sceneLook, sceneState, wipes } from './sceneState';
 
 describe('sceneState (story 2.4)', () => {
   it('7 floors steel: 28 m, within the limit, a 329 m² footprint drawn as a 1.7 rectangle', () => {
@@ -83,5 +83,76 @@ describe('which changes the view wipes (story 2.14)', () => {
   it('under reduced motion (or a paused view) a change of look cuts', () => {
     expect(wipes(outline, cast, true)).toBe(true);
     expect(wipes(outline, cast, false)).toBe(false);
+  });
+});
+
+describe('buildProgress (story 4.10)', () => {
+  /** Parts done before `upTo`, `upTo` at done/of, the rest not started (durations 12, 10, 10, 9, 10, 2). */
+  const of = { permit: 12, ground: 10, frame: 10, envelope: 9, interior: 10, handover: 2 } as const;
+  const at = (upTo: keyof typeof of | 'end', done = 0) => {
+    const order = Object.keys(of) as (keyof typeof of)[];
+    const i = upTo === 'end' ? order.length : order.indexOf(upTo);
+    return Object.fromEntries(
+      order.map((p, k) => [p, { done: k < i ? of[p] : k === i ? done : 0, of: of[p] }]),
+    ) as Parameters<typeof buildProgress>[0];
+  };
+
+  it('week 0: the permit runs, nothing is built, only the outline would show', () => {
+    expect(buildProgress(at('permit', 0), 7, 0)).toEqual({
+      week: 0,
+      step: 'permit',
+      percent: 0,
+      ground: 'none',
+      skeleton: 0,
+      closed: 0,
+      lit: 0,
+      event: null,
+    });
+  });
+
+  it('groundworks: the pit from its first week and through the first half, then the foundation', () => {
+    expect(buildProgress(at('ground', 0), 7, 12).ground).toBe('pit');
+    expect(buildProgress(at('ground', 2), 7, 14).ground).toBe('pit');
+    expect(buildProgress(at('ground', 6), 7, 18).ground).toBe('foundation');
+  });
+
+  it('frame at 60 % of 7 floors: 5 skeleton floors, none closed (ceil, a started floor counts)', () => {
+    const p = buildProgress(at('frame', 6), 7, 28);
+    expect([p.step, p.percent, p.ground, p.skeleton, p.closed]).toEqual(['frame', 60, 'foundation', 5, 0]);
+  });
+
+  it('envelope at 3 of 9 weeks: 3 floors closed under 4 skeleton floors, no room lit', () => {
+    const p = buildProgress(at('envelope', 3), 7, 35);
+    expect([p.skeleton, p.closed, p.lit]).toEqual([7, 3, 0]);
+  });
+
+  it('fit-out half done: the facade is whole and half the lit rooms are lit', () => {
+    const p = buildProgress(at('interior', 5), 7, 46);
+    expect([p.closed, p.lit]).toEqual([7, 0.5]);
+  });
+
+  it('all parts done: finished at 100 %, every room lit', () => {
+    const p = buildProgress(at('end'), 7, 53);
+    expect([p.step, p.percent, p.skeleton, p.closed, p.lit]).toEqual(['finished', 100, 7, 7, 1]);
+  });
+
+  it('a zero-length part counts as done', () => {
+    const parts = { ...at('frame', 0), ground: { done: 0, of: 0 } };
+    expect(buildProgress(parts, 7, 12).step).toBe('frame');
+  });
+
+  it('waiting at an event: the title is carried for the text', () => {
+    expect(buildProgress(at('ground', 0), 7, 12, 'Grunnarbeid tar lengre tid enn du anslo').event).toBe(
+      'Grunnarbeid tar lengre tid enn du anslo',
+    );
+  });
+
+  it('the state carries progress, and progress never counts as a change of look', () => {
+    const facts = { floors: 7, system: 'steel', footprintM2: 329, plotM2: 548 } as const;
+    const before = sceneState({ ...facts, progress: buildProgress(at('frame', 2), 7, 24) });
+    const after = sceneState({ ...facts, progress: buildProgress(at('frame', 6), 7, 28) });
+    expect(after.kind === 'building' && after.progress?.skeleton).toBe(5);
+    expect(lookChanged(before, after)).toBe(false);
+    expect('progress' in sceneState(facts)).toBe(false);
   });
 });

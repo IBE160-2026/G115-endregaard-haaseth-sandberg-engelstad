@@ -61,9 +61,10 @@ const WINDOWS: Partial<Record<System, { w: number; h: number; bay: number }>> = 
  * Whether the room behind a window is lit (story 2.12): about a third are, in a fixed pattern per
  * side, floor and bay, so the same building always shows the same rooms lit.
  */
-export function isLit(side: number, floor: number, bay: number): boolean {
+export function isLit(side: number, floor: number, bay: number, share = 1): boolean {
   const h = Math.sin(side * 127.1 + floor * 311.7 + bay * 74.7) * 43_758.5453;
-  return h - Math.floor(h) < 0.32;
+  // Story 4.10: while the fit-out runs, `share` of those rooms are lit, the same ones every time.
+  return h - Math.floor(h) < 0.32 * share;
 }
 
 /** A dashed rectangle at the height limit, red when the building breaks it. */
@@ -131,6 +132,136 @@ export function buildScene(state: SceneState, mats: Materials): THREE.Group {
     site.add(limitLine(W + 2.4, D + 2.4, state.heightLimitM, state.floorsOverLimit > 0));
     return site;
   }
+  // Story 4.10: in stage 2 the building is drawn as far as it has come; without progress it is finished.
+  const progress = state.progress;
+  const closed = progress ? progress.closed : floors;
+  const skeleton = progress ? Math.max(progress.skeleton, closed) : floors;
+  const lit = progress ? progress.lit : 1;
+  if (progress) {
+    addGround(group, progress.ground, W, D);
+    addSkeleton(group, system, W, D, FH, closed, skeleton);
+    if (skeleton < floors) addOutline(group, W, D, floors, FH, skeleton);
+  }
+  if (closed > 0) addEnvelope(group, mats, system, W, D, FH, closed, lit);
+  if (closed === floors) addRoof(group, W, D, height);
+
+  addOverLimit(group, state.floorsOverLimit, height, FH, W, D);
+  site.add(limitLine(W + 2.4, D + 2.4, state.heightLimitM, state.floorsOverLimit > 0));
+  return site;
+}
+
+/** Names of the parts of a building in progress, so tests and the view can find them (story 4.10). */
+export const PART_NAMES = {
+  pit: 'pit',
+  foundation: 'foundation',
+  skeletonFloor: 'skeleton-floor',
+  facade: 'facade',
+} as const;
+
+/** The structure's colour per system: primed steel, grey concrete, light timber. */
+const STRUCTURE: Record<System, number> = { steel: 0x7d5a4a, cast: 0xa8a39a, precast: 0xb6b1a8, clt: 0xc89b62 };
+
+/** Story 4.10: the excavation (a dark pit with a heap of spoil) or the foundation and ground slab. */
+function addGround(group: THREE.Group, ground: 'none' | 'pit' | 'foundation', W: number, D: number): void {
+  if (ground === 'none') return;
+  if (ground === 'pit') {
+    const pit = new THREE.Mesh(
+      new THREE.BoxGeometry(W + 4, 0.1, D + 4),
+      new THREE.MeshStandardMaterial({ color: 0x4a3b2c, roughness: 1 }),
+    );
+    pit.name = PART_NAMES.pit;
+    pit.position.y = 0.06;
+    pit.receiveShadow = true;
+    const heap = new THREE.Mesh(
+      new THREE.ConeGeometry(4, 3, 12),
+      new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 }),
+    );
+    heap.position.set(W / 2 + 6, 1.5, -D / 4);
+    heap.castShadow = heap.receiveShadow = true;
+    group.add(pit, heap);
+    return;
+  }
+  const slab = new THREE.Mesh(
+    new THREE.BoxGeometry(W + 1, 0.5, D + 1),
+    new THREE.MeshStandardMaterial({ color: 0x9d9990, roughness: 0.9 }),
+  );
+  slab.name = PART_NAMES.foundation;
+  slab.position.y = 0.25;
+  slab.castShadow = slab.receiveShadow = true;
+  group.add(slab);
+}
+
+/**
+ * Story 4.10: the bare load-bearing structure of floors `from`–`to` (from the bottom, 0-based): a slab,
+ * columns on a grid of about 6 m, edge beams, and a stair and lift core. No facade, no windows.
+ */
+function addSkeleton(
+  group: THREE.Group,
+  system: System,
+  W: number,
+  D: number,
+  FH: number,
+  from: number,
+  to: number,
+): void {
+  if (to <= from) return;
+  const material = new THREE.MeshStandardMaterial({ color: STRUCTURE[system], roughness: 0.8 });
+  const column = system === 'steel' ? 0.3 : 0.45;
+  const nx = Math.max(2, Math.round(W / 6) + 1);
+  const nz = Math.max(2, Math.round(D / 6) + 1);
+  for (let f = from; f < to; f++) {
+    const floor = new THREE.Group();
+    floor.name = PART_NAMES.skeletonFloor;
+    floor.position.y = f * FH;
+    const at: THREE.Matrix4[] = [];
+    for (let i = 0; i < nx; i++) {
+      for (let k = 0; k < nz; k++) {
+        const x = -W / 2 + (i * W) / (nx - 1);
+        const z = -D / 2 + (k * D) / (nz - 1);
+        at.push(new THREE.Matrix4().makeTranslation(x, FH / 2, z));
+      }
+    }
+    const columns = new THREE.InstancedMesh(new THREE.BoxGeometry(column, FH, column), material, at.length);
+    at.forEach((m, i) => {
+      columns.setMatrixAt(i, m);
+    });
+    columns.castShadow = true;
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(W, 0.3, D), material);
+    slab.position.y = FH - 0.15;
+    slab.castShadow = slab.receiveShadow = true;
+    const core = new THREE.Mesh(new THREE.BoxGeometry(W * 0.16, FH, D * 0.3), material);
+    core.position.set(W * 0.12, FH / 2, 0);
+    core.castShadow = true;
+    floor.add(columns, slab, core);
+    for (const [w, d, x, z] of [
+      [W, 0.4, 0, D / 2],
+      [W, 0.4, 0, -D / 2],
+      [0.4, D, W / 2, 0],
+      [0.4, D, -W / 2, 0],
+    ]) {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, d), material);
+      beam.position.set(x, FH - 0.55, z);
+      floor.add(beam);
+    }
+    group.add(floor);
+  }
+}
+
+/**
+ * The facade, slab edges and punched windows of the bottom `floors` floors. `lit` is the share of the
+ * lit rooms that are lit (story 4.10); 1 in stage 1.
+ */
+function addEnvelope(
+  group: THREE.Group,
+  mats: Materials,
+  system: System,
+  W: number,
+  D: number,
+  FH: number,
+  floors: number,
+  lit: number,
+): void {
+  const height = floors * FH;
   const facadeTile = FACADE[system];
   const facade = mats.get(facadeTile);
   const slabTile = SURFACE.roof;
@@ -138,6 +269,7 @@ export function buildScene(state: SceneState, mats: Materials): THREE.Group {
 
   // The envelope as one tall box, so a facade texture runs continuously up the building.
   const walls = new THREE.Mesh(metricBox(W, height, D, facadeTile), [facade, facade, slab, slab, facade, facade]);
+  walls.name = PART_NAMES.facade;
   walls.position.y = height / 2;
   walls.castShadow = walls.receiveShadow = true;
   group.add(walls);
@@ -166,7 +298,7 @@ export function buildScene(state: SceneState, mats: Materials): THREE.Group {
     const one = new THREE.Vector3(1, 1, 1);
     const framesAt: THREE.Matrix4[] = [];
     const dark: THREE.Matrix4[] = [];
-    const lit: THREE.Matrix4[] = [];
+    const litAt: THREE.Matrix4[] = [];
     sides.forEach(([len, rot, x, z], side) => {
       const n = Math.floor(len / win.bay);
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot);
@@ -176,7 +308,7 @@ export function buildScene(state: SceneState, mats: Materials): THREE.Group {
           const local = new THREE.Vector3(along, f * FH + FH / 2, 0.06).applyQuaternion(q);
           framesAt.push(m.compose(new THREE.Vector3(x + local.x, local.y, z + local.z), q, one).clone());
           const pane = new THREE.Vector3(along, f * FH + FH / 2, 0.1).applyQuaternion(q);
-          (isLit(side, f, k) ? lit : dark).push(
+          (isLit(side, f, k, lit) ? litAt : dark).push(
             m.compose(new THREE.Vector3(x + pane.x, pane.y, z + pane.z), q, one).clone(),
           );
         }
@@ -217,13 +349,15 @@ export function buildScene(state: SceneState, mats: Materials): THREE.Group {
         clearcoat: 1,
         envMapIntensity: 0.6,
       }),
-      lit,
+      litAt,
     );
     frames.castShadow = true;
     group.add(frames, glass, rooms);
   }
+}
 
-  // Roof: parapet and a plant room.
+/** The roof on a closed building: parapet and a plant room. */
+function addRoof(group: THREE.Group, W: number, D: number, height: number): void {
   const parapet = new THREE.MeshStandardMaterial({ color: 0x5c6166, metalness: 0.5, roughness: 0.45 });
   for (const [w, d, x, z] of [
     [W, 0.25, 0, D / 2],
@@ -240,10 +374,6 @@ export function buildScene(state: SceneState, mats: Materials): THREE.Group {
   plant.position.set(-W * 0.18, height + 1, 0);
   plant.castShadow = true;
   group.add(plant);
-
-  addOverLimit(group, state.floorsOverLimit, height, FH, W, D);
-  site.add(limitLine(W + 2.4, D + 2.4, state.heightLimitM, state.floorsOverLimit > 0));
-  return site;
 }
 
 /** Floors over the limit in red. */
@@ -263,9 +393,10 @@ const OUTLINE = 0xede6da;
 
 /**
  * Story 2.14: the building before a system is chosen, one thin translucent slab and the edges of each
- * floor, with no facade, windows or material, so the floors and the height are what show.
+ * floor, with no facade, windows or material, so the floors and the height are what show. Story 4.10:
+ * in stage 2 only the floors from `from` up, the ones not yet raised.
  */
-function addOutline(group: THREE.Group, W: number, D: number, floors: number, FH: number): void {
+function addOutline(group: THREE.Group, W: number, D: number, floors: number, FH: number, from = 0): void {
   const slabMaterial = new THREE.MeshStandardMaterial({
     color: OUTLINE,
     transparent: true,
@@ -275,13 +406,13 @@ function addOutline(group: THREE.Group, W: number, D: number, floors: number, FH
   });
   const edgeMaterial = new THREE.LineBasicMaterial({ color: OUTLINE });
   const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(W, FH, D));
-  for (let f = 0; f <= floors; f++) {
+  for (let f = from; f <= floors; f++) {
     const slab = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, D), slabMaterial);
     slab.position.y = f * FH + 0.06;
     group.add(slab);
   }
-  for (let f = 0; f < floors; f++) {
-    const floor = new THREE.LineSegments(f === 0 ? edges : edges.clone(), edgeMaterial);
+  for (let f = from; f < floors; f++) {
+    const floor = new THREE.LineSegments(f === from ? edges : edges.clone(), edgeMaterial);
     floor.position.y = f * FH + FH / 2;
     group.add(floor);
   }

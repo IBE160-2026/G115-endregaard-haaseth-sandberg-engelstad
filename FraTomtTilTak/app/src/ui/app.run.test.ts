@@ -18,8 +18,9 @@ import {
   reserveLeftText,
   STAGE_LABELS,
 } from '../content/execution';
-import { CARD } from '../content/events';
+import { CARD, eventText } from '../content/events';
 import { formatNokAsMnok, formatWeek } from '../content/format';
+import { progressSentence } from '../content/scene';
 import { MILESTONE_NAME } from '../content/schedule';
 import { BAND_NAME, withTarget } from '../content/frame';
 import { PARTS } from '../engine/concept';
@@ -29,6 +30,7 @@ import { eventOptions, forecastOptions, maxHire, type Option } from '../engine/o
 import { type Command, type Playthrough, pendingEvent, reduce, start } from '../engine/playthrough';
 import { knownRisks } from '../engine/risks';
 import { type AppDeps, mountApp } from './app';
+import { buildProgress } from './scene/sceneState';
 import { reserveUsedUp } from './surfaces/execution';
 
 const estimatesC: Record<Part, number> = { permit: 12, ground: 10, frame: 7, envelope: 8, interior: 8, handover: 4 };
@@ -543,5 +545,35 @@ describe('R31 milestone status in the rail (story 4.9)', () => {
       decide(root, optionsNow()[0].id);
     }
     expect(rows(root)[0]).toEqual([MILESTONE_NAME.frame, formatWeek(200), MILESTONES_RUN.state.reached]);
+  });
+});
+
+describe('story 4.10 the 3D card follows the run', () => {
+  const text = (root: HTMLElement) => q(root, '[data-region="view3d"] [data-part="text"]').textContent ?? '';
+
+  it('week 0 and each tick: the sentence follows playback, with no camera input', () => {
+    const { root, clock } = running();
+    expect(text(root)).toMatch(
+      /^Uke 0: prosjektering og tillatelse er 0 % ferdig, tomta venter på byggestart\. 7 etasjer i stål/,
+    );
+    clock.tick(3);
+    expect(text(root)).toMatch(/^Uke 3: prosjektering og tillatelse er 25 % ferdig/);
+  });
+
+  it('at an event the building stands still and the text names the event; stage 3 shows it finished', () => {
+    const { root, clock } = running(1);
+    clock.tick(200);
+    const p = pendingEvent(current())!;
+    const title = eventText(p.event, current().approved!.durations[p.event.part], p.W).title;
+    expect(text(root)).toContain(`Byggingen står stille: ${title}.`);
+    const f = deriveRun(current(), p.week);
+    expect(text(root)).toContain(progressSentence(buildProgress(f.timeline.parts, 7, f.timeline.week, title), 7));
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      decide(root, optionsNow()[0].id);
+    }
+    const end = deriveRun(current(), 0).run.week;
+    expect(text(root)).toMatch(new RegExp(`^Uke ${end}: bygget er ferdig og overlevert\\. 7 etasjer i stål`));
   });
 });

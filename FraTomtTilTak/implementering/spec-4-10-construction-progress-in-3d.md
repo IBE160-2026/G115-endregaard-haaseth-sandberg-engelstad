@@ -1,8 +1,8 @@
-﻿---
+---
 title: 'Story 4.10: Construction progress in 3D'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '0e01f30289a8a929007f717c0867dfda46375ad8'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -81,12 +81,12 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `ui/scene/sceneState.ts` + test: `buildProgress`, `progress` in the state
-- [ ] `content/scene.ts` + test: the progress sentence and the event line
-- [ ] `ui/scene/building.ts` + test: pit, foundation, skeleton, partial facade, lit share
-- [ ] `ui/scene/card.ts`: text and fallback drawing follow progress
-- [ ] `ui/app.ts` + `ui/app.run.test.ts`: the card follows the run in stages 2 and 3
-- [ ] `implementering/sprint-status.yaml`: 4-10 `done` in the merging PR (B6)
+- [x] `ui/scene/sceneState.ts` + test: `buildProgress`, `progress` in the state
+- [x] `content/scene.ts` + test: the progress sentence and the event line
+- [x] `ui/scene/building.ts` + test: pit, foundation, skeleton, partial facade, lit share
+- [x] `ui/scene/card.ts`: text and fallback drawing follow progress
+- [x] `ui/app.ts` + `ui/app.run.test.ts`: the card follows the run in stages 2 and 3
+- [x] `implementering/sprint-status.yaml`: 4-10 `done` in the merging PR (B6)
 
 **Acceptance Criteria:**
 - Given a `SceneState` for a week, when a test runs without a DOM, then it gives the floors of skeleton and of closed facade from `timelineAt`.
@@ -95,8 +95,26 @@ context:
 
 ## Implementation Notes
 
+- Implemented and reviewed in this session without subagents (Oskar merges his own PRs on 2026-12-08). The story was claimed first as draft PR #104 (B5).
+- `buildProgress` lives in `ui/scene/sceneState.ts`, beside `sceneState`. It reads `Timeline.parts` only, so the 3D card shares one source with the rail.
+- **Pit from week one:** the pit shows from the first week of groundworks, not only after some weeks are done. The run often stops at E1 at the very start of groundworks, and the text there says "byggegropen graves". The first screenshot showed an empty plot at that point, so this was changed (test added).
+- **`building.ts`:** split into `addGround`, `addSkeleton`, `addEnvelope` and `addRoof`. `addOutline` takes a `from` floor, and `isLit` takes a share. Without `progress` the building draws exactly as before (2.4 and 2.14 tests unchanged).
+- Screenshots (`.shots/oskar-4-10-3d.mjs`, local, seed 1, real-time playback):
+  - outline at the E1 stop in week 12
+  - steel skeleton above 4 closed floors in week 49
+  - the finished building in week 77
+- Verified:
+  - `npm test` gives 1300 passed and 6 todo.
+  - `tsc` and `build` are clean.
+  - `biome check src` is clean.
 ## Review Triage Log
 
+| # | Lens | Finding | Verdict | Route |
+|---|---|---|---|---|
+| 1 | edge-case | The whole building group is rebuilt every week, even when nothing visible changed. | low: the key includes the week, so `update` runs once per 2 s tick. A rebuild is one group with instanced windows, and the screenshot run showed no stall. Skipping it would need a second key without the week. | rejected (low) |
+| 2 | blind | A floor over the limit gets its red tint before it is built, over the outline. | low: the student was warned in stage 1, and the plan was approved with that height. The tint shows where the over-limit floors will stand. | rejected (low) |
+| 3 | edge-case | The outline's lowest slab overlaps the top slab of the skeleton. | low: they are coplanar at `skeleton × FH`. The outline slab is 22 % opaque, and the screenshots show no flicker. | rejected (low) |
+| 4 | verification-gap | Reduced motion is not tested in the app. | false: progress never sets `lookChanged` (tested), so `wipes` is false and every weekly change is a cut whatever the setting. The clock does not read the media query. | rejected |
 ## Verification
 
 **Commands:**
