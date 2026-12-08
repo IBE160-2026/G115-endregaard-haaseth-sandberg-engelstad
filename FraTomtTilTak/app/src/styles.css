@@ -1934,3 +1934,50 @@ body:has(.dialog-layer:not([hidden])) {
   font: var(--type-caption);
   color: var(--ink-secondary);
 }
+
+/* The decision log (story 5.7, FR-29): a wider dialog with a scrolling, read-only table */
+.dialog-layer .dialog-log {
+  width: min(64rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - 2 * var(--space-6));
+}
+
+.dialog-layer .log-scroll {
+  overflow: auto;
+  max-height: 60vh;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.dialog-layer .log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-body);
+}
+
+.dialog-layer .log-th,
+.dialog-layer .log-td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-row);
+  text-align: left;
+  vertical-align: top;
+}
+
+.dialog-layer .log-th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-card);
+  color: var(--ink-secondary);
+}
+
+.dialog-layer .log-td:first-child {
+  white-space: nowrap;
+}
+
+.dialog-layer .log-empty {
+  color: var(--ink-secondary);
+}
+
+.run-finished [data-action="downloadLog"] {
+  align-self: flex-start;
+}

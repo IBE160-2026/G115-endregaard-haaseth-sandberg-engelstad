@@ -105,7 +105,7 @@ describe('mountApp with ?ramme', () => {
     }
   });
 
-  it('has the project name as the heading and a disabled Beslutningslogg button in the top bar', () => {
+  it('has the project name as the heading and an active Beslutningslogg button in the top bar (story 5.7)', () => {
     const root = newRoot();
     mountApp(root, deps);
     startPlaythrough(root);
@@ -114,7 +114,7 @@ describe('mountApp with ?ramme', () => {
     expect(topBar.querySelector('[data-region="warnings"]')?.textContent).toBe('');
     const log = topBar.querySelector<HTMLButtonElement>('[data-action="log"]')!;
     expect(log.textContent).toBe(DECISION_LOG);
-    expect(log.getAttribute('aria-disabled')).toBe('true');
+    expect(log.hasAttribute('aria-disabled')).toBe(false);
     expect(log.disabled).toBe(false);
   });
 

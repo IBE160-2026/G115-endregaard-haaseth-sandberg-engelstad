@@ -129,7 +129,7 @@ export function frameHtml(view: FrameView = EMPTY_VIEW): string {
     <div class="key-figures" data-region="key-figures">${keyFiguresHtml(view)}</div>
     <div class="top-bar-tools">
       <span class="warnings" data-region="warnings"></span>
-      <button type="button" class="log-button" data-action="log" aria-disabled="true">${DECISION_LOG}</button>
+      <button type="button" class="log-button" data-action="log">${DECISION_LOG}</button>
     </div>
   </header>
   <nav class="step-rail" data-region="step-rail" aria-label="${ZONES.stepRail}">
