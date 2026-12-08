@@ -625,7 +625,8 @@ describe('chips and prepared answers (story 3.5)', () => {
     pressAll('risiko');
     q(root, '[data-action="riskNext"]').click();
     pressAll('leggFrem');
-    expect(svars(root)).toHaveLength(PREPARED.filter(a => a.chip !== false).length);
+    // Stage 2's chips ("bygging") show only once the run starts (app.run.test.ts).
+    expect(svars(root)).toHaveLength(PREPARED.filter(a => a.chip !== false && a.step !== 'bygging').length);
   });
 
   it('an old answer never changes: ask, change floors, ask again', () => {

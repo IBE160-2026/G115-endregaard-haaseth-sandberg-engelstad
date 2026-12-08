@@ -20,6 +20,10 @@ test('stage 2 runs, pauses with Space, stops at the first event and passes axe',
   await expect(header).toContainText('Stadium 2 av 3: Gjennomføring');
   await expect(header).toContainText('163,4 MNOK');
   await expect(header).toContainText('uke 49');
+  // Stage 2 polish: Rådgiver's chips for the build, a dark Pause pill and the events card in the form column.
+  await expect(page.locator('[data-region="adviser-chips"]')).toContainText('Hva betyr prognosen?');
+  await expect(page.locator('[data-action="togglePlay"]')).toHaveClass(/button-primary/);
+  await expect(page.locator('[data-region="consequence"]')).toContainText('Hendelser så langt');
   await expectNoSeriousA11y(page);
 
   // Space on the page toggles the run; the button follows.

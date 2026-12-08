@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 // A test may read the facts from ai/ (the spine arrows bind sources, not tests).
 import { factsFor } from '../ai/facts';
+import { suggest } from '../engine/adviser/suggest';
 import { warn } from '../engine/adviser/warn';
+import type { Part, Response, Risk } from '../engine/data/params';
 import { type Command, reduce, STEP_ORDER, start } from '../engine/playthrough';
 import { chipsFor, factValue, PREPARED, preparedById } from './prepared';
 import { TERMS } from './terms';
@@ -40,6 +42,16 @@ const TERM_CHIPS = {
 };
 
 describe('prepared answers (story 3.5)', () => {
+  it('stage 2 has its own four chips, the last the critical-path term (stage 2 polish)', () => {
+    expect(chipsFor('bygging').map(c => c.question)).toEqual([
+      'Hva betyr prognosen?',
+      'Hva er reserven til?',
+      'Hva gjør jeg når en hendelse kommer?',
+      'Hva er kritisk linje?',
+    ]);
+    expect(preparedById('term-kritiskLinje-bygging')?.render([])).toBe(TERMS.kritiskLinje.explanation);
+  });
+
   it.each(STEP_ORDER)('%s has the approved 3–5 chips', step => {
     const chips = chipsFor(step);
     expect(chips.length).toBeGreaterThanOrEqual(3);
@@ -100,13 +112,37 @@ describe('every non-term answer teaches (story 3.11)', () => {
   // Seven floors: konsept-lonner's branch at the height limit.
   const atLimit = reduce(fresh, { type: 'setFloors', at: 0, floors: 7 });
   const taught = PREPARED.filter(a => !a.id.startsWith('term-'));
+  // Stage 2's answers read the run, so they need an approved plan (stage 2 polish).
+  const approved = (() => {
+    let state = fresh;
+    for (const r of suggest(state, 'tidsplan'))
+      state = reduce(state, { type: 'setDuration', at: 0, part: r.subject as Part, weeks: Number(r.values.weeks) });
+    for (const r of suggest(state, 'risiko'))
+      state =
+        r.subject === 'reserve'
+          ? [
+              { type: 'setReserveWeeks', at: 0, weeks: Number(r.values.weeks) } as const,
+              { type: 'setReserveCost', at: 0, cost: Number(r.values.cost) } as const,
+            ].reduce(reduce, state)
+          : reduce(state, {
+              type: 'setResponse',
+              at: 0,
+              risk: r.subject as Risk['id'],
+              response: r.values.response as Response,
+            });
+    return reduce(state, { type: 'approvePlan', at: 0 });
+  })();
   /** Each answer as the student reads it, on a fresh plan and on one with open warnings. */
   const texts = taught.flatMap(a =>
-    [...new Set([fresh, warned, atLimit].map(state => a.render(factsFor(state, a.step))))].map(t => [a.id, t] as const),
+    [
+      ...new Set(
+        (a.step === 'bygging' ? [approved] : [fresh, warned, atLimit]).map(state => a.render(factsFor(state, a.step))),
+      ),
+    ].map(t => [a.id, t] as const),
   );
 
   it('covers the twelve answers that konsept-lonner set the pattern for, and konsept-lonner itself', () => {
-    expect(taught).toHaveLength(13);
+    expect(taught).toHaveLength(16);
     expect(warn(warned).length).toBeGreaterThan(1);
   });
 
