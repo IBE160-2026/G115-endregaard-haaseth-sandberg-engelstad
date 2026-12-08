@@ -20,6 +20,8 @@ export type SceneText =
       readonly floorsOverLimit: number;
       /** Story 4.10: how far the building has come in stage 2; absent in stage 1. */
       readonly progress?: SceneProgress;
+      /** Story 4.11: workers on the plot in stage 2. */
+      readonly workers?: number;
     }
   | { readonly kind: 'empty'; readonly plotM2: number; readonly heightLimitM: number };
 
@@ -44,10 +46,17 @@ export const PROGRESS_SUBJECT: Record<Part, string> = {
   handover: 'overleveringen',
 };
 
-/** Story 4.10: the first sentence of the text in stage 2, e.g. "Uke 34: råbygget er 60 % ferdig, 5 av 7 etasjer reist." */
-export function progressSentence(p: SceneProgress, floors: number): string {
+/** Story 4.11: the workers on the plot, e.g. "36 arbeidere på plassen." */
+export const workersSentence = (n: number) => `${n} ${n === 1 ? 'arbeider' : 'arbeidere'} på plassen.`;
+
+/**
+ * Story 4.10: the first sentence of the text in stage 2, e.g. "Uke 34: råbygget er 60 % ferdig, 5 av 7 etasjer reist."
+ * Story 4.11 adds the workers on the plot when there are any.
+ */
+export function progressSentence(p: SceneProgress, floors: number, workers = 0): string {
+  const crew = workers > 0 ? ` ${workersSentence(workers)}` : '';
   const event = p.event ? ` Byggingen står stille: ${p.event}.` : '';
-  if (p.step === 'finished') return `Uke ${p.week}: bygget er ferdig og overlevert.${event}`;
+  if (p.step === 'finished') return `Uke ${p.week}: bygget er ferdig og overlevert.${crew}${event}`;
   const what: Record<Part, string> = {
     permit: 'tomta venter på byggestart',
     ground: p.ground === 'foundation' ? 'fundamentet og grunnplata støpes' : 'byggegropen graves',
@@ -56,7 +65,7 @@ export function progressSentence(p: SceneProgress, floors: number): string {
     interior: 'rommene får lys og innredning',
     handover: 'bygget gjøres klart til overlevering',
   };
-  return `Uke ${p.week}: ${PROGRESS_SUBJECT[p.step]} er ${p.percent} % ferdig, ${what[p.step]}.${event}`;
+  return `Uke ${p.week}: ${PROGRESS_SUBJECT[p.step]} er ${p.percent} % ferdig, ${what[p.step]}.${crew}${event}`;
 }
 
 /** The structural system as a short word (header) and in a sentence ("i …"). */
@@ -102,5 +111,5 @@ export function describeScene(s: SceneText): string {
       : `${floorsWord(s.floors)} ${SYSTEM_WORD[s.system].inSentence}, ${s.heightM} m høyt, ` +
         `fotavtrykk ${formatInt(s.footprintM2)} m² ${plot}`;
   const full = s.floorsOverLimit > 0 ? `${base} ${floorsWord(s.floorsOverLimit)} over grensen.` : base;
-  return s.progress ? `${progressSentence(s.progress, s.floors)} ${full}` : full;
+  return s.progress ? `${progressSentence(s.progress, s.floors, s.workers)} ${full}` : full;
 }

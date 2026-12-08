@@ -115,3 +115,76 @@ Oskar valgte CC0-figurer, men bare i prototypen: «la meg se hvordan det ser ut 
 ### Åpne punkter
 - Oskar ser på figurene og avgjør om de skal inn i spillet. Det krever i så fall at valg A fra story 2.12 («alt i kode») endres.
 - Kåpene er malt på kroppen og ser ut som heldrakter. Ekte klær krever klesmodeller, og de finnes ikke i gratisversjonen.
+
+## 2026-12-08 kl. 14:50 — Oskar Lia
+
+### Oppgave
+Oskar syntes figurene så bra ut, men at hjelmene var for store. Ellers var det «bra nok».
+
+### Plan
+- Gjøre hjelmen mindre (skall, brem og rygg) og la den sitte på issen.
+
+### Resultat
+- Commit `f6cfadc` er pushet til `proto/4-12-walk-around-the-site`. Skallets radius er endret fra 0,135 til 0,122 m og bremmen fra 0,16 til 0,135 m. Hjelmen sitter litt høyere, så den dekker issen.
+- Bildet fra nettleseren er sjekket, og bildesiden er oppdatert.
+
+### Åpne punkter
+Ingen nye.
+
+## 2026-12-08 kl. 15:05 — Oskar Lia
+
+### Oppgave
+Oskar ba meg flette PR #101 (prototypen av story 4.12, «Gå rundt på byggeplassen»).
+
+### Plan
+- Sjekke CI før fletting, rette det som feiler, gjøre PR-en klar fra utkast, og flette når alt er grønt.
+
+### Resultat
+- CI feilet på AD-16-testen (`src/ui/text.test.ts`). Testen i `main` er strengere og leste shader-linjene `#include <common>` i `people.ts` som HTML-tagger med tekst. Grenen ble slått sammen med `origin/main` (`799e7c7`), og linjene bygges nå med en hjelpefunksjon (`154e596`).
+- Lokalt består 1366 enhetstester, `biome`, `tsc`, bygget, `check:bundle` og Playwright (19 tester). Bildet fra nettleseren viser at klærne vises som før.
+- CI er grønn, og PR #101 er flettet til `main` (`98b5aa5`). Grenen er slettet lokalt og på GitHub, og worktreen `wt-walk` er fjernet.
+- `main` har nå prototypen på `/byggeplass.html`, endringen i AD-15 og 4.12-kriteriene i `epics.md`. CC0-figurene ligger i `assets/models/quaternius/` og brukes bare av prototypen.
+
+### Åpne punkter
+- PR #101 er flettet uten gjennomgang av gruppa. Den bør vises for gruppa, sammen med endringen i AD-15.
+
+## 2026-12-08 kl. 15:40 — Oskar Lia
+
+### Oppgave
+Etter at PR #101 var flettet, ba Oskar meg ta neste steg, nr. 1: story 4.11, en byggeplass i drift i spillets 3D-kort, med CC0-figurene også i spillet. Han valgte å dele 4.11. Del A + C (byggeplassen) kommer først, og del B (utropene) kommer som egen spec rett etterpå. Han ga også lov til hjelpeagenter i gjennomgangen.
+
+### Plan
+- `bmad-build`: et utkast til spec fra en annen økt ([spec-4-11](../../FraTomtTilTak/implementering/spec-4-11-a-working-construction-site-in-3d.md)) ble oppdatert med Oskars nye beslutninger og strammet inn til omtrent 1550 tokens. Oskar godkjente den.
+- Implementeringen skjedde i worktreen `wt-411` på grenen `feat/4-11-working-site`. Byggeklossene fra prototypen er gjenbrukt.
+- Gjennomgangen ble gjort av tre uavhengige hjelpeagenter, og deretter fulgte triage og rettelser.
+
+### Resultat
+- Commit `1e1753c` på `feat/4-11-working-site` er lokal og ikke pushet.
+- **Hva kortet viser i stadium 2:**
+  - Gjerde, brakker og lager mens plassen er åpen.
+  - Gravemaskin og tippbiler i grunnarbeidet.
+  - Kran, betongpumpe og betongbil under råbygget.
+  - Stillas sent i råbygget og under tett bygg.
+  - Varebil under tett bygg og innredning.
+- **Arbeiderne:**
+  - Antallet er `S27` pluss innleie på delen som pågår, og teksten sier for eksempel «36 arbeidere på plassen».
+  - Innleide går inn porten og ut igjen.
+  - Plassen beveger seg bare når kjøringen spiller.
+  - Figurene er CC0-figurene, også i spillet. Valg A fra 2.12 er endret for mennesker.
+- **Rydding:**
+  - De parkerte v0.5-filene `world`, `props` og `cast` er slettet.
+  - Testene fra 2.4 er laget (røde etasjer, fargen på grenselinja, antall vinduer).
+  - Del B er lagt i `deferred-work.md`.
+- **Gjennomgang:** 23 funn ble vurdert. Det ble 12 rettelser (blant annet lav kvalitet, figurene lastes uavhengig av bykvartalet, nye tester for `createSite` og `active`) og 7 avvisninger. Tre punkter ble utsatt:
+  - måle bildefrekvensen på en ekte bærbar
+  - en linje om CC0-figurene i DESIGN.md
+  - en testsøm for `createView3d`
+- **Verifisert:**
+  - 1399 enhetstester består, og `tsc`, `biome`, bygget og `check:bundle` er rene.
+  - Bildene fra nettleseren med WebGL (plan c, seed 115) viser gravemaskin, tippbil, gjerde og brakke i grunnarbeidet, og kran og stillas i råbygget.
+  - Innleie gir 36 arbeidere til delen er ferdig, og 24 etterpå.
+
+### Åpne punkter
+- Pushe `feat/4-11-working-site` og lage PR. Sett 4-11 til `done` i PR-en som flettes.
+- 4.11 del B, utropene, som egen spec (står i `deferred-work.md`).
+- Måle bildefrekvensen i kortet på en ekte bærbar med inntil 40 CC0-figurer.

@@ -6,7 +6,8 @@ import { configDefaults, defineConfig } from 'vitest/config';
 // (src/parked.test.ts checks both). Nothing outside this list may import these files, or tsc
 // pulls them back in and fails on their broken imports. Un-parking a file brings it under lint,
 // so that story runs `npm run format` and fixes the findings.
-export const parked = ['src/ui/scene/world.ts', 'src/ui/scene/props.ts', 'src/ui/scene/cast.ts'];
+// Story 4.11 deleted the last three (world, props, cast); the list stays for any file parked later.
+export const parked: string[] = [];
 
 export default defineConfig({
   // Vercel serves the app from the domain root.
@@ -29,7 +30,11 @@ export default defineConfig({
     ],
   },
   // three.js alone is about 600 kB; the game is one screen, so one chunk is fine.
-  build: { chunkSizeWarningLimit: 900 },
+  // The walk-around prototype (story 4.12) is a second page, /byggeplass.html, beside the game.
+  build: {
+    chunkSizeWarningLimit: 900,
+    rolldownOptions: { input: { main: 'index.html', byggeplass: 'byggeplass.html' } },
+  },
   test: {
     // api/ holds the server function (plain JS, see api/_lib/contract.js).
     include: ['src/**/*.test.ts', 'api/**/*.test.js'],

@@ -15,6 +15,7 @@ import { fixed, params, type Part, RESPONSES, type Response, type Risk, type Sys
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
 import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
+import { type PlanVsActual, planVsActual } from '../engine/debrief/planActual';
 import { maxHire, type OptionId } from '../engine/options';
 import { PARTS } from '../engine/concept';
 import { timelineAt } from '../engine/replay';
@@ -38,6 +39,7 @@ import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtm
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
 import { buildProgress, type SceneState, sceneLook, sceneState } from './scene/sceneState';
+import { siteState } from './scene/siteState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
   blocked,
@@ -93,6 +95,7 @@ import {
   runStatus,
   WEEK_MS,
 } from './surfaces/execution';
+import { debriefPlanHtml } from './surfaces/debriefPlan';
 import { logDialogHtml } from './surfaces/decisionLog';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
 import { wireAdviser } from './adviser';
@@ -303,10 +306,21 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       : null;
     const facts = conceptFacts(state);
     const progress = buildProgress(timeline.parts, facts.floors, timeline.week, event);
-    const key = JSON.stringify({ facts, progress });
+    // Story 4.11: the site in stage 2 only; hired workers count on the part they were hired for.
+    const ui = store.getUi();
+    const hired = state.log.reduce(
+      (h, e) =>
+        e.kind === 'eventDecided' && e.choice.option === 'hire' && e.event.part === progress.step
+          ? (e.choice.h ?? 0)
+          : h,
+      0,
+    );
+    const active = running && ui.playing && !isWaiting(f) && ui.comparing === null;
+    const site = running ? siteState(progress, hired, active) : undefined;
+    const key = JSON.stringify({ facts, progress, site });
     if (!card || key === shownScene) return;
     shownScene = key;
-    card.update(sceneState({ ...facts, progress }));
+    card.update(sceneState({ ...facts, progress, ...(site ? { site } : {}) }));
   }
 
   /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */
@@ -486,6 +500,15 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     markCards();
   }
 
+  /** Story 5.5: plan against actual for the finished run, with the warnings open at approval. */
+  function planView(f: RunFigures): PlanVsActual {
+    const state = store.get();
+    const approval = state.log.find(e => e.kind === 'planApproved');
+    const open = approval?.kind === 'planApproved' ? approval.openWarnings : [];
+    if (!state.approved) throw new Error('There is no debrief before the plan is approved');
+    return planVsActual(state.approved, f.run, open, f.targets);
+  }
+
   /** Stage 2's figures at the cursor (story 4.6). */
   const runFigures = (): RunFigures => deriveRun(store.get(), store.getUi().week);
 
@@ -561,7 +584,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       setHtml(
         form,
         state.stage !== 'run'
-          ? finishedHtml(f)
+          ? finishedHtml(f) + debriefPlanHtml(planView(f))
           : comparing !== null
             ? pathsHtml(derivePaths(state, comparing), chosenAt(comparing))
             : card

@@ -96,7 +96,7 @@ development_status:
   4-8-path-comparison: done
   4-9-milestone-status-during-the-run: done
   4-10-construction-progress-in-3d: done
-  4-11-a-working-construction-site-in-3d: backlog
+  4-11-a-working-construction-site-in-3d: done
   4-12-walk-around-the-site: backlog
   epic-4-retrospective: optional
 
@@ -105,7 +105,7 @@ development_status:
   5-2-ai-trust-and-learning-goals: done
   5-3-decision-impact: done
   5-4-debrief-result-bridge-and-what-mattered-most: backlog
-  5-5-debrief-plan-against-actual-milestones-and-past-warnings: backlog
+  5-5-debrief-plan-against-actual-milestones-and-past-warnings: done
   5-6-debrief-risks-ai-path-trust-and-conclusion: backlog
   5-7-decision-log-view-and-download: done
   epic-5-retrospective: optional

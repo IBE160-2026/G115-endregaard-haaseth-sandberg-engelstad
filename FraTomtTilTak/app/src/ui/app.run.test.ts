@@ -21,6 +21,7 @@ import {
 } from '../content/execution';
 import { CARD, eventText } from '../content/events';
 import { formatNokAsMnok, formatWeek } from '../content/format';
+import { PLAN_ACTUAL } from '../content/debriefPlan';
 import { progressSentence } from '../content/scene';
 import { MILESTONE_NAME } from '../content/schedule';
 import { BAND_NAME, withTarget } from '../content/frame';
@@ -572,7 +573,8 @@ describe('story 4.10 the 3D card follows the run', () => {
     const title = eventText(p.event, current().approved!.durations[p.event.part], p.W).title;
     expect(text(root)).toContain(`Byggingen står stille: ${title}.`);
     const f = deriveRun(current(), p.week);
-    expect(text(root)).toContain(progressSentence(buildProgress(f.timeline.parts, 7, f.timeline.week, title), 7));
+    // Story 4.11: the crew on site is part of the sentence (no one hired yet: 24).
+    expect(text(root)).toContain(progressSentence(buildProgress(f.timeline.parts, 7, f.timeline.week, title), 7, 24));
     while (current().stage === 'run') {
       advance(root);
       if (current().stage !== 'run') break;
@@ -626,5 +628,66 @@ describe('stage 2 polish (2026-12-08)', () => {
     expect(item.textContent).toContain(row.title);
     expect(item.textContent).toContain(EVENTS_SO_FAR.chosen(row.chosen));
     expect(item.textContent).toContain(CARD.delta(row.weeks, row.cost));
+  });
+});
+
+describe('story 5.5 plan against actual in stage 3', () => {
+  it('a finished run shows Plan mot faktisk: both bars per part, the table, the milestones and the past warnings', () => {
+    const { root } = running(1);
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      decide(root, optionsNow()[0].id);
+    }
+    const section = q(root, '[data-section="plan"]');
+    expect(q(section, 'h2').textContent).toBe(PLAN_ACTUAL.title);
+    expect(section.querySelectorAll('.g-plan')).toHaveLength(6);
+    expect(section.querySelectorAll('.g-actual')).toHaveLength(6);
+    const f = deriveRun(current(), 0);
+    const rows = [...section.querySelectorAll('.plan-actual-table tbody tr[data-part]')].slice(0, 6);
+    expect(rows.map(r => r.querySelectorAll('td')[1].textContent)).toEqual(
+      PARTS.map(p => PLAN_ACTUAL.span(f.run.parts[p].start, f.run.parts[p].finish)),
+    );
+    // A late part is named in text, not by colour alone.
+    for (const r of rows)
+      if (r.hasAttribute('data-late')) expect(r.querySelectorAll('td')[2].textContent).toMatch(/for sent$/);
+    expect(section.querySelectorAll('.plan-actual-milestone').length).toBe(current().approved!.milestones.length);
+    expect(section.querySelector('.plan-actual-warnings, .plan-actual-none')).not.toBeNull();
+  });
+});
+
+describe('story 4.11 the working site follows the crew', () => {
+  const text = (root: HTMLElement) => q(root, '[data-region="view3d"] [data-part="text"]').textContent ?? '';
+  const hireOffered = (state: Playthrough) => {
+    const p = pendingEvent(state)!;
+    const plan = state.approved!;
+    return eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode }).some(
+      o => o.id === 'hire',
+    );
+  };
+
+  it('24 on site from groundworks; "Leie inn arbeidere" with 12 gives 36 until that part is done, then 24 again', () => {
+    const seed = findSeed(hireOffered, () => 'delay');
+    const { root, clock } = running(seed);
+    while (!hireOffered(current())) {
+      advance(root);
+      decide(root, 'delay');
+    }
+    advance(root);
+    const part = pendingEvent(current())!.event.part;
+    expect(text(root)).toContain('24 arbeidere på plassen.');
+    choose(root, 'hire');
+    q(root, '[data-action="confirmChoice"]').click();
+    expect(text(root)).toContain('36 arbeidere på plassen.');
+    root.querySelector<HTMLElement>('[data-action="continueRun"]')?.click();
+    // Play on until the hired part is done: the crew is back to 24 (or the site is cleared at the end).
+    const shownWeek = () => Number(/^Uke (\d+)/.exec(text(root))?.[1]);
+    for (let i = 0; i < 400 && current().stage === 'run'; i++) {
+      if (shownWeek() >= deriveRun(current(), 0).run.parts[part].finish) break;
+      if (root.querySelector('.event-card')) decide(root, optionsNow()[0].id);
+      else clock.tick(1);
+    }
+    expect(text(root)).not.toContain('36 arbeidere');
+    expect(text(root)).toMatch(/24 arbeidere på plassen\.|bygget er ferdig/);
   });
 });

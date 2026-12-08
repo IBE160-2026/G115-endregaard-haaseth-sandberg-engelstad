@@ -31,6 +31,7 @@ const toText = (s: SceneState): SceneText =>
         heightLimitM: s.heightLimitM,
         floorsOverLimit: s.floorsOverLimit,
         ...(s.progress ? { progress: s.progress } : {}),
+        ...(s.site?.workers ? { workers: s.site.workers } : {}),
       };
 
 /** A side elevation of the state as SVG: floors, ground, and the dashed limit line. Decorative. */

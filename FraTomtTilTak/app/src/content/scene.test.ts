@@ -120,3 +120,24 @@ describe('the progress sentence (story 4.10)', () => {
     );
   });
 });
+
+describe('the workers on the plot (story 4.11)', () => {
+  it('the progress sentence names the exact count, after the step and before an event', () => {
+    const p = {
+      week: 30,
+      step: 'frame',
+      percent: 40,
+      ground: 'foundation',
+      skeleton: 3,
+      closed: 0,
+      event: null,
+    } as const;
+    expect(progressSentence(p, 7, 36)).toBe(
+      'Uke 30: råbygget er 40 % ferdig, 3 av 7 etasjer reist. 36 arbeidere på plassen.',
+    );
+    expect(progressSentence({ ...p, event: 'Vind stopper kranløft' }, 7, 24)).toBe(
+      'Uke 30: råbygget er 40 % ferdig, 3 av 7 etasjer reist. 24 arbeidere på plassen. Byggingen står stille: Vind stopper kranløft.',
+    );
+    expect(progressSentence(p, 7)).not.toContain('arbeidere');
+  });
+});
