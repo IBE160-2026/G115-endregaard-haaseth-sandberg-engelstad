@@ -108,3 +108,4 @@
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — vurder oppføring om høydepremien (revisjon 12, story 2.13) i `G115_Dilemmas.md`
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — Elisabeth (har nøklene): kjør rad 5 i «Duration reasons» (3.10) med nøkkel
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — 3D-kortet ved 8 etasjer med materialer: taket og den stiplede grenselinja havner over kanten av kortet (testplan 2.12 rad 2). Ta det når 4.10 er merget (`ui/scene/` er `/epics` sitt område nå)
+- [ ] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — E2 vind: Oskar foreslo «to dager» ventetid, men motoren regner i hele uker (E2 = 1 uke, 0,2 MNOK). Gruppa avgjør om regelen skal ha finere tidsenhet

@@ -49,3 +49,23 @@ Oskar ba meg fortsette å gjøre simuleringen mer levende.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-08 kl. 13:20 — Oskar Lia
+
+### Oppgave
+Oskar ville ha vind som stopper kranen (E2) og arkeologiske funn (E4) i prototypen. Han foreslo «to dager» med ventetid og en tilleggskostnad for arbeiderne.
+
+### Plan
+- Bruke motorens tall for E2 og E4 (`riskOptions`) og vise begge hendelsene på byggeplassen.
+- Gjøre forsinkelser om til stopp i tidslinjen i stedet for å forlenge fasen.
+
+### Resultat
+- Commit `4e215f6` er pushet til `proto/4-12-walk-around-the-site`:
+  - Forsinkelser er stopp: kalenderen går videre mens plassen står stille.
+  - **E4:** graveren roper. Kortet gir 8 uker og 1,0 MNOK, eller tiltak med 4 uker og 2,0 MNOK. Under stoppet arbeider tre arkeologer i gropen med telt, murrester, snorer og sikt. Laget venter ved sperringen, og gravemaskina står.
+  - **E2:** vindpølse, flagg og vindmåler. Vinden øker gjennom råbygget, og kranføreren melder over radio. Kortet gir 1 uke og 0,2 MNOK, eller tiltak med 0 uker og 0,6 MNOK. Kranen dreier fritt med vinden, og laget venter ved brakka.
+- `biome`, `tsc`, 1217 enhetstester, bygget og Playwright går gjennom. Bildene fra nettleseren er uten feil.
+- PR #101 og bildesiden er oppdatert.
+
+### Åpne punkter
+- Motoren regner i hele uker. Skal E2 gi «to dager» slik Oskar foreslo, må regelen endres, og det må gruppa avgjøre.
