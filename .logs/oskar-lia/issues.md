@@ -103,4 +103,4 @@
 - [ ] 2026-12-07 [epic-3-retro](989-2026-12-07-15-20-00-epic-3-retro.md) — live-runden (B7): sjekk om modellen nevner kilder som ikke finnes (guard sjekker bare tall)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — story 2.14: kjør seksjonen «Building step by step» i testplanen med GPU, særlig rad 3 (feiingen)
 - [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — se gjennom draft-PR #101 (prototype 4.12, `/byggeplass.html`) og skjermbildene (https://claude.ai/artifact/4iju5Pbs9rNdWV6NUmTVYi), og AD-15 som er endret for gåmodus (2026-12-07)
-- [ ] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — prototype 4.12: rom i etasjene (korridor, romvegger med dører, gulv, taklys) under innredningen, med vegger som stopper både studenten og arbeiderne
+- [x] 2026-12-07 [merge-main-og-status](990-2026-12-07-11-10-23-merge-main-og-status.md) — prototype 4.12: rom i etasjene (korridor, romvegger med dører, gulv, taklys) under innredningen, med vegger som stopper både studenten og arbeiderne (løst 2026-12-08: 84f2db4, PR #101)
