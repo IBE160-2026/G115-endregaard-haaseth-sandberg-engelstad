@@ -1,0 +1,93 @@
+---
+title: 'Remove the ?ramme switch and the /spill prototype'
+type: 'chore'
+created: '2026-12-08'
+status: 'in-progress'
+route: 'dispatch'
+review_loop_iteration: 0
+context:
+  - '{project-root}/FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md'
+---
+
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+
+## Intent
+
+**Problem:** The published site still shows the landing page, whose three "Spill"/"Spill prototypen" links open the old self-contained `/spill` prototype (no 3D, no language model, its own figures, `Math.random`). The real game, start screen through stage 3, only shows with `?ramme` in the URL. Story 2.9 and epic 1 retro A5 decided that epic 4 removes the switch once stage 2 exists, and that the same change deletes `/spill`. Story 4.6 was the target, but it was not done, so neither testers nor the examiner reach the real game from the site.
+
+**Approach:** Make the real game reachable without `?ramme`, delete `app/assets/spill/` and point the landing page's links at the real game, all in one change. Every test, script and doc that opens `?ramme` moves to the new address.
+
+**Decision (Trond, 2026-12-08):** option A. The landing page stays at `/` as the front door; the game moves to `/spill/`, the old prototype's address, so the landing links keep `href="spill/"` and old bookmarks reach the real game. The landing button reads "Start spillet".
+
+## Boundaries & Constraints
+
+**Always:**
+- One entry point stays (AD-17): `main.ts` → `mountApp(root, deps)`, which decides landing or game.
+- `?seed=`, `?kvalitet=` and the desktop-only notice keep working on the game's address.
+- Old links that still carry `?ramme` (manual test plan, links shared in the group) open the game, not the landing page, and keep their other parameters.
+- The landing page looks as before apart from the link targets and the status line under the closing button.
+
+**Never:**
+- No change to the engine, stage 1–3 behaviour or the 3D card.
+- Do not touch `/byggeplass.html` (story 4.12 prototype) or its build input.
+- Do not add a router or a framework; plain `location` checks only.
+
+## I/O & Edge-Case Matrix
+
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----------|--------------|---------------------------|----------------|
+| Landing | `/` | Landing page; every "Spill" link goes to the game | N/A |
+| Game | game address | Start screen | N/A |
+| Seed | game address + `?seed=115&kvalitet=lav` | Start screen; Start uses seed 115, low 3D step | Bad seed → random seed, as today |
+| Old link | `/?ramme&seed=115` | Replaced (no history entry) by the game address with `?seed=115` | N/A |
+| Old prototype | `/spill/` before this change | Now the real game, not the static prototype | N/A |
+
+</frozen-after-approval>
+
+## Code Map
+
+- `app/src/ui/app.ts:1-5` -- header comment about the temporary switch; rewrite.
+- `app/src/ui/app.ts:165-169` `wantsFrame()` -- replace with a check on `location.pathname` (game when it starts with `/spill`); `mountApp` (`:214`) keeps the landing/game branch. Add the `?ramme` redirect on `/` (`location.replace`, drop `ramme`, keep the rest).
+- `app/src/landing.ts:121,128,192-194` -- links already `spill/`; change the label "Spill prototypen" to "Start spillet" and replace the status line ("Prototypen har hele spillrunden, men ikke 3D …") with a line saying the game is playable.
+- `app/index.html` -- copy as `app/spill/index.html` (same `/src/main.ts`, absolute asset paths).
+- `app/vite.config.ts` `build.rolldownOptions.input` -- add `spill: 'spill/index.html'`; keep `byggeplass`.
+- `app/assets/spill/` -- delete (publicDir would otherwise shadow the new page).
+- `app/test/appHarness.ts:22,68`, `app/test/flowHarness.ts:65-67` -- `setUrl`/`started`/flow mount: use path `/spill/` instead of `?ramme`.
+- `app/src/ui/app*.test.ts` (7 files call `setUrl('?ramme')`) -- follow the harness.
+- `app/src/ui/app.test.ts:45-70` -- "without ?ramme"/"with ?ramme" become "at /" / "at /spill/" plus the redirect.
+- `app/e2e/helpers.ts:42`, `smoke.spec.ts`, `city.spec.ts:17`, `adviser-layout.spec.ts:40,93` -- `/spill/?seed=…`; the "/spill/ static prototype" smoke test becomes "landing link opens the start screen".
+- `app/scripts/shot.mjs:4-14` -- default paths `/`, `/spill/?seed=1`.
+- `app/docs/manual-test-plan.md` -- every `?ramme` → `/spill/`; row "landing page without `?ramme`" → "landing page at `/`".
+- `implementering/deferred-work.md` (retro A5 entry, target 4.6) -- mark resolved.
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] `app/spill/index.html`, `app/vite.config.ts` -- add the game page and its build input -- serves `/spill/` in dev and on Vercel.
+- [ ] `app/assets/spill/` -- delete -- retro A5.
+- [ ] `app/src/ui/app.ts` -- path check, `?ramme` redirect, new header comment -- the switch is gone.
+- [ ] `app/src/landing.ts` -- labels and status line -- links describe the real game.
+- [ ] `app/test/*Harness.ts`, `app/src/ui/app*.test.ts` -- move to `/spill/`; test the I/O matrix (landing, game, seed, redirect keeps `seed`).
+- [ ] `app/e2e/*.ts`, `app/scripts/shot.mjs` -- new addresses; landing smoke clicks "Start spillet" and sees the start screen.
+- [ ] `app/docs/manual-test-plan.md`, `implementering/deferred-work.md`, `implementering/sprint-status.yaml` -- addresses, A5 resolved, epic 1 retro A5 item done.
+
+**Acceptance Criteria:**
+- Given the built site (`npm run build && npm run preview`), when the user opens `/` and clicks any "Spill" link, then the start screen shows and no request goes to the old prototype.
+- Given the repository, when searching `src/`, `test/`, `e2e/` and `scripts/` for `?ramme`, then the only hit is the redirect and its test.
+- Given `dist/`, when listed, then `spill/index.html` is the game page and no file from `assets/spill/` is there.
+
+## Implementation Notes
+
+## Spec Change Log
+
+## Review Triage Log
+
+## Verification
+
+**Commands (PowerShell, from `FraTomtTilTak/app`; Vitest fails from Git Bash on Windows):**
+- `npm test` -- expected: all pass.
+- `npx tsc --noEmit`, `npm run lint`, `npm run build && npm run check:bundle` -- expected: clean.
+- `npx playwright test` -- expected: all pass.
+
+**Manual checks:**
+- `npm run preview`: `/` → "Start spillet" → start screen; `/?ramme&seed=115` lands on `/spill/?seed=115`.
