@@ -71,6 +71,8 @@ export interface UiState {
   readonly cardNotes: readonly string[];
   /** Story 4.8: the event index whose path comparison is shown, or null. */
   readonly comparing: number | null;
+  /** Story 2.14: the student chose a structural system in Konsept (the preselected one alone is not a choice). */
+  readonly systemChosen: boolean;
 }
 
 /** A new playthrough opens on the first meeting line. */
@@ -88,6 +90,7 @@ export const INITIAL_UI: UiState = Object.freeze({
   hire: params.S32.value.start,
   cardNotes: Object.freeze([]),
   comparing: null,
+  systemChosen: false,
 });
 
 export interface Store {

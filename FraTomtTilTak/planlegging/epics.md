@@ -115,7 +115,7 @@ From the architecture spine (status final). There is no starter template: this i
 ### UX Design Requirements
 
 UX-DR1: Implement the `DESIGN.md` colour, type, radius and spacing tokens as CSS custom properties, replacing `styles.css` and the glass HUD. One fixed scheme, no light/dark switch: since 2026-12-07 the "Filmisk" direction (dark frame, cream cards; story 2.11), before that light mode only.
-UX-DR2: Persistent frame: top bar, step rail (220 px), main two-column grid (form 420 px + 3D card), adviser window (330 px) in a reserved bottom-right zone.
+UX-DR2: Persistent frame: top bar, step rail (220 px), main two-column grid (form 420 px + 3D card), adviser window (330 px) in a reserved bottom-right zone. *(Superseded by story 3.11: the adviser fills the full right column under the 3D card.)*
 UX-DR3: Key-figure cards per stage, with target, 4 px meter, band badge and a brief highlight on change.
 UX-DR4: Step rail per stage with done, current and upcoming states and rough time; upcoming steps clickable only when earlier steps are valid.
 UX-DR5: Floors slider with discrete stops, mirrored number field, arrow and Home/End keys. Values over the limit are selectable but block "Neste".
@@ -138,7 +138,7 @@ UX-DR21: Empty states for adviser, Gantt, decision log and debrief ("Ingen av ri
 UX-DR22: 3D card with header, footer, dashed limit line, skeleton while loading, red floors above the limit, static illustration without WebGL.
 UX-DR23: Keyboard: reading-order tabs, skip link "Gå til Rådgiver", Space pauses stage 2 outside text fields, "Hopp til neste hendelse", no drag-and-drop.
 UX-DR24: Accessibility floor: polite debounced announcements, assertive blocking warnings, `aria-disabled`, focus moved to the event title, status never colour-only, focus ring, reduced motion, "Vis som tabell" for Gantt and bridge.
-UX-DR25: Minimum 1280 × 720 with the desktop notice below that; centred above 1440 px.
+UX-DR25: Minimum 1024 × 600 with the desktop notice below that width (was 1280 × 720 until 2026-12-08); centred above 1440 px.
 UX-DR26: Browser leave-page prompt mid-playthrough; no save or resume.
 UX-DR27: Gantt visuals: planned, actual and late bars, critical path, target line, milestone diamonds.
 UX-DR28: Budget bridge waterfall in FR-24 order, with the reserve as a separate line below.
@@ -627,7 +627,7 @@ So that targets, steps and work areas are always where I expect them.
 **Then** top bar, step rail, main grid and adviser zone render, and a `data-action` click reaches one delegated listener
 **And** jsdom 31.0.0 is added, and this smoke test is the base for later DOM tests
 
-**Given** a window narrower than 1280 px
+**Given** a window narrower than 1024 px (1280 px until 2026-12-08)
 **When** the frame renders
 **Then** the desktop notice from `EXPERIENCE.md` shows
 
@@ -1060,7 +1060,7 @@ So that advice arrives at the right moment and never gets in the way.
 
 **Given** any surface after the start screen
 **When** it renders
-**Then** the window is open bottom-right, has no close or minimise control, and covers no figure or button
+**Then** the window is open bottom-right, has no close or minimise control, and covers no figure or button *(placement superseded by story 3.11: full right column under the 3D card)*
 
 **Given** the site office
 **When** the student arrives
@@ -1315,6 +1315,58 @@ So that I learn how a schedule is estimated and not just copy a number.
 **When** the language model answers
 **Then** it receives the same reasons and reference projects as facts, and the answer check (story 3.9) still rejects figures that are not among them
 
+### Story 3.11: Rådgiver teaches, in a larger window
+
+As a student,
+I want a large adviser window that explains why, not just what,
+So that I learn the principles behind the plan instead of copying answers.
+
+**Traces:** FR-16, FR-17, NFR-1, AD-12, AD-16. **Depends on:** Stories 2.13, 3.3, 3.5, 3.9. Asked for by Oskar on 2026-12-07.
+
+**Scope:** the adviser's place and size in the main grid (DESIGN.md, EXPERIENCE.md), the twelve non-term prepared answers and the model's system prompt. Each answer follows the pattern of the floor calculation (story 2.13): the principle and why it holds (a law, building practice or a reference project, named in words), the figures from the facts, and what the student should weigh. No new figures, facts, rules or parameters; reasons per duration stay in story 3.10.
+
+**Acceptance Criteria:**
+
+**Given** any stage 1 step at 1280 × 720 (and at 1024 × 600 since 2026-12-08)
+**When** the frame renders
+**Then** the adviser fills the full width of the column under the 3D card, and its chips and input are visible without scrolling the page
+
+**Given** any non-term chip
+**When** it is answered with no key
+**Then** the answer gives a reason for its figures and ends with what the student should weigh, followed by the "Grunnlag: …" line
+
+**Given** a model answer
+**When** the server builds the prompt
+**Then** the system prompt asks for reasons and a trade-off, not a bare verdict, and every figure rule is unchanged
+
+### Story 3.12: The targets are facts on every step
+
+As a student,
+I want Rådgiver to tie any answer to the project's targets,
+So that a good answer is not swapped for a prepared one just because it named a target.
+
+**Traces:** FR-17, AD-12, SM-5. **Depends on:** Stories 3.9, 3.11. Chosen by Oskar on 2026-12-08 after the SM-5 rerun (`implementering/b7-sm5-live-round-2026-12-07.md`, round B, and follow-up F-1).
+
+**Scope:** `ai/facts.ts` only. Every stage 1 step's facts include the targets from Oppdrag: the cost target in MNOK and in kroner, the week target and the band share for "Litt over". The Konsept fact for the height one floor over the limit says so in its label. No new rules, parameters or prepared answers; figures from other steps that are not targets still fail the guard.
+
+**Acceptance Criteria:**
+
+**Given** any stage 1 step
+**When** its facts are built
+**Then** they hold the cost target (MNOK and kroner), the week target and the band share, once each
+
+**Given** a model reply on Konsept or Risiko that names the week target
+**When** the guard checks it
+**Then** it passes, and a figure from another step that is not a target still fails
+
+**Given** the model's discarded reply to question 1 in SM-5 round B, which writes the cost target in kroner
+**When** the guard checks it on Oppdrag
+**Then** it passes
+
+**Given** Konsept
+**When** its facts are built
+**Then** the height one floor over the limit is labelled as over the height limit, not as one more floor than the concept
+
 ## Epic 4: Run the plan
 
 The approved plan runs, events force decisions, and the student sees their path next to the AI's.
@@ -1493,7 +1545,7 @@ So that I feel time passing and see what it costs.
 
 **Given** week 0 of example (c)
 **When** the cards render
-**Then** they show the plan's 161,6 MNOK and uke 49, not the overrun
+**Then** they show the plan's 163,4 MNOK and uke 49, not the overrun
 
 **Given** focus outside a text field
 **When** Space is pressed

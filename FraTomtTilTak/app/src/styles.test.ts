@@ -108,10 +108,19 @@ describe('styles.css tokens (DESIGN.md)', () => {
     expect(rootValue('font-text')).toBe('Inter, "Segoe UI", system-ui, sans-serif');
   });
 
-  it('hides the frame and shows the desktop notice below 1280 px', () => {
-    const narrow = css.split('@media (width < 1280px)')[1] ?? '';
+  it('hides the frame and shows the desktop notice below 1024 px (laptops with scaling, 2026-12-08)', () => {
+    const narrow = css.split('@media (width < 1024px)')[1] ?? '';
     expect(narrow).toMatch(/\.app-frame\s*\{\s*display:\s*none;/);
     expect(narrow).toMatch(/\.desktop-notice\s*\{\s*display:\s*flex;/);
+    expect(rootValue('frame-min-width')).toBe('1024px');
+    expect(rootValue('frame-min-height')).toBe('600px');
+  });
+
+  it('tightens the frame between 1024 and 1279 px without hiding it', () => {
+    const tight = css.split('@media (width < 1280px)')[1]?.split('@media')[0] ?? '';
+    expect(tight).toContain('--nav-width: 168px;');
+    expect(tight).toContain('--form-column: 360px;');
+    expect(tight).not.toMatch(/display:\s*none/);
   });
 
   it('has one fixed scheme: no glass, backdrop-filter, HUD or light/dark switch', () => {
@@ -141,6 +150,36 @@ describe('styles.css tokens (DESIGN.md)', () => {
   it('keeps light gold off the cream cards: only the frame regions map --accent to --gold', () => {
     const uses = [...css.matchAll(/([^{}]+)\{[^}]*var\(--gold\)/g)].map(m => m[1].trim());
     expect(uses.every(selector => /top-bar|step-rail|view-card|adviser-avatar/.test(selector))).toBe(true);
+  });
+});
+
+describe('the adviser window (story 3.11)', () => {
+  /** The declarations of the first rule whose selector is exactly `selector`. */
+  const rule = (selector: string) =>
+    new RegExp(`^${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`, 'm').exec(css)?.[1] ?? '';
+
+  it('spans the whole right column under the 3D card, not a corner', () => {
+    const zone = rule('.app-frame .adviser-zone');
+    expect(zone).toContain('grid-area: adviser;');
+    expect(zone).not.toMatch(/justify-self:\s*end/);
+    expect(zone).not.toMatch(/^\s*width:/m);
+    expect(rule('.app-frame .main-grid')).toMatch(/"form view"\s*"form adviser"/);
+    expect(rule('.app-frame .main-grid')).toContain(
+      'grid-template-rows: minmax(0, 1fr) minmax(var(--adviser-min-height), 1fr);',
+    );
+  });
+
+  it('lets the message log fill the window, with no 320 px cap, in the larger adviser type', () => {
+    const log = rule('.app-frame .adviser-messages');
+    expect(log).not.toMatch(/max-height/);
+    expect(log).not.toMatch(/320px/);
+    expect(log).toContain('flex: 1;');
+    expect(rule('.app-frame .adviser-message')).toContain('font: var(--type-adviser-body);');
+  });
+
+  it('fits the frame to the window, so the adviser is on screen without scrolling the page', () => {
+    expect(rule('.app-frame')).toContain('height: max(100vh, var(--frame-min-height));');
+    expect(rule('.app-frame .form-column')).toContain('overflow-y: auto;');
   });
 });
 

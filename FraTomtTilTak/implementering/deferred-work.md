@@ -100,6 +100,7 @@
   evidence: Review finding (maybe-false): the CLI may append the Root Directory to the current path and fail with "path does not exist". Settled by the manual 3.8 row for `vercel dev`.
   owner: Elisabeth (holds the key)
   target: story 6.3, first manual test round (epic 3 retro B7)
+  status: resolved 2026-12-07 (B7): the finding is false. `vercel link` and `vercel dev` both work from `FraTomtTilTak/app` (Root Directory `FraTomtTilTak/app`), so the README folder stays. On Windows `vercel dev` needs Developer Mode (symlink EPERM without it). Live `vercel dev` is blocked by the key being Production-only (F-3, F-4 in `b7-sm5-live-round-2026-12-07.md`).
 
 - source_spec: `FraTomtTilTak/implementering/spec-3-5-suggested-questions-and-prepared-answers.md`
   summary: Read the reserve share in `ai/facts.ts` (`reserveShare`) from an engine export instead of recomputing the average of S24, so the prepared answer follows `suggestedReserve` if the rule changes.
@@ -127,3 +128,6 @@
 - source_spec: `FraTomtTilTak/implementering/spec-2-12-a-real-looking-building-and-city-block-in-the-3d-card.md`
   summary: Replace `THREE.PCFSoftShadowMap` in `ui/scene/view3d.ts` (deprecated in three 0.186, which falls back to `PCFShadowMap` with a console warning).
   evidence: Seen in the e2e web-server log during story 2.12; the setting dates from story 2.4. Check the soft shadows still look right after the change.
+- source_spec: `implementering/spec-3-11-radgiver-teaches-in-a-larger-window.md`
+  summary: The system prompt now lets the model name a law, practice or reference project in words, and the guard checks only digits, so a wrong source named in words is not caught.
+  evidence: Unverified (maybe-false, medium if true). To settle it, check the 20 questions in the live round (B7) for sources not in the facts or not real. If any turn up, add a fixed list of allowed source names to the facts.

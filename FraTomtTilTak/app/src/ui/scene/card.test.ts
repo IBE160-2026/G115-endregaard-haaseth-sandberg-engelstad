@@ -127,3 +127,11 @@ describe('3D card teardown and failures (story 2.4)', () => {
     expect(el.querySelector('.view-stage')?.getAttribute('data-mode')).toBe('fallback');
   });
 });
+
+describe('the drawing of the outline (story 2.14)', () => {
+  it('draws outline floors without fill, and material floors as before', () => {
+    const facts = { floors: 5, system: 'cast', footprintM2: 460, plotM2: 767 } as const;
+    expect(elevationSvg(sceneState({ ...facts, look: 'outline' })).match(/elev-floor elev-outline/g)).toHaveLength(5);
+    expect(elevationSvg(sceneState(facts))).not.toContain('elev-outline');
+  });
+});

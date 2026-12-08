@@ -101,6 +101,12 @@ typography:
     fontSize: 14px
     fontWeight: '400'
     lineHeight: '1.5'
+  adviser-body:
+    fontFamily: 'Inter, Segoe UI, system-ui, sans-serif'
+    fontSize: 15px
+    fontWeight: '400'
+    lineHeight: '1.55'
+    note: 'adviser messages, one step larger than body so Rådgiver reads easily (story 3.11)'
   caption:
     fontFamily: 'Inter, Segoe UI, system-ui, sans-serif'
     fontSize: 12px
@@ -132,8 +138,7 @@ spacing:
   '8': 32px
   nav-width: 220px
   form-column: 420px
-  adviser-width: 330px
-  adviser-inset: 20px
+  adviser-min-height: 340px  # the adviser row never gets lower, so its chips and input stay visible at 720 px (280px below 720 px height)
   key-figure-min: 210px
 components:
   button-primary:
@@ -239,7 +244,9 @@ components:
     background: '{colors.surface-card}'
     border: '1px solid {colors.border-subtle}'
     radius: '{rounded.sm}'
-    width: '{spacing.adviser-width}'
+    placement: 'the whole right column under the 3D card, about half of the main area height'
+    min-height: '{spacing.adviser-min-height}'
+    message: '{typography.adviser-body}'
     shadow: '0 18px 48px rgba(0,0,0,.55)'
   adviser-avatar:
     size: '34px'
@@ -318,7 +325,8 @@ Two families, as on the landing page:
 - **Inter** (falling back to Segoe UI and system-ui) for everything you read or type:
   - `{typography.eyebrow}` (11 px, uppercase, wide tracking): card headers, key-figure labels, table headers.
   - `{typography.card-title}` (14 px semibold): button labels, emphasised rows.
-  - `{typography.body}` (14 px): forms, tables, adviser messages.
+  - `{typography.body}` (14 px): forms and tables.
+  - `{typography.adviser-body}` (15 px): adviser messages, one step larger so Rådgiver reads easily (story 3.11).
   - `{typography.caption}` (12 px): units, the adviser's basis line, 3D footer figures. Nothing is smaller than 11 px, and only eyebrows are that small.
   - `{typography.number}` (14 px semibold, tabular): figures in tables and number fields.
 
@@ -335,11 +343,11 @@ The frame is fixed across all stages:
 1. **Top bar** (full width, dark): project name and stage on the left, then key-figure cards for the targets, then warning count and decision log on the right. Always visible.
 2. **Step rail** (`{spacing.nav-width}`, left, dark): where the student is. Steps are rows between hairlines, with serif numbers. In stage 1 it lists the steps; in stages 2 and 3 its content changes (see EXPERIENCE.md).
 3. **Main area** (dark background): the step title in `{typography.title}`, then a two-column grid: a cream form/decision column of `{spacing.form-column}` and a flexible column holding the dark 3D card. The cream consequence card sits under the form.
-4. **Adviser window** (`{spacing.adviser-width}`, cream): anchored to the bottom-right corner, `{spacing.adviser-inset}` from the edges.
+4. **Adviser window** (cream): the whole width of the right column, under the 3D card (under the Gantt card in Tidsplan). The right column splits about evenly between the 3D card and the adviser; the adviser row is never lower than `{spacing.adviser-min-height}`, so its chips and input stay visible down to 1024 × 600. The message log fills the window between the header and the chips.
 
-The main grid reserves the adviser's footprint in the bottom-right, so the adviser never covers the consequence table, a primary button or the targets.
+The frame fits the window, so the page itself does not scroll: the form column (the form card with the consequence card under it) scrolls on its own. The adviser has its own grid cell, so it never covers the consequence table, a primary button or the targets. Why (Oskar, 2026-12-07): the window in the bottom-right corner was too small and easy to miss, and Rådgiver is there to teach, so it should be large and clearly on screen.
 
-Minimum supported viewport 1280 × 720; content max width 1440 px, centred above that. [ASSUMPTION]
+Minimum supported viewport 1024 × 600, so laptops with display scaling work (Oskar, 2026-12-08); content max width 1440 px, centred above that. Between 1024 and 1279 px the same three areas tighten: the rail is 168 px, the form column 360 px, the key-figure cards share the top bar (values 22 px) and paddings shrink. Below 720 px height the adviser row is at least 280 px. At 1280 px and above nothing changes.
 
 ## Elevation & Depth
 
@@ -370,6 +378,7 @@ Containers have small corners; things you press are round. `{rounded.sm}` (4 px)
 The 3D card shows a real-looking construction site in a city block, as realistic as the student's hardware allows (Oskar, 2026-12-07). Open-world city games such as GTA are the reference for *how real* it should feel; no assets, characters or style are taken from any game.
 
 - **The building**: real-resolution facade materials per structural system: brick, render, precast concrete, glass curtain wall and timber cladding. Windows have frames and depth; rooms behind them can be lit or dark.
+- **Step by step (story 2.14)**: in Konsept the building is an outline until a structural system is chosen: a thin translucent slab and cream edges per floor, no facade or windows. Choosing a system wipes its facade up the building in under half a second (a cut with reduced motion). Stage 2 continues this with the skeleton of story 4.10.
 - **Neighbourhood**: neighbouring buildings around the plot, streets, pavement, street lights and trees.
 - **A working site**: a tower crane that lifts, scaffolding, a site fence, containers and machines that move as the work progresses.
 - **People and traffic**: workers on the site, pedestrians and cars in the street.
@@ -390,5 +399,5 @@ The 3D card shows a real-looking construction site in a city block, as realistic
 | Keep the 3D view inside its framed card | Lay UI panels over the 3D scene (the v0.5 glass HUD) |
 | Use CC0 assets and list their sources | Use game assets or photos from project websites |
 | Show a reason next to every disabled primary button | Disable "Neste" silently |
-| Keep the adviser window open and unobstructed in its corner | Add minimise/close controls, or let it cover figures or buttons |
+| Keep the adviser window open, large and unobstructed under the 3D card | Add minimise/close controls, shrink it back into a corner, or let it cover figures or buttons |
 | Reserve `display` type for the meeting and the debrief headline | Use type larger than `title` for ordinary step titles |

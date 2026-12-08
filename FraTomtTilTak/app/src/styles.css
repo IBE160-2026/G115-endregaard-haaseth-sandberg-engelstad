@@ -75,6 +75,7 @@
   --type-eyebrow: 600 11px / 1.4 var(--font-text);
   --type-card-title: 600 14px / 1.4 var(--font-text);
   --type-body: 400 14px / 1.5 var(--font-text);
+  --type-adviser-body: 400 15px / 1.55 var(--font-text);
   --type-caption: 400 12px / 1.4 var(--font-text);
   --type-key-figure: 400 28px / 1.05 var(--font-display);
   --type-number: 600 14px / 1.5 var(--font-text);
@@ -95,11 +96,10 @@
   --space-8: 32px;
   --nav-width: 220px;
   --form-column: 420px;
-  --adviser-width: 330px;
-  --adviser-inset: 20px;
+  --adviser-min-height: 340px;
   --key-figure-min: 210px;
-  --frame-min-width: 1280px;
-  --frame-min-height: 720px;
+  --frame-min-width: 1024px;
+  --frame-min-height: 600px;
   --frame-max-width: 1440px;
 
   /* Elevation */
@@ -152,7 +152,9 @@ body:has(.app-frame) {
     "rail main";
   min-width: var(--frame-min-width);
   max-width: var(--frame-max-width);
-  min-height: max(100vh, var(--frame-min-height));
+  /* Story 3.11: the frame fits the window, so the adviser under the 3D card is always on screen;
+     the cards scroll inside themselves instead of the page. */
+  height: max(100vh, var(--frame-min-height));
   margin: 0 auto;
   background: var(--surface-app);
   color: var(--ink-primary);
@@ -318,6 +320,8 @@ body:has(.app-frame) {
 /* Step rail */
 .app-frame .step-rail {
   grid-area: rail;
+  min-height: 0;
+  overflow-y: auto;
   padding: var(--space-4) var(--space-2);
   background: var(--surface-nav);
   border-right: 1px solid var(--border-subtle);
@@ -374,19 +378,31 @@ body:has(.app-frame) {
   font-style: italic;
 }
 
-/* Main grid: form column and flexible 3D column; consequence card under the form,
-   adviser zone reserved bottom-right so it never covers figures or buttons. */
+/* Main grid: the form column (form card, consequence card under it) and a flexible right column. Story 3.11:
+   the frame fits the window; the adviser takes the whole right column under the 3D card, about half of
+   the height, in its own grid cell so it never covers figures or buttons. The form column scrolls by itself. */
 .app-frame .main-grid {
   grid-area: main;
   display: grid;
   grid-template-columns: var(--form-column) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) minmax(var(--adviser-min-height), 1fr);
   grid-template-areas:
     "form view"
-    "consequence adviser";
+    "form adviser";
   gap: var(--space-4);
   padding: var(--space-5);
   min-width: 0;
+  min-height: 0;
+}
+
+.app-frame .form-column {
+  position: relative;
+  grid-area: form;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .app-frame .card {
@@ -398,14 +414,6 @@ body:has(.app-frame) {
   box-shadow: var(--shadow-card);
 }
 
-.app-frame .form-card {
-  grid-area: form;
-}
-
-.app-frame .consequence-card {
-  grid-area: consequence;
-}
-
 .app-frame .view-card {
   grid-area: view;
   min-height: 0;
@@ -414,9 +422,7 @@ body:has(.app-frame) {
 
 .app-frame .adviser-zone {
   grid-area: adviser;
-  justify-self: end;
-  width: var(--adviser-width);
-  min-height: 240px;
+  min-height: 0;
   background: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -454,11 +460,20 @@ body:has(.app-frame) {
   color: var(--ink-primary);
 }
 
+/* Story 3.11: the log fills the window between the header and the chips; the rest keep their height. */
+.app-frame .adviser-zone > .adviser-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .app-frame .adviser-messages {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-height: 320px;
+  flex: 1;
+  min-height: 0;
   margin: 0;
   padding: var(--space-3) var(--space-4);
   overflow-y: auto;
@@ -469,7 +484,7 @@ body:has(.app-frame) {
   padding: var(--space-2) var(--space-3);
   background: var(--surface-sunken);
   border-radius: var(--radius-md);
-  font: var(--type-body);
+  font: var(--type-adviser-body);
   color: var(--ink-primary);
 }
 
@@ -579,12 +594,12 @@ body:has(.app-frame) {
   flex: none;
 }
 
-/* Desktop notice: shown instead of the frame below 1280 px */
+/* Desktop notice: shown instead of the frame below the minimum width (1024 px) */
 .desktop-notice {
   display: none;
 }
 
-@media (width < 1280px) {
+@media (width < 1024px) {
   .app-frame {
     display: none;
   }
@@ -612,6 +627,76 @@ body:has(.app-frame) {
   .desktop-notice p {
     max-width: 32em;
     margin: 0;
+  }
+}
+
+/* Laptops with display scaling (1024–1279 px): the same three areas, tighter. At 1280 px and above
+   nothing here applies. */
+@media (width < 1280px) {
+  :root {
+    --nav-width: 168px;
+    --form-column: 360px;
+    --key-figure-min: 150px;
+  }
+
+  .app-frame .top-bar {
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .app-frame .project {
+    margin-right: 0;
+  }
+
+  .app-frame .project-name {
+    font-size: 18px;
+  }
+
+  /* The three cards share the space between the project name and the tools. */
+  .app-frame .key-figures {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: var(--space-2);
+  }
+
+  .app-frame .key-figure {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .app-frame .key-figure-label {
+    letter-spacing: 0.06em;
+  }
+
+  .app-frame .key-figure-value {
+    font-size: 22px;
+  }
+
+  .app-frame .top-bar-tools {
+    flex: none;
+  }
+
+  .app-frame .warnings {
+    white-space: nowrap;
+  }
+
+  .app-frame .main-grid {
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  /* A long part name (Overlevering) must not push "Bruk forslaget" onto two lines. */
+  .app-frame .use-suggestion,
+  .app-frame .duration-unit {
+    white-space: nowrap;
+  }
+}
+
+/* Short windows (a scaled laptop has about 600 px under the browser bars): a lower adviser row keeps
+   its chips and input on screen. */
+@media (height < 720px) {
+  :root {
+    --adviser-min-height: 280px;
   }
 }
 
@@ -660,7 +745,8 @@ body:has(.app-frame) {
 .view-stage {
   position: relative;
   flex: 1;
-  min-height: 220px;
+  /* Story 3.11: the card is shorter at 720 px, so the stage gives way before the footer is cut off. */
+  min-height: 120px;
 }
 
 .view-host,
@@ -677,6 +763,7 @@ body:has(.app-frame) {
 
 .view-overlay {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   pointer-events: none;
 }
@@ -703,12 +790,24 @@ body:has(.app-frame) {
   }
 }
 
+/* Story 3.11: the stage is lower at 720 px, so the drawing shrinks to fit it instead of spilling over the text. */
 .view-fallback {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-height: 100%;
   margin: 0;
   width: min(100%, 320px);
   text-align: center;
   font: 400 12px / 16px var(--font-text);
   color: var(--ink-secondary);
+}
+
+.view-fallback .elev {
+  display: block;
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
 }
 
 .view-text {
@@ -726,6 +825,11 @@ body:has(.app-frame) {
 .elev-floor {
   fill: var(--view-building-front);
   stroke: var(--view-building-side);
+}
+
+/* Story 2.14: the outline of the floors before a system is chosen. */
+.elev-floor.elev-outline {
+  fill: none;
 }
 
 .elev-limit {
@@ -952,7 +1056,7 @@ body:has(.start-screen) {
   white-space: nowrap;
 }
 
-@media (width < 1280px) {
+@media (width < 1024px) {
   .start-screen {
     display: none;
   }
@@ -1227,6 +1331,8 @@ body:has(.start-screen) {
 }
 
 .app-frame .gantt-card {
+  /* Relative, so visually hidden text stays inside the card's scroll box (story 3.11). */
+  position: relative;
   grid-area: view;
   min-height: 0;
   overflow: auto;
@@ -1897,4 +2003,51 @@ body:has(.dialog-layer:not([hidden])) {
 .app-frame .path-note {
   font: var(--type-caption);
   color: var(--ink-secondary);
+}
+
+/* The decision log (story 5.7, FR-29): a wider dialog with a scrolling, read-only table */
+.dialog-layer .dialog-log {
+  width: min(64rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - 2 * var(--space-6));
+}
+
+.dialog-layer .log-scroll {
+  overflow: auto;
+  max-height: 60vh;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.dialog-layer .log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-body);
+}
+
+.dialog-layer .log-th,
+.dialog-layer .log-td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-row);
+  text-align: left;
+  vertical-align: top;
+}
+
+.dialog-layer .log-th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-card);
+  color: var(--ink-secondary);
+}
+
+.dialog-layer .log-td:first-child {
+  white-space: nowrap;
+}
+
+.dialog-layer .log-empty {
+  color: var(--ink-secondary);
+}
+
+.run-finished [data-action="downloadLog"] {
+  align-self: flex-start;
 }

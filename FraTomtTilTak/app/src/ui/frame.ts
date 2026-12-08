@@ -129,15 +129,17 @@ export function frameHtml(view: FrameView = EMPTY_VIEW): string {
     <div class="key-figures" data-region="key-figures">${keyFiguresHtml(view)}</div>
     <div class="top-bar-tools">
       <span class="warnings" data-region="warnings"></span>
-      <button type="button" class="log-button" data-action="log" aria-disabled="true">${DECISION_LOG}</button>
+      <button type="button" class="log-button" data-action="log">${DECISION_LOG}</button>
     </div>
   </header>
   <nav class="step-rail" data-region="step-rail" aria-label="${ZONES.stepRail}">
     <ol class="steps" data-region="steps">${stepsHtml(view)}</ol>
   </nav>
   <main class="main-grid" data-region="main">
-    <section class="card form-card" data-region="form" aria-label="${ZONES.form}"></section>
-    <section class="card consequence-card" data-region="consequence" aria-label="${ZONES.consequence}"></section>
+    <div class="form-column">
+      <section class="card form-card" data-region="form" aria-label="${ZONES.form}"></section>
+      <section class="card consequence-card" data-region="consequence" aria-label="${ZONES.consequence}"></section>
+    </div>
     <section class="card view-card" data-region="view3d" aria-label="${ZONES.view3d}"></section>
     <section class="card gantt-card" data-region="gantt" aria-label="${ZONES.gantt}" hidden></section>
     <aside class="adviser-zone" id="${ADVISER_ID}" data-region="adviser" aria-label="${ZONES.adviser}" tabindex="-1">${adviserWindowHtml()}</aside>

@@ -44,18 +44,21 @@ On every pull request and every push to `main`, GitHub Actions runs `npm run lin
 There are two ways to run the game locally, and they differ only in how Rådgiver answers free-text questions.
 
 - **Prepared answers: `npm run dev`.** Vite serves the game but does not run the server function in `app/api/`. `GET /api/adviser/status` therefore returns the game's HTML page instead of JSON, the client reads that as "no live adviser", and every question gets a prepared answer marked *Forberedt svar*. Nothing shows as an error. This needs no key and no account.
-- **Live adviser: `vercel dev`.** This runs the game and the functions in `app/api/` together, with the key from Vercel. It needs access to the group's Vercel project, whose Root Directory is `FraTomtTilTak/app`:
+- **Server functions: `vercel dev`.** This runs the game and the functions in `app/api/` together. It needs access to the group's Vercel project, whose Root Directory is `FraTomtTilTak/app` (checked 2026-12-07, retro item B7):
 
   ```bash
   cd FraTomtTilTak/app
-  npx vercel link                                       # once: pick the group's project
-  npx vercel env pull .env.local --environment=preview  # writes FTTT_API_KEY to .env.local
-  npx vercel dev                                        # GET /api/adviser/status gives {"live":true}
+  npx vercel link   # once: pick the group's project
+  npx vercel dev    # GET /api/adviser/status gives {"live":false} without a key
   ```
 
-  `.env.local` is ignored by git (the root `.gitignore` ignores `.env` and `.env.*` and keeps only `.env.example`). Never commit it, and never give the key a `VITE_` prefix. `vercel` is not a dependency of the app; `npx` fetches it.
+  Without a key the functions answer as on a deploy with no key: the status route gives `{"live":false}`, and every question gets a prepared answer. `vercel env pull` cannot give you the key, because it is stored as a *Secret* (see below). For a live adviser locally, the key owner copies `.env.example` to `.env.local` and fills in `FTTT_API_KEY` by hand; then the status route gives `{"live":true}`.
 
-**The key per environment.** `FTTT_API_KEY` is set in Vercel for **Preview only** (decided 2026-12-06). `vercel dev` and pull-request previews run the live adviser. Production runs on prepared answers until the live check in story 3.9. The key is set by hand in the Vercel dashboard; no code reads it outside `app/api/_lib/adviser.js`.
+  On **Windows**, turn on Developer Mode (Settings → System → For developers) first. Without it `vercel dev` stops with `EPERM: operation not permitted, symlink` while it installs its builders.
+
+  `.env.local` is ignored by git (the root `.gitignore` ignores `.env` and `.env.*` and keeps only `.env.example`). Never commit it, and never give the key a `VITE_` prefix. `vercel` is not a dependency of the app; `npx` fetches it. If `vercel link` writes a `.gitignore` in `app/`, delete it: the root `.gitignore` already covers `.vercel` and `.env.*`, and its `.env*` line would also hide `.env.example`.
+
+**The key per environment.** As of 2026-12-07, `FTTT_API_KEY` is set in Vercel for **Production only**, as a *Secret* (`npx vercel env ls`). Production runs the live adviser; pull-request previews and `vercel dev` run on prepared answers. This differs from the 2026-12-06 decision (Preview only); whether to keep it is open (F-3 in `FraTomtTilTak/implementering/b7-sm5-live-round-2026-12-07.md`). The key is set by hand in the Vercel dashboard; no code reads it outside `app/api/_lib/adviser.js`.
 
 The simulation engine will live in `FraTomtTilTak/app/src/engine/` (built from story 1.9) and has no UI code.
 
@@ -78,7 +81,7 @@ The simulation engine will live in `FraTomtTilTak/app/src/engine/` (built from s
 
 **Where Claude is called, and how the key is protected.** Only free-text questions to the adviser go to Claude (FR-17). The browser sends the question and the approved facts to `/api/adviser` on Vercel. The server function adds the key from a Vercel environment variable and calls Claude (`claude-haiku-5-5`). The key is never in the repository or the browser; the repository has only `.env.example` without values. The function limits calls per playthrough and per IP address, and a spend limit on the Claude account is the hard cap. Before a reply is shown, every number in it is checked against the engine's figures; if one does not match, the reply is discarded.
 
-**Without a key.** The whole game works with no key, no account and no server: suggestions and warnings are rules, and every question gets a prepared answer, marked *Forberedt svar*. This is the default with `npm run dev`, and on Production until story 3.9; `vercel dev` and Vercel previews have the key (see *Kjøre lokalt*). With a key, a failed or slow call (8 seconds) also falls back to a prepared answer.
+**Without a key.** The whole game works with no key, no account and no server: suggestions and warnings are rules, and every question gets a prepared answer, marked *Forberedt svar*. This is the default with `npm run dev`, `vercel dev` and Vercel previews; today only Production has the key (see *Kjøre lokalt*). With a key, a failed or slow call (8 seconds) also falls back to a prepared answer.
 
 ```mermaid
 graph LR

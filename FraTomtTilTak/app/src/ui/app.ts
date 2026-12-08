@@ -8,6 +8,8 @@ import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
 import { PRESENT } from '../content/present';
 import { DEFAULT_DIFFICULTY } from '../content/start';
+import { LOG_TEXT, logCsv, logRows } from '../content/decisionLog';
+import { eventText } from '../content/events';
 import { RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
@@ -15,6 +17,7 @@ import { warn, warningKey } from '../engine/adviser/warn';
 import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
 import { maxHire, type OptionId } from '../engine/options';
 import { PARTS } from '../engine/concept';
+import { timelineAt } from '../engine/replay';
 import { knownRisks, responseOutcomes } from '../engine/risks';
 import {
   type Difficulty,
@@ -22,6 +25,7 @@ import {
   MILESTONE_LIMITS,
   parseMnok,
   parseWeeks,
+  pendingEvent,
   STEP_ORDER,
   start,
   type Step,
@@ -33,7 +37,7 @@ import { frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
-import { type SceneState, sceneState } from './scene/sceneState';
+import { buildProgress, type SceneState, sceneLook, sceneState } from './scene/sceneState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
   blocked,
@@ -87,6 +91,7 @@ import {
   runStatus,
   WEEK_MS,
 } from './surfaces/execution';
+import { logDialogHtml } from './surfaces/decisionLog';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
 import { wireAdviser } from './adviser';
 import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
@@ -113,6 +118,18 @@ export interface AppDeps {
    * called. main.ts passes setInterval; without it (tests) the run moves only by "Hopp til neste hendelse".
    */
   clock?: { every(ms: number, fn: () => void): () => void };
+  /** Story 5.7: saves a text file on the student's machine (the decision log). Tests pass a spy; the default downloads it. */
+  save?: (filename: string, text: string) => void;
+}
+
+/** Story 5.7: the default save: a Blob behind a temporary [download]. Nothing leaves the browser. */
+function saveFile(filename: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 /** The largest seed mulberry32 takes, 2^32 − 1. */
@@ -255,13 +272,39 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
   }
 
-  /** The 3D card: the empty site during the meeting, the draft concept from Konsept on. Updated only on change. */
+  /**
+   * The 3D card: the empty site during the meeting, then the draft concept, as an outline until a system
+   * is chosen or Konsept is left (story 2.14). Updated only on change.
+   */
   function renderScene(step: Step): void {
-    const facts = step === 'oppdrag' ? null : conceptFacts(store.get());
+    const state = store.get();
+    const leftKonsept = state.log.some(e => e.kind === 'stepLeft' && e.step === 'konsept');
+    const look = sceneLook(step, store.getUi().systemChosen || leftKonsept);
+    const facts = look === 'empty' ? null : { ...conceptFacts(state), look };
     const key = JSON.stringify(facts);
     if (!card || key === shownScene) return;
     shownScene = key;
     card.update(sceneState(facts));
+  }
+
+  /**
+   * Story 4.10: the 3D card in stages 2 and 3, the building as far as it has come at the cursor. When the run
+   * waits at an event, the text names it. Stage 3 shows the finished building. Updated only on change.
+   */
+  function renderRunScene(f: RunFigures): void {
+    const state = store.get();
+    const running = state.stage === 'run';
+    const timeline = running ? f.timeline : timelineAt(f.run, f.run.week);
+    const pending = running && isWaiting(f) ? pendingEvent(state) : null;
+    const event = pending
+      ? eventText(pending.event, state.approved?.durations[pending.event.part] ?? 0, pending.W).title
+      : null;
+    const facts = conceptFacts(state);
+    const progress = buildProgress(timeline.parts, facts.floors, timeline.week, event);
+    const key = JSON.stringify({ facts, progress });
+    if (!card || key === shownScene) return;
+    shownScene = key;
+    card.update(sceneState({ ...facts, progress }));
   }
 
   /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */
@@ -478,6 +521,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const view = region('view3d');
       if (view) view.hidden = false;
     }
+    renderRunScene(f);
     // Story 4.7: the event card while the run waits. A new event resets the card's UiState and posts the
     // recommendation; storing them renders again, so this render stops here.
     // Story 4.8: the path comparison comes first; the next card waits until "Fortsett byggingen".
@@ -764,23 +808,30 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     if (e.key !== 'Tab') return;
     // The buttons and the term marks in the dialog, in document order.
-    const buttons = [...layer.querySelectorAll<HTMLElement>('button, .term[tabindex]')];
+    const buttons = [...layer.querySelectorAll<HTMLElement>('button, .term[tabindex], .log-scroll')];
     const at = buttons.indexOf(document.activeElement as HTMLElement);
     const step = e.shiftKey ? -1 : 1;
     e.preventDefault();
     buttons[(at + step + buttons.length) % buttons.length]?.focus();
   }
 
-  /** Opens the plan-approval dialog over a scrim; the frame behind it is inert; focus starts on "Gå tilbake". */
-  function openDialog(): void {
+  /** Where focus goes when the open dialog closes with returnFocus (the button that opened it). */
+  let dialogOpener: (() => HTMLElement | null | undefined) | null = null;
+
+  /**
+   * Opens a dialog over a scrim; the frame behind it is inert. The plan-approval dialog starts on "Gå tilbake"
+   * (story 2.9); the decision log on "Lukk" (story 5.7).
+   */
+  function openDialog(html: string, firstFocus: string, opener: () => HTMLElement | null | undefined): void {
     const layer = region('dialog');
     if (!layer) return;
-    setHtml(layer, approvalDialogHtml(store.get()));
+    setHtml(layer, html);
     layer.hidden = false;
     markTerms(layer);
     appFrame()?.setAttribute('inert', '');
     document.addEventListener('keydown', onDialogKey);
-    dialogButton('cancelApprove')?.focus();
+    dialogOpener = opener;
+    dialogButton(firstFocus)?.focus();
   }
 
   /** Closes the dialog; `returnFocus` puts focus back on "Godkjenn planen". */
@@ -792,13 +843,16 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     appFrame()?.removeAttribute('inert');
     document.removeEventListener('keydown', onDialogKey);
     terms.hide();
-    if (returnFocus) region('form')?.querySelector<HTMLElement>('[data-action="approve"]')?.focus();
+    if (returnFocus) dialogOpener?.()?.focus();
+    dialogOpener = null;
   }
 
   const handlers: ActionHandlers = {
     approve: () => {
       if (store.getUi().step !== 'leggFrem' || store.get().approved || approvalBlockedReason(store.get())) return;
-      openDialog();
+      openDialog(approvalDialogHtml(store.get()), 'cancelApprove', () =>
+        region('form')?.querySelector<HTMLElement>('[data-action="approve"]'),
+      );
     },
     confirmApprove: () => {
       if (store.getUi().step !== 'leggFrem' || approvalBlockedReason(store.get())) {
@@ -815,6 +869,18 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       form.querySelector<HTMLElement>('.present-approved-title')?.focus();
     },
     cancelApprove: () => closeDialog(true),
+    // Story 5.7: the decision log, read-only in every stage; "Last ned" in stage 3.
+    log: () => {
+      const finished = store.get().stage === 'debrief';
+      openDialog(logDialogHtml(logRows(store.get().log), finished), 'closeLog', () =>
+        root.querySelector<HTMLElement>('[data-action="log"]'),
+      );
+    },
+    closeLog: () => closeDialog(true),
+    downloadLog: () => {
+      if (store.get().stage !== 'debrief') return;
+      (deps.save ?? saveFile)(LOG_TEXT.filename, logCsv(logRows(store.get().log)));
+    },
     // Story 4.6: "Start byggingen" on the approved Legg frem opens stage 2, playing from week 0.
     startRun: () => {
       if (!store.get().approved || store.get().stage !== 'plan') return;
@@ -943,6 +1009,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   }
   card = mountFrame(root, handlers, deps.view3d);
   terms = wireTerms(root);
+  // Story 2.14: a click on the system that is already selected fires no change, but is a choice too.
+  root.addEventListener('click', e => {
+    const el = e.target as HTMLInputElement | null;
+    if (el?.dataset?.input !== 'system' || store.get().approved || store.getUi().systemChosen) return;
+    if (el.value === store.get().draft.concept.system) store.setUi({ systemChosen: true });
+  });
   // Opening "Vis som tabell" shows text that was skipped while closed.
   root.addEventListener('toggle', () => markCards(), true);
   // A press on the scrim or the dialog's text keeps focus where it is, inside the dialog.
@@ -975,6 +1047,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       system: (el, e) => {
         if (e.type !== 'change' || !el.checked) return;
         store.dispatch({ type: 'setSystem', at: deps.now(), system: el.value as System });
+        if (!store.getUi().systemChosen) store.setUi({ systemChosen: true });
       },
       // Duration fields: typing changes nothing until blur (change) or Enter (below).
       duration: (el, e) => {
