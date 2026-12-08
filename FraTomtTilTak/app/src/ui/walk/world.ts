@@ -406,7 +406,15 @@ export function buildStatic(l: Layout, mats: Materials, pal: Palette): StaticWor
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
   }
-  // The construction fence: mesh panels on posts, with the gate standing open.
+  group.add(buildFence(l, pal));
+  const board = buildHut(group, l, pal);
+  return { group, board };
+}
+
+/** The construction fence: mesh panels on posts, with the gate standing open (the 3D card uses it too, story 4.11). */
+export function buildFence(l: Layout, pal: Palette): THREE.Group {
+  const group = new THREE.Group();
+  const p = l.plot;
   const fenceSide = (x0: number, z0: number, x1: number, z1: number) => {
     const len = Math.hypot(x1 - x0, z1 - z0);
     const n = Math.max(1, Math.round(len / 3.5));
@@ -446,12 +454,11 @@ export function buildStatic(l: Layout, mats: Materials, pal: Palette): StaticWor
     hinge.rotation.y = side < 0 ? 1.1 : -1.1;
     group.add(hinge);
   }
-  const board = buildHut(group, l, pal);
-  return { group, board };
+  return group;
 }
 
 /** The site hut: blue containers with a meeting room inside, a door towards the building, and windows. */
-function buildHut(group: THREE.Group, l: Layout, pal: Palette): THREE.Mesh {
+export function buildHut(group: THREE.Group, l: Layout, pal: Palette): THREE.Mesh {
   const h = l.hut;
   const t = 0.15;
   const H = h.height;

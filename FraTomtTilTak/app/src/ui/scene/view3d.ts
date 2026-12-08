@@ -18,6 +18,7 @@ import { createCity, loadCityAssets } from './cityScene';
 import { Materials } from './materials';
 import { type SceneState, type View3d, wipes } from './sceneState';
 import { createSun, loadSky } from './sky';
+import { createSite, type Site } from './site';
 import { createTraffic, type Traffic } from './traffic';
 import { fixedStep, STEP_SETTINGS, type Step, startStep, stepDown } from './quality';
 
@@ -97,6 +98,9 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   let shown: SceneState | null = null;
   let wipe: Wipe | null = null;
   let traffic: Traffic | null = null;
+  /** Story 4.11: the working site in stage 2, made per concept. */
+  let site: Site | null = null;
+  let siteKey = '';
   let hiResLoading = false;
   let disposed = false;
   let frame = framing(0, 1, 1);
@@ -133,6 +137,27 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     if (!running && !disposed) composer.render();
   }
 
+  /**
+   * Story 4.11: the working site for a stage 2 state; hidden in stage 1 and 3. A new concept makes a new
+   * site (its layout follows the footprint).
+   */
+  function showSite(state: SceneState): void {
+    if (state.kind !== 'building' || !state.site || !state.progress) {
+      if (site) site.group.visible = false;
+      return;
+    }
+    const key = `${state.floors}:${state.system}`;
+    if (!site || key !== siteKey) {
+      if (site) {
+        scene.remove(site.group);
+        site.dispose();
+      }
+      site = createSite({ floors: state.floors, system: state.system });
+      siteKey = key;
+      scene.add(site.group);
+    }
+    site.set(state.site, state.progress, STEP_SETTINGS[step].siteFigures);
+  }
   /** Applies a quality step: pixel ratio, ambient occlusion, shadow size, people and cars, 2K facades. */
   function apply(next: Step): void {
     step = next;
@@ -145,6 +170,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       sun.shadow.map = null;
     }
     if (traffic) traffic.group.visible = s.traffic;
+    if (shown) showSite(shown);
     mats.useHigh(s.hiRes);
     if (s.hiRes && !hiResLoading) {
       hiResLoading = true;
@@ -219,6 +245,8 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       elapsed += dt;
       placeCamera();
       if (traffic?.group.visible) traffic.update(dt);
+      // Story 4.11: the site moves only while the run plays (site.animate checks), never under reduced motion.
+      if (site && !reducedMotion && STEP_SETTINGS[step].siteMotion) site.animate(dt);
     }
     composer.render();
     // Quality sample over visible time only: a pause restarts it (see run).
@@ -297,6 +325,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
         disposeScene(leaving, mats);
       }
       shown = state;
+      showSite(state);
       frame = framing(height, state.plotWidthM, state.plotDepthM);
       target = new THREE.Vector3(0, frame.targetY, 0);
       placeCamera();
@@ -316,6 +345,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       if (current) disposeScene(current, mats);
       disposeScene(surroundings, mats);
       if (traffic) disposeScene(traffic.group, mats);
+      site?.dispose();
       mats.dispose();
       sky?.dispose();
       sun.shadow.map?.dispose();
