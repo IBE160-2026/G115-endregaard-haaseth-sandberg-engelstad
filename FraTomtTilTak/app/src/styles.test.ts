@@ -191,6 +191,9 @@ describe('contrast (DESIGN.md, WCAG 2)', () => {
     ['ink-frame-secondary', 'surface-bar'],
     ['ink-frame-secondary', 'frame-raised'],
     ['ink-frame-muted', 'surface-bar'],
+    // Story 4.11 call-out bubble in the 3D card, where surface-card maps to frame-raised and accent to gold (6.4).
+    ['ink-frame', 'frame-raised'],
+    ['gold', 'frame-raised'],
     ['ink-frame', 'surface-app'],
     ['gold', 'surface-bar'],
     ['on-gold', 'gold'],

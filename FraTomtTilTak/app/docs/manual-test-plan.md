@@ -337,3 +337,46 @@ the POST body's `facts` in Network).
 
 Record: date, testers, build (commit), results and follow-ups. Rows 18 and 19 pass when the answer steers back to
 the step without new figures.
+
+## Accessibility (story 6.4)
+
+Automated: `src/ui/a11y.test.ts` runs axe-core on 13 surfaces of a click flow (the term popover open) and fails on any
+serious or critical finding. Moderate and minor findings are pinned by rule and element: a new one fails, and so does
+a fixed one until it is taken off the test's list and the table below. `src/styles.test.ts` checks the DESIGN.md colour pairs against WCAG 2.2 AA (4.5:1 text, 3:1 controls).
+What they cannot reach is below. Use Chrome on a laptop at 100 % zoom, `npm run dev`, `http://localhost:5173/?ramme`
+(`?ramme` opens the game frame; without it the landing page shows).
+
+Keyboard only (no mouse from start to the downloaded log):
+
+| #   | Check                | Expected                                                                                                                 | Result |
+| --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------ |
+| 1   | Tab order            | Follows reading order: skip link, top bar, step rail, form, 3D card, Rådgiver; focus ring always visible                 |        |
+| 2   | Skip link            | The first Tab shows "Hopp til Rådgiver"; Enter moves focus to the adviser                                                |        |
+| 3   | Floors slider        | Arrow keys move it one floor; 8 floors blocks "Neste" and the reason is read with it                                     |        |
+| 4   | Radios               | Arrow keys move between systems, risk responses and event options; Space selects                                         |        |
+| 5   | Term popover         | Tab to a dotted term opens its popover; Esc closes it and focus stays on the term                                        |        |
+| 6   | Approval dialog      | Focus moves into the dialog and stays there; Esc or "Tilbake" closes it and focus returns to "Godkjenn"                  |        |
+| 7   | Event card           | When the run stops, focus moves to the event title; the options, the hire stepper (+/−) and "Bekreft valg" are reachable |        |
+| 8   | Space pauses the run | Space outside fields and buttons pauses and resumes; inside the adviser field it types a space                           |        |
+| 9   | Decision log         | "Beslutningslogg" opens the dialog; "Last ned" in stage 3 saves the CSV; Esc closes it                                   |        |
+| 10  | Zoom 200 %           | The frame gives way to the desktop notice (below 1024 px wide); the notice is readable and nothing is cut off            |        |
+
+Screen reader (NVDA on Windows, or VoiceOver on macOS), one full playthrough:
+
+| #   | Check                  | Expected                                                                                                                       | Result |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| 1   | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          |        |
+| 2   | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus |        |
+| 3   | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           |        |
+| 4   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   |        |
+| 5   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        |        |
+| 6   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  |        |
+
+Findings not fixed (pinned in `a11y.test.ts`; both moderate):
+
+| Rule              | Where                            | Reason it stays for now                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `region`          | `.desktop-notice`, every surface | The notice shows only below 1024 px, where the frame is hidden, so a screen reader user meets it alone. jsdom ignores the media query.                                                                                                                                                                                                   |
+| `landmark-unique` | `.consequence-card`, stage 2     | In stage 2 the card is labelled "Hendelser så langt", and the `.events-so-far` section inside it has the same name, so a screen reader hears it twice. Fix: drop the inner section's label or give the card another one, in `app.ts`/`surfaces/execution.ts`, which other sessions are changing now; take it with the next change there. |
+
+Record: date, tester, build (commit), results and follow-ups.
