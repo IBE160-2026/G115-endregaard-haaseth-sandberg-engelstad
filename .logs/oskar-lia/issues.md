@@ -138,3 +138,5 @@
 - [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — Trond: 5.4 er fullført fra branchen hans; 5.6 legger seksjon 5–8 inn via `debriefHtml(view, after)`
 - [ ] 2026-12-08 [6-4-tilgjengelighet](981-2026-12-08-18-04-02-6-4-tilgjengelighet.md) — landmark-unique i stadium 2 (konsekvenskortet og seksjonen inni heter begge «Hendelser så langt»): rett i app.ts/surfaces/execution.ts når de er ledige, og fjern låsen i a11y.test.ts og testplanen
 - [ ] 2026-12-08 [6-4-tilgjengelighet](981-2026-12-08-18-04-02-6-4-tilgjengelighet.md) — kjør tastatur- og skjermleserrunden i manual-test-plan.md («Accessibility (story 6.4)»)
+- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 3.15: live-sjekk med nøkkel (Elisabeth) at Rådgiver bruker regneverktøyet og skriver resultatet nøyaktig (deferred-work.md)
+- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Vercel: utrullingstaket er nådd («retry in 24 hours»); sjekk at produksjonen er oppdatert med 3.15 og 3.16 etterpå
