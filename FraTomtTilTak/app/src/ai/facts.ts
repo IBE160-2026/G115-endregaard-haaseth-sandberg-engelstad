@@ -37,6 +37,7 @@ import { reserveSharePercent } from '../engine/risks';
 import { bandLimits } from '../engine/targets';
 import { NOK_PER_MNOK } from '../engine/units';
 import type { Fact } from './contract';
+import { termFacts } from './termFacts';
 
 const SYSTEMS = Object.keys(SYSTEM_LABEL) as System[];
 
@@ -220,10 +221,10 @@ function bygging(state: Playthrough, week: number): Fact[] {
 
 /**
  * The approved facts for a stage 1 step, or for stage 2 at playback week `week`: the topic's own, then the
- * targets.
+ * targets, then the game's term explanations (story 3.16).
  */
 export function factsFor(state: Playthrough, step: AdviserTopic, week = 0): Fact[] {
-  return [...stepFacts(state, step, week), ...targetFacts(state)];
+  return [...stepFacts(state, step, week), ...targetFacts(state), ...termFacts()];
 }
 
 function stepFacts(state: Playthrough, step: AdviserTopic, week: number): Fact[] {

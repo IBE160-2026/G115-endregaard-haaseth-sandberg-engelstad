@@ -150,3 +150,6 @@
 - source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
   summary: The main loop of `app/eval/adviser.eval.js` (an id per question, the history threading) has no automated test.
   evidence: Unverified (maybe-false, medium if true); a single hand-run produced the baseline. Moving the loop into a tested `runAll` in `run.js` would settle it.
+- source_spec: `implementering/spec-3-16-radgiver-knows-intent-and-terms.md`
+  summary: Check in a live round that Rådgiver now explains "reduser" against "overfør" (SM-5 question 13) and other terms in the game's words, without declining.
+  evidence: Unverified (maybe-false, medium if true). Story 3.16 sends the term explanations as facts and tells the model to use them, but no live call was made (it needs a key). To settle it, run `npm run eval:adviser` with a key and read questions 9, 13 and 20.

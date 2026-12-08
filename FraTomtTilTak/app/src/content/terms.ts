@@ -68,3 +68,34 @@ export const TERMS: Record<TermId, Term> = {
 };
 
 export const TERM_IDS = Object.keys(TERMS) as TermId[];
+
+/**
+ * Story 3.16 (F-2 of the SM-5 round): words Rådgiver must be able to explain that the UI does not mark as
+ * terms. Sent to the model as facts only. The risk responses follow R11: reduce halves delay and cost,
+ * transfer moves the cost but not the delay, avoid removes the risk, accept costs nothing now.
+ */
+export const ADVISER_TERMS = {
+  aksepter: {
+    name: 'Aksepter',
+    explanation: 'Du betaler ingenting nå. Skjer risikoen, tar du hele forsinkelsen og hele kostnaden selv.',
+  },
+  reduser: {
+    name: 'Reduser',
+    explanation:
+      'Du betaler litt nå for et tiltak. Skjer risikoen, blir både forsinkelsen og kostnaden omtrent halvert.',
+  },
+  overfor: {
+    name: 'Overfør',
+    explanation:
+      'Du betaler en premie nå, for eksempel en forsikring, så andre tar kostnaden hvis risikoen skjer. Forsinkelsen rammer deg likevel.',
+  },
+  unnga: {
+    name: 'Unngå',
+    explanation: 'Du betaler mer nå og endrer planen, så risikoen ikke kan skje i det hele tatt.',
+  },
+  milepael: {
+    name: 'Milepæl',
+    explanation:
+      'Et viktig punkt i tidsplanen der en del skal være ferdig, for eksempel råbygget. Den viser tidlig om du ligger etter.',
+  },
+} as const satisfies Record<string, { readonly name: string; readonly explanation: string }>;
