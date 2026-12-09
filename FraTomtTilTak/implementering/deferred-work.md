@@ -169,6 +169,10 @@
 - source_spec: `implementering/spec-3-15-radgiver-can-calculate.md`
   summary: Check in a live round that Rådgiver (Haiku 5.5) calls the calculate tool for differences and shares and writes the result exactly as returned, so the guard passes it.
   evidence: Unverified (maybe-false, medium if true). The tool loop is tested only with a scripted fake client. To settle it, run `npm run eval:adviser` with a key and read the rows that ask for a difference, and the guard misses.
+- source_spec: `implementering/spec-3-17-radgiver-corrects-itself-once.md`
+  summary: Check in a live round that a retry with the rejected figures gets a reply that passes the guard, and how often (the eval runner is single-shot, so this needs a hand count or a retry column).
+  evidence: Unverified (maybe-false, medium if true). The retry is tested with a fake fetch only. To settle it, run a few guard-failing questions live with a key and count how many retries pass.
+
 - source_spec: `FraTomtTilTak/implementering/spec-4-12-walk-around-the-site.md`
   summary: Update story 4.12's acceptance criteria in epics.md to the build. Walking starts at the hut door, not the gate. The meetings in the hut are Oppdrag, Legg frem and stage 3, with the client and Rådgiver. Walking is from groundworks. The prototype's start meeting with the site manager, the clock starting at the door and the walk back at handover stay on /byggeplass.html.
   evidence: Review of 4.12: Oskar's choices on 2026-12-09 ("Utvid kortet", "Også møtene i brakka") are in the spec's frozen intent; epics.md still has the 2026-12-07 text and is being edited by another session today.
