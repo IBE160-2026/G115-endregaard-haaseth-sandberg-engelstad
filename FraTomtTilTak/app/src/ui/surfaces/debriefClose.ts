@@ -22,13 +22,17 @@ import { section, sectionId } from './debrief';
 const head = (cols: readonly string[]) =>
   `<thead><tr>${cols.map(c => `<th scope="col" class="debrief-col">${c}</th>`).join('')}</tr></thead>`;
 
+/** «Inntraff» is a warning only when she accepted the risk; a handled risk that occurred is neutral. */
+const occurredClass = (r: DebriefView['risks'][number]) =>
+  !r.occurred ? 'badge-ok' : r.response === 'accept' ? 'badge-warn' : 'badge-neutral';
+
 /** Risikoer: the known risks in R10 order, then the events in firing order. */
 function risksHtml(view: DebriefView): string {
   const none = view.risks.some(r => r.occurred) ? '' : `<p class="debrief-empty" data-empty="risks">${RISKS.none}</p>`;
   const risks = view.risks
     .map(
       r => `
-      <tr data-risk="${r.id}"${r.occurred ? ' data-occurred' : ''}><th scope="row" class="debrief-cell">${RISK_NAME[r.id]}</th><td class="debrief-cell">${RESPONSE_NAME[r.response]}</td><td class="debrief-cell"><span class="badge ${r.occurred ? 'badge-warn' : 'badge-ok'}">${r.occurred ? RISKS.occurred : RISKS.notOccurred}</span></td></tr>`,
+      <tr data-risk="${r.id}"${r.occurred ? ' data-occurred' : ''}><th scope="row" class="debrief-cell">${RISK_NAME[r.id]}</th><td class="debrief-cell">${RESPONSE_NAME[r.response]}</td><td class="debrief-cell"><span class="badge ${occurredClass(r)}">${r.occurred ? RISKS.occurred : RISKS.notOccurred}</span></td></tr>`,
     )
     .join('');
   const events = view.events

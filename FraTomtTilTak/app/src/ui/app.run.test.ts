@@ -433,6 +433,10 @@ describe('story 4.7 the event card', () => {
       expect(root.querySelector('.app-frame')?.getAttribute('data-stage')).toBe('debrief');
       expect(root.querySelector('[data-region="adviser"]')).not.toBeNull();
       expect(root.querySelector('.debrief-log [data-action="downloadLog"]')).not.toBeNull();
+      // AC1: the log download follows Konklusjon.
+      const conclusion = root.querySelector('[data-section="konklusjon"]')!;
+      const log = root.querySelector('.debrief-log')!;
+      expect(conclusion.compareDocumentPosition(log) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
   });
 });

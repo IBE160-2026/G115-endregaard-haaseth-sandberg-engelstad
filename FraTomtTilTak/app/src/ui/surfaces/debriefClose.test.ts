@@ -89,6 +89,21 @@ describe('Risikoer (FR-25)', () => {
     expect(cells(q(root, 'tr[data-event="E1"]'))[1]).toBe(`${OPTION_NAME.hire} (8 arbeidere)`);
   });
 
+  it('«Inntraff» is a warning only when the risk was accepted; handled is neutral, not occurred is ok', () => {
+    const root = render({
+      ...DEBRIEF_FIXTURE,
+      risks: [
+        { id: 'E4', response: 'accept', occurred: true },
+        { id: 'E5', response: 'reduce', occurred: true },
+        { id: 'E2', response: 'reduce', occurred: false },
+      ],
+    });
+    const badge = (id: string) => q(root, `tr[data-risk="${id}"] .badge`).className;
+    expect(badge('E4')).toBe('badge badge-warn');
+    expect(badge('E5')).toBe('badge badge-neutral');
+    expect(badge('E2')).toBe('badge badge-ok');
+  });
+
   it('no risk occurred: «Ingen av risikoene inntraff.» above the rows', () => {
     const root = render({ ...DEBRIEF_FIXTURE, risks: DEBRIEF_FIXTURE.risks.map(r => ({ ...r, occurred: false })) });
     const empty = q(root, '[data-empty="risks"]');
@@ -152,11 +167,13 @@ describe('AI-tillit (FR-28)', () => {
     const trust = { recommendations: 0, followed: 0, right: 0, rightNotFollowed: 0, records: [] };
     const root = render({ ...DEBRIEF_FIXTURE, trust });
     expect(figures(root).map(([, v]) => v)).toEqual(['0', '0', '0', '0']);
-    expect(root.textContent).not.toMatch(/NaN|Infinity|%\s*$/);
+    expect(root.textContent).not.toMatch(/NaN|Infinity/);
   });
 
   it('says what "riktig" means, with S25 from params', () => {
-    expect(TRUST.note).toContain(`${params.S25.value} %`);
+    const note = nbsp(q(render(DEBRIEF_FIXTURE), '[data-section="tillit"] .debrief-note').textContent);
+    expect(note).toBe(nbsp(TRUST.note));
+    expect(note).toContain(`avvek høyst ${params.S25.value} % fra forslaget`);
   });
 });
 

@@ -4,7 +4,7 @@ type: 'feature'
 created: '2026-12-09'
 status: 'done'
 route: 'dispatch'
-review_loop_iteration: 0
+review_loop_iteration: 2
 baseline_commit: 'a6dbca95a253eeff1d0f637c5301c335eed94eef'
 context:
   - '{project-root}/FraTomtTilTak/implementering/epic-5-context.md'
@@ -71,10 +71,30 @@ Paths under `FraTomtTilTak/app/src/`.
 - Given a finished run, when stage 3 opens, then the rail and the page show eight sections in order, the last four being *Risikoer*, *Din vei mot AI-veien*, *AI-tillit* and *Konklusjon*, followed by the log download.
 - Given the conclusion, when the student reads it, then the main text is 2–3 sentences and names exactly the goals `goals()` marks as missed.
 
+### Review Findings
+
+Pass 2 (2026-12-09): blind hunter, edge-case hunter, verification gap and acceptance auditor, on `a6dbca9..3fe3acd`.
+
+- [x] [Review][Decision] «Inntraff» always gets `badge-warn` — A risk that occurred is coloured as a warning even when she reduced or transferred it in stage 1. Resolved by Elisabeth (2026-12-09): the colour follows the response. `badge-warn` only when the risk was accepted and occurred, `badge-neutral` when it occurred but was handled, `badge-ok` when it did not occur. Became the patch below.
+- [x] [Review][Patch] «Inntraff» colour follows the response (accepted → warn, handled → neutral) [app/src/ui/surfaces/debriefClose.ts:31]
+- [x] [Review][Patch] No test checks that the log download follows *Konklusjon* (AC1 «followed by the log download») [app/src/ui/app.run.test.ts:435]
+- [x] [Review][Patch] The «no recommendations» test's `/%\s*$/` cannot match, since the text ends with the note; drop the dead pattern [app/src/ui/surfaces/debriefClose.test.ts:155]
+- [x] [Review][Patch] The S25 test is a tautology: `TRUST.note` is built from `params.S25.value`, so `toContain` always passes; check the rendered `.debrief-note` instead [app/src/ui/surfaces/debriefClose.test.ts:159]
+- [x] [Review][Patch] `deferred-work.md` says the flow test checks «AI path week»; it also checks the AI path cost and all four trust counts [implementering/deferred-work.md:160]
+
+Rejected:
+- false: E1/E8 named differently from the event card. FR-25's «named as on the event card» is about opportunities, and O1/O2 match; E1/E8 use the same names as *Det som betydde mest*.
+- false: `fired` from `selectEvents` is a second source of truth. `playthrough.ts:185` builds the event list from the same `selectEvents(approved, draws)`, so the two cannot diverge.
+- false: imports in `engine/derive.ts` are unsorted and Biome will complain. Biome `assist` is off (`biome.json:55`), and `biome check` passes.
+- low: test helpers (`nbsp`, `q`, `texts`, `render`) are copied from `debrief.test.ts`. Developers only; the fix is a refactor.
+- low: e2e checks only headings and rail links for sections 5–8. Unit and flow tests cover the content; a deeper e2e is more than a direct fix.
+- spec edit: the open points (R26 run 3, R27 fallback) are not shown to the student. The spec puts them in `deferred-work.md`, where they are.
+- spec edit: Implementation Notes say `content/debriefClose.ts` imports `content/debrief.ts`; it is `ui/surfaces/debriefClose.ts` that does. Also `review_loop_iteration` is still 0 and the pass 1 patches are not logged as applied.
+
 ## Implementation Notes
 
 - `DebriefView` gained `ai`, `aiBands`, `trust`, `goals`, `risks` (`RiskRow`: id, response, occurred) and `events` (`EventRow`: id, option, h). `deriveDebrief` sorts the `eventDecided` entries once and feeds the same choices to `impact`, `trust` and `goals`; no engine rule changed.
-- `EVENT_NAME` in `content/debrief.ts` is now exported; the section titles stay literal in `DEBRIEF_SECTIONS` so `content/debriefClose.ts` can import from `content/debrief.ts` without an import cycle.
+- `EVENT_NAME` in `content/debrief.ts` is now exported, so `ui/surfaces/debriefClose.ts` names events as *Det som betydde mest* does. `content/debriefClose.ts` does not import `content/debrief.ts`.
 - Hire shows as «Leie inn arbeidere (8 arbeidere)», reusing `LOG_TEXT.hired` so it reads as in the decision log. The path cards reuse `PATHS` (Din vei, AI-veien, Ferdig, Sluttkostnad) from stage 2.
 - The conclusion's band sentence uses the band names as written («Du endte Litt over på kostnad og På mål på tid.»), as in Design Notes. The goal count is a word (ett, to, tre, fire).
 - The fixture's story 5.6 fields are example (d) as the engine computes it (AI path 173.690), while its bridge keeps the document's causes (5.646 / 0.554); the comment says so.
@@ -85,7 +105,7 @@ Paths under `FraTomtTilTak/app/src/`.
 
 ## Review Triage Log
 
-Pass 1 (2026-12-09): blind hunter, edge-case hunter and verification gap.
+Pass 1 (2026-12-09): blind hunter, edge-case hunter and verification gap. The six `patch` rows (#1, #3, #9, #12, #14, #16) were applied and verified in `3fe3acd`. Pass 2 is under *Review Findings* in Tasks & Acceptance.
 
 | # | Layer | Finding | Verdict | Evidence | Route |
 |---|---|---|---|---|---|
