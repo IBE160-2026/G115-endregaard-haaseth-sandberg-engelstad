@@ -68,4 +68,4 @@ Roughly 150–200 bits: seed 32, plan about 80, milestones about 20, stage 2 dec
 2. **Fields not settled yet.** Milestones (story 1.1), site capacity and the crew stepper (story 1.2) and opportunities (story 1.3) may add choices. The field list is final only after those stories.
 3. **Rules version.** How it is set: by hand on every rule change, or computed from `params.ts` and the rules revision.
 4. **Planning documents.** EXPERIENCE.md says "no save or resume in v1" and PRD §8.3 lists "Saving and resuming (could have)" as out of scope for MVP. Adopting the save code needs a change to the PRD (new FR), UX, architecture (code format) and a new story, likely in Epic 2 after story 2.1. Not done; the group decides.
-5. **The prototype at `/spill/`** does not use the new engine, so the save code does not apply to it.
+5. **The old prototype at `/spill/`** is deleted (retro A5, PR #137, 2026-12-09). The landing page opens the real game at `?spill`, which uses the engine, so a save code would apply to everything a player sees.

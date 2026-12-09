@@ -344,7 +344,7 @@ Automated: `src/ui/a11y.test.ts` runs axe-core on 13 surfaces of a click flow (t
 serious or critical finding. Moderate and minor findings are pinned by rule and element: a new one fails, and so does
 a fixed one until it is taken off the test's list and the table below. `src/styles.test.ts` checks the DESIGN.md colour pairs against WCAG 2.2 AA (4.5:1 text, 3:1 controls).
 What they cannot reach is below. Use Chrome on a laptop at 100 % zoom, `npm run dev`, `http://localhost:5173/?ramme`
-(`?ramme` opens the game frame; without it the landing page shows).
+(`?ramme`, or `?spill` as the landing buttons use, opens the game frame; without either the landing page shows).
 
 Keyboard only (no mouse from start to the downloaded log):
 
@@ -380,3 +380,17 @@ Findings not fixed (pinned in `a11y.test.ts`; both moderate):
 | `landmark-unique` | `.consequence-card`, stage 2     | In stage 2 the card is labelled "Hendelser så langt", and the `.events-so-far` section inside it has the same name, so a screen reader hears it twice. Fix: drop the inner section's label or give the card another one, in `app.ts`/`surfaces/execution.ts`, which other sessions are changing now; take it with the next change there. |
 
 Record: date, tester, build (commit), results and follow-ups.
+
+## The game from the landing page (retro A5, 2026-12-09)
+
+On the deployed site, in Chrome on a laptop at 1440 × 900. PR #137 sends the landing page's buttons to `?spill`;
+`?ramme` still opens the game too.
+
+| #   | Action                                           | Expected                                                              |
+| --- | ------------------------------------------------ | --------------------------------------------------------------------- |
+| 1   | Open `/`, click "Spill" in the top bar           | The start screen; the address is `/?spill`                            |
+| 2   | Back to `/`, click "Start spillet" in the hero   | The start screen                                                      |
+| 3   | Back to `/`, click "Start spillet" at the bottom | The start screen                                                      |
+| 4   | Open `/?ramme&seed=115`                          | The start screen, as before                                           |
+| 5   | Open `/spill/`                                   | Vercel's 404 page: the old prototype is gone, and nothing links to it |
+| 6   | Open `/` on a phone                              | The landing page; "Start spillet" gives the desktop notice            |
