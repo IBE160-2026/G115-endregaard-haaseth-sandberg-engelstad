@@ -50,7 +50,7 @@ import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtm
 import { setLeaveGuard } from './leaveGuard';
 import { measuring, mountMeasure } from './measure';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
-import { buildProgress, type SceneState, sceneLook, sceneState } from './scene/sceneState';
+import { buildProgress, inHut, inHutOn, type SceneState, sceneLook, sceneState } from './scene/sceneState';
 import { SPEAKER_AT, siteState } from './scene/siteState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
@@ -311,10 +311,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const leftKonsept = state.log.some(e => e.kind === 'stepLeft' && e.step === 'konsept');
     const look = sceneLook(step, store.getUi().systemChosen || leftKonsept);
     const facts = look === 'empty' ? null : { ...conceptFacts(state), look };
-    const key = JSON.stringify(facts);
+    // Story 4.12: the start meeting and Legg frem are held in the site hut.
+    const hut = inHutOn(step);
+    const key = JSON.stringify({ facts, hut });
     if (!card || key === shownScene) return;
     shownScene = key;
-    card.update(sceneState(facts));
+    card.update(hut ? inHut(sceneState(facts)) : sceneState(facts));
   }
 
   /**
@@ -348,7 +350,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const key = JSON.stringify({ facts, progress, site, callOut });
     if (!card || key === shownScene) return;
     shownScene = key;
-    card.update(sceneState({ ...facts, progress, ...(site ? { site } : {}), ...(callOut ? { callOut } : {}) }));
+    const scene = sceneState({ ...facts, progress, ...(site ? { site } : {}), ...(callOut ? { callOut } : {}) });
+    // Story 4.12: stage 3 is the closing meeting in the site hut.
+    card.update(running ? scene : inHut(scene));
   }
 
   /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */
