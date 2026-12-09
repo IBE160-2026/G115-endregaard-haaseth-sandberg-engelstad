@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // The 3D card with a fake view factory (story 2.4): skeleton, 3D, fallback and update while loading.
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import { FALLBACK_NOTE, LOADING, OVER_LIMIT_BADGE } from '../../content/scene';
+import { FALLBACK_NOTE, LOADING, OVER_LIMIT_BADGE, WALK } from '../../content/scene';
 import { elevationSvg, mountViewCard, type View3dFactory } from './card';
-import { type SceneState, sceneState, type View3d } from './sceneState';
+import { inHut, type SceneState, sceneState, type View3d, WALK_END } from './sceneState';
 
 const steel7 = sceneState({ floors: 7, system: 'steel', footprintM2: 329, plotM2: 548 });
 const cast8 = sceneState({ floors: 8, system: 'cast', footprintM2: 288, plotM2: 479 });
@@ -21,8 +21,10 @@ function fakeView() {
 const flush = () => new Promise(r => setTimeout(r, 0));
 
 describe('3D card (story 2.4)', () => {
-  it('View3d is exactly update, setActive and dispose (AD-15)', () => {
-    expectTypeOf<keyof View3d>().toEqualTypeOf<'update' | 'setActive' | 'dispose'>();
+  it('View3d is update, setActive and dispose, plus the optional walking calls (AD-15, amended for story 4.12)', () => {
+    expectTypeOf<keyof View3d>().toEqualTypeOf<
+      'update' | 'setActive' | 'dispose' | 'canWalk' | 'walk' | 'key' | 'look'
+    >();
   });
 
   it('with WebGL: skeleton first, then the 3D view gets the latest state', async () => {
@@ -166,5 +168,189 @@ describe('the call-out on the card (story 4.11 part B)', () => {
     await flush();
     expect(el.querySelector('.scene-bubble-fixed')).toBeNull();
     expect(status(el).textContent).toContain('Graveren');
+  });
+});
+
+describe('story 4.12 walking on the site and the meetings in the hut', () => {
+  /** A fake view that can walk while `allowed` says so. */
+  function walkingView(allowed = true) {
+    let on = false;
+    return {
+      ...fakeView(),
+      canWalk: vi.fn(() => allowed),
+      walk: vi.fn((want: boolean) => {
+        on = want && allowed;
+        return on;
+      }),
+      key: vi.fn<(code: string, down: boolean) => void>(),
+      look: vi.fn<(dx: number, dy: number) => void>(),
+    };
+  }
+  /** The card inside a frame, so the frame's walking class can be seen. */
+  function framed(): HTMLElement {
+    document.body.innerHTML = '<div class="app-frame"><section data-region="view3d"></section></div>';
+    return document.querySelector<HTMLElement>('[data-region="view3d"]')!;
+  }
+  const part = (el: HTMLElement, name: string) => el.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
+  const keydown = (target: HTMLElement, code: string, key = code) =>
+    target.dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true, cancelable: true }));
+
+  it('shows the button only where the view can walk, and never in the drawing', async () => {
+    const el = framed();
+    const view = walkingView(false);
+    const card = mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    expect(part(el, 'walk').hidden).toBe(true);
+    const drawn = framed();
+    mountViewCard(drawn, steel7, undefined, false);
+    expect(part(drawn, 'walk').hidden).toBe(true);
+    card.dispose();
+  });
+
+  it('the button starts walking: the frame gives the card the main area and the stage takes focus and keys', async () => {
+    const el = framed();
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    const button = part(el, 'walk-toggle');
+    expect(part(el, 'walk').hidden).toBe(false);
+    button.click();
+    expect(view.walk).toHaveBeenLastCalledWith(true);
+    expect(document.querySelector('.app-frame')?.classList.contains('is-walking')).toBe(true);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(part(el, 'walk-help').hidden).toBe(false);
+    const stage = el.querySelector<HTMLElement>('.view-stage')!;
+    expect(document.activeElement).toBe(stage);
+    // Movement keys go to the view and do not scroll; Space is left for the app's pause.
+    expect(keydown(stage, 'KeyW', 'w')).toBe(false);
+    expect(view.key).toHaveBeenLastCalledWith('KeyW', true);
+    expect(keydown(stage, 'Space', ' ')).toBe(true);
+    stage.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', bubbles: true }));
+    expect(view.key).toHaveBeenLastCalledWith('KeyW', false);
+  });
+
+  it('Esc returns to the overview and focus goes back to the button', async () => {
+    const el = framed();
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    keydown(el.querySelector<HTMLElement>('.view-stage')!, 'Escape');
+    expect(view.walk).toHaveBeenLastCalledWith(false);
+    expect(document.querySelector('.app-frame')?.classList.contains('is-walking')).toBe(false);
+    expect(document.activeElement).toBe(part(el, 'walk-toggle'));
+    expect(part(el, 'walk-toggle').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('when the view ends walking by itself, the card goes back without asking it again', async () => {
+    const el = framed();
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    view.walk.mockClear();
+    view.canWalk.mockReturnValue(false);
+    el.querySelector('[data-region="view3d-host"]')!.dispatchEvent(new CustomEvent(WALK_END));
+    expect(view.walk).not.toHaveBeenCalled();
+    expect(document.querySelector('.app-frame')?.classList.contains('is-walking')).toBe(false);
+    expect(part(el, 'walk').hidden).toBe(true);
+  });
+
+  it('a drag while walking looks around', async () => {
+    const el = framed();
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    const stage = el.querySelector<HTMLElement>('.view-stage')!;
+    const pointer = (type: string, x: number) =>
+      stage.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: 10, bubbles: true }));
+    pointer('pointerdown', 100);
+    pointer('pointermove', 130);
+    expect(view.look).toHaveBeenLastCalledWith(30, 0);
+  });
+
+  it('in the meetings the text alternative says the card shows the hut', () => {
+    const el = framed();
+    mountViewCard(el, inHut(steel7), undefined, false);
+    expect(part(el, 'text').textContent).toContain(WALK.hut);
+    const plain = framed();
+    mountViewCard(plain, steel7, undefined, false);
+    expect(part(plain, 'text').textContent).not.toContain(WALK.hut);
+  });
+
+  it('the hut line follows updates: added in a meeting, gone after it', async () => {
+    const el = framed();
+    const card = mountViewCard(el, steel7, undefined, false);
+    card.update(inHut(steel7));
+    expect(part(el, 'text').textContent).toContain(WALK.hut);
+    card.update(steel7);
+    expect(part(el, 'text').textContent).not.toContain(WALK.hut);
+  });
+
+  it('the button shows in the same update that opens the site: the view sees the state before the card asks', async () => {
+    const el = framed();
+    let last: SceneState | null = null;
+    const view = {
+      ...walkingView(),
+      update: vi.fn((s: SceneState) => {
+        last = s;
+      }),
+      canWalk: vi.fn(() => last === cast8),
+    };
+    const card = mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    expect(part(el, 'walk').hidden).toBe(true);
+    card.update(cast8);
+    expect(part(el, 'walk').hidden).toBe(false);
+  });
+
+  it('leaving the stage lets go of every held key', async () => {
+    const el = framed();
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    const stage = el.querySelector<HTMLElement>('.view-stage')!;
+    keydown(stage, 'KeyW', 'w');
+    stage.dispatchEvent(new FocusEvent('blur'));
+    expect(view.key).toHaveBeenCalledWith('KeyW', false);
+  });
+
+  it('a shortcut with Ctrl, Alt or Cmd is left to the browser and lets go of held keys', async () => {
+    const el = framed();
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    const stage = el.querySelector<HTMLElement>('.view-stage')!;
+    const e = new KeyboardEvent('keydown', { code: 'KeyW', key: 'w', ctrlKey: true, bubbles: true, cancelable: true });
+    expect(stage.dispatchEvent(e)).toBe(true);
+    expect(view.key).not.toHaveBeenCalledWith('KeyW', true);
+  });
+
+  it('when walking ends by itself and the button is gone, focus goes to the open step title, and the reason is read', async () => {
+    document.body.innerHTML =
+      '<div class="app-frame"><section data-region="form"><h2 class="step-title" tabindex="-1">Uke 12</h2></section><section data-region="view3d"></section></div>';
+    const el = document.querySelector<HTMLElement>('[data-region="view3d"]')!;
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    view.canWalk.mockReturnValue(false);
+    el.querySelector('[data-region="view3d-host"]')!.dispatchEvent(new CustomEvent(WALK_END));
+    expect(document.activeElement?.textContent).toBe('Uke 12');
+    expect(part(el, 'walk-status').textContent).toBe(WALK.ended);
+  });
+
+  it('a quality drop while not walking hides the button at once', async () => {
+    const el = framed();
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    expect(part(el, 'walk').hidden).toBe(false);
+    view.canWalk.mockReturnValue(false);
+    el.querySelector('[data-region="view3d-host"]')!.dispatchEvent(new CustomEvent(WALK_END));
+    expect(part(el, 'walk').hidden).toBe(true);
   });
 });

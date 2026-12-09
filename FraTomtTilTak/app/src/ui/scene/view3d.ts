@@ -6,6 +6,8 @@
 // Story 2.12: the city block (city.ts, cityScene.ts) and the people and cars (traffic.ts) load after the
 // plain scene and replace its surroundings; the quality drop has three steps; the camera sways on the
 // street side instead of circling, so the neighbours never hide the building.
+// Story 4.12 (AD-15 amended): in the meetings the camera stands in the site hut (hutRoom.ts), and in stage 2 the
+// student may walk the site (walkMode.ts); the keys and the drag come from the card, never from the shell.
 
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -16,11 +18,13 @@ import { BUILDING, buildScene, createSurroundings, disposeScene, siteSize } from
 import { cameraAt, cityLayout, framing, swayAngle } from './city';
 import { createCity, loadCityAssets } from './cityScene';
 import { Materials } from './materials';
-import { type SceneState, type View3d, wipes } from './sceneState';
+import { type SceneState, type View3d, WALK_END, walkable, wipes } from './sceneState';
 import { createSun, loadSky } from './sky';
 import { bubbleHtml } from './card';
 import { createSite, type Site } from './site';
-import { placeBubble } from './siteState';
+import { cardLayout, placeBubble, toWalkSite } from './siteState';
+import { createHutRoom, type HutRoom, MEETING_CONCEPT } from './hutRoom';
+import { createWalker, type Pose, WALK_KEYS, type Walker } from './walkMode';
 import { loadPeople } from '../walk/people';
 import { usePeople } from '../walk/world';
 import { createTraffic, type Traffic } from './traffic';
@@ -40,6 +44,12 @@ import {
  * 3 s of visible time for 4 s; below 32 fps step down once and sample again.
  */
 const QUALITY = { sampleAfterMs: 3_000, sampleForMs: 4_000, minFps: 32 };
+
+/** Story 4.12: the field of view from eye height (the overview's is 32°), and the near plane there. */
+const EYE_FOV = 65;
+const EYE_NEAR = 0.1;
+const OVERVIEW_FOV = 32;
+const OVERVIEW_NEAR = 0.5;
 
 /** Story 2.14: a change of look wipes up the building in this many seconds (at most 0.5 s). */
 const WIPE_SECONDS = 0.4;
@@ -124,6 +134,13 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   bubble.hidden = true;
   host.append(bubble);
   let bubbleKey = '';
+  /** Story 4.12: the hut's meeting room while a meeting shows, and the student walking in stage 2. */
+  let room: HutRoom | null = null;
+  let roomKey = '';
+  let walker: Walker | null = null;
+  const held = new Set<string>();
+  /** The call-out the walker last turned to, so each call-out turns the camera once. */
+  let turnedTo = '';
   let hiResLoading = false;
   let disposed = false;
   let frame = framing(0, 1, 1);
@@ -156,10 +173,80 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     camera.updateProjectionMatrix();
   }
 
+  /** Story 4.12: the camera at eye height, looking along yaw and pitch. */
+  function fromEye(p: Pose): void {
+    lens(EYE_FOV, EYE_NEAR);
+    camera.position.set(p.x, p.y, p.z);
+    camera.rotation.set(p.pitch, p.yaw, 0, 'YXZ');
+  }
+
+  function lens(fov: number, near: number): void {
+    if (camera.fov === fov && camera.near === near) return;
+    camera.fov = fov;
+    camera.near = near;
+    camera.updateProjectionMatrix();
+  }
+
   function placeCamera(): void {
+    const eye = walker?.pose() ?? (room?.group.visible ? room.pose : null);
+    if (eye) {
+      fromEye(eye);
+      return;
+    }
+    lens(OVERVIEW_FOV, OVERVIEW_NEAR);
     const [x, y, z] = cameraAt(swayAngle(reducedMotion ? 0 : elapsed), frame);
     camera.position.set(x, y, z);
     camera.lookAt(target);
+  }
+
+  /** Story 4.12: the meeting room in the hut, for a state seen from there (a new concept moves the hut). */
+  function showRoom(state: SceneState): void {
+    const concept = state.kind === 'building' ? { floors: state.floors, system: state.system } : MEETING_CONCEPT;
+    const key = `${concept.floors}:${concept.system}`;
+    if (state.place === 'hut' && (!room || key !== roomKey)) {
+      if (room) {
+        scene.remove(room.group);
+        room.dispose();
+      }
+      room = createHutRoom(concept);
+      roomKey = key;
+      scene.add(room.group);
+    }
+    if (room) room.group.visible = state.place === 'hut';
+  }
+
+  /** Story 4.12: walking is possible in stage 2 once the site is open (from groundworks), on the high and medium steps. */
+  const canWalk = () => !disposed && walkable(shown, STEP_SETTINGS[step].siteMotion);
+
+  function startWalk(): boolean {
+    const s = shown;
+    if (!canWalk() || s?.kind !== 'building' || !s.site?.open || !s.progress) return false;
+    walker ??= createWalker(cardLayout({ floors: s.floors, system: s.system }), toWalkSite(s.progress, s.site));
+    turnedTo = '';
+    turnToSpeaker(s);
+    placeCamera();
+    renderIfStill();
+    return true;
+  }
+
+  /** Ends walking; `told` fires WALK_END on the host when the card did not ask for it. */
+  function stopWalk(told: boolean): void {
+    if (!walker) return;
+    walker = null;
+    held.clear();
+    placeCamera();
+    renderIfStill();
+    if (told) host.dispatchEvent(new CustomEvent(WALK_END));
+  }
+
+  /** Turns the walker once towards each new call-out's speaker (a cut under reduced motion). */
+  function turnToSpeaker(state: SceneState): void {
+    const callOut = state.kind === 'building' ? state.callOut : undefined;
+    const key = callOut ? `${callOut.at}|${callOut.line}` : '';
+    if (!walker || key === turnedTo) return;
+    turnedTo = key;
+    const at = callOut ? site?.anchor() : null;
+    if (at) walker.lookAt(at.x, at.y, at.z, reducedMotion);
   }
 
   function renderIfStill(): void {
@@ -253,6 +340,11 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     }
     if (traffic) traffic.group.visible = s.traffic;
     if (shown) showSite(shown);
+    // Story 4.12: the low step has no walking. The card hears of it either way, so its button hides at once.
+    if (!s.siteMotion) {
+      if (walker) stopWalk(true);
+      else host.dispatchEvent(new CustomEvent(WALK_END));
+    }
     mats.useHigh(s.hiRes);
     if (s.hiRes && !hiResLoading) {
       hiResLoading = true;
@@ -323,9 +415,14 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     last = now;
     stepWipe(dt);
     if (!runningSince) runningSince = now;
+    // Story 4.12: walking is the student's own move, so it runs under reduced motion too.
+    if (walker) {
+      walker.step(dt, held);
+      placeCamera();
+    }
     if (!reducedMotion) {
       elapsed += dt;
-      placeCamera();
+      if (!walker) placeCamera();
       if (traffic?.group.visible) traffic.update(dt);
       // Story 4.11: the site moves only while the run plays (site.animate checks), never under reduced motion.
       if (site && !reducedMotion && STEP_SETTINGS[step].siteMotion) site.animate(dt);
@@ -384,6 +481,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       if (disposed) return;
       usePeople(people);
       site?.pose();
+      room?.seat();
       renderIfStill();
     })
     .catch(() => {});
@@ -434,6 +532,18 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       }
       shown = state;
       showSite(state);
+      showRoom(state);
+      // Story 4.12: walking follows the site week by week, and ends when the site goes (stage 3).
+      if (
+        walker &&
+        walkable(state, STEP_SETTINGS[step].siteMotion) &&
+        state.kind === 'building' &&
+        state.site &&
+        state.progress
+      ) {
+        walker.setSite(toWalkSite(state.progress, state.site));
+        turnToSpeaker(state);
+      } else stopWalk(true);
       frame = framing(height, state.plotWidthM, state.plotDepthM);
       target = new THREE.Vector3(0, frame.targetY, 0);
       placeCamera();
@@ -442,6 +552,21 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     setActive(on: boolean): void {
       wanted = on;
       run();
+    },
+    canWalk,
+    walk(on: boolean): boolean {
+      if (on) return startWalk();
+      stopWalk(false);
+      return false;
+    },
+    key(code: string, down: boolean): void {
+      if (!walker || !(WALK_KEYS as readonly string[]).includes(code)) return;
+      if (down) held.add(code);
+      else held.delete(code);
+    },
+    look(dx: number, dy: number): void {
+      walker?.look(dx, dy);
+      if (walker) renderIfStill();
     },
     dispose(): void {
       wanted = false;
@@ -454,6 +579,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       disposeScene(surroundings, mats);
       if (traffic) disposeScene(traffic.group, mats);
       site?.dispose();
+      room?.dispose();
       bubble.remove();
       mats.dispose();
       sky?.dispose();
