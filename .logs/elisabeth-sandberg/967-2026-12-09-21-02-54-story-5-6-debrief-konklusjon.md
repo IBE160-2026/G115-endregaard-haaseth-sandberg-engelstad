@@ -18,6 +18,11 @@ Ta story 5.6 og bygge den med `bmad-build`. Den ble avtalt til Trond 8. desember
 - Fire nye seksjoner: *Risikoer*, *Din vei mot AI-veien*, *AI-tillit* og *Konklusjon*. Motoren endres ikke. Navn på læringsmålene og råd til «Neste gang» er hentet fra UX-mockupen (`demo-fra-tomt-til-tak.html:246`).
 - Funn: AI-veien viser 173,690 fra motoren, ikke 173,800 fra regneeksempel (d), på samme måte som budsjettbroen.
 
+- **Implementering** (samme økt): commit 3fe3acd.
+  - En underagent implementerte etter specen. Tre reviewere (blind, edge-case, verification-gap) ga 19 funn. 7 ble rettet (blant annet test for andre tiltak enn «aksepter», grammatikk i AI-tillit, skjult hendelsestabell når ingen hendelser inntraff, og tilgjengelige navn på tabellene), og 12 ble avvist med begrunnelse i specens Review Triage Log.
+  - Verifisering: 95 testfiler / 1661 tester grønne, build og check:bundle OK, e2e `stage2.spec.ts` (åtte seksjoner og axe) grønn. Specen er `done`, og 5-6 står som `done` i sprintstatus (B6).
+
 ### Åpne punkter
-- Implementer 5.6 med `bmad-build` i en ny økt. Specen er `ready-for-dev`, så økten starter rett på koden.
+- Ta en manuell runde: spill til stadium 3 og les de fire nye seksjonene. Bare e2e og axe har sjekket dem.
+- Avvist i reviewen, men verdt å ta opp med gruppa: læringsmålet heter «KI-råd bør veies» (fra mockupen), mens seksjonene heter «AI-…».
 - Gruppa må fortsatt bekrefte R27-lesningen (første alternativ). Punktet står i `deferred-work.md` og i Heddas `issues.md`.
