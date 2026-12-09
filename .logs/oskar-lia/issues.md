@@ -143,3 +143,4 @@
 - [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — sett 5-4 til `done` i `sprint-status.yaml` (står som `review`; PR #121 er merget)
 - [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — PR #134 (3.17) venter på review og merge
 - [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 3.17: live-sjekk med nøkkel (Elisabeth) av hvor ofte et nytt forsøk redder svaret (deferred-work.md)
+- [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 6.3: Oskar kjører runde 1 etter app/docs/manual-test-plan.md (fyll R1-raden og Result-kolonnene på grenen docs/6-3-manual-test-plan), sett 6-3 done og gjør PR #136 klar
