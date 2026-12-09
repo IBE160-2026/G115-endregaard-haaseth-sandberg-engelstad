@@ -247,35 +247,42 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   /**
    * Story 4.13: while walking, the prototype's building (stairs, lift shaft, front door, fitted floors) stands
    * in for the card's, built from the same layout and site state the walker collides with. It is rebuilt only
-   * when the site changes, and removed (the card's building shown again) when walking ends.
+   * when the site changes, and removed (the card's building shown again) when walking ends. Before the
+   * foundation the prototype draws no building, so the card's pit and spoil heap stay.
    */
   let walkBuilding: THREE.Group | null = null;
   let walkBuildingKey = '';
   let walkPalette: Palette | null = null;
-  function showWalkBuilding(): void {
-    const s = shown;
-    const walking = walker !== null && s?.kind === 'building' && s.progress && s.site;
-    const cardBuilding = current?.getObjectByName(BUILDING);
-    if (cardBuilding) cardBuilding.visible = !walking;
-    if (!walking || s?.kind !== 'building' || !s.progress || !s.site) {
-      if (walkBuilding) {
-        scene.remove(walkBuilding);
-        disposeGeometry(walkBuilding);
-      }
-      walkBuilding = null;
-      walkBuildingKey = '';
-      return;
-    }
-    const site = toWalkSite(s.progress, s.site, s.floors);
-    const key = `${s.floors}|${s.system}|${walkSiteKey(site)}`;
-    if (walkBuilding && key === walkBuildingKey) return;
+  /** Removes the walk building and frees its geometry; with `all`, its palette's materials too. */
+  function dropWalkBuilding(all: boolean): void {
     if (walkBuilding) {
       scene.remove(walkBuilding);
       disposeGeometry(walkBuilding);
     }
+    walkBuilding = null;
+    walkBuildingKey = '';
+    if (all) {
+      walkPalette?.dispose();
+      walkPalette = null;
+    }
+  }
+  function showWalkBuilding(): void {
+    const s = shown;
+    const walking =
+      walker !== null && s?.kind === 'building' && s.site && s.progress?.ground === 'foundation' ? s : null;
+    const cardBuilding = current?.getObjectByName(BUILDING);
+    if (cardBuilding) cardBuilding.visible = !walking;
+    if (!walking?.progress || !walking.site) {
+      dropWalkBuilding(true);
+      return;
+    }
+    const site = toWalkSite(walking.progress, walking.site, walking.floors);
+    const key = `${walking.floors}|${walking.system}|${walkSiteKey(site)}`;
+    if (walkBuilding && key === walkBuildingKey) return;
+    dropWalkBuilding(false);
     walkPalette ??= new Palette();
-    const layout = cardLayout({ floors: s.floors, system: s.system });
-    walkBuilding = buildSite(layout, site, mats, walkPalette, { ground: false, facade: FACADE[s.system] });
+    const layout = cardLayout({ floors: walking.floors, system: walking.system });
+    walkBuilding = buildSite(layout, site, mats, walkPalette, { ground: false, facade: FACADE[walking.system] });
     walkBuildingKey = key;
     scene.add(walkBuilding);
   }
@@ -617,6 +624,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       resizeObserver.disconnect();
       visibility.disconnect();
       endWipe();
+      dropWalkBuilding(true);
       if (current) disposeScene(current, mats);
       disposeScene(surroundings, mats);
       if (traffic) disposeScene(traffic.group, mats);

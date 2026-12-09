@@ -169,7 +169,12 @@ describe('where the bubble goes (story 4.11 part B)', () => {
 
 describe('the fitted floors while walking (story 4.13)', () => {
   const site = siteState(progress('frame'), 0, false);
-  const at = (step: BuildProgress['step'], percent: number) => ({ ...progress(step), percent });
+  /** As `buildProgress`: `lit` is the exact interior share (1 after it), `percent` the current part's, rounded. */
+  const at = (step: BuildProgress['step'], percent: number, lit?: number) => ({
+    ...progress(step),
+    percent,
+    lit: lit ?? (step === 'interior' ? percent / 100 : step === 'handover' || step === 'finished' ? 1 : 0),
+  });
 
   it('none before Teknikk og innredning, then as the prototype: floor(share × floors × 1.15), all after it', () => {
     expect(toWalkSite(at('envelope', 90), site, 7).roomFloors).toBe(0);
@@ -178,6 +183,20 @@ describe('the fitted floors while walking (story 4.13)', () => {
     expect(toWalkSite(at('interior', 100), site, 7).roomFloors).toBe(7);
     expect(toWalkSite(at('handover', 10), site, 7).roomFloors).toBe(7);
     expect(toWalkSite(at('finished', 100), site, 7).roomFloors).toBe(7);
+  });
+
+  it('follows the exact interior share, not the rounded percent', () => {
+    // 3 of 7 floors are fitted from a share of 3 / (7 × 1.15) ≈ 0.3727; 37.4 % rounds to 37 but is past it.
+    expect(toWalkSite(at('interior', 37, 0.3726), site, 7).roomFloors).toBe(2);
+    expect(toWalkSite(at('interior', 37, 0.3728), site, 7).roomFloors).toBe(3);
+  });
+
+  it("lights follow the prototype's rule: 85 % of the share while fitting out, all from handover", () => {
+    expect(toWalkSite(at('envelope', 90), site, 7).lit).toBe(0);
+    expect(toWalkSite(at('interior', 50), site, 7).lit).toBeCloseTo(0.425);
+    expect(toWalkSite(at('interior', 100), site, 7).lit).toBeCloseTo(0.85);
+    expect(toWalkSite(at('handover', 10), site, 7).lit).toBe(1);
+    expect(toWalkSite(at('finished', 100), site, 7).lit).toBe(1);
   });
 
   it('without floors (the scaffolding) there are no fitted floors, as before', () => {
