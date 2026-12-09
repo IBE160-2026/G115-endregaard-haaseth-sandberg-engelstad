@@ -146,3 +146,6 @@
 - [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 6.3: Oskar kjører runde 1 etter app/docs/manual-test-plan.md (fyll R1-raden og Result-kolonnene på grenen docs/6-3-manual-test-plan), sett 6-3 done og gjør PR #136 klar
 - [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — PR #137 (retro A5: «Start spillet» åpner det ekte spillet, /spill slettet) venter på review og merge
 - [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 6.6 README og overlevering: start etter at #137 er merget; plan og beslutninger (0.9.0 nå, 1.0.0 ved levering) står i loggen
+- [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 6.5: gruppa godkjenner eller endrer de fire SM-2-spørsmålene i `app/docs/performance-and-timing.md`
+- [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 6.5 runde 1: mål bildefrekvensen i stadium 2 på en vanlig bærbar med `&maaling` og fyll inn tabellen
+- [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 6.5 runde 2: 5 testere utenfor gruppa (tider per stadium, ≤ 25 min, fire spørsmål), fyll inn tabellen
