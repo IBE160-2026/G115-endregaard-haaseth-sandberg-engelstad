@@ -594,6 +594,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const view = region('view3d');
       if (view) view.hidden = false;
       // Decision (b), 2026-12-08: in stage 3 the debrief column widens to about 60 %.
+      // Stage 3: stage 1's warning count is past; Plan mot faktisk shows those warnings again (story 5.5).
+      const warnings = region('warnings');
+      if (warnings && state.stage !== 'run') setHtml(warnings, '');
       root.querySelector('.app-frame')?.setAttribute('data-stage', state.stage);
       // Rådgiver's chips for the build (stage 2 polish); stage 1's chips no longer apply.
       adviser.showChips('bygging');
