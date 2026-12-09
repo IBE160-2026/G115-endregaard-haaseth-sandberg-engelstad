@@ -139,5 +139,7 @@
 - [ ] 2026-12-08 [6-4-tilgjengelighet](981-2026-12-08-18-04-02-6-4-tilgjengelighet.md) — landmark-unique i stadium 2 (konsekvenskortet og seksjonen inni heter begge «Hendelser så langt»): rett i app.ts/surfaces/execution.ts når de er ledige, og fjern låsen i a11y.test.ts og testplanen
 - [ ] 2026-12-08 [6-4-tilgjengelighet](981-2026-12-08-18-04-02-6-4-tilgjengelighet.md) — kjør tastatur- og skjermleserrunden i manual-test-plan.md («Accessibility (story 6.4)»)
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 3.15: live-sjekk med nøkkel (Elisabeth) at Rådgiver bruker regneverktøyet og skriver resultatet nøyaktig (deferred-work.md)
-- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Vercel: utrullingstaket er nådd («retry in 24 hours»); sjekk at produksjonen er oppdatert med 3.15 og 3.16 etterpå
+- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Vercel: utrullingstaket er nådd («retry in 24 hours»); sjekk at produksjonen er oppdatert med 3.15 og 3.16 etterpå (2026-12-09: Vercel-sjekken på PR #134 er grønn igjen, så taket er nullstilt; om produksjonen har 3.14–3.16 er ikke sjekket – se i Vercel-dashbordet, ev. Redeploy)
 - [x] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — sett 5-4 til `done` i `sprint-status.yaml` (står som `review`; PR #121 er merget) (løst 2026-12-09)
+- [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — PR #134 (3.17) venter på review og merge
+- [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 3.17: live-sjekk med nøkkel (Elisabeth) av hvor ofte et nytt forsøk redder svaret (deferred-work.md)
