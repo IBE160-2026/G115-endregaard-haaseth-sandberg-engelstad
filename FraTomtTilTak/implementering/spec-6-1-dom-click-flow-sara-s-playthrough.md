@@ -79,6 +79,29 @@ Oskar 2026-12-08: "neste oppgave som ikke påvirker andre?", then "ja kjør 6.1"
 - Given the new file, when `npm test` runs, then it passes in under 10 s and every other test is unchanged.
 - Given a deliberately broken hand-over (e.g. `startRun` not wired), when the test runs, then it fails naming the stage. Check this by hand once, then revert.
 
+### Review Findings
+
+Code review 2026-12-09 (blind, edge-case, verification-gap and acceptance layers) of `app.flow.test.ts` and `test/flowHarness.ts` as they are on main after stories 5.4, 5.6 and 6.2.
+
+- [x] [Review][Patch] The approval dialog's open warnings are not checked on screen: R9 is read from the shadow's log, so a dialog that stops listing the warning passes (FR-13, "approval with the warning open"). Check `.dialog-warnings li` against `warn(shadow)` before confirming [app/src/ui/app.flow.test.ts:140]
+- [x] [Review][Patch] The event option is taken from the shadow's card and never checked as the app's first option; a reordered card would still pass [app/test/flowHarness.ts:103]
+- [x] [Review][Patch] The height reason is a hard-coded string; take it from `blockedReason` as the other texts come from content [app/src/ui/app.flow.test.ts:93]
+- [x] [Review][Patch] Stale comments: the header says the 5.6 sections are checked elsewhere (they are checked here), "got every state" promises more than a call count, and the harness header lists only two of its four users [app/src/ui/app.flow.test.ts:2]
+
+**Rejected:**
+- false — A second `clock.every` overwrites the playback tick: only `ui/measure.ts` registers another, and only under `?maaling`; the flows mount `/?ramme`.
+- false — `mount` leaks listeners into a later test: each flow file has one mount per test and vitest isolates files.
+- false — The shadow's hire `h` can differ from the app's stepper: both start at `params.S32.value.start` (`store.ts:94`).
+- false — No explicit timeout: `vite.config.ts` sets `testTimeout: 20_000`.
+- false — The free-text question needs an `input` event: the app reads the field on the ask click; the fake's answer on screen proves it.
+- false — `save` is never checked: `save` is the download, not progress (as in the earlier triage, row 9).
+- false — `start(...) as Playthrough` hides a type mismatch: `start` already returns `Playthrough`; the cast only widens it from the frozen literal.
+- low — Missing `td` or empty `rows[0]` guards: the app always renders them; a TypeError still fails the test.
+- low — No-log on the blocked Neste checked only at the end, the reason's visibility, the plan's late column, the debrief asserts without a step message: already triaged (rows 3, 8, 15) or always in the debrief.
+- low — The meeting is skipped, and `getContext`/`fakeClock` are not all moved to the harness: Flow 1's choice as frozen, and refactoring other stories' tests is out of scope.
+- low — The `playRun` guard and `clock.tick(2)`: the event-count check after the loop fails with the open step.
+- reject (spec edit) — The Code Map names `[data-final]`, which no longer exists; the test checks the debrief figures, as intended.
+
 ## Implementation Notes
 
 - Implemented directly in the worktree, not by a subagent: a subagent starts in the shared repo folder, where other sessions switch branches.
