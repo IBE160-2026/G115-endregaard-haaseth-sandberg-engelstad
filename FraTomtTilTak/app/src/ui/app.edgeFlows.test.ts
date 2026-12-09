@@ -2,7 +2,8 @@
 // Story 6.2: the edge flows as click flows. Flow 2 (UJ-1 edge): Sara approves a plan Rådgiver warned against, and
 // the warning goes from the approval dialog to the log and back in the debrief. And the no-key path (FR-17, NFR-1):
 // with no key, or a port that fails or times out, Rådgiver answers from prepared answers and nothing looks broken.
-// The port is `fetch` under the real createAdviser, so the client's own fallback is what runs.
+// The port is `fetch` under the real createAdviser: the client sends, aborts on its timeout and settles, and the
+// window then shows its own prepared reply (askModel's preparedReply), not the answer the client picked.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   change,
