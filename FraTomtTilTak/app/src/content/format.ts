@@ -74,3 +74,12 @@ const mnokField = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 3, use
 
 /** Whole NOK as the text of an MNOK input field, without unit or grouping: 4 500 000 → "4,5". */
 export const formatMnokField = (nok: number) => mnokField.format(roundDiv(nok, 1_000) / 1_000);
+
+/** Story 6.5: a stopwatch time in whole seconds, e.g. "9:05" or "1:02:30". */
+export function formatClock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1_000));
+  const h = Math.floor(total / 3_600);
+  const m = Math.floor((total % 3_600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}

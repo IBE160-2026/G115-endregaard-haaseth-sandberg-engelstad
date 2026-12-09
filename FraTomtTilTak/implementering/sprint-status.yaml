@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 2026-12-08
+last_updated: 2026-12-09
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -102,14 +102,14 @@ development_status:
   4-9-milestone-status-during-the-run: done
   4-10-construction-progress-in-3d: done
   4-11-a-working-construction-site-in-3d: done
-  4-12-walk-around-the-site: backlog
+  4-12-walk-around-the-site: review
   epic-4-retrospective: optional
 
   epic-5: in-progress
   5-1-budget-bridge-calculation: done
   5-2-ai-trust-and-learning-goals: done
   5-3-decision-impact: done
-  5-4-debrief-result-bridge-and-what-mattered-most: review
+  5-4-debrief-result-bridge-and-what-mattered-most: done
   5-5-debrief-plan-against-actual-milestones-and-past-warnings: done
   5-6-debrief-risks-ai-path-trust-and-conclusion: backlog
   5-7-decision-log-view-and-download: done
@@ -120,7 +120,7 @@ development_status:
   6-2-dom-click-flows-warned-plan-and-no-key: review
   6-3-manual-test-plan-and-first-round: backlog
   6-4-accessibility-check: review
-  6-5-performance-and-session-timing: backlog
+  6-5-performance-and-session-timing: review
   6-6-readme-and-hand-over: backlog
   epic-6-retrospective: optional
 action_items:

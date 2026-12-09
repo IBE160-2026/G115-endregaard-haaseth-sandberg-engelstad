@@ -167,6 +167,8 @@ describe("story 6.1 Sara's playthrough", () => {
       'viktigst',
       'plan',
     ]);
+    // Stage 1's warning count is gone from the top bar; the warnings come back in Plan mot faktisk below.
+    expect(q(root, '[data-region="warnings"]').textContent).toBe('');
     // Plan mot faktisk (story 5.5): one row per part, the spans as planVsActual gives them.
     const plan = planVsActual(shadow.state.approved!, f.run, open, f.targets);
     const section = q(root, '[data-section="plan"]');

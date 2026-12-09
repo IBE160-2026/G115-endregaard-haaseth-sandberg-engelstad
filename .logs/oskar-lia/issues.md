@@ -134,10 +134,21 @@
 - [ ] 2026-12-08 [radgiver-resonnerer](984-2026-12-08-16-54-00-radgiver-resonnerer-og-kvalitetstest.md) — Stadium 2: Rådgiver mangler fakta om hendelsen som venter (spørsmål 31), og kvalitetstesten mangler feller i stadium 2
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 3.16: live-sjekk med nøkkel (Elisabeth) at Rådgiver forklarer «reduser» mot «overfør» (spørsmål 13) og andre begreper med spillets ord
 - [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — eksempel (d): budsjettbroens stolper 3 og 4 blir +5,5 / +0,7 i stedet for +5,6 / +0,6 (forslaget fra 5.1), gruppa avgjør
-- [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — «1 varsel» står i toppfeltet i stadium 3; tøm eller vis varslene fra kjøringen
+- [x] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — «1 varsel» står i toppfeltet i stadium 3; tøm eller vis varslene fra kjøringen (løst 2026-12-09: stadium 3 tømmer tellingen)
 - [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — Trond: 5.4 er fullført fra branchen hans; 5.6 legger seksjon 5–8 inn via `debriefHtml(view, after)`
 - [ ] 2026-12-08 [6-4-tilgjengelighet](981-2026-12-08-18-04-02-6-4-tilgjengelighet.md) — landmark-unique i stadium 2 (konsekvenskortet og seksjonen inni heter begge «Hendelser så langt»): rett i app.ts/surfaces/execution.ts når de er ledige, og fjern låsen i a11y.test.ts og testplanen
 - [ ] 2026-12-08 [6-4-tilgjengelighet](981-2026-12-08-18-04-02-6-4-tilgjengelighet.md) — kjør tastatur- og skjermleserrunden i manual-test-plan.md («Accessibility (story 6.4)»)
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 3.15: live-sjekk med nøkkel (Elisabeth) at Rådgiver bruker regneverktøyet og skriver resultatet nøyaktig (deferred-work.md)
+- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Vercel: utrullingstaket er nådd («retry in 24 hours»); sjekk at produksjonen er oppdatert med 3.15 og 3.16 etterpå (2026-12-09: Vercel-sjekken på PR #134 er grønn igjen, så taket er nullstilt; om produksjonen har 3.14–3.16 er ikke sjekket – se i Vercel-dashbordet, ev. Redeploy)
+- [x] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — sett 5-4 til `done` i `sprint-status.yaml` (står som `review`; PR #121 er merget) (løst 2026-12-09)
+- [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — PR #134 (3.17) venter på review og merge
+- [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 3.17: live-sjekk med nøkkel (Elisabeth) av hvor ofte et nytt forsøk redder svaret (deferred-work.md)
+- [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 6.3: Oskar kjører runde 1 etter app/docs/manual-test-plan.md (fyll R1-raden og Result-kolonnene på grenen docs/6-3-manual-test-plan), sett 6-3 done og gjør PR #136 klar
+- [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — PR #137 (retro A5: «Start spillet» åpner det ekte spillet, /spill slettet) venter på review og merge
+- [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 6.6 README og overlevering: start etter at #137 er merget; plan og beslutninger (0.9.0 nå, 1.0.0 ved levering) står i loggen
+- [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 6.5: gruppa godkjenner eller endrer de fire SM-2-spørsmålene i `app/docs/performance-and-timing.md`
+- [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 6.5 runde 1: mål bildefrekvensen i stadium 2 på en vanlig bærbar med `&maaling` og fyll inn tabellen
+- [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 6.5 runde 2: 5 testere utenfor gruppa (tider per stadium, ≤ 25 min, fire spørsmål), fyll inn tabellen
 - [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Vercel: utrullingstaket er nådd («retry in 24 hours»); sjekk at produksjonen er oppdatert med 3.15 og 3.16 etterpå
 - [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — sett 5-4 til `done` i `sprint-status.yaml` (står som `review`; PR #121 er merget)
+- [ ] 2026-12-09 [4-12-ga-rundt-pa-plassen](977-2026-12-09-20-12-23-4-12-ga-rundt-pa-plassen.md) — oppdater 4.12 i epics.md til det som er bygd (dør i stedet for port, møtene i brakka i Oppdrag/Legg frem/stadium 3, gåing fra grunnarbeidet)
