@@ -77,7 +77,8 @@ describe('createAdviser', () => {
       preparedId: 'frame',
       text: 'Råbygget tok 18 uker.',
     });
-    expect(adviser.stats()).toEqual({ calls: 1, discards: 1 });
+    // Story 3.17: the retry repeats the wrong figure, so both calls count and both replies are discarded.
+    expect(adviser.stats()).toEqual({ calls: 2, discards: 2 });
   });
 
   describe('story 3.14: context facts', () => {
@@ -139,7 +140,7 @@ describe('createAdviser', () => {
     const f = fakeFetch(true, () => json({ ...goodReply, basis: 'Bygger på 5 prosjekter.' }));
     const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p' });
     expect((await adviser.ask(q)).source).toBe('prepared');
-    expect(adviser.stats().discards).toBe(1);
+    expect(adviser.stats().discards).toBe(2); // the first reply and the retry (story 3.17)
   });
 
   it('with live: false, answers from prepared answers and asks the status route only once', async () => {
@@ -344,4 +345,89 @@ describe('preparedAnswer (story 3.6)', () => {
       }
     },
   );
+});
+
+describe('story 3.17: Rådgiver corrects itself once', () => {
+  const bad = { ...goodReply, answer: 'Råbygget tar 12,5 uker.' };
+  /** The adviser route answers with each reply in turn. */
+  const replies = (...rs: (() => Response | Promise<Response>)[]) => fakeFetch(true, () => rs.shift()!());
+  const bodies = (f: ReturnType<typeof fakeFetch>) =>
+    f.mock.calls.filter(([url]) => String(url) === '/api/adviser').map(([, init]) => JSON.parse(String(init?.body)));
+
+  it('a retry that passes the guard is shown; both calls count, one discard', async () => {
+    const f = replies(
+      () => json(bad),
+      () => json(goodReply),
+    );
+    const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p' });
+    expect(await adviser.ask(q)).toEqual({
+      source: 'model',
+      text: goodReply.answer,
+      basis: goodReply.basis,
+      onTopic: true,
+    });
+    expect(adviser.stats()).toEqual({ calls: 2, discards: 1 });
+  });
+
+  it('the retry sends the same question with the rejected figures and the answer', async () => {
+    const f = replies(
+      () => json(bad),
+      () => json(goodReply),
+    );
+    await createAdviser({ fetch: f, prepared, playthroughId: 'p' }).ask(q);
+    const [first, second] = bodies(f);
+    expect(first).not.toHaveProperty('retry');
+    expect(second).toEqual({ ...first, retry: { figures: ['12,5'], answer: bad.answer } });
+  });
+
+  it('a retry that fails too gives the prepared answer (guard), two calls and two discards', async () => {
+    const adviser = createAdviser({
+      fetch: replies(
+        () => json(bad),
+        () => json(bad),
+      ),
+      prepared,
+      playthroughId: 'p',
+    });
+    expect(await adviser.ask(q)).toMatchObject({ source: 'prepared', reason: 'guard' });
+    expect(adviser.stats()).toEqual({ calls: 2, discards: 2 });
+  });
+
+  it('a retry that times out gives the prepared answer (timeout)', async () => {
+    const slow = () =>
+      new Promise<Response>((_, reject) => setTimeout(() => reject(new DOMException('aborted', 'AbortError')), 5));
+    const adviser = createAdviser({ fetch: replies(() => json(bad), slow), prepared, playthroughId: 'p' });
+    expect(await adviser.ask(q)).toMatchObject({ source: 'prepared', reason: 'timeout' });
+  });
+
+  it('no call left: no retry, the prepared answer (guard)', async () => {
+    const f = replies(() => json(bad));
+    const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p', maxCalls: 1 });
+    expect(await adviser.ask(q)).toMatchObject({ source: 'prepared', reason: 'guard' });
+    expect(bodies(f)).toHaveLength(1);
+    expect(adviser.stats()).toEqual({ calls: 1, discards: 1 });
+  });
+
+  it('little time left after the first call: no retry', async () => {
+    let t = 0;
+    const f = replies(() => {
+      t = 14_000; // the first call took 14 s of the 15
+      return json(bad);
+    });
+    const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p', now: () => t });
+    expect(await adviser.ask(q)).toMatchObject({ source: 'prepared', reason: 'guard' });
+    expect(bodies(f)).toHaveLength(1);
+  });
+
+  it('a retry that the server rejects gives the prepared answer (unavailable)', async () => {
+    const adviser = createAdviser({
+      fetch: replies(
+        () => json(bad),
+        () => json({ error: 502 }, 502),
+      ),
+      prepared,
+      playthroughId: 'p',
+    });
+    expect(await adviser.ask(q)).toMatchObject({ source: 'prepared', reason: 'unavailable' });
+  });
 });

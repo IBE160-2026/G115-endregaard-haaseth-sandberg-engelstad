@@ -2,7 +2,7 @@
 title: 'Story 3.17: Rådgiver corrects itself once'
 type: 'feature'
 created: '2026-12-09'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '0e278efc85499e446ba47f74a5db706898274303'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -76,10 +76,10 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `api/_lib/contract.js` + `contract.test.js`, `src/ai/contract.ts`: `retry` in the request
-- [ ] `api/_lib/prompt.js` + `prompt.test.js`: the rule and the `<retry>` block
-- [ ] `src/ai/ask.ts` + `ask.test.ts`: one retry, the time budget, the counts, the reasons
-- [ ] `implementering/sprint-status.yaml`: 3-17 `done` in the merging PR (B6)
+- [x] `api/_lib/contract.js` + `contract.test.js`, `src/ai/contract.ts`: `retry` in the request
+- [x] `api/_lib/prompt.js` + `prompt.test.js`: the rule and the `<retry>` block
+- [x] `src/ai/ask.ts` + `ask.test.ts`: one retry, the time budget, the counts, the reasons
+- [x] `implementering/sprint-status.yaml`: 3-17 `done` in the merging PR (B6)
 
 **Acceptance Criteria:**
 - Given a reply with a figure outside the facts, when the retry passes the guard, then the student sees the retry, and both calls count towards the limit.
@@ -89,3 +89,29 @@ context:
 
 **Commands:**
 - In `FraTomtTilTak/app`, run `npm test`, `npx tsc --noEmit -p .` and `npx biome check` on the changed files. All should be clean.
+
+## Implementation Notes
+
+- Implemented and reviewed in this session without subagents. Claimed first as draft PR #134 (B5); "utseende i appen" and "-3e" were told. Today's PR waits for review: the self-merge permission was for 2026-12-07 and 12-08 only.
+- **`ask.ts`:**
+  - `post(body, ms)` returns the reply or the fallback reason.
+  - `rejected(reply, sent)` gives the figures that neither a fact nor a checked calculation (3.15) gives.
+  - The retry's figures are formatted as the student writes them ("12,5"), at most 10. The answer is cut to 2000 characters.
+- **Budget:** `CLIENT_LIMITS.totalMs = 15000` and `retryMinMs = 2000`. The retry gets `min(timeoutMs, totalMs − elapsed)`.
+- **Server:**
+  - `parseRequest` keeps a valid `retry`; a malformed one gives 400 (`LIMITS.retryFigures/retryFigureChars/retryAnswerChars`, mirrored in `CLIENT_LIMITS` and checked in `contract.test.js`).
+  - `userMessage` puts `<retry><rejected-figures>…</rejected-figures><previous-answer>…</previous-answer></retry>` after the question, escaped.
+  - The prompt says to answer without those figures, and to treat the quoted answer as data.
+- **Tests changed:** three tests whose fake model repeats the wrong figure now expect 2 calls and 2 discards: `ask.test.ts` (two) and `endToEnd.test.js`. That is the matrix row "Retry fails too".
+- Verified:
+  - `npm test` gives 1603 passed and 6 todo.
+  - `tsc` is clean, and `biome check` is clean on the changed files.
+
+## Review Triage Log
+
+| # | Lens | Finding | Verdict | Route |
+|---|---|---|---|---|
+| 1 | edge-case | `retry.answer` comes from the client, so a crafted request could put instructions in it. | low: `question` is just as untrusted and already guarded the same way. The block is escaped, the prompt says it is data, and the guard still checks every figure. | rejected (low) |
+| 2 | blind | `discards` can now be higher than the number of questions, since a question can be discarded twice. | low: it counts discarded replies (FR-17's figure-check count). The stats doc says so, and nothing reads it as a count of questions. | rejected (low) |
+| 3 | verification-gap | The eval runner stays single-shot, so the quality test does not show how often the retry saves an answer. | low: on purpose (spec "Never"); the eval measures first replies. A second column for retries could come with the next live round. | rejected (low) |
+| 4 | verification-gap | No live call shows that Haiku 5.5 drops the rejected figure on the retry. | maybe-false: it needs a key. It goes with the 3.15 and 3.16 live check in `deferred-work.md`. | deferred (medium if true) |

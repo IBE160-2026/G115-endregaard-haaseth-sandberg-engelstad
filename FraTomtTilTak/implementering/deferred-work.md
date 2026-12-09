@@ -168,3 +168,6 @@
 - source_spec: `implementering/spec-3-15-radgiver-can-calculate.md`
   summary: Check in a live round that Rådgiver (Haiku 5.5) calls the calculate tool for differences and shares and writes the result exactly as returned, so the guard passes it.
   evidence: Unverified (maybe-false, medium if true). The tool loop is tested only with a scripted fake client. To settle it, run `npm run eval:adviser` with a key and read the rows that ask for a difference, and the guard misses.
+- source_spec: `implementering/spec-3-17-radgiver-corrects-itself-once.md`
+  summary: Check in a live round that a retry with the rejected figures gets a reply that passes the guard, and how often (the eval runner is single-shot, so this needs a hand count or a retry column).
+  evidence: Unverified (maybe-false, medium if true). The retry is tested with a fake fetch only. To settle it, run a few guard-failing questions live with a key and count how many retries pass.
