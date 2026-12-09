@@ -48,6 +48,7 @@ import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } f
 import { debriefFiguresHtml, debriefRailHtml, frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
+import { measuring, mountMeasure } from './measure';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
 import { buildProgress, type SceneState, sceneLook, sceneState } from './scene/sceneState';
 import { SPEAKER_AT, siteState } from './scene/siteState';
@@ -115,7 +116,7 @@ import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
 
 /** Everything with an effect that the app needs from outside. Grows with the stories. */
 export interface AppDeps {
-  /** Wall-clock time in ms, only for the decision log's `at`. */
+  /** Wall-clock time in ms: the decision log's `at`, and the stage times of the measuring panel (story 6.5). */
   now(): number;
   /** The seed for a new playthrough: an unsigned 32-bit integer (0 to 2^32 − 1), as mulberry32 takes. */
   seed(): number;
@@ -1241,6 +1242,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   // The greeting, once, when the site office opens.
   store.setUi({ messages: [...store.getUi().messages, { kind: 'greeting' }] });
   store.subscribe(render);
+  // Story 6.5: the measuring panel for the group's test rounds (`?maaling`).
+  if (measuring(globalThis.location?.search ?? '')) {
+    const panel = mountMeasure(root, () => store.get().stage, deps.now, deps.clock);
+    store.subscribe(() => panel.refresh());
+  }
   render();
   focus('.meeting-heading');
   // Story 3.9 (AD-14): the status route, once per playthrough, at Start.

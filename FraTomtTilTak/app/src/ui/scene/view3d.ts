@@ -24,7 +24,16 @@ import { placeBubble } from './siteState';
 import { loadPeople } from '../walk/people';
 import { usePeople } from '../walk/world';
 import { createTraffic, type Traffic } from './traffic';
-import { fixedStep, STEP_SETTINGS, type Step, startStep, stepDown } from './quality';
+import {
+  FPS_EVENT,
+  type FpsDetail,
+  fixedStep,
+  measuring,
+  STEP_SETTINGS,
+  type Step,
+  startStep,
+  stepDown,
+} from './quality';
 
 /**
  * The automatic quality drop (story 2.4, decision 2; three steps since 2.12): sample the frame rate from
@@ -131,6 +140,12 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   let runningSince = 0;
   let sampleStart = 0;
   let sampleFrames = 0;
+  /** Story 6.5: the measuring panel's frame count, one second at a time, only with `?maaling`. */
+  const reportFps = measuring(search);
+  let fpsStart = 0;
+  let fpsFrames = 0;
+  /** The first second after a start or a pause is not sent: loading and warming up would read as a low. */
+  let fpsWarm = true;
 
   function resize(): void {
     const w = Math.max(1, host.clientWidth);
@@ -317,6 +332,17 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     }
     composer.render();
     placeSpeechBubble();
+    if (reportFps) {
+      if (!fpsStart) fpsStart = now;
+      fpsFrames++;
+      if (now - fpsStart >= 1_000) {
+        const detail: FpsDetail = { fps: Math.round((fpsFrames * 1_000) / (now - fpsStart)), step };
+        if (!fpsWarm) host.dispatchEvent(new CustomEvent(FPS_EVENT, { bubbles: true, detail }));
+        fpsWarm = false;
+        fpsStart = 0;
+        fpsFrames = 0;
+      }
+    }
     // Quality sample over visible time only: a pause restarts it (see run).
     if (!sampled && now - runningSince > QUALITY.sampleAfterMs) {
       if (!sampleStart) sampleStart = now;
@@ -343,6 +369,9 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     last = 0;
     runningSince = 0;
     sampleStart = 0;
+    fpsStart = 0;
+    fpsFrames = 0;
+    fpsWarm = true;
     sampleFrames = 0;
     renderer.setAnimationLoop(on ? tick : null);
   }
