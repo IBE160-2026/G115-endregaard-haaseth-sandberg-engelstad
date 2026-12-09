@@ -2,7 +2,7 @@
 title: "Reflection: answers to Bård's PRD feedback, §7"
 status: draft
 created: 2026-11-18
-updated: 2026-12-07
+updated: 2026-12-08
 answers: tilbakemelding-prd.md §7 (2026-11-12)
 ---
 
@@ -14,7 +14,7 @@ answers: tilbakemelding-prd.md §7 (2026-11-12)
 
 | Member | Input added (section "Input from the group") | Read and approved the final answers |
 |---|---|---|
-| Trond Engelstad | [ ] | [ ] |
+| Trond Engelstad | [x] | [x] |
 | Oskar Lia | [x] | [ ] |
 | Hedda Endregaard | [x] | [ ] |
 | Elisabeth Sandberg | [x] | [ ] |
@@ -38,9 +38,9 @@ Facts for both answers. Check that your own row is right.
 
 | Who | What the logs show | Source |
 |---|---|---|
-| **Trond** | Built ByggAPP v0.1–v0.5 with Claude Code (game, 3D site, AI roles), including three test rounds with comments. Made the two earlier ideas: the brief of 29 Oct and AI_BYGGplant v0.1–v0.5. Restructured the repo (29 Oct and 18 Nov). Approved PR #2 and #3, and the R30 fix on 18 Nov. | `.logs/trond-engelstad/` 988–999, `brief-G115-2026-10-29/.memlog.md` |
-| **Oskar** | Proposed the three stages (plan → execute → debrief) and carried out "Fra tomt til tak" with Claude Code: brief, research, PRD, simulation rules, UX, architecture and epics. The product decisions in them were made by the group in its weekly meetings; Oskar brought them into the sessions, which is why the memlogs record them as "Source: Oskar" (23 in the brief, 27 in the PRD, 7 in UX). Challenged the AI on the fire rule and the 30 % warning threshold. Answered Bård's feedback (PR #3). | `.logs/oskar-lia/` 994–999, the `.memlog.md` files; Oskar's input below |
-| **Hedda** | Wrote the PRD for ByggAPP (3 Nov) with 22 proposals (P-1 to P-22) and a decisions overview for the group to decide, ahead of the group meeting on 5 Nov. Wrote a PRD draft for AI_BYGGplant (5 Nov). Built stories 1.3 (R33 opportunities, PR #10) and 1.4 (R34 visible forecast, PR #11) with Claude Code (23–24 Nov). | `.logs/hedda-endregaard/` 997–999, git commits `f754068` and `e03ab85` |
+| **Trond** | Built ByggAPP v0.1–v0.5 with Claude Code (game, 3D site, AI roles), including three test rounds with comments. Made the two earlier ideas: the brief of 29 Oct and AI_BYGGplant v0.1–v0.5. Restructured the repo (29 Oct and 18 Nov). Approved PR #2 and #3, and the R30 fix on 18 Nov. On 22 Nov: built story 1.6 (removed the v0.5 code, with a review by three AI reviewers) and wrote the draft `save-code-context.md` (what a playthrough code must hold). Since then: marked story 3.9 done (6 Dec), and on 7 Dec built story 5.4 with Claude Code: the first three debrief sections (*Resultat*, *Budsjettbroen*, *Det som betydde mest*) against fixed data from worked examples (d) and (k), with three AI reviewers; 18 findings, 9 fixed. Oskar finished it on 8 Dec with the real bridge and ranking from stories 5.1 and 5.3, and it was merged (PR #121). | `.logs/trond-engelstad/` 980–999, `brief-G115-2026-10-29/.memlog.md` |
+| **Oskar** | Proposed the three stages (plan → execute → debrief) and carried out "Fra tomt til tak" with Claude Code: brief, research, PRD, simulation rules, UX, architecture and epics. The product decisions in them were made by the group in its weekly meetings; Oskar brought them into the sessions, which is why the memlogs record them as "Source: Oskar" (23 in the brief, 27 in the PRD, 7 in UX). Challenged the AI on the fire rule and the 30 % warning threshold. Answered Bård's feedback (PR #3). From 30 Nov to 7 Dec Oskar built stories 1.9–1.13 (units, seeded draws, worked examples as tests, the building-block model, risks and bands), 2.4 (the 3D card), 2.11–2.13 (the "Filmisk" restyle, a real-looking building and city block, the floor calculation), 3.10–3.11 (Rådgiver argues for each duration and teaches in a larger window) and 4.1–4.9 (all of stage 2: events, replay and forecasts, overtime and hiring, options, the AI path, the execution surface, the event card, path comparison, milestone status). He also ran the epic 3 retrospective, wrote rules revisions 10 and 11, and brought the figures in `epics.md` to the 171 MNOK target. | `.logs/oskar-lia/`, the `.memlog.md` files, git history; Oskar's input below |
+| **Hedda** | Wrote the PRD for ByggAPP (3 Nov) with 22 proposals (P-1 to P-22) and a decisions overview for the group to decide, ahead of the group meeting on 5 Nov. Wrote a PRD draft for AI_BYGGplant (5 Nov). Built stories 1.3 (R33 opportunities, PR #10) and 1.4 (R34 visible forecast, PR #11) with Claude Code (23–24 Nov). Since then: stories 1.7 and 1.8 (Biome linter and CI on every pull request, 29 Nov), 3.1–3.4 and 3.6 (Rådgiver's suggestion and warning rules, the adviser window, "Bruk forslaget", free text without a server, 1–6 Dec) and 5.1–5.3 (the budget bridge, AI trust and learning goals, and the decision-impact ranking, 7 Dec). | `.logs/hedda-endregaard/`, git history |
 | **Elisabeth** | Set up the deploy on Vercel (3, 5, 11 and 18 Nov) and owns the Claude key, with the prepaid credit as the cost cap (25 Nov). Built with Claude Code: the rule-gap rules R31 and R32 with worked examples (stories 1.1 and 1.2, 22 Nov) and closed 1.5; the adviser server function with Claude Haiku and the figure guard (25 Nov, story 3.7); the frame and app shell, playthrough state and start screen (2.2, 2.1, 2.3, 29–30 Nov); all of stage 1's steps, Konsept, Tidsplan, milestones, Risiko og reserve, Legg frem and the term explanations (2.5–2.10, 5–6 Dec); the chips and prepared answers (3.5), the Vercel deploy shape (3.8) and the live adviser client (3.9, 6 Dec). Ran the epic 1 retrospective (30 Nov) and the SM-5 live round and `vercel dev` check (retro item B7, 7 Dec). | `.logs/elisabeth-sandberg/` 973–999, git commits on `main` |
 | **The group** | Meets every week; all four take part and make the decisions together. Chose "Fra tomt til tak" as the only project, keeping the good parts of the earlier ideas. Confirmed the four PR #3 points on 18 Nov. | `G115_Dilemmas.md`; Oskar's input below |
 
@@ -86,7 +86,12 @@ Write a few lines under your name: what you did, what you think of the AI's role
 
 ### Trond
 
-*(not added yet)*
+*Added 2026-11-22 and 2026-12-08, word for word from Claude Code sessions.*
+
+- **On his row in "Who did what":** "ja, det stemmer."
+- **The AI's role:** "foreløpig mye avklaringer å lite bruk i selve utviklingen. men i utviklingen av "regjeringskvartelet" ble jeg imponert over hva som ble generert og hvor bra agentene fungerte. Bmad og skills er definitivft en claude styrke."
+- **Keeping control of the AI:** "venner meg til å bruke visual studio code, som jeg syntes gir meg lettere og bedre kontroll over hva AIen gjør ved å se i koder, ha filtrer oppe etc."
+- **The draft answers (8 Dec, after reading answer 2 as rewritten on 7 Dec):** "godkjent. kryss av."
 
 ### Oskar
 
