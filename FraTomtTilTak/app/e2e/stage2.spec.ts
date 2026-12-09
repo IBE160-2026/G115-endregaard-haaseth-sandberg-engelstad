@@ -43,7 +43,7 @@ test('stage 2 runs, pauses with Space, stops at the first event and passes axe',
   expect(errors).toEqual([]);
 });
 
-test('a full run ends on the debrief with the four sections, the rail links and Rådgiver, and passes axe', async ({
+test('a full run ends on the debrief with the eight sections, the rail links and Rådgiver, and passes axe', async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -74,8 +74,17 @@ test('a full run ends on the debrief with the four sections, the rail links and 
   }
   await expect(page.locator('[data-region="top-bar"]')).toContainText('Stadium 3 av 3', { timeout: 30_000 });
   const titles = debrief.locator('h2.debrief-title');
-  await expect(titles).toHaveText(['Resultat', 'Budsjettbroen', 'Det som betydde mest', 'Plan mot faktisk']);
-  await expect(page.locator('[data-region="step-rail"] a')).toHaveCount(4);
+  await expect(titles).toHaveText([
+    'Resultat',
+    'Budsjettbroen',
+    'Det som betydde mest',
+    'Plan mot faktisk',
+    'Risikoer',
+    'Din vei mot AI-veien',
+    'AI-tillit',
+    'Konklusjon',
+  ]);
+  await expect(page.locator('[data-region="step-rail"] a')).toHaveCount(8);
   await expect(page.locator('[data-region="adviser"]')).toBeVisible();
   await expect(page.locator('.waterfall-chart svg')).toBeVisible();
   await expectNoSeriousA11y(page);

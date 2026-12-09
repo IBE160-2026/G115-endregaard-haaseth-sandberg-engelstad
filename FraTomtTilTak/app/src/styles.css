@@ -2453,3 +2453,81 @@ body:has(.dialog-layer:not([hidden])) {
 .app-frame.is-walking .main-grid:has(.event-card, .paths-panel) .form-column {
   display: flex;
 }
+
+/* Debrief sections 5–8 (story 5.6): Risikoer, Din vei mot AI-veien, AI-tillit and Konklusjon. Status is
+   always in words (Inntraff / Inntraff ikke, band names); the badge colour only repeats it. */
+.app-frame .debrief-subtitle {
+  margin: var(--space-3) 0 var(--space-1);
+  font: var(--type-card-title);
+}
+
+.app-frame .debrief-rows {
+  width: 100%;
+  max-width: 560px;
+  border-collapse: collapse;
+}
+
+.app-frame .debrief-col,
+.app-frame .debrief-cell {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border-row);
+  font-weight: 400;
+  text-align: left;
+}
+
+.app-frame .debrief-col {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .debrief-path-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.app-frame .debrief-path-figure {
+  font: var(--type-key-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .debrief-path-value .debrief-target {
+  flex-basis: 100%;
+}
+
+.app-frame .debrief-trust {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.app-frame .debrief-trust-label {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .debrief-trust-value {
+  margin: var(--space-1) 0 0;
+  font: var(--type-key-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .debrief-note {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .debrief-conclusion {
+  margin: 0 0 var(--space-3);
+}
+
+.app-frame .debrief-next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}

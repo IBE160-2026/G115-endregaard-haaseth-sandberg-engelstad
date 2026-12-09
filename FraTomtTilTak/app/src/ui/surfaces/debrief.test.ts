@@ -12,6 +12,7 @@ import { costBand, weekBand } from '../../engine/targets';
 import { mountApp } from '../app';
 import { debriefFiguresHtml, debriefRailHtml } from '../frame';
 import { bridgeBars, debriefHtml } from './debrief';
+import { debriefCloseHtml } from './debriefClose';
 import { DEBRIEF_FIXTURE } from './debrief.fixture';
 
 const nbsp = (s: string | null | undefined) => (s ?? '').replaceAll(' ', ' ').replace(/\s+/g, ' ').trim();
@@ -21,11 +22,11 @@ function render(html: string): HTMLElement {
   return document.querySelector<HTMLElement>('#app')!;
 }
 
-/** Stage 3's parts as the app shows them: top bar, rail, and the page with a stand-in for section 4 (5.5). */
+/** Stage 3's parts as the app shows them: top bar, rail, a stand-in for section 4 (5.5), then 5–8 (5.6). */
 const stage3Html = (view: DebriefView) => `
 <header class="top-bar"><div class="key-figures">${debriefFiguresHtml(view)}</div></header>
 <nav class="step-rail"><ol class="steps">${debriefRailHtml()}</ol></nav>
-${debriefHtml(view, `<section class="card debrief-section" id="debrief-plan" aria-labelledby="debrief-plan-title"><h2 id="debrief-plan-title">${DEBRIEF_SECTIONS.plan}</h2></section>`)}`;
+${debriefHtml(view, `<section class="card debrief-section" id="debrief-plan" aria-labelledby="debrief-plan-title"><h2 id="debrief-plan-title">${DEBRIEF_SECTIONS.plan}</h2></section>${debriefCloseHtml(view)}`)}`;
 
 const q = (root: ParentNode, sel: string) => root.querySelector<HTMLElement>(sel)!;
 const texts = (root: ParentNode, sel: string) => [...root.querySelectorAll(sel)].map(el => nbsp(el.textContent));

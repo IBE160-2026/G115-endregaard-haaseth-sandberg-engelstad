@@ -2,10 +2,10 @@
 title: 'Story 5.6: Debrief: risks, AI path, trust and conclusion'
 type: 'feature'
 created: '2026-12-09'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
-baseline_commit: 'dfb5e20461fa5a6eea2d697f1478e3d015607798'
+baseline_commit: 'a6dbca95a253eeff1d0f637c5301c335eed94eef'
 context:
   - '{project-root}/FraTomtTilTak/implementering/epic-5-context.md'
 ---
@@ -60,12 +60,12 @@ Paths under `FraTomtTilTak/app/src/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `engine/debrief/types.ts`, `engine/derive.ts`, `engine/derive.debrief.test.ts` -- extend `DebriefView` by composing existing functions; test example (d): AI week 67 / 173.690, trust 9/1/7/6.
-- [ ] `content/debriefClose.ts`, `content/debrief.ts` -- text and section keys.
-- [ ] `ui/surfaces/debrief.ts`, `ui/surfaces/debriefClose.ts` + `debriefClose.test.ts` -- the four sections; unit-test every row of the matrix.
-- [ ] `ui/app.ts`, `styles.css` -- wire in and style.
-- [ ] `ui/surfaces/debrief.fixture.ts`, `debrief.test.ts`, `ui/app.run.test.ts`, `ui/app.flow.test.ts`, `e2e/stage2.spec.ts` -- update the pinned section lists to eight sections.
-- [ ] `FraTomtTilTak/implementering/sprint-status.yaml` -- 5-6 `done` in the merging PR (B6).
+- [x] `engine/debrief/types.ts`, `engine/derive.ts`, `engine/derive.debrief.test.ts` -- extend `DebriefView` by composing existing functions; test example (d): AI week 67 / 173.690, trust 9/1/7/6.
+- [x] `content/debriefClose.ts`, `content/debrief.ts` -- text and section keys.
+- [x] `ui/surfaces/debrief.ts`, `ui/surfaces/debriefClose.ts` + `debriefClose.test.ts` -- the four sections; unit-test every row of the matrix.
+- [x] `ui/app.ts`, `styles.css` -- wire in and style.
+- [x] `ui/surfaces/debrief.fixture.ts`, `debrief.test.ts`, `ui/app.run.test.ts`, `ui/app.flow.test.ts`, `e2e/stage2.spec.ts` -- update the pinned section lists to eight sections.
+- [x] `FraTomtTilTak/implementering/sprint-status.yaml` -- 5-6 `done` in the merging PR (B6).
 
 **Acceptance Criteria:**
 - Given a finished run, when stage 3 opens, then the rail and the page show eight sections in order, the last four being *Risikoer*, *Din vei mot AI-veien*, *AI-tillit* and *Konklusjon*, followed by the log download.
@@ -73,9 +73,41 @@ Paths under `FraTomtTilTak/app/src/`.
 
 ## Implementation Notes
 
+- `DebriefView` gained `ai`, `aiBands`, `trust`, `goals`, `risks` (`RiskRow`: id, response, occurred) and `events` (`EventRow`: id, option, h). `deriveDebrief` sorts the `eventDecided` entries once and feeds the same choices to `impact`, `trust` and `goals`; no engine rule changed.
+- `EVENT_NAME` in `content/debrief.ts` is now exported; the section titles stay literal in `DEBRIEF_SECTIONS` so `content/debriefClose.ts` can import from `content/debrief.ts` without an import cycle.
+- Hire shows as «Leie inn arbeidere (8 arbeidere)», reusing `LOG_TEXT.hired` so it reads as in the decision log. The path cards reuse `PATHS` (Din vei, AI-veien, Ferdig, Sluttkostnad) from stage 2.
+- The conclusion's band sentence uses the band names as written («Du endte Litt over på kostnad og På mål på tid.»), as in Design Notes. The goal count is a word (ett, to, tre, fire).
+- The fixture's story 5.6 fields are example (d) as the engine computes it (AI path 173.690), while its bridge keeps the document's causes (5.646 / 0.554); the comment says so.
+- The CSS uses class selectors on cells (`debrief-col`, `debrief-cell`, `debrief-trust-value`, `debrief-path-value`) to satisfy Biome's `noDescendingSpecificity`.
+- `deferred-work.md`: the 6.1 item about extending `app.flow.test.ts` with the 5.4/5.6 sections is marked resolved.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Pass 1 (2026-12-09): blind hunter, edge-case hunter and verification gap.
+
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|---|---|---|---|---|
+| 1 | verification-gap | No test checks a stage-1 response other than `accept` through `deriveDebrief` | medium | Every derive fixture choice is `accept`. The flow test compares ids only, so a hard-coded `accept` would pass. | patch |
+| 2 | verification-gap | The flow test checks events by count and the AI path by week only | false | `derive.debrief.test.ts` pins the event ids, options, `h`, `ai` and `aiBands`. Nothing ships unverified. | reject |
+| 3 | edge-case | An empty `view.events` renders a heading over a header-only table | low | `selectEvents` forces a risk only when one is eligible (`events.ts:38`). If every risk is avoided and there is no overrun, no event fires. The fix is a direct guard. | patch |
+| 4 | edge-case | An empty `view.risks` says «Ingen av risikoene inntraff.» over an empty table | false | `knownRisks` always returns four risks (R10: E4, E5, E2 and the system's risk). | reject |
+| 5 | edge-case | Zero recommendations mark the `ai` goal as missed | false | `trust` always counts a stage 1 duration suggestion per part, so `records` is never empty. | reject |
+| 6 | edge-case | Duplicate `eventDecided` index gives duplicate rows | false | The reducer ignores a decide whose index is not the pending one (`playthrough.ts:235`). | reject |
+| 7 | blind | Sprint status is `done` before review ends | false | B6 says `done` goes in the PR that merges the story, and this branch is that PR. | reject |
+| 8 | blind | «KI-råd bør veies» mixes KI with the sections' «AI» | low | The goal names are taken from the mockup, as the spec says. Changing them means changing the spec. Reported to the human. | reject |
+| 9 | blind | `TRUST.note`: «ble høyst N % fra forslaget» is ungrammatical | low | It is a real wording error, and the fix is a direct correction. | patch |
+| 10 | blind | Band names are capitalised mid-sentence | low | The spec example writes «Du endte Litt over på kostnad», and band names are terms elsewhere in the app. | reject |
+| 11 | blind | «Leie inn arbeidere (8 arbeidere)» repeats the word | low | It is the same wording as the decision log (`decisionLog.ts:80`). Changing it in one place only would make the two disagree. | reject |
+| 12 | blind | The S25 test asserts the literal «20 %» | low | The test would break the wrong way if S25 changed. The fix is direct. | patch |
+| 13 | blind | Fixture trust records and goal evidence are not checked against the engine | low | It affects test realism only. The derive test pins the counts and the missed goals. | reject |
+| 14 | blind | The flow test checks fewer trust and AI figures than its note claims | low | It checks only two of four trust counts and no AI cost. The fix is two direct assertions. | patch |
+| 15 | blind | The four trust columns have no narrow-screen rule | false | The minimum supported screen is 1024 × 600 (epic 5 context), and no layout below it is supported. | reject |
+| 16 | blind | The risks and events tables have no accessible name | low | Screen readers announce unnamed tables, which users meet on every debrief. The fix is direct `aria-labelledby`. | patch |
+| 17 | blind | `COUNT_WORD` gives «undefined» for a fifth goal | false | `GoalId` is a closed union of four. A fifth goal cannot occur. | reject |
+| 18 | blind | `heading` is exported but unused | low | The spec's Code Map says to export both helpers. The harm is negligible. | reject |
+| 19 | blind | `TRUST.note` restates R27 and may go stale | false | The open R27 point is about the fallback when a choice disappears, not about what «riktig» means. The note follows FR-28, which is settled. | reject |
 
 ## Design Notes
 
