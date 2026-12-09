@@ -2,6 +2,9 @@
 // footer, and a text alternative. When WebGL is missing or the view fails to load, a static drawing
 // from the same SceneState takes its place, with the text alternative visible. All text comes from
 // content/scene.ts; the 3D view arrives through a factory, so this file never loads `three`.
+// Story 4.12: in stage 2 the card offers walking on the site. While walking, the stage takes the keys (only while it
+// has focus, so Tab leaves it) and the drag, the frame gives the card the main area (`is-walking`), and Esc or the
+// button returns to the overview. In the meetings the text alternative says the card shows the hut.
 
 import {
   describeScene,
@@ -11,9 +14,11 @@ import {
   type SceneText,
   sceneFooter,
   sceneHeader,
+  WALK,
 } from '../../content/scene';
 import { type CallOutLine, callOutText } from '../../content/callOut';
-import type { SceneState, View3d } from './sceneState';
+import { type SceneState, type View3d, WALK_END } from './sceneState';
+import { WALK_KEYS } from './walkMode';
 
 /** Makes the 3D view in a host element; rejects if `three` or the view cannot load. */
 export type View3dFactory = (host: HTMLElement) => Promise<View3d>;
@@ -90,6 +95,15 @@ const overlayHtml = (s: SceneState, mode: Mode) =>
       ? `<figure class="view-fallback">${elevationSvg(s)}<figcaption>${FALLBACK_NOTE}</figcaption></figure>${fallbackBubble(s)}`
       : '';
 
+/** The text alternative: the scene, and in the meetings the hut (story 4.12). */
+const altText = (s: SceneState) => describeScene(toText(s)) + (s.place === 'hut' ? ` ${WALK.hut}` : '');
+
+/** Story 4.12: the help line's id, which describes the stage while walking. */
+const WALK_HELP_ID = 'view-walk-help';
+
+/** Story 4.12: the class on the frame while the student walks, which gives the card the main area. */
+export const WALKING_CLASS = 'is-walking';
+
 /** The card's HTML for a state; `mode` says whether the 3D view, its skeleton or the drawing shows. */
 export function viewCardHtml(s: SceneState, mode: Mode): string {
   return `
@@ -98,7 +112,12 @@ export function viewCardHtml(s: SceneState, mode: Mode): string {
     <div class="view-host" data-region="view3d-host"></div>
     <div class="view-overlay" data-part="overlay">${overlayHtml(s, mode)}</div>
   </div>
-  <p class="view-text${mode === 'fallback' ? '' : ' visually-hidden'}" data-part="text">${describeScene(toText(s))}</p>
+  <div class="view-walk" data-part="walk" hidden>
+    <button type="button" class="button button-secondary" data-part="walk-toggle" aria-pressed="false">${WALK.start}</button>
+    <p class="view-walk-help" id="${WALK_HELP_ID}" data-part="walk-help" hidden>${WALK.help}</p>
+  </div>
+  <p class="visually-hidden" role="status" data-part="walk-status"></p>
+  <p class="view-text${mode === 'fallback' ? '' : ' visually-hidden'}" data-part="text">${altText(s)}</p>
   <p class="visually-hidden" role="status" data-part="callout">${callOutStatus(s)}</p>
   <footer class="view-footer" data-part="footer">${sceneFooter(toText(s))}</footer>`;
 }
@@ -133,7 +152,7 @@ export function mountViewCard(
     if (header) header.innerHTML = headerHtml(latest);
     if (overlay) overlay.innerHTML = overlayHtml(latest, mode);
     if (alt) {
-      alt.textContent = describeScene(text);
+      alt.textContent = altText(latest);
       alt.classList.toggle('visually-hidden', mode !== 'fallback');
     }
     if (footer) footer.textContent = sceneFooter(text);
@@ -141,7 +160,119 @@ export function mountViewCard(
     const status = part('callout');
     if (status && status.textContent !== callOutStatus(latest)) status.textContent = callOutStatus(latest);
     stage?.setAttribute('data-mode', mode);
+    if (walking && stage && document.activeElement === document.body) stage.focus();
+    // Story 4.12: the walking button only where walking can start, or while walking.
+    const walk = part('walk');
+    if (walk) walk.hidden = !(mode === '3d' && (walking || view?.canWalk?.()));
   };
+
+  // ── Story 4.12: walking ──────────────────────────────────────────────────────────────────────────
+  let walking = false;
+  let drag: { x: number; y: number; id: number } | null = null;
+  const frame = () => region.closest<HTMLElement>('.app-frame');
+  const toggle = () => part('walk-toggle');
+
+  function setWalking(on: boolean, ended = false): void {
+    if (!on && drag) stage?.releasePointerCapture?.(drag.id);
+    walking = on;
+    frame()?.classList.toggle(WALKING_CLASS, on);
+    region.toggleAttribute('data-walking', on);
+    const button = toggle();
+    if (button) {
+      button.textContent = on ? WALK.stop : WALK.start;
+      button.setAttribute('aria-pressed', String(on));
+    }
+    const help = part('walk-help');
+    if (help) help.hidden = !on;
+    const status = part('walk-status');
+    if (status) status.textContent = on ? WALK.walking : ended ? WALK.ended : WALK.overview;
+    if (stage) {
+      if (on) {
+        stage.tabIndex = 0;
+        stage.setAttribute('role', 'group');
+        stage.setAttribute('aria-label', WALK.stage);
+        stage.setAttribute('aria-describedby', WALK_HELP_ID);
+      } else {
+        stage.removeAttribute('tabindex');
+        for (const a of ['role', 'aria-label', 'aria-describedby']) stage.removeAttribute(a);
+      }
+    }
+    drag = null;
+    render();
+  }
+
+  /** Starts walking: the stage takes focus, so the keys reach it at once. */
+  function startWalking(): void {
+    if (!view?.walk?.(true)) return;
+    setWalking(true);
+    stage?.focus();
+  }
+
+  /**
+   * Back to the overview. Focus goes to the button if it still shows; if walking ended by itself and the button is
+   * gone (low quality, stage 3), it goes to the open step's title, so it is never lost.
+   */
+  function stopWalking(askView: boolean): void {
+    if (!walking) return;
+    if (askView) view?.walk?.(false);
+    const hadFocus = !!stage && (document.activeElement === stage || document.activeElement === document.body);
+    setWalking(false, !askView);
+    const button = toggle();
+    if (button && !part('walk')?.hidden) {
+      if (askView || hadFocus) button.focus();
+    } else if (hadFocus) frame()?.querySelector<HTMLElement>('[data-region="form"] [tabindex="-1"]')?.focus();
+  }
+
+  const releaseKeys = () => {
+    for (const code of WALK_KEYS) view?.key?.(code, false);
+  };
+
+  region.addEventListener('click', e => {
+    if (!(e.target as Element | null)?.closest?.('[data-part="walk-toggle"]')) return;
+    if (walking) stopWalking(true);
+    else startWalking();
+  });
+  stage?.addEventListener('keydown', e => {
+    if (!walking) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      stopWalking(true);
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) {
+      releaseKeys();
+      return;
+    }
+    if (!(WALK_KEYS as readonly string[]).includes(e.code)) return;
+    // Arrows would scroll the page; Space is left alone, so the app's pause still works.
+    e.preventDefault();
+    view?.key?.(e.code, true);
+  });
+  stage?.addEventListener('keyup', e => {
+    if (walking) view?.key?.(e.code, false);
+  });
+  stage?.addEventListener('blur', releaseKeys);
+  stage?.addEventListener('pointerdown', e => {
+    if (!walking) return;
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    stage.setPointerCapture?.(e.pointerId);
+  });
+  stage?.addEventListener('pointermove', e => {
+    if (!walking || !drag || e.pointerId !== drag.id) return;
+    view?.look?.(e.clientX - drag.x, e.clientY - drag.y);
+    drag = { ...drag, x: e.clientX, y: e.clientY };
+  });
+  const endDrag = () => {
+    drag = null;
+  };
+  stage?.addEventListener('pointerup', endDrag);
+  stage?.addEventListener('pointercancel', endDrag);
+  // The view ended walking by itself (low quality, or the site went at stage 3).
+  host?.addEventListener(WALK_END, () => {
+    if (walking) stopWalking(false);
+    else render();
+  });
 
   if (mode === 'loading' && factory && host) {
     factory(host)
@@ -169,12 +300,20 @@ export function mountViewCard(
   return {
     update(next: SceneState): void {
       latest = next;
-      render();
-      view?.update(next);
+      // The view first, so the card asks it about walking for the new state; the text follows even if it throws.
+      try {
+        view?.update(next);
+      } finally {
+        render();
+      }
     },
     /** Frees the 3D view (render loop, observers, WebGL context); call it before the region goes. */
     dispose(): void {
       disposed = true;
+      if (walking) {
+        releaseKeys();
+        setWalking(false);
+      }
       view?.dispose();
       view = null;
     },
