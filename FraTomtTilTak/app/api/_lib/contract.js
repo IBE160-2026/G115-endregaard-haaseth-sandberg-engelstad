@@ -17,7 +17,9 @@
  *   question: string,
  *   history: Turn[],
  *   facts: Fact[],
+ *   retry?: Retry,
  * }} AdviserRequest
+ * @typedef {{ figures: string[], answer: string }} Retry Story 3.17: the figures the guard rejected, and the answer they were in.
  * @typedef {{ op: 'sum' | 'difference' | 'share' | 'ratio', facts: string[], result: string }} Calculation
  * @typedef {{ answer: string, basis: string, onTopic: boolean, calculations?: Calculation[] }} AdviserReply
  */
@@ -39,7 +41,26 @@ export const LIMITS = Object.freeze({
   /** Story 3.15: model calls per question (the first and up to two after tool results), and calculations per reply. */
   toolRounds: 3,
   calculations: 10,
+  /** Story 3.17: a retry names at most this many rejected figures, each this long, and repeats the answer. */
+  retryFigures: 10,
+  retryFigureChars: 20,
+  retryAnswerChars: 2000,
 });
+
+/**
+ * Story 3.17: checks an optional `retry`. Returns undefined when absent, null when malformed.
+ * @param {unknown} x
+ * @returns {Retry | null | undefined}
+ */
+function parseRetry(x) {
+  if (x === undefined) return undefined;
+  if (!x || typeof x !== 'object') return null;
+  const r = /** @type {Record<string, unknown>} */ (x);
+  if (!Array.isArray(r.figures) || r.figures.length < 1 || r.figures.length > LIMITS.retryFigures) return null;
+  if (!r.figures.every(f => isString(f, LIMITS.retryFigureChars, 1))) return null;
+  if (!isString(r.answer, LIMITS.retryAnswerChars)) return null;
+  return { figures: [...r.figures], answer: r.answer };
+}
 
 const isString = (x, max, min = 0) => typeof x === 'string' && x.length >= min && x.length <= max;
 
@@ -70,6 +91,8 @@ export function parseRequest(body) {
       return null;
     }
   }
+  const retry = parseRetry(b.retry);
+  if (retry === null) return null;
   return {
     v: 1,
     playthroughId: b.playthroughId,
@@ -77,6 +100,7 @@ export function parseRequest(body) {
     question: b.question,
     history: b.history.map(t => ({ role: t.role, text: t.text })),
     facts: b.facts.map(f => ({ id: f.id, label: f.label, value: f.value })),
+    ...(retry ? { retry } : {}),
   };
 }
 

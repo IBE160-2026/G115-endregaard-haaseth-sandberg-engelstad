@@ -25,6 +25,8 @@ export interface AdviserRequest {
   question: string; // max 500 chars
   history: Turn[]; // max 6
   facts: Fact[];
+  /** Story 3.17: the figures the guard rejected in the first reply, and that reply's answer. */
+  retry?: { figures: string[]; answer: string };
 }
 
 export interface AdviserReply {
@@ -40,6 +42,13 @@ export const CLIENT_LIMITS = {
   historyItems: 6,
   /** Calls per playthrough (PRD §6, AD-14). */
   callsPerPlaythrough: 20,
-  /** The student never waits longer than this for the model (FR-17). */
+  /** One call to the model never takes longer than this (FR-17). */
   timeoutMs: 8000,
+  /** Story 3.17: the whole question, a retry included, takes at most this long; a retry needs this much left. */
+  totalMs: 15_000,
+  retryMinMs: 2000,
+  /** Story 3.17: the server's limits on a retry (api/_lib/contract.js). */
+  retryFigures: 10,
+  retryFigureChars: 20,
+  retryAnswerChars: 2000,
 } as const;

@@ -123,7 +123,15 @@ export interface EmptyState {
 export type SceneState = (BuildingState | EmptyState) & {
   readonly floorHeightM: number;
   readonly heightLimitM: number;
+  /** Story 4.12: 'hut' in the meetings (Oppdrag, Legg frem, stage 3): the card shows the hut's meeting room. */
+  readonly place?: 'hut';
 };
+
+/** Story 4.12: the state seen from the hut's meeting room. */
+export const inHut = (s: SceneState): SceneState => ({ ...s, place: 'hut' });
+
+/** Story 4.12: the stage 1 steps held in the hut: the start meeting and the plan presented to the client. */
+export const inHutOn = (step: Step): boolean => step === 'oppdrag' || step === 'leggFrem';
 
 /**
  * Footprint aspect (length ÷ depth) for drawing only. An office floor plate is about 1.7 times as
@@ -207,4 +215,24 @@ export interface View3d {
   /** Pause (false) or resume (true) the render loop, e.g. when the card is hidden. */
   setActive(on: boolean): void;
   dispose(): void;
+  // Story 4.12: walking on the site in stage 2. Optional, so fakes fit. When walking ends by itself (low quality,
+  // the site gone), the view fires `WALK_END` on its host element.
+  /** Whether walking can start now: stage 2 with the site, and not the low quality step. */
+  canWalk?(): boolean;
+  /** Starts or stops walking; returns whether the student is walking afterwards. */
+  walk?(on: boolean): boolean;
+  /** A movement key went down or up (codes as in `WALK_KEYS`). */
+  key?(code: string, down: boolean): void;
+  /** A drag of dx, dy pixels while walking. */
+  look?(dx: number, dy: number): void;
 }
+
+/**
+ * Story 4.12: whether the student can walk in this state: stage 2 once the site is open (from groundworks), with
+ * the site moving on this quality step (not low). The view uses it to offer walking and to end it.
+ */
+export const walkable = (state: SceneState | null, siteMotion: boolean): boolean =>
+  siteMotion && state?.kind === 'building' && !!state.site?.open && !!state.progress;
+
+/** Story 4.12: the event the view fires on its host when walking ends without being asked. */
+export const WALK_END = 'walkend';
