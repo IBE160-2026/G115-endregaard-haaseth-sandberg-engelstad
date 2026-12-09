@@ -144,3 +144,5 @@
 - [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — PR #134 (3.17) venter på review og merge
 - [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 3.17: live-sjekk med nøkkel (Elisabeth) av hvor ofte et nytt forsøk redder svaret (deferred-work.md)
 - [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 6.3: Oskar kjører runde 1 etter app/docs/manual-test-plan.md (fyll R1-raden og Result-kolonnene på grenen docs/6-3-manual-test-plan), sett 6-3 done og gjør PR #136 klar
+- [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — PR #137 (retro A5: «Start spillet» åpner det ekte spillet, /spill slettet) venter på review og merge
+- [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — 6.6 README og overlevering: start etter at #137 er merget; plan og beslutninger (0.9.0 nå, 1.0.0 ved levering) står i loggen
