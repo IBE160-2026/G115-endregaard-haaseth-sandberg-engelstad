@@ -113,8 +113,18 @@ export function workerSpots(n: number, b: Rect, onTop: boolean): Spot[] {
   return spots;
 }
 
-/** 4.10's progress as the prototype's site state, for its scaffolding and crane. */
-export function toWalkSite(p: BuildProgress, site: CardSite): WalkSite {
+/** The share 0–1 of Teknikk og innredning done at `p`: 0 before it, 1 after it. */
+function interiorShare(p: BuildProgress): number {
+  if (p.step === 'interior') return p.percent / 100;
+  return p.step === 'handover' || p.step === 'finished' ? 1 : 0;
+}
+
+/**
+ * 4.10's progress as the prototype's site state, for its scaffolding, its crane and (story 4.13) the building
+ * drawn while walking. The fitted floors follow the interior part by the prototype's rule (`siteAt` in
+ * ui/walk/site.ts); without `floors` there are none.
+ */
+export function toWalkSite(p: BuildProgress, site: CardSite, floors = 0): WalkSite {
   return {
     week: p.week,
     part: p.step === 'finished' ? 'done' : p.step,
@@ -124,7 +134,7 @@ export function toWalkSite(p: BuildProgress, site: CardSite): WalkSite {
     frameFloors: p.skeleton,
     closedFloors: p.closed,
     lit: p.lit,
-    roomFloors: 0,
+    roomFloors: Math.min(floors, Math.floor(interiorShare(p) * floors * 1.15 + 1e-9)),
     crane: site.crane,
     excavator: site.excavator,
   };
