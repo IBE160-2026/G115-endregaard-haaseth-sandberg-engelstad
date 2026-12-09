@@ -113,3 +113,19 @@ export function describeScene(s: SceneText): string {
   const full = s.floorsOverLimit > 0 ? `${base} ${floorsWord(s.floorsOverLimit)} over grensen.` : base;
   return s.progress ? `${progressSentence(s.progress, s.floors, s.workers)} ${full}` : full;
 }
+
+/**
+ * Story 4.12: the meetings in the site hut, and walking on the site in stage 2. The hut line is added to the
+ * text alternative in the meetings; the walking status is read when walking starts and ends.
+ */
+export const WALK = {
+  hut: 'Møtet holdes i brakka: byggherren og Rådgiver sitter ved bordet.',
+  start: 'Gå rundt på plassen',
+  stop: 'Tilbake til oversikt',
+  help: 'W og S eller pil opp og ned for å gå, A og D til siden, Q og E eller pil venstre og høyre for å snu, Shift for å løpe. Dra for å se deg rundt. Esc går tilbake.',
+  walking: 'Du står i døra til brakka og kan gå rundt på plassen.',
+  overview: 'Tilbake til oversikten over byggeplassen.',
+  /** Walking ended by itself: the quality dropped, or the building was handed over. */
+  ended: 'Gåturen er avsluttet, og kortet viser oversikten igjen.',
+  stage: 'Byggeplassen sett fra der du står',
+} as const;

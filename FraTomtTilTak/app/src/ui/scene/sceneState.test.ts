@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { STEP_ORDER } from '../../engine/playthrough';
-import { ASPECT, buildProgress, lookChanged, sceneLook, sceneState, wipes } from './sceneState';
+import {
+  ASPECT,
+  buildProgress,
+  inHut,
+  inHutOn,
+  lookChanged,
+  sceneLook,
+  sceneState,
+  walkable,
+  wipes,
+} from './sceneState';
 
 describe('sceneState (story 2.4)', () => {
   it('7 floors steel: 28 m, within the limit, a 329 m² footprint drawn as a 1.7 rectangle', () => {
@@ -154,5 +164,45 @@ describe('buildProgress (story 4.10)', () => {
     expect(after.kind === 'building' && after.progress?.skeleton).toBe(5);
     expect(lookChanged(before, after)).toBe(false);
     expect('progress' in sceneState(facts)).toBe(false);
+  });
+});
+
+describe('story 4.12 the hut', () => {
+  it('inHut marks a state as seen from the hut, keeping the rest', () => {
+    const s = sceneState(null);
+    expect(inHut(s)).toEqual({ ...s, place: 'hut' });
+    expect(s.place).toBeUndefined();
+  });
+
+  it('the start meeting and Legg frem are held in the hut; the other steps are not', () => {
+    expect(STEP_ORDER.filter(inHutOn)).toEqual(['oppdrag', 'leggFrem']);
+  });
+});
+
+describe('story 4.12 walkable', () => {
+  const facts = { floors: 7, system: 'steel' as const, footprintM2: 329, plotM2: 548 };
+  const part = (done: number, of: number) => ({ done, of });
+  const progress = buildProgress(
+    {
+      permit: part(12, 12),
+      ground: part(2, 10),
+      frame: part(0, 7),
+      envelope: part(0, 8),
+      interior: part(0, 8),
+      handover: part(0, 4),
+    },
+    7,
+    14,
+  );
+  const site = (open: boolean) => ({ open, active: true, crane: false, excavator: true, workers: 24, hired: 0 });
+  it('only in stage 2 with the site open, on a step where the site moves', () => {
+    const open = sceneState({ ...facts, progress, site: site(true) });
+    expect(walkable(open, true)).toBe(true);
+    expect(walkable(open, false)).toBe(false);
+    expect(walkable(sceneState({ ...facts, progress, site: site(false) }), true)).toBe(false);
+    expect(walkable(sceneState({ ...facts, progress }), true)).toBe(false);
+    expect(walkable(sceneState(facts), true)).toBe(false);
+    expect(walkable(sceneState(null), true)).toBe(false);
+    expect(walkable(null, true)).toBe(false);
   });
 });

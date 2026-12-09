@@ -1,8 +1,7 @@
 // The app's single entry point (AD-17). main.ts passes the real dependencies;
-// tests pass fakes. The published site still shows the landing page; the start screen and everything
-// after it show only with `?ramme` in the URL. That switch is temporary: it stays until stage 2 exists
-// (decision in story 2.9), and Epic 4 removes it. The same change deletes the /spill prototype
-// (assets/spill/) and the landing page's links to it (epic 1 retro, A5).
+// tests pass fakes. The site opens on the landing page; its "Spill" buttons open the game at `?spill` (retro
+// A5, 2026-12-09, which also deleted the old /spill prototype). `?ramme`, the switch from before the game was
+// complete, still opens it, so tests, bookmarks and the manual test plan keep working.
 import type { AdviserSession } from '../ai/ask';
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
@@ -50,7 +49,7 @@ import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtm
 import { setLeaveGuard } from './leaveGuard';
 import { measuring, mountMeasure } from './measure';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
-import { buildProgress, type SceneState, sceneLook, sceneState } from './scene/sceneState';
+import { buildProgress, inHut, inHutOn, type SceneState, sceneLook, sceneState } from './scene/sceneState';
 import { SPEAKER_AT, siteState } from './scene/siteState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
@@ -163,10 +162,10 @@ function saveFile(filename: string, text: string): void {
 /** The largest seed mulberry32 takes, 2^32 − 1. */
 const MAX_SEED = 4_294_967_295;
 
-/** True when the URL asks for the new frame (`?ramme`) instead of the landing page. */
+/** True when the URL asks for the game (`?spill`, or the older `?ramme`) instead of the landing page. */
 function wantsFrame(): boolean {
-  const search = globalThis.location?.search ?? '';
-  return new URLSearchParams(search).has('ramme');
+  const params = new URLSearchParams(globalThis.location?.search ?? '');
+  return params.has('spill') || params.has('ramme');
 }
 
 /**
@@ -311,10 +310,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const leftKonsept = state.log.some(e => e.kind === 'stepLeft' && e.step === 'konsept');
     const look = sceneLook(step, store.getUi().systemChosen || leftKonsept);
     const facts = look === 'empty' ? null : { ...conceptFacts(state), look };
-    const key = JSON.stringify(facts);
+    // Story 4.12: the start meeting and Legg frem are held in the site hut.
+    const hut = inHutOn(step);
+    const key = JSON.stringify({ facts, hut });
     if (!card || key === shownScene) return;
     shownScene = key;
-    card.update(sceneState(facts));
+    card.update(hut ? inHut(sceneState(facts)) : sceneState(facts));
   }
 
   /**
@@ -348,7 +349,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const key = JSON.stringify({ facts, progress, site, callOut });
     if (!card || key === shownScene) return;
     shownScene = key;
-    card.update(sceneState({ ...facts, progress, ...(site ? { site } : {}), ...(callOut ? { callOut } : {}) }));
+    const scene = sceneState({ ...facts, progress, ...(site ? { site } : {}), ...(callOut ? { callOut } : {}) });
+    // Story 4.12: stage 3 is the closing meeting in the site hut.
+    card.update(running ? scene : inHut(scene));
   }
 
   /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */
