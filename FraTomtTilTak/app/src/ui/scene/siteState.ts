@@ -113,10 +113,12 @@ export function workerSpots(n: number, b: Rect, onTop: boolean): Spot[] {
   return spots;
 }
 
-/** The share 0–1 of Teknikk og innredning done at `p`: 0 before it, 1 after it. */
+/**
+ * The share 0–1 of Teknikk og innredning done at `p`: 0 before it, 1 after it. `lit` is that exact share
+ * (`buildProgress`); `percent` is rounded, so it is not used.
+ */
 function interiorShare(p: BuildProgress): number {
-  if (p.step === 'interior') return p.percent / 100;
-  return p.step === 'handover' || p.step === 'finished' ? 1 : 0;
+  return p.step === 'handover' || p.step === 'finished' ? 1 : p.step === 'interior' ? p.lit : 0;
 }
 
 /**
@@ -133,7 +135,8 @@ export function toWalkSite(p: BuildProgress, site: CardSite, floors = 0): WalkSi
     foundation: p.ground === 'foundation',
     frameFloors: p.skeleton,
     closedFloors: p.closed,
-    lit: p.lit,
+    // The prototype's rule (`siteAt`): 85 % of the share while fitting out, all from handover.
+    lit: p.step === 'handover' || p.step === 'finished' ? 1 : interiorShare(p) * 0.85,
     roomFloors: Math.min(floors, Math.floor(interiorShare(p) * floors * 1.15 + 1e-9)),
     crane: site.crane,
     excavator: site.excavator,

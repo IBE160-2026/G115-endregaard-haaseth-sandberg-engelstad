@@ -177,3 +177,9 @@
 - source_spec: `FraTomtTilTak/implementering/spec-4-12-walk-around-the-site.md`
   summary: Update story 4.12's acceptance criteria in epics.md to the build. Walking starts at the hut door, not the gate. The meetings in the hut are Oppdrag, Legg frem and stage 3, with the client and Rådgiver. Walking is from groundworks. The prototype's start meeting with the site manager, the clock starting at the door and the walk back at handover stay on /byggeplass.html.
   evidence: Review of 4.12: Oskar's choices on 2026-12-09 ("Utvid kortet", "Også møtene i brakka") are in the spec's frozen intent; epics.md still has the 2026-12-07 text and is being edited by another session today.
+
+## Deferred from: code review of spec-4-13-prototype-building-in-walk-mode (2026-12-09)
+
+- source_spec: `FraTomtTilTak/implementering/spec-4-13-prototype-building-in-walk-mode.md`
+  summary: No test covers how `view3d` swaps the card's building for the prototype's while walking (hidden while walking, rebuilt only on a key change, removed and the card's building shown again on leave).
+  evidence: no test runs `createView3d` (it needs WebGL); `e2e/byggeplass.spec.ts` does not walk. Closing the gap means first pulling the show/hide/key decision in `showWalkBuilding` out into a pure, testable helper.
