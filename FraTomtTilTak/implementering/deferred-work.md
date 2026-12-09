@@ -183,3 +183,12 @@
 - source_spec: `FraTomtTilTak/implementering/spec-4-13-prototype-building-in-walk-mode.md`
   summary: No test covers how `view3d` swaps the card's building for the prototype's while walking (hidden while walking, rebuilt only on a key change, removed and the card's building shown again on leave).
   evidence: no test runs `createView3d` (it needs WebGL); `e2e/byggeplass.spec.ts` does not walk. Closing the gap means first pulling the show/hide/key decision in `showWalkBuilding` out into a pure, testable helper.
+
+## Deferred from: code review of spec-6-2-dom-click-flows-warned-plan-and-no-key (2026-12-10)
+
+- source_spec: `FraTomtTilTak/implementering/spec-6-2-dom-click-flows-warned-plan-and-no-key.md`
+  summary: The fallback reason never reaches the student. `createAdviser` sets `why` from `fallbackLine` (timeout / unavailable), but `askModel` in `ui/adviser.ts` drops the client's answer and renders `preparedReply`, so `fallbackLine` is unused in the UI.
+  evidence: `ai/ask.ts:160` sets `why: fallbackLine[reason]`; `ui/adviser.ts:131-134` keeps only `answer.source`. Decide whether the line should show (then the 6.2 port tests must expect it), or remove `fallbackLine`.
+- source_spec: `FraTomtTilTak/implementering/spec-6-2-dom-click-flows-warned-plan-and-no-key.md`
+  summary: With a hanging port, every new question waits the full client timeout (8 s, `CLIENT_LIMITS.timeoutMs`) behind "Rådgiver skriver …"; the client does not remember that the port failed.
+  evidence: `ai/ask.ts:167`; no state carries a failed POST to the next question. A design choice for story 3.9's client, not for the 6.2 tests.
