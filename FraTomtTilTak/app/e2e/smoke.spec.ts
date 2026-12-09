@@ -9,11 +9,12 @@ test('landing page loads without errors and passes axe', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('"Start spillet" on the landing page opens the real game (retro A5)', async ({ page }) => {
+test('"Start spillet" on the landing page opens the real game (retro A5)', async ({ page, isMobile }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await page.locator('.cta a[href="?spill"]').click();
-  await expect(page.locator('[data-action="start"]')).toBeVisible();
+  // A phone gets the desktop notice instead of the start screen (as in the frame test below).
+  await expect(page.locator(isMobile ? '.desktop-notice' : '[data-action="start"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
