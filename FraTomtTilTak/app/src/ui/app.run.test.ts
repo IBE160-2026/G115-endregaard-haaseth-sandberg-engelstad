@@ -424,7 +424,6 @@ describe('story 4.7 the event card', () => {
       expect(root.querySelector('.app-frame')?.getAttribute('data-stage')).toBe('debrief');
       expect(root.querySelector('[data-region="adviser"]')).not.toBeNull();
       expect(root.querySelector('.debrief-log [data-action="downloadLog"]')).not.toBeNull();
-
     }
   });
 });
