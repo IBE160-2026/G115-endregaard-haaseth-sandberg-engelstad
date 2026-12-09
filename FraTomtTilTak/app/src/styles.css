@@ -2359,3 +2359,44 @@ body:has(.dialog-layer:not([hidden])) {
 .app-frame .impact-wording {
   color: var(--ink-body-muted);
 }
+
+/* Story 6.5: the measuring panel (`?maaling`), only for the group's test rounds: small, bottom left,
+   over the rail, never over the form or Rådgiver. */
+.measure-panel {
+  position: fixed;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 20;
+  width: calc(var(--nav-width) - var(--space-3) * 2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-row);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.measure-details {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.measure-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.measure-rows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px var(--space-2);
+  margin: 0;
+}
+
+.measure-value {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
