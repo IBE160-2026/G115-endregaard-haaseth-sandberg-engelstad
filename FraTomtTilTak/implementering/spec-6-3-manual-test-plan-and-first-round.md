@@ -2,7 +2,7 @@
 title: 'Story 6.3: Manual test plan and first round'
 type: 'chore'
 created: '2026-12-09'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: 'a2d8ac8b5a3d9a378e96addc5b2df32c9b2ce1bc'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -67,7 +67,7 @@ context: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `app/docs/manual-test-plan.md`: the rounds record, the Result columns, the full playthrough, the live rows 3.14–3.17, and the intro
+- [x] `app/docs/manual-test-plan.md`: the rounds record, the Result columns, the full playthrough, the live rows 3.14–3.17, and the intro
 - [ ] `implementering/sprint-status.yaml`: 6-3 `done`, but only in the PR that also records round 1 (B6)
 
 **Acceptance Criteria:**
@@ -81,3 +81,20 @@ context: []
 - Every table has a Result column, apart from the 20-question table with its judge columns.
 - Each label in the new section is found in `src/content/` (grep).
 - The Markdown renders in VS Code's preview.
+
+## Implementation Notes
+
+- Done in this session (2026-12-09), with no code change. Claimed as draft PR #136 (B5), which **stays draft until Oskar has recorded round 1**. Then 6-3 is set to `done` in the same PR (B6), and the PR can be reviewed and merged.
+- **Result columns:** a small script appended a `Result` column to the 15 tables that had none. The rows are untouched. Every table now has one, apart from the 20-question table with its judge columns.
+- **New sections at the top:**
+  - "Test rounds", with an empty R1 row for Oskar and five steps for running a round.
+  - "Full playthrough (stages 1–3)", with 12 rows from the landing page to the downloaded log, including the time against SM-1. Each label was checked by grep in `src/content/`.
+- **Live adviser:** rows 7–10 for stories 3.14–3.17, all "Open (needs key)", and a status line saying so. Row 10 (3.17) depends on PR #134 being merged.
+- Verified: `src/ui/a11y.test.ts`, the one test that reads the plan, passes.
+
+## Review Triage Log
+
+| # | Lens | Finding | Verdict | Route |
+|---|---|---|---|---|
+| 1 | verification-gap | The plan cannot be "done" without a human round, so the story stays open. | false: this was intended (Oskar's decision). The PR stays draft until R1 is recorded. | rejected |
+| 2 | edge-case | Row 10 tests 3.17, which is not on `main` yet (PR #134). | low: the row is open, and it notes that a retry happens only when the guard rejects. Run it after #134 is merged. | rejected (low) |
