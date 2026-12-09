@@ -21,6 +21,9 @@ import {
 import { type Part, params, type Response, type Risk, type System } from './data/params';
 import { deepFreeze } from './adviser/record';
 import { bridge } from './debrief/bridge';
+import { goals } from './debrief/goals';
+import { trust } from './debrief/trust';
+import { selectEvents } from './events';
 import { type ImpactRow as EngineImpactRow, impact } from './debrief/impact';
 import type { BridgeCause, DebriefView, Decision, ImpactRow as DebriefImpactRow, EventId } from './debrief/types';
 import { type Recommendation, recommend } from './adviser/recommend';
@@ -382,7 +385,9 @@ function impactRow(row: EngineImpactRow): DebriefImpactRow {
 
 /**
  * Story 5.4: what the debrief shows of a finished playthrough, from the bridge (R26, story 5.1) and the
- * decision impact (R30, story 5.3). Every figure is a replay of plan, draws and log (AD-9). Throws before
+ * decision impact (R30, story 5.3), and for story 5.6 the AI path (the bridge's run 3), trust (R27), the
+ * learning goals (R28), the known risks and the decided events (FR-25). Every figure is a replay of plan,
+ * draws and log (AD-9); nothing here adds a rule. Throws before
  * every event is decided: the debrief has no result until the run is over.
  */
 export function deriveDebrief(state: Playthrough): DebriefView {
@@ -390,22 +395,39 @@ export function deriveDebrief(state: Playthrough): DebriefView {
   if (!plan) throw new Error('There is no debrief before the plan is approved');
   const effects = decisionsOf(state);
   if (effects.some(e => e === null)) throw new Error('There is no debrief before every event is decided');
-  const decided = state.log
-    .flatMap(e => (e.kind === 'eventDecided' ? [e] : []))
-    .sort((a, b) => a.index - b.index)
-    .map(e => ({ option: e.choice.option, ...(e.choice.h === undefined ? {} : { h: e.choice.h }) }));
+  const entries = state.log.flatMap(e => (e.kind === 'eventDecided' ? [e] : [])).sort((a, b) => a.index - b.index);
+  const decided = entries.map(e => ({
+    option: e.choice.option,
+    ...(e.choice.h === undefined ? {} : { h: e.choice.h }),
+  }));
   const target = targets();
   const b = bridge(plan, state.draws, state.difficulty, effects as Effect[], target);
   const cause = <C extends BridgeCause>(id: C) => ({ cause: id, nok: b.causes.find(c => c.id === id)?.cost ?? 0 });
-  const final = b.runs.final;
+  const bands = (r: { cost: number; week: number }) => ({
+    cost: costBand(r.cost, target),
+    week: weekBand(r.week, target),
+  });
+  const { final, ai } = b.runs;
+  const fired = new Set<string>(selectEvents(plan, state.draws).events.map(e => e.id));
   return deepFreeze({
     targets: target,
     final: { cost: final.cost, week: final.week },
-    bands: { cost: costBand(final.cost, target), week: weekBand(final.week, target) },
+    bands: bands(final),
     bridge: {
       causes: [cause('plan'), cause('estimate'), cause('events'), cause('decisions')],
       reserve: { budget: plan.reserve.cost, used: b.reserve.cost },
     },
     impact: [...impact(plan, state.draws, state.difficulty, decided)].sort((x, y) => x.rank - y.rank).map(impactRow),
+    // Story 5.6: the AI path is the bridge's run 3; trust and goals take the same choices as the impact.
+    ai: { cost: ai.cost, week: ai.week },
+    aiBands: bands(ai),
+    trust: trust(plan, state.draws, state.difficulty, decided),
+    goals: goals(plan, state.draws, state.difficulty, decided),
+    risks: knownRisks(plan.concept).map(({ risk }) => ({
+      id: risk.id,
+      response: plan.choices[risk.id] ?? 'accept',
+      occurred: fired.has(risk.id),
+    })),
+    events: entries.map((e, i) => ({ id: e.event.id, ...decided[i] })),
   });
 }

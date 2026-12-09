@@ -157,6 +157,7 @@
 - source_spec: `FraTomtTilTak/implementering/spec-6-1-dom-click-flow-sara-s-playthrough.md`
   summary: Extend app.flow.test.ts with the debrief sections of stories 5.4 (result, budget bridge, what mattered most) and 5.6 (risks, AI path, trust, conclusion) once they are on main; 6.1 depends on 5.6.
   evidence: Oskar 2026-12-08 chose to run 6.1 before 5.6; the flow covers the debrief as on main (final figures, Plan mot faktisk, log).
+  status: resolved 2026-12-09 (story 5.6: the flow checks all eight sections in order, and sections 5–8 against `deriveDebrief`: risk rows, event count, AI path week and cost, all four trust counts, one «Neste gang» per missed goal)
 - source_spec: `implementering/spec-3-14-radgiver-sees-the-whole-plan.md`
   summary: Stage 2's facts hold no figures for the waiting event (its title, options and their effects), so Rådgiver cannot weigh the event in front of the student (quality test question 31).
   evidence: `bygging` in `src/ai/facts.ts` gives the week, the forecast and the reserve left only; `pendingEvent` and `eventOptions` hold the rest.

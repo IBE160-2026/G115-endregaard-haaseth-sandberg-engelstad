@@ -417,13 +417,26 @@ describe('story 4.7 the event card', () => {
       expect(shown('[data-result="cost"] .debrief-figure')).toBe(formatNokAsMnok(f.run.cost).replaceAll(' ', ' '));
       expect(shown('[data-result="week"] .debrief-figure')).toBe(`uke ${f.run.week}`);
       const sections = [...root.querySelectorAll<HTMLElement>('[data-region="form"] section.debrief-section')];
-      expect(sections.map(el => el.dataset.section)).toEqual(['resultat', 'bro', 'viktigst', 'plan']);
+      expect(sections.map(el => el.dataset.section)).toEqual([
+        'resultat',
+        'bro',
+        'viktigst',
+        'plan',
+        'risikoer',
+        'ai',
+        'tillit',
+        'konklusjon',
+      ]);
       const links = [...root.querySelectorAll('[data-region="step-rail"] a')].map(a => a.getAttribute('href'));
       expect(links).toEqual(sections.map(el => `#${el.id}`));
       expect(root.querySelectorAll('.top-bar [data-figure] .badge')).toHaveLength(2);
       expect(root.querySelector('.app-frame')?.getAttribute('data-stage')).toBe('debrief');
       expect(root.querySelector('[data-region="adviser"]')).not.toBeNull();
       expect(root.querySelector('.debrief-log [data-action="downloadLog"]')).not.toBeNull();
+      // AC1: the log download follows Konklusjon.
+      const conclusion = root.querySelector('[data-section="konklusjon"]')!;
+      const log = root.querySelector('.debrief-log')!;
+      expect(conclusion.compareDocumentPosition(log) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
   });
 });

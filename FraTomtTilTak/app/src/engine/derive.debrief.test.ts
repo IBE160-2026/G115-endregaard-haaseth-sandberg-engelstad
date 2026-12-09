@@ -3,7 +3,10 @@ import { drawTable } from '../../test/draws';
 import { baseCost, type Concept, constructionWeeks, type Durations } from './concept';
 import { aiPath } from './adviser/aiPath';
 import { bridge } from './debrief/bridge';
+import { goals } from './debrief/goals';
+import { trust } from './debrief/trust';
 import { deriveDebrief, deriveRun } from './derive';
+import { selectEvents } from './events';
 import type { OptionId } from './options';
 import type { Playthrough } from './playthrough';
 import type { Effect, ReplayPlan } from './replay';
@@ -40,6 +43,7 @@ const finished = (decided = decisions.length, chosen = decisions): Playthrough =
       at: index,
       kind: 'eventDecided',
       index,
+      event: selectEvents(plan, draws).events[index],
       choice: { option, effect },
     })),
   }) as unknown as Playthrough;
@@ -87,6 +91,66 @@ describe('story 5.4 deriveDebrief', () => {
     const v = deriveDebrief(finished(chosen.length, chosen));
     expect(v.bridge.causes[3]).toEqual({ cause: 'decisions', nok: 0 });
     expect(v.impact.filter(r => r.decision.kind === 'event').every(r => r.nok === 0 && r.weeks === 0)).toBe(true);
+  });
+
+  it('story 5.6 example (d): the AI path ends at week 67 / 173.690 (R26 as coded), På mål and Litt over', () => {
+    const v = deriveDebrief(finished());
+    expect(v.ai).toEqual({ cost: 173_690_000, week: 67 });
+    expect(v.aiBands).toEqual({ cost: 'slightly', week: 'on' });
+    expect(v.ai).toEqual({ cost: aiPath(plan, draws, 'easy').run.cost, week: aiPath(plan, draws, 'easy').run.week });
+  });
+
+  it('story 5.6 example (d): trust 9 / 1 / 7 / 6 and the goals missed (time, risk, AI), as the engine computes them', () => {
+    const v = deriveDebrief(finished());
+    const { recommendations, followed, right, rightNotFollowed } = v.trust;
+    expect([recommendations, followed, right, rightNotFollowed]).toEqual([9, 1, 7, 6]);
+    const choices = decisions.map(([option]) => ({ option }));
+    expect(v.trust).toEqual(trust(plan, draws, 'easy', choices));
+    expect(v.goals).toEqual(goals(plan, draws, 'easy', choices));
+    expect(v.goals.filter(g => g.missed).map(g => g.id)).toEqual(['time', 'risk', 'ai']);
+  });
+
+  it('FR-25: every known risk in R10 order with its response and whether it fired; every event with its choice', () => {
+    const v = deriveDebrief(finished());
+    expect(v.risks).toEqual([
+      { id: 'E4', response: 'accept', occurred: false },
+      { id: 'E5', response: 'accept', occurred: true },
+      { id: 'E2', response: 'accept', occurred: false },
+      { id: 'E3', response: 'accept', occurred: false },
+    ]);
+    expect(v.events).toEqual([
+      { id: 'E1', option: 'delay' },
+      { id: 'E5', option: 'impact' },
+      { id: 'E8', option: 'later' },
+    ]);
+  });
+
+  it('FR-25: a risk without a response counts as accepted; a hire keeps its workers', () => {
+    const { E2: _dropped, ...choices } = plan.choices;
+    const state = finished();
+    const hired = {
+      ...state,
+      approved: { ...state.approved!, choices },
+      log: state.log.map((e, i) =>
+        i === 0 && e.kind === 'eventDecided'
+          ? { ...e, choice: { option: 'hire' as const, h: 8, effect: { cost: 0, idle: 0 } } }
+          : e,
+      ),
+    } as Playthrough;
+    const v = deriveDebrief(hired);
+    expect(v.risks.find(r => r.id === 'E2')?.response).toBe('accept');
+    expect(v.events[0]).toEqual({ id: 'E1', option: 'hire', h: 8 });
+  });
+
+  it('FR-25: a stage 1 response other than accept reaches the risk row', () => {
+    const state = finished();
+    const reduced = {
+      ...state,
+      approved: { ...state.approved!, choices: { ...plan.choices, E2: 'reduce' } },
+    } as Playthrough;
+    const v = deriveDebrief(reduced);
+    expect(v.risks.find(r => r.id === 'E2')).toEqual({ id: 'E2', response: 'reduce', occurred: false });
+    expect(v.risks.filter(r => r.id !== 'E2').every(r => r.response === 'accept')).toBe(true);
   });
 
   it('throws before every event is decided, and before approval', () => {

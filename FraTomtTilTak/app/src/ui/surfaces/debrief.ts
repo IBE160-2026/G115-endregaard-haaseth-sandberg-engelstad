@@ -138,10 +138,11 @@ export function bridgeTableHtml(bars: readonly BridgeBar[]): string {
   </table>`;
 }
 
-const heading = (id: DebriefSectionId) =>
+/** A section heading; the rail anchors to its section. Shared with story 5.6 (debriefClose.ts). */
+export const heading = (id: DebriefSectionId) =>
   `<h2 class="debrief-title" id="${sectionId(id)}-title" tabindex="-1">${DEBRIEF_SECTIONS[id]}</h2>`;
 
-const section = (id: DebriefSectionId, body: string) => `
+export const section = (id: DebriefSectionId, body: string) => `
 <section class="card debrief-section" id="${sectionId(id)}" aria-labelledby="${sectionId(id)}-title" data-section="${id}">
   ${heading(id)}${body}
 </section>`;
@@ -206,7 +207,7 @@ function impactHtml(view: DebriefView): string {
 
 /**
  * The debrief page's sections in order: Resultat, Budsjettbroen, Det som betydde mest, then `after` (stage 3
- * adds story 5.5's Plan mot faktisk and the log download).
+ * adds story 5.5's Plan mot faktisk, story 5.6's sections 5–8 and the log download).
  */
 export function debriefHtml(view: DebriefView, after = ''): string {
   return `<div class="debrief">${resultHtml(view)}${bridgeHtml(view)}${impactHtml(view)}${after}</div>`;

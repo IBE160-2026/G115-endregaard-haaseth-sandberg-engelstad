@@ -107,6 +107,7 @@ import {
   runStatus,
   WEEK_MS,
 } from './surfaces/execution';
+import { debriefCloseHtml } from './surfaces/debriefClose';
 import { debriefPlanHtml } from './surfaces/debriefPlan';
 import { logDialogHtml } from './surfaces/decisionLog';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
@@ -639,7 +640,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       setHtml(
         form,
         state.stage !== 'run'
-          ? debriefHtml(debriefView(), debriefPlanHtml(planView(f)) + debriefLogHtml())
+          ? debriefHtml(
+              debriefView(),
+              debriefPlanHtml(planView(f)) + debriefCloseHtml(debriefView()) + debriefLogHtml(),
+            )
           : comparing !== null
             ? pathsHtml(derivePaths(state, comparing), chosenAt(comparing))
             : card

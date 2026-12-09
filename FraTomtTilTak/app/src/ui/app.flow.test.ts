@@ -11,10 +11,11 @@ import { LOG_TEXT, logRows } from '../content/decisionLog';
 import { STAGE_LABELS } from '../content/execution';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { STAGE_LABEL } from '../content/frame';
+import { RESPONSE_NAME } from '../content/risk';
 import { PARTS } from '../engine/concept';
 import type { Part, Response } from '../engine/data/params';
 import { planVsActual } from '../engine/debrief/planActual';
-import { deriveRun } from '../engine/derive';
+import { deriveDebrief, deriveRun } from '../engine/derive';
 import { knownRisks } from '../engine/risks';
 import type { AppDeps } from './app';
 import type { View3d } from './scene/sceneState';
@@ -166,7 +167,30 @@ describe("story 6.1 Sara's playthrough", () => {
       'bro',
       'viktigst',
       'plan',
+      'risikoer',
+      'ai',
+      'tillit',
+      'konklusjon',
     ]);
+    // Sections 5–8 (story 5.6) show what the shadow engine computes: the risks, the AI path, the trust count
+    // and one "Neste gang" per missed goal.
+    const d = deriveDebrief(shadow.state);
+    const riskRows = [...root.querySelectorAll<HTMLElement>('tr[data-risk]')];
+    expect(riskRows.map(tr => tr.dataset.risk)).toEqual(d.risks.map(r => r.id));
+    // Each row's response cell is the response she chose in stage 1 (her E2 is reduce).
+    expect(riskRows.map(tr => tr.querySelectorAll('td')[0].textContent)).toEqual(
+      d.risks.map(r => RESPONSE_NAME[r.response]),
+    );
+    expect(d.risks.find(r => r.id === 'E2')?.response).toBe('reduce');
+    expect(root.querySelectorAll('tr[data-event]')).toHaveLength(d.events.length);
+    expect(q(root, '[data-path="ai"] [data-cell="week"]').textContent).toContain(formatWeek(d.ai.week));
+    expect(q(root, '[data-path="ai"] [data-cell="cost"]').textContent).toContain(formatNokAsMnok(d.ai.cost));
+    for (const id of ['recommendations', 'followed', 'right', 'rightNotFollowed'] as const) {
+      expect(q(root, `[data-trust="${id}"] dd`).textContent).toBe(String(d.trust[id]));
+    }
+    expect([...root.querySelectorAll<HTMLElement>('.debrief-next li')].map(li => li.dataset.goal)).toEqual(
+      d.goals.filter(g => g.missed).map(g => g.id),
+    );
     // Stage 1's warning count is gone from the top bar; the warnings come back in Plan mot faktisk below.
     expect(q(root, '[data-region="warnings"]').textContent).toBe('');
     // Plan mot faktisk (story 5.5): one row per part, the spans as planVsActual gives them.

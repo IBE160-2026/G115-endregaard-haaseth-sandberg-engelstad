@@ -19,6 +19,11 @@ export const DEBRIEF_SECTIONS = {
   viktigst: 'Det som betydde mest',
   /** Story 5.5's section, placed fourth (ui/surfaces/debriefPlan.ts). */
   plan: PLAN_ACTUAL.title,
+  /** Story 5.6's sections 5–8 (ui/surfaces/debriefClose.ts, text in content/debriefClose.ts). */
+  risikoer: 'Risikoer',
+  ai: 'Din vei mot AI-veien',
+  tillit: 'AI-tillit',
+  konklusjon: 'Konklusjon',
 } as const;
 
 export type DebriefSectionId = keyof typeof DEBRIEF_SECTIONS;
@@ -74,8 +79,8 @@ export const IMPACT = {
   empty: 'Ingen enkeltbeslutning flyttet resultatet.',
 } as const;
 
-/** Stage 2 events by id, as the debrief names them. */
-const EVENT_NAME: Record<EventId, string> = {
+/** Stage 2 events by id, as the debrief names them (also Risikoer, story 5.6). */
+export const EVENT_NAME: Record<EventId, string> = {
   E1: 'Overskridelse av anslaget',
   ...RISK_NAME,
   E8: 'Endringsønske',

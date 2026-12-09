@@ -3,6 +3,7 @@
 // - (d) "The bridge" and "Reserve line": target 171.000, causes −7.646 / +4.800 / +5.646
 //   / +0.554, final 174.354 at week 69 against week 67, all 3.000 of the reserve used.
 // - (k) ranking table: ten rows, rows 4–10 small.
+// - Story 5.6's fields for (d): AI path, trust 9 / 1 / 7 / 6, goals, risks and events (see below).
 // The figures follow the simulation rules, not epics.md story 5.1 (stale, see epic-5-context.md).
 // When `derive` returns a DebriefView this stays as test data; the `?ramme&debrief` switch goes.
 import type { DebriefView, ImpactRow } from '../../engine/debrief/types';
@@ -70,4 +71,43 @@ export const DEBRIEF_FIXTURE: DebriefView = {
     reserve: { budget: 3_000_000, used: 3_000_000 },
   },
   impact,
+  // Story 5.6, example (d) as the engine computes it (derive.debrief.test.ts checks the same figures): the AI
+  // path follows R26 as coded, 173.690 at week 67, not the document's 173.800 (deferred-work.md); the
+  // bridge above keeps the document's causes.
+  ai: { cost: 173_690_000, week: 67 },
+  aiBands: { cost: 'slightly', week: 'on' },
+  trust: {
+    recommendations: 9,
+    followed: 1,
+    right: 7,
+    rightNotFollowed: 6,
+    records: [
+      { stage: 1, subject: 'permit', followed: true, right: true },
+      { stage: 1, subject: 'ground', followed: false, right: false },
+      { stage: 1, subject: 'frame', followed: false, right: true },
+      { stage: 1, subject: 'envelope', followed: false, right: true },
+      { stage: 1, subject: 'interior', followed: false, right: false },
+      { stage: 1, subject: 'handover', followed: false, right: true },
+      { stage: 2, subject: 'E1', followed: false, right: true },
+      { stage: 2, subject: 'E5', followed: false, right: true },
+      { stage: 2, subject: 'E8', followed: false, right: true },
+    ],
+  },
+  goals: [
+    { id: 'time', missed: true, evidence: ['E1', 'E5'] },
+    { id: 'resources', missed: false, evidence: [] },
+    { id: 'risk', missed: true, evidence: ['E2'], ranOut: true },
+    { id: 'ai', missed: true, evidence: ['frame', 'envelope', 'handover', 'E1', 'E5', 'E8'] },
+  ],
+  risks: [
+    { id: 'E4', response: 'accept', occurred: false },
+    { id: 'E5', response: 'accept', occurred: true },
+    { id: 'E2', response: 'accept', occurred: false },
+    { id: 'E3', response: 'accept', occurred: false },
+  ],
+  events: [
+    { id: 'E1', option: 'delay' },
+    { id: 'E5', option: 'impact' },
+    { id: 'E8', option: 'later' },
+  ],
 };
