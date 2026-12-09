@@ -17,7 +17,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { BUILDING, buildScene, createSurroundings, disposeScene, siteSize } from './building';
 import { cameraAt, cityLayout, framing, swayAngle } from './city';
 import { createCity, loadCityAssets } from './cityScene';
-import { Materials } from './materials';
+import { FACADE, Materials } from './materials';
 import { type SceneState, type View3d, WALK_END, walkable, wipes } from './sceneState';
 import { createSun, loadSky } from './sky';
 import { bubbleHtml } from './card';
@@ -26,7 +26,7 @@ import { cardLayout, placeBubble, toWalkSite } from './siteState';
 import { createHutRoom, type HutRoom, MEETING_CONCEPT } from './hutRoom';
 import { createWalker, type Pose, WALK_KEYS, type Walker } from './walkMode';
 import { loadPeople } from '../walk/people';
-import { usePeople } from '../walk/world';
+import { buildSite, disposeGeometry, Palette, siteKey as walkSiteKey, usePeople } from '../walk/world';
 import { createTraffic, type Traffic } from './traffic';
 import {
   FPS_EVENT,
@@ -221,7 +221,11 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   function startWalk(): boolean {
     const s = shown;
     if (!canWalk() || s?.kind !== 'building' || !s.site?.open || !s.progress) return false;
-    walker ??= createWalker(cardLayout({ floors: s.floors, system: s.system }), toWalkSite(s.progress, s.site));
+    walker ??= createWalker(
+      cardLayout({ floors: s.floors, system: s.system }),
+      toWalkSite(s.progress, s.site, s.floors),
+    );
+    showWalkBuilding();
     turnedTo = '';
     turnToSpeaker(s);
     placeCamera();
@@ -234,9 +238,46 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     if (!walker) return;
     walker = null;
     held.clear();
+    showWalkBuilding();
     placeCamera();
     renderIfStill();
     if (told) host.dispatchEvent(new CustomEvent(WALK_END));
+  }
+
+  /**
+   * Story 4.13: while walking, the prototype's building (stairs, lift shaft, front door, fitted floors) stands
+   * in for the card's, built from the same layout and site state the walker collides with. It is rebuilt only
+   * when the site changes, and removed (the card's building shown again) when walking ends.
+   */
+  let walkBuilding: THREE.Group | null = null;
+  let walkBuildingKey = '';
+  let walkPalette: Palette | null = null;
+  function showWalkBuilding(): void {
+    const s = shown;
+    const walking = walker !== null && s?.kind === 'building' && s.progress && s.site;
+    const cardBuilding = current?.getObjectByName(BUILDING);
+    if (cardBuilding) cardBuilding.visible = !walking;
+    if (!walking || s?.kind !== 'building' || !s.progress || !s.site) {
+      if (walkBuilding) {
+        scene.remove(walkBuilding);
+        disposeGeometry(walkBuilding);
+      }
+      walkBuilding = null;
+      walkBuildingKey = '';
+      return;
+    }
+    const site = toWalkSite(s.progress, s.site, s.floors);
+    const key = `${s.floors}|${s.system}|${walkSiteKey(site)}`;
+    if (walkBuilding && key === walkBuildingKey) return;
+    if (walkBuilding) {
+      scene.remove(walkBuilding);
+      disposeGeometry(walkBuilding);
+    }
+    walkPalette ??= new Palette();
+    const layout = cardLayout({ floors: s.floors, system: s.system });
+    walkBuilding = buildSite(layout, site, mats, walkPalette, { ground: false, facade: FACADE[s.system] });
+    walkBuildingKey = key;
+    scene.add(walkBuilding);
   }
 
   /** Turns the walker once towards each new call-out's speaker (a cut under reduced motion). */
@@ -541,7 +582,8 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
         state.site &&
         state.progress
       ) {
-        walker.setSite(toWalkSite(state.progress, state.site));
+        walker.setSite(toWalkSite(state.progress, state.site, state.floors));
+        showWalkBuilding();
         turnToSpeaker(state);
       } else stopWalk(true);
       frame = framing(height, state.plotWidthM, state.plotDepthM);

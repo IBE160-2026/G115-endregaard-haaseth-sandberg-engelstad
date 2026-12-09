@@ -153,3 +153,5 @@
 - [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — sett 5-4 til `done` i `sprint-status.yaml` (står som `review`; PR #121 er merget)
 - [ ] 2026-12-09 [4-12-ga-rundt-pa-plassen](977-2026-12-09-20-12-23-4-12-ga-rundt-pa-plassen.md) — oppdater 4.12 i epics.md til det som er bygd (dør i stedet for port, møtene i brakka i Oppdrag/Legg frem/stadium 3, gåing fra grunnarbeidet)
 - [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — møtenotatet (claude.ai/artifact/WBG1YUbHFJqycvLXdkVqkv) sier at 4.12 ikke er startet; den er merget (#139)
+- [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 4.13: sjekk i nettleseren at inngangsdøra, trappa og et kontor vises riktig mens du går, og at du kommer inn og ut (ikke vist på skjermbilde)
+- [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 4.13 mangler i `epics.md` (står i sprint-status som review)

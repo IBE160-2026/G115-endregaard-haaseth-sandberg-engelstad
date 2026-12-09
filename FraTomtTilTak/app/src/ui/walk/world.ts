@@ -570,12 +570,30 @@ export function siteKey(s: SiteState): string {
   ].join('|');
 }
 
-export function buildSite(l: Layout, s: SiteState, mats: Materials, pal: Palette): THREE.Group {
+/**
+ * Story 4.13: what the game's walking mode changes. `ground: false` leaves out the plot's gravel and the pit (the
+ * 3D card has its own ground); `facade` is the chosen system's facade, as on the card. The defaults are the
+ * prototype's (/byggeplass.html).
+ */
+export interface SiteOptions {
+  readonly ground?: boolean;
+  readonly facade?: (typeof FACADE)[keyof typeof FACADE];
+}
+
+export function buildSite(
+  l: Layout,
+  s: SiteState,
+  mats: Materials,
+  pal: Palette,
+  { ground = true, facade: facadeTile = FACADE.cast }: SiteOptions = {},
+): THREE.Group {
   const group = new THREE.Group();
   const p = l.plot;
   const pit = l.pit;
   // The plot's gravel; with a hole while the excavation is open.
-  if (s.pitDepth > 0) {
+  if (!ground) {
+    // Story 4.13: the card draws its own ground.
+  } else if (s.pitDepth > 0) {
     const d = s.pitDepth;
     group.add(
       patch(mats, SURFACE.plot, { x0: p.x0, x1: p.x1, z0: p.z0, z1: pit.z0 }, 0.03),
@@ -682,7 +700,7 @@ export function buildSite(l: Layout, s: SiteState, mats: Materials, pal: Palette
   }
   // Each slab above the ground: the facade when closed, otherwise edge rails; the roof always has rails.
   const t = 0.15;
-  const facade = mats.get(FACADE.cast);
+  const facade = mats.get(facadeTile);
   const cx = (b.x0 + b.x1) / 2;
   const door = l.doorWidth / 2;
   for (let k = 0; k <= n; k++) {
@@ -691,7 +709,7 @@ export function buildSite(l: Layout, s: SiteState, mats: Materials, pal: Palette
     if (closed) {
       const y1 = (k + 1) * fh;
       const panel = (x0: number, x1: number, z0: number, z1: number) => {
-        const mesh = new THREE.Mesh(metricBox(x1 - x0, y1 - y0, z1 - z0, FACADE.cast), facade);
+        const mesh = new THREE.Mesh(metricBox(x1 - x0, y1 - y0, z1 - z0, facadeTile), facade);
         mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
         mesh.castShadow = mesh.receiveShadow = true;
         group.add(mesh);
