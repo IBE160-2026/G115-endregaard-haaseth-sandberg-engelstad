@@ -149,3 +149,6 @@
 - [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 6.5: gruppa godkjenner eller endrer de fire SM-2-spørsmålene i `app/docs/performance-and-timing.md`
 - [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 6.5 runde 1: mål bildefrekvensen i stadium 2 på en vanlig bærbar med `&maaling` og fyll inn tabellen
 - [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 6.5 runde 2: 5 testere utenfor gruppa (tider per stadium, ≤ 25 min, fire spørsmål), fyll inn tabellen
+- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Vercel: utrullingstaket er nådd («retry in 24 hours»); sjekk at produksjonen er oppdatert med 3.15 og 3.16 etterpå
+- [ ] 2026-12-08 [5-4-debrief-ekte-data](983-2026-12-08-17-09-14-5-4-debrief-ekte-data.md) — sett 5-4 til `done` i `sprint-status.yaml` (står som `review`; PR #121 er merget)
+- [ ] 2026-12-09 [4-12-ga-rundt-pa-plassen](977-2026-12-09-20-12-23-4-12-ga-rundt-pa-plassen.md) — oppdater 4.12 i epics.md til det som er bygd (dør i stedet for port, møtene i brakka i Oppdrag/Legg frem/stadium 3, gåing fra grunnarbeidet)
