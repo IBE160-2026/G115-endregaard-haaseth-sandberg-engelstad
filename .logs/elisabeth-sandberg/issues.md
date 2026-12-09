@@ -83,4 +83,4 @@
 - [ ] 2026-12-08 [lukk-a6](970-2026-12-08-21-18-44-lukk-a6.md) — sett 5-4, 6-1, 6-2 og 6-4 til `done` i sprint-status (merget i PR #121/#122/#125/#127)
 - [ ] 2026-12-08 [refleksjonsrapport-skjelett](968-2026-12-08-22-05-37-refleksjonsrapport-skjelett.md) — fordele seksjonene i `G115_Refleksjonsrapport.md` i gruppa; skrive min personlige refleksjon (7.4)
 - [ ] 2026-12-08 [refleksjonsrapport-skjelett](968-2026-12-08-22-05-37-refleksjonsrapport-skjelett.md) — finne den offisielle innleveringslisten og fristen (Canvas); sjekke om `G115_FinalPrompt.md` og `G115_Recommendations.md` må oppdateres
-- [ ] 2026-12-09 [story-5-6-debrief-konklusjon](967-2026-12-09-21-02-54-story-5-6-debrief-konklusjon.md) — bygge story 5.6 med `bmad-build` (draft-PR #142)
+- [ ] 2026-12-09 [story-5-6-debrief-konklusjon](967-2026-12-09-21-02-54-story-5-6-debrief-konklusjon.md) — bygge story 5.6 med `bmad-build` (draft-PR #142) — spec godkjent (ready-for-dev), implementering gjenstår
