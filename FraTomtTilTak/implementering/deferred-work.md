@@ -111,6 +111,7 @@
   summary: When an Epic 4 story removes the `?ramme` switch, delete `app/assets/spill/` and the three `spill/` links in `app/src/landing.ts` in the same change.
   evidence: Retro A5 (decided by Oskar 2026-12-07): keep the /spill prototype, labelled not authoritative, only while the real game is behind `?ramme`. The comment at the top of `assets/spill/index.html` and in `src/ui/app.ts` says the same.
   owner: whoever builds the story that removes `?ramme` (retro A9)
+  status: resolved 2026-12-09 (`spec-a5-play-from-the-landing-page.md`: the landing page opens the game at `?spill`, `?ramme` stays as an alias, `assets/spill/` and its links are gone)
   target: story 4.6 (execution surface and playback)
 - source_spec: `FraTomtTilTak/implementering/spec-5-1-budget-bridge-calculation.md`
   summary: Worked examples (d) and (g) in `simulation-rules.md` give run 3 as 173.800 / 172.900, but R26 as written ("each event as the AI recommended in that run") gives 173.690 / 172.790, because in the AI's own run E5's overtime option is heavy overtime (R20, story 4.4); causes 3 and 4 move by 0.110 MNOK. Group point (Hedda's proposal, 2026-12-07): correct the examples in a document PR.
