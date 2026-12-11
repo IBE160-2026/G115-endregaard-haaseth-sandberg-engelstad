@@ -1891,6 +1891,42 @@ The site hut and the stairs (Oskar, 2026-12-07: «man står ved arbeidsplassen, 
 **When** the student walks into the stair core
 **Then** the stairs go up floor by floor as far as the skeleton stands, and the slab edges have rails until the facade closes them; from the top the student sees the whole site and the crew at work
 
+### Story 4.13: The prototype's building in walking mode
+
+As a student,
+I want to see the building I walk in, with its stairs, front door and rooms,
+So that I can find my way up the floors and in and out of the building.
+
+**Traces:** FR-18, AD-15 (amended 2026-12-07 for walking mode). **Depends on:** Story 4.12. Added after the build (spec `spec-4-13-prototype-building-in-walk-mode.md`, PR #143, review fixes in PR #147).
+
+Walking (story 4.12) collides with the prototype's building in `/byggeplass.html` (stairwell, lift shaft, a facade with a front door, fitted rooms), but the 3D card drew its own simple building: no door, no stairs and no rooms. Oskar could not find the way out (2026-12-09). Decision (Oskar, 2026-12-09): the overview keeps the card's own building, and the prototype's building is drawn only while walking, with the chosen system's facade.
+
+**Acceptance Criteria:**
+
+**Given** walking in stage 2 while the frame rises
+**When** the student looks around
+**Then** the slabs, the columns, the stairs with rails and the lift shaft show as far as they are built, from the same layout and site state the walker collides with, and the stairs lift the student floor by floor
+
+**Given** a closed floor
+**When** the student walks to the entrance side
+**Then** the facade has windows in the chosen system's material, the ground floor has the front door, and the student can walk in and out through it
+
+**Given** the interior part under way or done
+**When** the student walks inside
+**Then** the fitted floors show rooms with doors, floor finish and lights as in the prototype (lights follow 85 % of the interior progress), and desks from handover
+
+**Given** the groundworks before the foundation
+**When** the student walks
+**Then** the card's own building, with the pit and the spoil heap, stays until the foundation is laid
+
+**Given** a new week while walking
+**When** the site changes
+**Then** the drawn building follows the walker's site state and is rebuilt only when the site changes
+
+**Given** walking ends ("Tilbake til oversikt", Esc, stage 3 or the low quality step)
+**When** the overview returns
+**Then** the card's own building shows again, and the prototype's building is removed and freed; nothing in `/byggeplass.html` or the engine changes
+
 ## Epic 5: Understand the result
 
 The debrief is a pure function of plan, draws and log. It explains the result and ties it to the learning goals.
