@@ -8,16 +8,17 @@ import type { System } from '../engine/data/params';
 import type { Step } from '../engine/playthrough';
 import { BASIS } from './adviser';
 import { SYSTEM_LABEL } from './concept';
+import { IMPACT } from './debrief';
 import { BAND_NAME, STEPS } from './frame';
 import { PART_NAME } from './schedule';
 import { type TermId, TERMS } from './terms';
 
 /** One approved fact, the same shape as ai/contract.ts's Fact (content may not import ai). */
 /**
- * What Rådgiver is answering about: a stage 1 step, or "bygging" for stage 2 (stage 2 polish, 2026-12-08). The
- * engine's `Step` stays the five planning steps.
+ * What Rådgiver is answering about: a stage 1 step, "bygging" for stage 2 (stage 2 polish, 2026-12-08), or
+ * "debrief" for stage 3. The engine's `Step` stays the five planning steps.
  */
-export type AdviserTopic = Step | 'bygging';
+export type AdviserTopic = Step | 'bygging' | 'debrief';
 
 export interface PreparedFact {
   readonly id: string;
@@ -27,7 +28,7 @@ export interface PreparedFact {
 
 export interface PreparedAnswer {
   readonly id: string;
-  /** The stage 1 step, or stage 2's "bygging", whose chips hold this answer. */
+  /** The stage 1 step, stage 2's "bygging" or stage 3's "debrief", whose chips hold this answer. */
   readonly step: AdviserTopic;
   /** The suggested question: the chip's label, also used for matching free text. */
   readonly question: string;
@@ -349,9 +350,65 @@ export const PREPARED: readonly PreparedAnswer[] = [
     basis: BASIS.options,
   },
   { ...term('kritiskLinje', 'bygging', 'Hva er kritisk linje?'), id: 'term-kritiskLinje-bygging' },
+  // Stage 3: the debrief's own chips, filled from the finished run as the debrief page shows it.
+  {
+    id: 'debrief-resultat',
+    step: 'debrief',
+    question: 'Hvorfor endte jeg der jeg endte?',
+    keywords: ['endte', 'resultatet', 'sluttkostnad', 'sluttkostnaden', 'budsjettbroen', 'broen', 'årsak', 'årsaker'],
+    render: f =>
+      [
+        `Prosjektet endte på ${factValue(f, 'finalCost')} og ferdig ${factValue(f, 'finalWeek')}, mot målene ${factValue(f, 'targetCost')} og ${factValue(f, 'targetWeek')}. Du endte ${factValue(f, 'costBand')} på kostnad og ${factValue(f, 'weekBand')} på tid.`,
+        `Budsjettbroen deler avviket fra målet i fire årsaker: planen, tidsanslaget, hendelsene og valgene dine underveis. Størst utslag hadde «${factValue(f, 'cause.first.name')}» med ${factValue(f, 'cause.first.value')} og «${factValue(f, 'cause.second.name')}» med ${factValue(f, 'cause.second.value')}.`,
+        `Reserven står som en egen linje under broen og er ingen årsak; av ${factValue(f, 'reserveBudget')} brukte du ${factValue(f, 'reserveUsed')}.`,
+        'En slik etterkalkyle er vanlig praksis i byggeprosjekter, fordi du lærer mest av å se hvor avviket faktisk oppsto.',
+        'Det du bør veie, er hvilke av årsakene du kunne styre, og hvilke du bare kunne planlegge for.',
+      ].join(' '),
+    basis: BASIS.debriefResult,
+  },
+  {
+    id: 'debrief-viktigst',
+    step: 'debrief',
+    question: 'Hva betydde mest?',
+    keywords: ['betydde', 'mest', 'viktigst', 'viktigste', 'beslutning', 'beslutningen', 'beslutninger', 'betydning'],
+    render: f =>
+      [
+        'Jeg har regnet ut hva hver beslutning gjorde med resultatet ved å spille runden på nytt med ett valg byttet ut.',
+        'Anslagene måler jeg mot det planen skjulte. Etasjer, bæresystem, tiltak og reserve sammenligner jeg med referanseplanens valg, og valgene ved hendelsene med det jeg anbefalte.',
+        factValue(f, 'impact.any') === 'ja'
+          ? `Den beslutningen som flyttet resultatet mest, var «${factValue(f, 'impact.name')}» (${factValue(f, 'impact.wording')}).`
+          : IMPACT.empty,
+        'Beslutningene rangeres etter hvor mye de flyttet kostnaden, fordi det er der forskjellen mellom valgene blir tydeligst.',
+        'Det du bør veie, er om denne beslutningen var et bevisst valg, eller noe du kunne ha sett komme da du la planen.',
+      ].join(' '),
+    basis: BASIS.debriefImpact,
+  },
+  {
+    id: 'debrief-tillit',
+    step: 'debrief',
+    question: 'Hvor godt fulgte jeg rådene dine?',
+    keywords: ['fulgte', 'fulgt', 'rådene', 'rådet', 'råd', 'tillit', 'anbefalinger', 'anbefalingene', 'riktige'],
+    render: f => {
+      const v = (id: string) => factValue(f, `trust.${id}`);
+      const count =
+        v('any') === 'nei'
+          ? 'Jeg ga ingen forslag eller anbefalinger i denne runden, så det er ingenting å telle.'
+          : v('anyFollowed') === 'nei'
+            ? `Av ${v('recommendations')} anbefalinger fulgte du ingen, og jeg hadde rett i ${v('right')} av dem.`
+            : `Av ${v('recommendations')} anbefalinger fulgte du ${v('followed')}. Jeg hadde rett i ${v('right')} av dem, og ${v('rightNotFollowed')} av de riktige rådene fulgte du ikke.`;
+      return [
+        count,
+        'Jeg teller både forslagene til varighet i tidsplanen og anbefalingene ved hendelsene.',
+        `Et forslag til varighet var riktig når den faktiske varigheten avvek høyst ${v('deviation')} fra forslaget. En anbefaling ved en hendelse var riktig når den ville gitt samme eller lavere sluttkostnad enn valget ditt.`,
+        'Poenget er ikke å følge rådene blindt, fordi en rådgiver også kan ta feil.',
+        'Det du bør veie: hva fikk deg til å velge annerledes enn rådet, og holdt den grunnen?',
+      ].join(' ');
+    },
+    basis: BASIS.debriefTrust,
+  },
 ];
 
-/** The chips of a stage 1 step or of stage 2, in order. */
+/** The chips of a stage 1 step, of stage 2 or of stage 3, in order. */
 export const chipsFor = (step: AdviserTopic): readonly PreparedAnswer[] =>
   PREPARED.filter(a => a.step === step && a.chip !== false);
 

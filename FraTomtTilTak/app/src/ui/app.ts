@@ -3,6 +3,7 @@
 // A5, 2026-12-09, which also deleted the old /spill prototype). `?ramme`, the switch from before the game was
 // complete, still opens it, so tests, bookmarks and the manual test plan keep working.
 import type { AdviserSession } from '../ai/ask';
+import { debriefOf } from '../ai/facts';
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
 import { PRESENT } from '../content/present';
@@ -14,15 +15,7 @@ import { EVENTS_SO_FAR, RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
-import {
-  type CardFigures,
-  derive,
-  deriveCard,
-  deriveDebrief,
-  derivePaths,
-  deriveRun,
-  type RunFigures,
-} from '../engine/derive';
+import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
 import type { DebriefView } from '../engine/debrief/types';
 import { DEBRIEF_RAIL } from '../content/debrief';
 import { type PlanVsActual, planVsActual } from '../engine/debrief/planActual';
@@ -111,7 +104,7 @@ import { debriefCloseHtml } from './surfaces/debriefClose';
 import { debriefPlanHtml } from './surfaces/debriefPlan';
 import { logDialogHtml } from './surfaces/decisionLog';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
-import { wireAdviser } from './adviser';
+import { adviserTopic, wireAdviser } from './adviser';
 import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
 
 /** Everything with an effect that the app needs from outside. Grows with the stories. */
@@ -544,17 +537,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     return planVsActual(state.approved, f.run, open, f.targets);
   }
 
-  /** Story 5.4: the debrief of the finished playthrough, computed once per state (many replays). */
-  let debriefFor: Playthrough | null = null;
-  let debriefCached: DebriefView | null = null;
-  function debriefView(): DebriefView {
-    const state = store.get();
-    if (debriefFor !== state || !debriefCached) {
-      debriefCached = deriveDebrief(state);
-      debriefFor = state;
-    }
-    return debriefCached;
-  }
+  /**
+   * Story 5.4: the debrief of the finished playthrough, computed once per state (many replays). Rådgiver's
+   * debrief chips read the same view, so their figures are the page's.
+   */
+  const debriefView = (): DebriefView => debriefOf(store.get());
 
   /** Stage 2's figures at the cursor (story 4.6). */
   const runFigures = (): RunFigures => deriveRun(store.get(), store.getUi().week);
@@ -606,8 +593,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const warnings = region('warnings');
       if (warnings && state.stage !== 'run') setHtml(warnings, '');
       root.querySelector('.app-frame')?.setAttribute('data-stage', state.stage);
-      // Rådgiver's chips for the build (stage 2 polish); stage 1's chips no longer apply.
-      adviser.showChips('bygging');
+      // Rådgiver's chips for the stage: the build's in stage 2 (stage 2 polish), the debrief's in stage 3.
+      adviser.showChips(adviserTopic(state.stage, ui.step));
     }
     renderRunScene(f);
     // Story 4.7: the event card while the run waits. A new event resets the card's UiState and posts the

@@ -48,6 +48,10 @@ outline at 8 the whole building and the line are in frame. No neighbour or tree 
 watching for a minute, the lit rooms (row 4: the lit windows are hard to tell from the facade at `lav`), and the
 automatic step down (row 7), which needs a real GPU to mean anything.
 
+**Fixed, 2026-12-11** (`FraTomtTilTak/implementering/spec-fix-3d-card-frame-8-floors.md`): the camera now frames the
+roof (2 m over the top floor) or the limit line, whichever is higher, and backs off until it is inside the top edge
+with a margin; `city.test.ts` checks this through the 32° lens for 3–8 floors and every sway angle. Rerun row 2.
+
 ## Building step by step (story 2.14)
 
 Open `?ramme`, Start, "Hopp over". Konsept opens with 5 floors cast-in-place preselected.
