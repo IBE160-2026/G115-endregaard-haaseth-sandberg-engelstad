@@ -3,8 +3,8 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-1-rule-gap-milestones.md`
   summary: Update PRD FR-32 to point at R31 as written (not "proposed in epics story 1.1") and add the "part finishes later" case to its Ikke nådd consequence.
   evidence: prd.md line 208 still says "Rule R31 (proposed in epics story 1.1)"; the PRD is a spec, so the edit belongs in a PRD pull request (CLAUDE.md, refleksjon-prd.md routing).
-  owner: Oskar
-  target: an own PRD pull request before submission, which also updates FR-34 and FR-35 (same out-of-date wording)
+  owner: Trond (retro A1)
+  target: the A1 PRD pull request before submission, which also updates FR-34 and FR-35 (same out-of-date wording)
 - source_spec: `FraTomtTilTak/implementering/spec-1-1-rule-gap-milestones.md`
   summary: Update EXPERIENCE.md milestone status (line 129) to the four R31 states, adding Planlagt and removing the [ASSUMPTION] on I fare.
   evidence: R31 notes Planlagt is an addition to EXPERIENCE.md; the UX contract was not in story 1.1's acceptance criteria. Fits story 2.7 or 4.9.
@@ -16,16 +16,16 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
   summary: R27 and R28 do not say whether the student "followed" an AI hire recommendation when they hire with a different h than the AI's h = 12.
   evidence: R25 ranks hiring at h = 12 while R27/R28/R30 use the student's h (simulation-rules R21, revision 6); the follow rule needs a group decision before Epic 4/5 implement R27.
-  status: resolved: R27 "Hiring with another `h`" says a student who hires has followed the AI, whatever `h` (retro A9, 2026-12-11)
+  status: resolved 2026-12-07 (rules revision 11: any hire counts as following an AI hire recommendation; retro A8)
 - source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
   summary: Decide whether the forecast shown for the hire option on the event card (R24) follows the crew stepper's h or always shows h = 12.
   evidence: R25 ranks at h = 12 and the stepper changes h (R21, EXPERIENCE crew stepper row); neither the rules nor UX say what the card shows. Needed by stories 4.3 and 4.7.
-  status: resolved: R21 "Which `h` each rule uses": the card follows the stepper's `h`, only the AI's ranking stays at 12 (confirmed by Oskar 2026-12-07) (retro A9, 2026-12-11)
+  status: resolved 2026-12-07 (rules revision 11: the card follows the stepper's h, the AI ranks at 12; retro A8)
 - source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
   summary: PRD FR-33 still says R32 and S36 are "proposed in epics story 1.2", and epics.md says the new ids do not exist in the rules yet.
   evidence: prd.md FR-33 and epics.md line 28; the wording is out of date once this PR merges. Kept out of story 1.2's scope; PRD edits go through their own PR.
-  owner: Oskar
-  target: the same PRD pull request as the FR-32 item above
+  owner: Trond (retro A1)
+  target: the same A1 PRD pull request as the FR-32 item above
 - source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
   summary: R32's adviser capacity record (once per event) has no worked example to become a test.
   evidence: FR-31 asks for an example per rule; example (f) only covers the cap on h. Add it with the adviser rules (story 3.2) or the hiring story (4.3).
@@ -41,8 +41,7 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-5-rule-gap-worked-examples-for-r15-r29-and-r30.md`
   summary: R30 does not say which two options the stage 1 closeness check compares, and the closeness table in example (k) may pick the wrong pair (unverified, medium).
   evidence: At 5 floors precast 196.545 (week 67) and steel 199.079 (week 65) differ by 2.534 < S42 3.420 in the same week band, yet the table compares precast with CLT (3.515) and says "recommends precast firmly". At 4 and 6 floors cast-in-place pairs within 3.420 are left out. A group decision on the compared pair (cheapest two, closest pair in a band, or the student's choice against the best) settles it before story 3.2 implements the rule.
-  owner: the group (decide, retro A8)
-  target: the same decision as A8; story 3.1 built option A (see the 3.1 entry below)
+  status: resolved 2026-12-08 (Oskar: the current choice stands, option A is kept; retro A8 and B2, as the 3.1 entry below)
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: On Windows, `npm run lint` reports about 47 format errors and `src/lint.test.ts` fails 4 tests, because git checks files out with CRLF (core.autocrlf=true) while Biome expects LF.
   evidence: Found on 2026-11-30 on `main` (fdc5021) without story 1.9's changes; an LF checkout of the same commit lints clean. A root `.gitattributes` with `* text=auto eol=lf` would fix it for every Windows member. CI on Linux is not affected.
@@ -75,6 +74,7 @@
   evidence: `app/src/engine/adviser/suggest.ts` ranks the four systems by week band, plan cost, plan week and R10 order, and compares the first two. The code comment marks it as a proposal; `simulation-rules.md` and example (k) are unchanged.
   owner: the group (decide, retro A8)
   target: the next group meeting; the Konsept advice in stage 1 shows option A until then (epic 3 retro B2)
+  status: resolved 2026-12-08 (Oskar: the current choice stands, option A is kept; retro A8 and B2)
 - source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
   summary: The AC in `epics.md` story 3.1, "7 floors, steel and CLT → recommends one firmly", contradicts example (k) (0.981 → both work).
   evidence: The rules win (epic 1 context); `suggest.test.ts` and `worked-examples.test.ts` follow example (k). The AC needs an edit in `epics.md` through its own change.
@@ -84,6 +84,7 @@
   evidence: Option A gives 3 floors cast vs precast 2.228, 4 cast vs precast 1.928, 5 precast vs steel 2.534, 6 steel vs CLT 0.981, 7 steel vs CLT 0.981, all in the same week band (`suggest.test.ts`). Figures before revision 12 (height premium, story 2.13); after it they are 2.135, 1.856, 2.510, 0.962 and 0.981, still all close. Lower S42, a different pair, or accepting "both work" everywhere are the group's options.
   owner: the group (decide with A8 above)
   target: the same decision as A8
+  status: resolved 2026-12-08 (Oskar: S42 = 2 % stands, and "both work" at every allowed height is accepted; retro A8 and B2)
 - source_spec: `FraTomtTilTak/implementering/spec-3-2-warning-rules.md`
   summary: Citations for the R9 schedule warning are split out of story 3.2 (Hedda, 2026-12-01). The group must decide which project and figure each main part cites per system, including precast (not named in the rules), add TU 2015 to `references.ts` as the generic cast-in-place source, and give Elvebredden its floor size (~1,400 m²) and whether `areaM2` is BRA or gross.
   evidence: `app/src/engine/adviser/warn.ts` returns R9 records with `estimate` and `reference` only, no citation field. The two epic AC "steel or CLT cites a project" and "cast-in-place: generic reference with its source" are not met until this follow-up adds a `citation` to the shared record in `adviser/record.ts`.
