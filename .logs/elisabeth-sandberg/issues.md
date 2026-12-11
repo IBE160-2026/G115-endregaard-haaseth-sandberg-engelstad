@@ -96,3 +96,4 @@
 - [ ] 2026-12-11 [final-prompt-og-recommendations](964-2026-12-11-13-37-38-final-prompt-og-recommendations.md) — få PR #152 (FinalPrompt) og #153 (Recommendations) gjennomgått og flettet; gruppa ser over punkt 7 om arbeidsfordeling i #153
 - [ ] 2026-12-11 [final-prompt-og-recommendations](964-2026-12-11-13-37-38-final-prompt-og-recommendations.md) — sprint-status: legg inn 3-10 (done i specen) og sett epic 2 og 3 til `done`
 - [x] 2026-12-11 [final-prompt-og-recommendations](964-2026-12-11-13-37-38-final-prompt-og-recommendations.md) — CRLF i arbeidskopien gjør `npm run lint` rød lokalt (5 filer i `app/api/` og `app/assets/icons/`): slett dem og kjør `git checkout -- .` (løst 2026-12-11: 547 filer med CRLF hentet på nytt med LF; `npm run lint` er grønn lokalt)
+- [x] 2026-12-11 [vercel-sjekk](963-2026-12-11-13-55-56-vercel-sjekk.md) — få PR #156 (save-code-context uten /spill) gjennomgått og flettet (løst 2026-12-11: PR #156 flettet)
