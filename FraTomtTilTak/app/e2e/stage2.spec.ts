@@ -43,6 +43,36 @@ test('stage 2 runs, pauses with Space, stops at the first event and passes axe',
   expect(errors).toEqual([]);
 });
 
+test('R1 F2: Space pauses after a mouse click on a dotted term, and a held Space toggles once', async ({ page }) => {
+  // Manual test round 1 (b8f2bdd): a click on "MNOK" or "Reserve" in the top bar left focus on the term mark, and
+  // Space did nothing; a held Space flipped the run on every auto-repeat. Both reproduced here in Chromium.
+  test.setTimeout(120_000);
+  const errors = watchErrors(page);
+  await approvePlanC(page);
+  await page.locator('[data-action="startRun"]').click();
+  const toggle = page.locator('[data-action="togglePlay"]');
+  await expect(toggle).toHaveText('Pause');
+
+  for (const name of ['MNOK', 'Reserve']) {
+    const term = page.locator('[data-region="top-bar"] .term', { hasText: name }).first();
+    await term.click();
+    await expect(term).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveText('Fortsett');
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveText('Pause');
+  }
+
+  // A held key: Playwright marks every keydown after the first as a repeat, as the browser does. One repeat is
+  // the case that undid the pause before the fix.
+  await page.locator('[data-region="form"] .step-title').click();
+  await page.keyboard.down('Space');
+  await page.keyboard.down('Space');
+  await page.keyboard.up('Space');
+  await expect(toggle).toHaveText('Fortsett');
+  expect(errors).toEqual([]);
+});
+
 test('a full run ends on the debrief with the eight sections, the rail links and Rådgiver, and passes axe', async ({
   page,
 }) => {
