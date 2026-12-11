@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STEP_SETTINGS } from './quality';
 import type { BuildProgress } from './sceneState';
 import {
+  bubbleLeader,
   cardLayout,
   figureCount,
   placeBubble,
@@ -164,6 +165,26 @@ describe('where the bubble goes (story 4.11 part B)', () => {
     const wide = { x0: 100, y0: 250, x1: 700, y1: 300 };
     const p = placeBubble({ x: 400, y: 290 }, size, wide, view);
     expect(p.y + size.h).toBeLessThanOrEqual(wide.y0);
+  });
+});
+
+describe('the leader from the bubble to the speaker (R1 follow-up F6)', () => {
+  const box = { x0: 100, y0: 50, x1: 300, y1: 110 };
+
+  it('starts at the bubble edge nearest the head and ends on the head', () => {
+    // Under the bubble: from the bottom edge straight down.
+    expect(bubbleLeader(box, { x: 200, y: 150 })).toEqual({ x: 200, y: 110, length: 40, angle: Math.PI / 2 });
+    // Moved sideways off the floor: from the nearest corner, slanting to the head.
+    const slant = bubbleLeader(box, { x: 360, y: 190 });
+    expect(slant).toMatchObject({ x: 300, y: 110, length: 100 });
+    if (!slant) throw new Error('no leader');
+    expect(slant.x + Math.cos(slant.angle) * slant.length).toBeCloseTo(360);
+    expect(slant.y + Math.sin(slant.angle) * slant.length).toBeCloseTo(190);
+  });
+
+  it('none when the head is under the bubble or right at its edge', () => {
+    expect(bubbleLeader(box, { x: 150, y: 80 })).toBeNull();
+    expect(bubbleLeader(box, { x: 200, y: 114 })).toBeNull();
   });
 });
 

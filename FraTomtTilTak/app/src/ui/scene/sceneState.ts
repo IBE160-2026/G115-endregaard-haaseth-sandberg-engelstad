@@ -8,6 +8,7 @@ import type { Step } from '../../engine/playthrough';
 import { PARTS } from '../../engine/concept';
 import type { Part } from '../../engine/data/params';
 import type { CardSite, SceneCallOut } from './siteState';
+import type { PickKind } from '../../content/scene';
 
 /**
  * How far the building is drawn (story 2.14): as an outline of its floors until the student has
@@ -225,6 +226,25 @@ export interface View3d {
   key?(code: string, down: boolean): void;
   /** A drag of dx, dy pixels while walking. */
   look?(dx: number, dy: number): void;
+  // R1 follow-up F4: the student turns, tilts and zooms the overview in stage 2, and clicks things to have them named.
+  /** Whether the overview can be moved now: stage 2's site in the 3D view, not walking. */
+  canOrbit?(): boolean;
+  /** A drag of dx, dy pixels on the overview. */
+  orbit?(dx: number, dy: number): void;
+  /** A wheel turn (pixels, down is away) or a pinch (`factor`, below 1 is closer). */
+  zoom?(deltaY: number, factor?: number): void;
+  /** An overview key (`KeyboardEvent.key`); returns whether it was one. */
+  orbitKey?(key: string): boolean;
+  /** Back to the swaying overview. */
+  resetView?(): void;
+  /** Whether the student has moved the overview away from the sway. */
+  viewMoved?(): boolean;
+  /** What is at x, y pixels in the stage (and remembers it for the label), or null. */
+  pick?(x: number, y: number): PickKind | null;
+  /** The next thing on the site to name (Enter), or null when nothing shows. */
+  cycle?(): PickKind | null;
+  /** Shows the label's HTML at the picked thing, or hides it (null). */
+  showLabel?(html: string | null): void;
 }
 
 /**
@@ -233,6 +253,13 @@ export interface View3d {
  */
 export const walkable = (state: SceneState | null, siteMotion: boolean): boolean =>
   siteMotion && state?.kind === 'building' && !!state.site?.open && !!state.progress;
+
+/**
+ * R1 follow-up F4: whether the student can move the overview in this state: stage 2 (the card has the site and its
+ * progress), not seen from the hut. Every quality step, since it costs nothing per frame.
+ */
+export const orbitable = (state: SceneState | null): boolean =>
+  state?.kind === 'building' && !!state.site && !!state.progress && state.place !== 'hut';
 
 /** Story 4.12: the event the view fires on its host when walking ends without being asked. */
 export const WALK_END = 'walkend';

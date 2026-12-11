@@ -7,13 +7,17 @@
 // button returns to the overview. In the meetings the text alternative says the card shows the hut.
 
 import {
+  activityCaption,
   describeScene,
   FALLBACK_NOTE,
   LOADING,
   OVER_LIMIT_BADGE,
+  type PickKind,
+  pickText,
   type SceneText,
   sceneFooter,
   sceneHeader,
+  VIEW,
   WALK,
 } from '../../content/scene';
 import { type CallOutLine, callOutText } from '../../content/callOut';
@@ -100,6 +104,34 @@ const altText = (s: SceneState) => describeScene(toText(s)) + (s.place === 'hut'
 
 /** Story 4.12: the help line's id, which describes the stage while walking. */
 const WALK_HELP_ID = 'view-walk-help';
+/** R1 follow-up F4: the help line's id, which describes the stage in stage 2's overview. */
+const VIEW_HELP_ID = 'view-orbit-help';
+
+/**
+ * R1 follow-up F3: the caption in stage 2 (not in the hut): the week and the part being built, what happens, the
+ * machines and the workers. Decorative (`aria-hidden`): the text alternative says the same.
+ */
+export function captionHtml(s: SceneState): string {
+  if (s.kind !== 'building' || !s.progress || !s.site || s.place === 'hut') return '';
+  const machines = {
+    excavator: s.site.excavator,
+    crane: s.site.crane,
+    pump: s.site.open && s.progress.step === 'frame',
+  };
+  const c = activityCaption(s.progress, s.floors, machines, s.site.workers);
+  return `<b class="view-caption-title">${c.title}</b><span class="view-caption-detail">${c.detail}</span>`;
+}
+
+/** R1 follow-up F4: the label for a picked part, from the state the card shows. */
+export function labelFor(kind: PickKind, s: SceneState): { name: string; does: string } | null {
+  if (s.kind !== 'building' || !s.progress) return null;
+  return pickText(kind, {
+    progress: s.progress,
+    floors: s.floors,
+    workers: s.site?.workers ?? 0,
+    ...(s.callOut ? { speaker: s.callOut.who } : {}),
+  });
+}
 
 /** Story 4.12: the class on the frame while the student walks, which gives the card the main area. */
 export const WALKING_CLASS = 'is-walking';
@@ -111,12 +143,16 @@ export function viewCardHtml(s: SceneState, mode: Mode): string {
   <div class="view-stage" data-mode="${mode}">
     <div class="view-host" data-region="view3d-host"></div>
     <div class="view-overlay" data-part="overlay">${overlayHtml(s, mode)}</div>
+    <div class="view-caption" data-part="caption" aria-hidden="true"${captionHtml(s) ? '' : ' hidden'}>${captionHtml(s)}</div>
   </div>
   <div class="view-walk" data-part="walk" hidden>
     <button type="button" class="button button-secondary" data-part="walk-toggle" aria-pressed="false">${WALK.start}</button>
+    <button type="button" class="button button-secondary" data-part="view-reset" hidden>${VIEW.reset}</button>
     <p class="view-walk-help" id="${WALK_HELP_ID}" data-part="walk-help" hidden>${WALK.help}</p>
+    <p class="view-walk-help" id="${VIEW_HELP_ID}" data-part="view-help" hidden>${VIEW.help}</p>
   </div>
   <p class="visually-hidden" role="status" data-part="walk-status"></p>
+  <p class="visually-hidden" role="status" data-part="pick-status"></p>
   <p class="view-text${mode === 'fallback' ? '' : ' visually-hidden'}" data-part="text">${altText(s)}</p>
   <p class="visually-hidden" role="status" data-part="callout">${callOutStatus(s)}</p>
   <footer class="view-footer" data-part="footer">${sceneFooter(toText(s))}</footer>`;
@@ -160,11 +196,82 @@ export function mountViewCard(
     const status = part('callout');
     if (status && status.textContent !== callOutStatus(latest)) status.textContent = callOutStatus(latest);
     stage?.setAttribute('data-mode', mode);
+    // F3: the caption, written only when it changes.
+    const caption = part('caption');
+    const captionNow = captionHtml(latest);
+    if (caption && caption.innerHTML !== captionNow) {
+      caption.innerHTML = captionNow;
+      caption.hidden = !captionNow;
+    }
     if (walking) refocusSoon();
-    // Story 4.12: the walking button only where walking can start, or while walking.
+    // Story 4.12: the walking button only where walking can start, or while walking. F4: the bar also holds the
+    // overview's reset button and help while the overview can be moved.
+    const canWalk = walking || !!view?.canWalk?.();
+    const orbiting = mode === '3d' && !walking && !!view?.canOrbit?.();
     const walk = part('walk');
-    if (walk) walk.hidden = !(mode === '3d' && (walking || view?.canWalk?.()));
+    if (walk) walk.hidden = !(mode === '3d' && (canWalk || orbiting));
+    const walkToggle = toggle();
+    if (walkToggle) walkToggle.hidden = !canWalk;
+    for (const name of ['view-reset', 'view-help']) {
+      const el = part(name);
+      if (el) el.hidden = !orbiting;
+    }
+    setStage(orbiting);
+    if (!orbiting) clearLabel();
+    else refreshLabel();
   };
+
+  /**
+   * The stage as the keyboard sees it: while walking (story 4.12) and in the overview of stage 2 (F4) it is a
+   * focusable group described by its help line; otherwise it is not focusable. If it had focus when it stops being
+   * focusable (stage 3), focus goes to the open step's title, so it is never lost.
+   */
+  function setStage(orbiting: boolean): void {
+    if (!stage) return;
+    region.toggleAttribute('data-orbit', orbiting);
+    const help = walking ? WALK_HELP_ID : orbiting ? VIEW_HELP_ID : null;
+    if (help) {
+      stage.tabIndex = 0;
+      stage.setAttribute('role', 'group');
+      stage.setAttribute('aria-label', walking ? WALK.stage : VIEW.stage);
+      stage.setAttribute('aria-describedby', help);
+      return;
+    }
+    if (!stage.hasAttribute('tabindex')) return;
+    const hadFocus = document.activeElement === stage;
+    stage.removeAttribute('tabindex');
+    for (const a of ['role', 'aria-label', 'aria-describedby']) stage.removeAttribute(a);
+    if (hadFocus) frame()?.querySelector<HTMLElement>('[data-region="form"] [tabindex="-1"]')?.focus();
+  }
+
+  // ── R1 follow-up F4: the label of what the student clicked or stepped to ────────────────────────────
+  let labelKind: PickKind | null = null;
+  let labelShown = '';
+
+  /** Names `kind` (or nothing, null): the label on the stage and the status line. */
+  function showLabel(kind: PickKind | null): void {
+    labelKind = kind;
+    const text = kind ? labelFor(kind, latest) : null;
+    const html = text ? `<b class="scene-label-name">${text.name}</b><span>${text.does}</span>` : '';
+    labelShown = html;
+    view?.showLabel?.(html || null);
+    const status = part('pick-status');
+    if (status) status.textContent = text ? `${text.name}: ${text.does}` : '';
+  }
+
+  function clearLabel(): void {
+    if (labelKind) showLabel(null);
+  }
+
+  /** A new week can change what a label says (the building's floors, the workers): it follows, quietly. */
+  function refreshLabel(): void {
+    if (!labelKind) return;
+    const text = labelFor(labelKind, latest);
+    const html = text ? `<b class="scene-label-name">${text.name}</b><span>${text.does}</span>` : '';
+    if (html === labelShown) return;
+    labelShown = html;
+    view?.showLabel?.(html || null);
+  }
 
   // ── Story 4.12: walking ──────────────────────────────────────────────────────────────────────────
   let walking = false;
@@ -200,18 +307,10 @@ export function mountViewCard(
     if (help) help.hidden = !on;
     const status = part('walk-status');
     if (status) status.textContent = on ? WALK.walking : ended ? WALK.ended : WALK.overview;
-    if (stage) {
-      if (on) {
-        stage.tabIndex = 0;
-        stage.setAttribute('role', 'group');
-        stage.setAttribute('aria-label', WALK.stage);
-        stage.setAttribute('aria-describedby', WALK_HELP_ID);
-      } else {
-        stage.removeAttribute('tabindex');
-        for (const a of ['role', 'aria-label', 'aria-describedby']) stage.removeAttribute(a);
-      }
-    }
     drag = null;
+    orbitDrag = null;
+    pointers.clear();
+    // The stage's role and help follow in render (setStage).
     render();
   }
 
@@ -242,12 +341,20 @@ export function mountViewCard(
   };
 
   region.addEventListener('click', e => {
-    if (!(e.target as Element | null)?.closest?.('[data-part="walk-toggle"]')) return;
+    const target = e.target as Element | null;
+    // F4: back to the swaying overview; focus stays on the button.
+    if (target?.closest?.('[data-part="view-reset"]')) {
+      view?.resetView?.();
+      const status = part('walk-status');
+      if (status) status.textContent = VIEW.wasReset;
+      return;
+    }
+    if (!target?.closest?.('[data-part="walk-toggle"]')) return;
     if (walking) stopWalking(true);
     else startWalking();
   });
   stage?.addEventListener('keydown', e => {
-    if (!walking) return;
+    if (!walking) return orbitKeydown(e);
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -290,6 +397,90 @@ export function mountViewCard(
   stage?.addEventListener('pointerup', endDrag);
   stage?.addEventListener('pointercancel', endDrag);
   stage?.addEventListener('lostpointercapture', endDrag);
+
+  // ── R1 follow-up F4: moving the overview in stage 2, and naming what is clicked ──────────────────────────
+  /** A press shorter than this (pixels moved in all) is a click, not a drag. */
+  const CLICK_PX = 5;
+  let orbitDrag: { x: number; y: number; id: number; moved: number } | null = null;
+  /** Touch points on the stage, for a pinch with two fingers. */
+  const pointers = new Map<number, { x: number; y: number }>();
+  const orbiting = () => mode === '3d' && !walking && !!view?.canOrbit?.();
+  const spread = () => {
+    const [a, b] = [...pointers.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+
+  /** The overview's keys on the focused stage. Space is never one of them: the app's pause keeps it. */
+  function orbitKeydown(e: KeyboardEvent): void {
+    if (!orbiting() || e.target !== stage || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Enter' || e.key === 'i' || e.key === 'I') {
+      e.preventDefault();
+      showLabel(view?.cycle?.() ?? null);
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (!labelKind) return;
+      e.preventDefault();
+      e.stopPropagation();
+      showLabel(null);
+      return;
+    }
+    if (view?.orbitKey?.(e.key)) e.preventDefault();
+  }
+
+  stage?.addEventListener('pointerdown', e => {
+    if (!orbiting() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    stage.setPointerCapture?.(e.pointerId);
+    // A second finger turns the drag into a pinch, which is never a click.
+    orbitDrag =
+      pointers.size === 1
+        ? { x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0 }
+        : orbitDrag && { ...orbitDrag, moved: CLICK_PX };
+  });
+  stage?.addEventListener('pointermove', e => {
+    if (walking || !pointers.has(e.pointerId)) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) return endOrbitDrag(e);
+    const before = spread();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size >= 2) {
+      const after = spread();
+      if (before > 0 && after > 0) view?.zoom?.(0, before / after);
+      return;
+    }
+    if (!orbitDrag || e.pointerId !== orbitDrag.id) return;
+    const dx = e.clientX - orbitDrag.x;
+    const dy = e.clientY - orbitDrag.y;
+    view?.orbit?.(dx, dy);
+    orbitDrag = { ...orbitDrag, x: e.clientX, y: e.clientY, moved: orbitDrag.moved + Math.abs(dx) + Math.abs(dy) };
+  });
+  /** A press that ends: a click names what is under it; a click on nothing hides the label. */
+  function endOrbitDrag(e: PointerEvent): void {
+    if (!pointers.delete(e.pointerId)) return;
+    const was = orbitDrag;
+    if (was?.id === e.pointerId) orbitDrag = null;
+    if (e.type !== 'pointerup' || !was || was.id !== e.pointerId || was.moved >= CLICK_PX || !orbiting() || !stage) {
+      return;
+    }
+    const box = stage.getBoundingClientRect();
+    showLabel(view?.pick?.(e.clientX - box.left, e.clientY - box.top) ?? null);
+  }
+  stage?.addEventListener('pointerup', endOrbitDrag);
+  stage?.addEventListener('pointercancel', endOrbitDrag);
+  stage?.addEventListener('lostpointercapture', e => {
+    pointers.delete(e.pointerId);
+    if (orbitDrag?.id === e.pointerId) orbitDrag = null;
+  });
+  // The wheel zooms the overview instead of scrolling the page (the page does not scroll; the form column does).
+  stage?.addEventListener(
+    'wheel',
+    e => {
+      if (!orbiting()) return;
+      e.preventDefault();
+      view?.zoom?.(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY);
+    },
+    { passive: false },
+  );
   // A press on the page outside the stage: on an empty spot the student leaves on purpose; on a control
   // (a decision on the event card) focus is only passing through, and comes back to the stage.
   const doc = region.ownerDocument;
