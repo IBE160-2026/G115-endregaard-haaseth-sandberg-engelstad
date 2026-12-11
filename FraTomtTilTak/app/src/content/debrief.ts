@@ -9,7 +9,14 @@ import type { Band } from '../engine/targets';
 import { SYSTEM_LABEL } from './concept';
 import { PLAN_ACTUAL } from './debriefPlan';
 import { OPPORTUNITY_TITLE, OPTION_NAME } from './events';
-import { formatNokAsMnok, formatNokAsMnokNumber, formatNokDeltaAsMnok, formatWeek, formatWeeks } from './format';
+import {
+  formatNokAsMnok,
+  formatNokAsMnokNumber,
+  formatNokDeltaAsMnok,
+  formatWeek,
+  formatWeeks,
+  shownNokDifference,
+} from './format';
 import { NOK_PER_MNOK, roundDiv } from '../engine/units';
 import { RISK_NAME } from './risk';
 import { PART_NAME } from './schedule';
@@ -75,10 +82,13 @@ export function planGapCost(nok: number): string {
  * What went over the plan, naming the dimension, e.g. "bygget ble ferdig 16 uker senere og kostet 8,0 MNOK mer
  * enn planen din", or '' when nothing did.
  */
-function overPlan(gap: PlanResult['gap']): string {
+function overPlan(plan: PlanResult): string {
+  const { gap } = plan;
+  // Round 3 (exp): the MNOK gap is the difference of the shown figures (Resultat's cost and the plan's).
+  const nok = shownNokDifference(plan.plan.cost + gap.nok, plan.plan.cost);
   const parts = [
     gap.weeks > 0 ? `ble ferdig ${formatWeeks(gap.weeks)} senere` : '',
-    gap.nok > 0 && !costIsZero(gap.nok) ? `kostet ${formatNokAsMnok(gap.nok)} mer` : '',
+    nok > 0 ? `kostet ${formatNokAsMnok(nok)} mer` : '',
   ].filter(Boolean);
   return parts.length ? `bygget ${parts.join(' og ')} enn planen din` : '';
 }
@@ -100,7 +110,7 @@ export function resultVerdict(bands: Bands, plan: PlanResult): string {
   const targets = onBoth(bands);
   const own = onBoth(plan.bands);
   // Over the plan by less than 0,05 MNOK and no weeks leaves nothing to name.
-  const over = overPlan(plan.gap) || 'prosjektet endte over planen din';
+  const over = overPlan(plan) || 'prosjektet endte over planen din';
   if (targets && own) return 'Prosjektet endte innenfor både byggherrens mål og din egen plan.';
   if (targets) return `Prosjektet nådde byggherrens mål, men ${over}.`;
   if (own) return `${overTargets(bands)}, men prosjektet holdt din egen plan: planen lå allerede over målet.`;
@@ -131,6 +141,9 @@ export const BRIDGE = {
   chartName: (bars: readonly { label: string; value: string }[]) =>
     `Budsjettbroen som stolpediagram: ${bars.map(b => `${b.label} ${b.value}`).join(', ')}.`,
   /** R13: the reserve is a line under the chart, never a bar. */
+  /** Round 3 (exp): the bridge's «Planen» is without the cost reserve, Resultat's plan with it; this says both. */
+  planCosts: (withoutReserve: number, withReserve: number) =>
+    `Planen uten reserve: ${formatNokAsMnok(withoutReserve)}; med reserve: ${formatNokAsMnok(withReserve)}.`,
   reserve: (used: number, budget: number) =>
     budget === 0 ? NO_RESERVE : `Reserven: ${formatNokAsMnokNumber(used)} av ${formatNokAsMnok(budget)} brukt.`,
 } as const;

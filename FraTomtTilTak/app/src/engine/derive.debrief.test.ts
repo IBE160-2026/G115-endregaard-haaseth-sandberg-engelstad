@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { drawTable } from '../../test/draws';
-import { baseCost, type Concept, constructionWeeks, type Durations } from './concept';
+import { baseCost, type Concept, constructionWeeks, type Durations, referenceDurations } from './concept';
 import { aiPath } from './adviser/aiPath';
 import { aiOwnRun } from './adviser/ownPlan';
 import { bridge } from './debrief/bridge';
@@ -51,6 +51,20 @@ const finished = (decided = decisions.length, chosen = decisions): Playthrough =
   }) as unknown as Playthrough;
 
 describe('story 5.4 deriveDebrief', () => {
+  it('round 3: estimateBelowReference is true only when an approved estimate is well below its reference (R9, S25)', () => {
+    const reference = referenceDurations(steel7);
+    const withDurations = (durations: Durations) => {
+      const p = finished();
+      return { ...p, approved: { ...p.approved, durations } } as Playthrough;
+    };
+    expect(deriveDebrief(withDurations(reference)).estimateBelowReference).toBe(false);
+    // Well above the reference warns too (R9), but is not "too low".
+    expect(deriveDebrief(withDurations({ ...reference, frame: reference.frame * 3 })).estimateBelowReference).toBe(
+      false,
+    );
+    expect(deriveDebrief(withDurations({ ...reference, ground: 1 })).estimateBelowReference).toBe(true);
+  });
+
   it('R26 example (d): final 174.354, week 69, both Litt over; causes −7.646 and +4.800 first, summing to +3.354', () => {
     const v = deriveDebrief(finished());
     expect(v.final).toEqual({ cost: 174_354_000, week: 69 });

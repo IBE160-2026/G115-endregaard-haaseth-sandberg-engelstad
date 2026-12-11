@@ -87,6 +87,7 @@ export const DEBRIEF_FIXTURE: DebriefView = {
   // Round 2 (exp): AI-veien's own plan is the reference plan (the targets' source); one event, decided by overtime.
   aiPlan: { cost: aiOwnPlan().cost, week: aiOwnPlan().week },
   aiEvents: [{ id: 'E1', option: 'overtime' }],
+  estimateBelowReference: true,
   trust: {
     recommendations: 9,
     followed: 1,

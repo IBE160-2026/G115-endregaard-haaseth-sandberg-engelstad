@@ -83,7 +83,11 @@ describe('plan against actual (story 5.5)', () => {
       right: true,
     });
     expect(pastWarningText(w)).toBe(
-      `Rådgiver advarte: rundt ${reference} uker (Elvebredden, Byggeindustrien 2025). Du planla ${reference - 3}. Faktisk: ${reference + 3}.`,
+      `Råbygg: Rådgiver advarte: rundt ${reference} uker (Elvebredden, Byggeindustrien 2025). Du planla ${reference - 3} uker. Faktisk: ${reference + 3} uker.`,
+    );
+    // Round 3: one week is "1 uke".
+    expect(pastWarningText({ ...w, part: 'ground', reference: 13, estimate: 1, actual: 17 } as typeof w)).toBe(
+      'Grunnarbeid: Rådgiver advarte: rundt 13 uker (Elvebredden, Byggeindustrien 2025). Du planla 1 uke. Faktisk: 17 uker.',
     );
   });
 
@@ -93,11 +97,14 @@ describe('plan against actual (story 5.5)', () => {
       const [w] = planVsActual(p, run(planned), [key], targets).warnings;
       return w.kind === 'estimate' ? [w.source, pastWarningText(w).split('. ')[0]] : null;
     };
-    expect(sourceOf('clt', 'R9:frame')).toEqual(['valle-wood', 'Rådgiver advarte: rundt 7 uker (Valle Wood, TU 2018)']);
-    expect(sourceOf('cast', 'R9:frame')).toEqual(['tu-2015', 'Rådgiver advarte: rundt 14 uker (TU 2015)']);
+    expect(sourceOf('clt', 'R9:frame')).toEqual([
+      'valle-wood',
+      'Råbygg: Rådgiver advarte: rundt 7 uker (Valle Wood, TU 2018)',
+    ]);
+    expect(sourceOf('cast', 'R9:frame')).toEqual(['tu-2015', 'Råbygg: Rådgiver advarte: rundt 14 uker (TU 2015)']);
     expect(sourceOf('cast', 'R9:permit')).toEqual([
       'pbl-21-7',
-      'Rådgiver advarte: rundt 12 uker (plan- og bygningsloven § 21-7)',
+      'Prosjektering og tillatelse: Rådgiver advarte: rundt 12 uker (plan- og bygningsloven § 21-7)',
     ]);
   });
 

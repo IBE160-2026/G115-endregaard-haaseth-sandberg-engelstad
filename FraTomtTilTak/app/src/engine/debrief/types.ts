@@ -90,6 +90,11 @@ export interface DebriefView {
   readonly bands: { readonly cost: Band; readonly week: Band };
   /** R1 follow-up F9: the result against the student's approved plan, with the gap and its bands. */
   readonly planResult: PlanResult;
+  /**
+   * Round 3 (exp): at least one approved estimate is well below its reference, by R9's test (S25) on the low side,
+   * the same test as the "too low" warnings. Konklusjon gives the estimating advice only then.
+   */
+  readonly estimateBelowReference: boolean;
   /** F9, F12: the four bands summed up (targets and plan). */
   readonly outcome: Outcome;
   readonly bridge: Bridge;

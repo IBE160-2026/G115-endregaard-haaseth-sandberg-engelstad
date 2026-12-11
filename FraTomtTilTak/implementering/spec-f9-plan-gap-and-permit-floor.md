@@ -103,6 +103,8 @@ context: []
 - Konklusjon: band names are lowercase inside the sentence; a plan gap of 3 weeks or more (S43's week limit) puts the plan sentence first and adds a "Neste gang" on estimating against Rådgiver's references under "Tid koster penger" (no new learning goal).
 - Resultat's verdict names the dimension ("Sluttkostnaden endte over byggherrens mål, og bygget ble ferdig 47 uker senere enn planen din."); with no cost reserve the bridge line and Konklusjon say "Du satte ikke av reserve."; the result figures shrink with `clamp()` and the two comparisons stack below 1100 px.
 
+**Round 3 (exp branch `exp/f7-f9-videre`, 2026-12-11):** Konklusjon's estimating advice needs a large plan gap *and* at least one approved estimate well below its reference (R9's S25 test on the low side, `DebriefView.estimateBelowReference`, computed in `deriveDebrief`); it reads "Hold anslagene opp mot Rådgivers referanser før du godkjenner planen. …" and, when time was not missed, stands alone under "Anslag." The on-target band reads "innenfor målet" inside the sentence (badges unchanged). Plan mot faktisk's estimate alerts name the part and the unit ("Grunnarbeid: Rådgiver advarte: rundt 13 uker (…). Du planla 1 uke. Faktisk: 17 uker."). Stated MNOK differences (Resultat's gap to the plan, the verdict, the bridge's "Sum endringer") come from the shown, rounded figures, and the bridge adds "Planen uten reserve: X MNOK; med reserve: Y MNOK." No engine figure or rule changed. A vitest scan (`src/conflictMarkers.test.ts`) fails on merge-conflict marker lines in the app's files.
+
 ## Verification
 
 **Commands:**

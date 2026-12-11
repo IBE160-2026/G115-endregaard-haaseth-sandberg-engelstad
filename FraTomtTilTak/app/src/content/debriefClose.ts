@@ -82,6 +82,8 @@ export const GOAL_TEXT: Record<GoalId, { readonly name: string; readonly inline:
 export const CONCLUSION = {
   none: 'Du bommet ikke på noen læringsmål.',
   next: 'Neste gang:',
+  /** Round 3 (exp): the lead-in of the estimating advice when no learning goal was missed on time. */
+  estimates: 'Anslag.',
   ranOut: 'Reserven tok slutt før bygget var ferdig.',
 } as const;
 
@@ -111,10 +113,12 @@ export const planGapLarge = (plan: number, final: number) => final - plan >= PLA
 
 /**
  * Round 2 (exp): the "Neste gang" advice for a large plan gap. There is no learning goal for estimating (R28 has
- * four), so it hangs on the closest one, "Tid koster penger" (time), whose name the list item shows.
+ * four), so it hangs on the closest one, "Tid koster penger" (time), when that goal is missed, and otherwise
+ * stands alone under CONCLUSION.estimates (round 3). Round 3 also gives it only when an approved estimate was well
+ * below its reference (DebriefView.estimateBelowReference), and words it so it does not repeat "Sammenlign".
  */
 export const PLAN_NEXT =
-  'Sammenlign anslagene dine med Rådgivers referanser før du godkjenner planen. Et anslag langt under referansen holder sjelden.';
+  'Hold anslagene opp mot Rådgivers referanser før du godkjenner planen. Et anslag langt under referansen holder sjelden.';
 
 /** The conclusion's figures beside the bands and goals: the plan's and the final week, and the plan's reserve. */
 export interface ConclusionWeeks {
@@ -138,7 +142,8 @@ export function conclusionSentences(
 ): string[] {
   const missed = goals.filter(g => g.missed);
   // Inside a sentence the band names are lowercase; the badges keep their capital.
-  const band = (b: Band) => BAND_NAME[b].toLowerCase();
+  // Round 3 (exp): "på mål på tid" read clumsily, so the on-target band reads "innenfor målet" here.
+  const band = (b: Band) => (b === 'on' ? 'innenfor målet' : BAND_NAME[b].toLowerCase());
   const result = `Du endte ${band(bands.cost)} på kostnad og ${band(bands.week)} på tid.`;
   const plan = planAgainstActual(weeks.plan, weeks.final, weeks.reserveWeeks ?? 0);
   const goalLine = missed.length

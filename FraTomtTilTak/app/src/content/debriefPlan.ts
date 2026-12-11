@@ -5,6 +5,7 @@ import type { PastWarning } from '../engine/debrief/planActual';
 import { warningLabel } from './decisionLog';
 import { scheduleSourceShort } from './durations';
 import { formatNokAsMnok, formatWeek, formatWeeks } from './format';
+import { PART_NAME } from './parts';
 
 export const PLAN_ACTUAL = {
   title: 'Plan mot faktisk',
@@ -41,12 +42,13 @@ export const PLAN_ACTUAL = {
 } as const;
 
 /**
- * One past warning beside what happened, e.g. "Rådgiver advarte: rundt 13 uker (Elvebredden, Byggeindustrien
- * 2025). Du planla 10. Faktisk: 16." An estimate warning names its reference's source (B1).
+ * One past warning beside what happened, e.g. "Grunnarbeid: Rådgiver advarte: rundt 13 uker (Elvebredden,
+ * Byggeindustrien 2025). Du planla 10 uker. Faktisk: 16 uker." An estimate warning names its reference's source (B1).
  */
 export function pastWarningText(w: PastWarning): string {
   if (w.kind === 'estimate') {
-    const line = `Rådgiver advarte: rundt ${w.reference} uker (${scheduleSourceShort(w.source)}). Du planla ${w.estimate}. Faktisk: ${w.actual}.`;
+    // Round 3 (exp): the line names the part and says "uke"/"uker" on both figures.
+    const line = `${PART_NAME[w.part]}: Rådgiver advarte: rundt ${w.reference} uker (${scheduleSourceShort(w.source)}). Du planla ${formatWeeks(w.estimate)}. Faktisk: ${formatWeeks(w.actual)}.`;
     return w.right ? line : `${line} ${PLAN_ACTUAL.wrongEstimate}`;
   }
   const label = `Rådgiver advarte: ${warningLabel(w.key).toLowerCase()}.`;

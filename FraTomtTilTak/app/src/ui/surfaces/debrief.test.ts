@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../landing', () => ({ mountLanding: vi.fn() }));
 
 import { BAND_NAME } from '../../content/frame';
-import { BRIDGE, DEBRIEF_SECTIONS, IMPACT } from '../../content/debrief';
+import { BRIDGE, DEBRIEF_SECTIONS, IMPACT, planGapCost } from '../../content/debrief';
+import { shownNokDifference } from '../../content/format';
 import { params } from '../../engine/data/params';
 import type { DebriefView, ImpactRow } from '../../engine/debrief/types';
 import { costBand, weekBand } from '../../engine/targets';
@@ -153,6 +154,17 @@ describe('R1 follow-ups F9 and F10: against the plan, in colour with words and g
       bridge: { ...DEBRIEF_FIXTURE.bridge, reserve: { budget: 0, used: 0 } },
     };
     expect(nbsp(q(render(debriefHtml(view)), '[data-reserve]').textContent)).toBe('Du satte ikke av reserve.');
+    expect(render(debriefHtml(view)).querySelector('[data-plan-costs]')).toBeNull();
+  });
+
+  it('round 3: the bridge gives the plan without and with the reserve; gaps come from the shown figures', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    expect(nbsp(q(root, '[data-plan-costs]').textContent)).toBe(
+      'Planen uten reserve: 163,4 MNOK; med reserve: 166,4 MNOK.',
+    );
+    // Run 1 of the playtest: 196,849 against a plan of 193,860 is shown 196,8 and 193,9, so the gap reads 2,9.
+    expect(shownNokDifference(196_849_000, 193_860_000)).toBe(2_900_000);
+    expect(nbsp(planGapCost(shownNokDifference(196_849_000, 193_860_000)))).toBe('2,9 MNOK mer enn planen');
   });
 
   it('all on reads as within both, with a tick; ahead of the plan reads as earlier', () => {

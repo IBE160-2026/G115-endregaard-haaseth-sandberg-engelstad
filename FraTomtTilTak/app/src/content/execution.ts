@@ -83,7 +83,7 @@ export const PATHS = {
   aiNoteShort: AI_OWN_PLAN_SHORT,
   /** Playtest 2026-12-11: why Din vei can look far ahead of AI-veien mid-run (engine `remaining`). */
   remaining: (estimate: number, reference: number) =>
-    `Din vei regner delene som ikke er startet, med anslagene dine: ${formatWeeks(estimate)}. Referansen for de samme delene er ${formatWeeks(reference)}, og AI-veien regner med referansen.`,
+    `For delene som ikke er startet, bruker Din vei anslagene dine: ${formatWeeks(estimate)}. Referansen for de samme delene er ${formatWeeks(reference)}, og AI-veien bruker referansen.`,
   /** The week badge on Din vei instead of a green "På mål" when the forecast rests on an unrealistic schedule. */
   belowReference: 'Under referansen',
   week: 'Ferdig',

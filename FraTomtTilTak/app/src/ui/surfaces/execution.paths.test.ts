@@ -33,7 +33,7 @@ describe('pathsHtml after the playtest (2026-12-11)', () => {
   it('says what Din vei counts the unstarted parts with, in weeks both ways', () => {
     const box = render(paths());
     expect(text(box, '[data-region="paths-remaining"]')).toBe(
-      'Din vei regner delene som ikke er startet, med anslagene dine: 6 uker. Referansen for de samme delene er 36 uker, og AI-veien regner med referansen.',
+      'For delene som ikke er startet, bruker Din vei anslagene dine: 6 uker. Referansen for de samme delene er 36 uker, og AI-veien bruker referansen.',
     );
     expect(
       render(paths({ remaining: null, optimistic: false })).querySelector('[data-region="paths-remaining"]'),

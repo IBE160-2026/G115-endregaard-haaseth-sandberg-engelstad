@@ -123,7 +123,9 @@ function conclusionHtml(view: DebriefView): string {
     reserveCost: view.bridge.reserve.budget,
   };
   // Round 2 (exp): a large plan gap adds the estimating advice under "Tid koster penger" (PLAN_NEXT says why).
-  const planAdvice = planGapLarge(weeks.plan, weeks.final);
+  // Round 3: only when an approved estimate was well below its reference; a player who used the suggestions
+  // gets no advice to compare them with the references.
+  const planAdvice = planGapLarge(weeks.plan, weeks.final) && view.estimateBelowReference;
   const timeMissed = view.goals.some(g => g.id === 'time' && g.missed);
   const next = view.goals
     .filter(g => g.missed)
@@ -134,7 +136,7 @@ function conclusionHtml(view: DebriefView): string {
     .join('');
   const planOnly =
     planAdvice && !timeMissed
-      ? `<li data-goal="time" data-next="plan"><strong>${GOAL_TEXT.time.name}.</strong> ${CONCLUSION.next} ${PLAN_NEXT}</li>`
+      ? `<li data-goal="time" data-next="plan"><strong>${CONCLUSION.estimates}</strong> ${CONCLUSION.next} ${PLAN_NEXT}</li>`
       : '';
   const items = planOnly + next;
   return section(

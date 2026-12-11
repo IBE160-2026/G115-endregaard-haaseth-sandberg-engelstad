@@ -224,7 +224,7 @@ describe('Konklusjon (FR-27)', () => {
     } as const;
     const root = render(view);
     expect(conclusion(root)).toBe(
-      `${PLAN_LINE} Du endte litt over på kostnad og på mål på tid. Du bommet på to læringsmål: tid koster penger og risiko kan styres.`,
+      `${PLAN_LINE} Du endte litt over på kostnad og innenfor målet på tid. Du bommet på to læringsmål: tid koster penger og risiko kan styres.`,
     );
     expect(nextLines(root)).toEqual([
       `Tid koster penger. Neste gang: En uke forsinkelse koster 0,3 MNOK i rigg og drift. Sammenlign det med prisen for å hente den inn. ${PLAN_NEXT}`,
@@ -255,12 +255,26 @@ describe('Konklusjon (FR-27)', () => {
     expect(conclusion(root)).toBe(
       `${PLAN_LINE} Du endte litt over på kostnad og litt over på tid. Du bommet ikke på noen læringsmål.`,
     );
-    expect(nextLines(root)).toEqual([`Tid koster penger. Neste gang: ${PLAN_NEXT}`]);
+    expect(nextLines(root)).toEqual([`Anslag. Neste gang: ${PLAN_NEXT}`]);
     expect(q(root, '.debrief-next li').dataset.next).toBe('plan');
     // On the plan's week: no "Neste gang" at all.
     const onPlan = render({ ...DEBRIEF_FIXTURE, final: { ...DEBRIEF_FIXTURE.final, week: 53 }, goals: goals([]) });
     expect(onPlan.querySelector('.debrief-next')).toBeNull();
     expect(onPlan.textContent).not.toContain(CONCLUSION.next);
+  });
+
+  it('round 3: a large plan gap gives the estimating advice only when an estimate was well below its reference', () => {
+    // Used every suggestion and still finished 16 weeks after the plan: no advice to compare with the references.
+    const suggested = { ...DEBRIEF_FIXTURE, estimateBelowReference: false };
+    expect(render({ ...suggested, goals: goals([]) }).querySelector('.debrief-next')).toBeNull();
+    const timeMissed = render({ ...suggested, goals: goals(['time']) });
+    expect(nextLines(timeMissed)).toEqual([
+      'Tid koster penger. Neste gang: En uke forsinkelse koster 0,3 MNOK i rigg og drift. Sammenlign det med prisen for å hente den inn.',
+    ]);
+    expect(timeMissed.textContent).not.toContain(PLAN_NEXT);
+    // An estimate well below its reference: the advice, with its own lead-in when time was not missed.
+    expect(nextLines(render({ ...DEBRIEF_FIXTURE, goals: goals([]) }))).toEqual([`Anslag. Neste gang: ${PLAN_NEXT}`]);
+    expect(PLAN_NEXT).not.toContain('Sammenlign');
   });
 
   it('R1 F9: the plan week against the finish week; it leads when the gap is large (round 2)', () => {
@@ -269,7 +283,7 @@ describe('Konklusjon (FR-27)', () => {
     const s = conclusionSentences({ cost: 'on', week: 'on' }, goals([]), { plan: 17, final: 67 });
     expect(s).toEqual([
       'Planen din sa ferdig uke 17, bygget ble ferdig uke 67.',
-      'Du endte på mål på kostnad og på mål på tid.',
+      'Du endte innenfor målet på kostnad og innenfor målet på tid.',
       CONCLUSION.none,
     ]);
     expect(planAgainstActual(17, 67)).toBe(s[0]);

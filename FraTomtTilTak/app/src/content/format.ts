@@ -49,6 +49,15 @@ export function formatNokDeltaAsMnok(nok: number): string {
   return roundDiv(nok, NOK_PER_MNOK / 10) > 0 ? `+${s}` : s;
 }
 
+/**
+ * Round 3 (exp): the difference a reader gets from two figures as they are shown (rounded to 0,1 MNOK), in NOK,
+ * e.g. 196 849 000 − 193 860 000 → 2 900 000 (196,8 − 193,9), where the exact difference would read "3,0".
+ */
+export function shownNokDifference(a: number, b: number): number {
+  const tenth = NOK_PER_MNOK / 10;
+  return (roundDiv(a, tenth) - roundDiv(b, tenth)) * tenth;
+}
+
 /** A week number as the student reads it, e.g. 67 → "uke 67". */
 export const formatWeek = (week: number) => `uke ${week}`;
 

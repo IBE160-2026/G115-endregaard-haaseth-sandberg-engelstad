@@ -18,7 +18,7 @@ import {
   targetCost,
   targetWeek,
 } from '../../content/debrief';
-import { formatNokAsMnok, formatNokDeltaAsMnok, formatWeek } from '../../content/format';
+import { formatNokAsMnok, formatNokDeltaAsMnok, formatWeek, shownNokDifference } from '../../content/format';
 import type { DebriefView } from '../../engine/debrief/types';
 import type { Band } from '../../engine/targets';
 import { NOK_PER_MNOK, roundDiv } from '../../engine/units';
@@ -131,8 +131,10 @@ export function bridgeSvgHtml(bars: readonly BridgeBar[]): string {
 export function bridgeTableHtml(bars: readonly BridgeBar[]): string {
   const row = (id: string, label: string, value: string) =>
     `<tr data-step="${id}"><th scope="row">${label}</th><td>${value}</td></tr>`;
-  const causes = bars.filter(b => b.kind !== 'total');
-  const sum = causes.reduce((s, b) => s + b.nok, 0);
+  // Round 3 (exp): the sum is the difference of the two shown totals (Resultat − Mål), so it agrees with them
+  // to the tenth; the causes sum to the same exact NOK (R26).
+  const total = (id: BridgeBar['id']) => bars.find(b => b.id === id)?.nok ?? 0;
+  const sum = shownNokDifference(total('final'), total('target'));
   // F10: a cause that raised the cost reads red, one that lowered it green; the sign on the value says the same.
   const rows = bars.map(b => {
     const html = row(b.id, b.label, b.value);
@@ -188,7 +190,7 @@ function resultHtml(view: DebriefView): string {
     </div>
     <div class="debrief-compare-block" data-compare="plan">
       <h3 class="debrief-subtitle" id="${id}-plan">${RESULT.planTitle}</h3>
-      <dl class="debrief-result">${resultItem('planCost', RESULT.cost, cost, p.bands.cost, RESULT.planned(formatNokAsMnok(p.plan.cost), p.reserve.cost > 0), planGapCost(p.gap.nok))}${resultItem('planWeek', RESULT.week, week, p.bands.week, RESULT.planned(formatWeek(p.plan.week), p.reserve.weeks > 0), planGapWeeks(p.gap.weeks))}
+      <dl class="debrief-result">${resultItem('planCost', RESULT.cost, cost, p.bands.cost, RESULT.planned(formatNokAsMnok(p.plan.cost), p.reserve.cost > 0), planGapCost(shownNokDifference(final.cost, p.plan.cost)))}${resultItem('planWeek', RESULT.week, week, p.bands.week, RESULT.planned(formatWeek(p.plan.week), p.reserve.weeks > 0), planGapWeeks(p.gap.weeks))}
       </dl>
     </div>
   </div>`,
@@ -203,7 +205,12 @@ function bridgeHtml(view: DebriefView): string {
     `
   <p class="debrief-intro">${BRIDGE.intro}</p>
   <div class="waterfall-chart">${bridgeSvgHtml(bars)}</div>
-  <p class="debrief-reserve" data-reserve>${BRIDGE.reserve(used, budget)}</p>
+  <p class="debrief-reserve" data-reserve>${BRIDGE.reserve(used, budget)}</p>${
+    budget > 0
+      ? `
+  <p class="debrief-reserve" data-plan-costs>${BRIDGE.planCosts(view.planResult.plan.cost - budget, view.planResult.plan.cost)}</p>`
+      : ''
+  }
   <details class="debrief-table">
     <summary>${BRIDGE.showTable}</summary>${bridgeTableHtml(bars)}
   </details>`,

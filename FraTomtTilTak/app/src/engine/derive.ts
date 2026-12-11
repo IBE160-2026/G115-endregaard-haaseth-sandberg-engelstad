@@ -480,11 +480,14 @@ export function deriveDebrief(state: Playthrough): DebriefView {
   const aiOwn = aiOwnRun(state.draws);
   const ai = { cost: aiOwn.run.cost, week: aiOwn.run.week };
   const aiOwnPlanned = aiOwnPlan();
+  const reference = referenceDurations(plan.concept);
+  const below = PARTS.some(p => plan.durations[p] < reference[p] && estimateWarning(plan.durations[p], reference[p]));
   return deepFreeze({
     targets: target,
     final: { cost: final.cost, week: final.week },
     bands: bands(final),
     planResult: againstPlan,
+    estimateBelowReference: below,
     outcome: outcomeOf(bands(final), againstPlan.bands),
     bridge: {
       causes: [cause('plan'), cause('estimate'), cause('events'), cause('decisions')],
