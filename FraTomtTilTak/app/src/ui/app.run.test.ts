@@ -529,6 +529,20 @@ describe('story 4.8 path comparison', () => {
     expect(q(root, '[data-path="mine"] .path-note').textContent).toBe(PATHS.same);
   });
 
+  it('F7: one line under the cards shows Rådgivers egen plan, week and cost against the targets with bands', () => {
+    const { root } = running();
+    const { card } = commit(root, ids => ids[0]);
+    const { adviser, targets } = derivePaths(current(), card.pending.index);
+    const line = q(root, '.paths-panel [data-path="adviser"]');
+    expect(line.textContent).toContain('Rådgivers egen plan');
+    expect(cell(root, 'adviser', 'week')).toBe(
+      `${withTarget(formatWeek(adviser.week), formatWeek(targets.week))} (${BAND_NAME[adviser.weekBand]})`,
+    );
+    expect(cell(root, 'adviser', 'cost')).toBe(
+      `${withTarget(formatNokAsMnok(adviser.cost), formatNokAsMnok(targets.cost))} (${BAND_NAME[adviser.costBand]})`,
+    );
+  });
+
   it('Space does nothing while comparing; "Fortsett byggingen" resumes playback', () => {
     const { root, clock } = running();
     commit(root, ids => ids[0]);

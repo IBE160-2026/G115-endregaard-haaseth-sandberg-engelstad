@@ -33,6 +33,9 @@ export const eventChoice = (row: Pick<EventRow, 'option' | 'h'>) =>
 export const AI_PATH = {
   intro:
     'Begge veiene bygger på den samme planen og de samme hendelsene. AI-veien tar Rådgivers anbefaling ved hver hendelse.',
+  /** F7: Rådgivers egen plan, one line under the two cards; week and cost each "value (band, target)". */
+  adviser: (week: string, cost: string) =>
+    `<strong>Rådgivers egen plan</strong> endte ${week} og ${cost}. Det er Rådgivers forslag til tidsplan, tiltak og reserve for det samme konseptet, med de samme faktiske varighetene og Rådgivers valg. Hendelsene følger av planen, så de kan være andre enn dine.`,
 } as const;
 
 /** AI-tillit (FR-28, R27): the four counts. */

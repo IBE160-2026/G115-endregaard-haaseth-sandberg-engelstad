@@ -26,6 +26,7 @@ import { trust } from './debrief/trust';
 import { selectEvents } from './events';
 import { type ImpactRow as EngineImpactRow, impact } from './debrief/impact';
 import type { BridgeCause, DebriefView, Decision, ImpactRow as DebriefImpactRow, EventId } from './debrief/types';
+import { adviserAt, adviserFinal } from './adviser/ownPlan';
 import { type Recommendation, recommend } from './adviser/recommend';
 import {
   type CapacityRecord,
@@ -322,6 +323,8 @@ export interface PathsFigures {
   readonly ai: PathFigures;
   /** The AI's option id (R25), for the AI card's wording. */
   readonly aiOption: string;
+  /** Rådgivers egen plan (F7): the adviser's plan through its own events, visible at the same week (R34). */
+  readonly adviser: PathFigures;
   readonly targets: Targets;
 }
 
@@ -348,10 +351,13 @@ export function derivePaths(state: Playthrough, index: number): PathsFigures {
     weekBand: weekBand(week, target),
   });
   const { values } = entry.recommendation;
+  const started = PARTS.filter(p => mine.parts[p].start <= visibleAt).length;
+  const adviser = adviserAt(plan.concept, state.draws, state.difficulty, visibleAt, started);
   return {
     student: path(mine.cost, mine.week),
     ai: path(Number(values.visibleCost), Number(values.visibleWeek)),
     aiOption: String(values.option),
+    adviser: path(adviser.cost, adviser.week),
     targets: target,
   };
 }
@@ -409,6 +415,7 @@ export function deriveDebrief(state: Playthrough): DebriefView {
   });
   const { final, ai } = b.runs;
   const fired = new Set<string>(selectEvents(plan, state.draws).events.map(e => e.id));
+  const adviser = adviserFinal(plan.concept, state.draws, state.difficulty);
   return deepFreeze({
     targets: target,
     final: { cost: final.cost, week: final.week },
@@ -421,6 +428,9 @@ export function deriveDebrief(state: Playthrough): DebriefView {
     // Story 5.6: the AI path is the bridge's run 3; trust and goals take the same choices as the impact.
     ai: { cost: ai.cost, week: ai.week },
     aiBands: bands(ai),
+    // F7: Rådgivers egen plan, its own run from the same seed (spec-r1-ai-own-plan.md).
+    adviser,
+    adviserBands: bands(adviser),
     trust: trust(plan, state.draws, state.difficulty, decided),
     goals: goals(plan, state.draws, state.difficulty, decided),
     risks: knownRisks(plan.concept).map(({ risk }) => ({

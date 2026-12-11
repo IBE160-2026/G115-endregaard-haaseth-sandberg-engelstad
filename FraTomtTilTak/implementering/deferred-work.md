@@ -290,3 +290,11 @@
   owner: Oskar
   target: an own small PR before hand-over (6.6)
   status: resolved 2026-12-11: `prompt.js` describes stage three, the "debrief" step, its facts and what to steer towards (branch fix/prompt-debrief-step).
+
+## Deferred from: spec-r1-ai-own-plan (manual test round 1, F7, 2026-12-11)
+
+- source_spec: `FraTomtTilTak/implementering/spec-r1-ai-own-plan.md`
+  summary: Add a line for "Rådgivers egen plan" to the PRD (FR-22 after each decision, FR-26 in the debrief, and take it out of §8.3 Out of Scope) and to the simulation rules (the adviser's plan by R12 for the student's concept, its own events from the same seed by R17–R19 and R33, each decided by R25 in its own run; shown in R34 after each decision and in R24 in the debrief).
+  evidence: F7 adds the third reference in the app (`app/src/engine/adviser/ownPlan.ts`), but prd.md and simulation-rules.md change only through a PRD pull request (CLAUDE.md, refleksjon-prd.md routing), so the F7 PR leaves them alone.
+  owner: Trond
+  target: a PRD pull request before submission
