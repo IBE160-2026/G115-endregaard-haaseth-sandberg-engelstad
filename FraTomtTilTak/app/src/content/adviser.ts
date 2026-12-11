@@ -115,6 +115,10 @@ export const BASIS = {
   options: basis('prognosen for hvert valg, regnet etter simuleringsreglene'),
   capacity: basis('plassen på byggeplassen i simuleringsreglene'),
   overtime: basis('grensen for overtid i simuleringsreglene'),
+  // Stage 3: the debrief's chips.
+  debriefResult: basis('sluttresultatet og budsjettbroen i debriefen, regnet etter simuleringsreglene'),
+  debriefImpact: basis('rangeringen av beslutningene i debriefen, regnet etter simuleringsreglene'),
+  debriefTrust: basis('opptellingen av forslagene og anbefalingene mine i debriefen'),
   // Story 3.6: the fixed line when no prepared answer fits.
   prepared: basis('de forberedte svarene for dette steget'),
 } as const;
@@ -138,10 +142,11 @@ const STEER: Record<AdviserTopic, { topic: string; ask: string }> = {
   risiko: { topic: 'risikoene og reserven', ask: 'hvordan forventet kostnad regnes' },
   leggFrem: { topic: 'planen mot målene', ask: 'hvilke varsler som er åpne' },
   bygging: { topic: 'prognosen, reserven og hendelsene', ask: 'hva prognosen betyr' },
+  debrief: { topic: 'resultatet av runden og hva som påvirket det', ask: 'hva som betydde mest' },
 };
 
-/** The name the steer uses for a topic: the step's label, or "Bygging" in stage 2. */
-const TOPIC_NAME: Record<AdviserTopic, string> = { ...STEPS, bygging: 'Bygging' };
+/** The name the steer uses for a topic: the step's label, "Bygging" in stage 2 or "Evaluering" in stage 3. */
+const TOPIC_NAME: Record<AdviserTopic, string> = { ...STEPS, bygging: 'Bygging', debrief: 'Evaluering' };
 
 /** The answer to an off-topic question: back to the current step and its suggested questions. */
 export const steerText = (step: AdviserTopic): AdviserText => ({

@@ -633,6 +633,56 @@ describe('stage 2 polish (2026-12-08)', () => {
     expect(lastSvar(root)).toContain(`igjen ${cost} og ${weeks}`);
   });
 
+  it("stage 2 → 3: the chips become the debrief's three, and each answer's figures are the page's", () => {
+    const { root } = running();
+    expect(chipLabels(root)).toEqual(chipsFor('bygging').map(a => a.question));
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      decide(root, optionsNow()[0].id);
+    }
+    expect(current().stage).toBe('debrief');
+    expect(chipLabels(root)).toEqual([
+      'Hvorfor endte jeg der jeg endte?',
+      'Hva betydde mest?',
+      'Hvor godt fulgte jeg rådene dine?',
+    ]);
+    const nb = (s: string | null | undefined) => (s ?? '').replaceAll(' ', ' ');
+    const page = (sel: string) => nb(q(root, sel).textContent);
+    const press = (label: string) =>
+      [...root.querySelectorAll<HTMLElement>('.adviser-chip')].find(c => c.textContent === label)!.click();
+
+    press('Hvorfor endte jeg der jeg endte?');
+    let said = nb(lastSvar(root));
+    expect(said).toContain(`endte på ${page('[data-result="cost"] .debrief-figure')}`);
+    expect(said).toContain(`ferdig ${page('[data-result="week"] .debrief-figure')}`);
+    const causes = [...said.matchAll(/«([^»]+)» med (\S+ MNOK)/g)];
+    expect(causes).toHaveLength(2);
+    const bridgeRows = [...root.querySelectorAll('.debrief-table tbody tr')].map(tr => [
+      nb(tr.querySelector('th')?.textContent),
+      nb(tr.querySelector('td')?.textContent),
+    ]);
+    for (const [, label, value] of causes) expect(bridgeRows).toContainEqual([label, value]);
+
+    press('Hva betydde mest?');
+    said = nb(lastSvar(root));
+    expect(said).toContain(`«${page('[data-rank="1"] .impact-name')}» (${page('[data-rank="1"] .impact-wording')})`);
+
+    press('Hvor godt fulgte jeg rådene dine?');
+    said = nb(lastSvar(root));
+    const trust = (id: string) => page(`[data-trust="${id}"] .debrief-trust-value`);
+    expect(said).toContain(
+      trust('followed') === '0'
+        ? `Av ${trust('recommendations')} anbefalinger fulgte du ingen, og jeg hadde rett i ${trust('right')} av dem.`
+        : `Av ${trust('recommendations')} anbefalinger fulgte du ${trust('followed')}. Jeg hadde rett i ${trust('right')} av dem, og ${trust('rightNotFollowed')} av de riktige rådene fulgte du ikke.`,
+    );
+
+    // Free text in the debrief is answered from the debrief's chips.
+    q<HTMLInputElement>(root, '#adviser-question').value = 'hva betydde mest';
+    q(root, '[data-action="ask"]').click();
+    expect(nb(lastSvar(root))).toContain('Den beslutningen som flyttet resultatet mest');
+  });
+
   it('free text in stage 2 is answered about the build, not Legg frem', () => {
     const { root } = running();
     const field = q<HTMLInputElement>(root, '#adviser-question');

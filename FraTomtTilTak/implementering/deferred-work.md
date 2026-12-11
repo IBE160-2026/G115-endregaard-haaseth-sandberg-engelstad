@@ -279,3 +279,8 @@
   evidence: `app/docs/manual-test-plan.md` is also edited by PR #136 (story 6.3), so the rows belong there to avoid a conflict.
   owner: Oskar
   target: story 6.3 (PR #136)
+- source_spec: `FraTomtTilTak/implementering/spec-debrief-own-chips.md`
+  summary: `api/_lib/prompt.js` describes the stage 1 steps and "bygging" to the live model, but not the debrief step, so a live question in stage 3 gets the facts without a description of what stage 3 is.
+  evidence: Found in the review of the debrief chips (2026-12-11); the server accepts the step and the facts are complete, so answers work, only the framing is missing.
+  owner: Oskar
+  target: an own small PR before hand-over (6.6)
