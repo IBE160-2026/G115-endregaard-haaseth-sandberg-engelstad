@@ -41,6 +41,8 @@ Simplicity beats precision (PRD SM-C3). Every value is either sourced or marked 
 
 **Revision 12 (height premium, decided by Oskar 2026-12-07; to be presented to the group):** each floor above the 2nd costs 2 % more per m² to build (S44, R5): more load-bearing below, bigger cranes and hoists, longer vertical transport. The premium is calibrated to the reference plan (7 floors), so the targets (171 MNOK, week 67) and every 7-floor figure stay as they were; 3–6 floors become 0.6–2.4 MNOK cheaper. Appendix A, R14's puzzle table, example (b) and example (k)'s closeness table are recomputed; no band or closeness verdict changes. The floor area stays fixed (100 workplaces), so one more floor gives no more offices to sell: the adviser's floor calculation in Konsept (story 2.13) sets the plot saved against the premium, lifts, fire class and frame time. No market value or revenue is modelled.
 
+**Revision 13 (R30 pair, decided by Oskar 2026-12-08, retro actions A8 and B2):** R30 now names the two options it compares in Konsept: the best and the second-best structural system at the student's floors, by suggested plan (option A, as `engine/adviser/suggest.ts` already builds it). S42 stays 2 %, so "both work" at every allowed height is accepted. No figure or example changes.
+
 Sources:
 
 - **P1–P17**: parameter table in `../../research/research-fra-tomt-til-tak-2026-10-31/research.md`.
@@ -499,7 +501,7 @@ With the current targets the slightly-over limits are 171 × 1.05 = **179.550 MN
 - **Estimates measured against the plan.** Actual durations do not depend on the estimates (R16), so swapping an estimate would barely move the final cost. An estimate's impact is instead what it hid from the plan: `0.300 × (actual − estimate)` MNOK and `actual − estimate` weeks for parts 2 to 6, and 0 MNOK with `actual − estimate` weeks for the permit (it has no site overhead). The estimate rows sum exactly to bridge cause 2 (R26), so the ranking and the bridge always agree.
 - **Wording.** Estimate rows say what the plan hid, not what the decision cost, because the money would have been spent anyway: *"Planen skjulte 6 uker og 1,8 MNOK"* for an estimate that was too low, and *"Planen var 2 uker for forsiktig (0,6 MNOK)"* for one that was too high. Other rows say how the result changed.
 - **Ranking.** The debrief lists all decisions from the largest to the smallest absolute cost impact, with the week impact beside it, and shows the top three. Ties go to the earlier part, then to the earlier decision. A decision is labelled "liten betydning" (small) only when its cost impact is under S43 (0.900 MNOK) **and** its week impact is under 3 weeks, so a cheap decision that costs many weeks is never called small.
-- **Closeness in stage 1.** When two options for a choice differ by less than S42 (2 % of the target cost, 3.420) and fall in the same week band (R29), the adviser says so ("both work; the difference is about X MNOK") instead of recommending one firmly.
+- **Closeness in stage 1.** When two options for a choice differ by less than S42 (2 % of the target cost, 3.420) and fall in the same week band (R29), the adviser says so ("both work; the difference is about X MNOK") instead of recommending one firmly. In Konsept the two options are the best and the second-best structural system at the student's floors, ranked by their suggested plans (R12) (revision 13). With S42 = 2 %, Konsept says "both work" at every allowed height from 3 to 7 floors; that is accepted.
 
 ### Across the stages: milestones
 
