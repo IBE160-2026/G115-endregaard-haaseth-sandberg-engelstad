@@ -223,6 +223,7 @@
   evidence: Review of 4.12: Oskar's choices on 2026-12-09 ("Utvid kortet", "Også møtene i brakka") are in the spec's frozen intent; epics.md still has the 2026-12-07 text and is being edited by another session today.
   owner: Oskar
   target: before story 4.12 is set to done (it is in review); epics.md still says "at the site gate" on 2026-12-11
+  status: resolved 2026-12-11 (PR #171: the 4.12 ACs in epics.md follow the build, and 4.12 is set to done)
 
 ## Deferred from: code review of spec-4-13-prototype-building-in-walk-mode (2026-12-09)
 
