@@ -231,13 +231,13 @@ describe('Konklusjon (FR-27)', () => {
     const s = conclusionSentences(DEBRIEF_FIXTURE.bands, DEBRIEF_FIXTURE.goals);
     expect(s).toEqual([
       'Du endte Litt over på kostnad og Litt over på tid.',
-      'Du bommet på tre læringsmål: tid koster penger, risiko kan styres og KI-råd bør veies.',
+      'Du bommet på tre læringsmål: tid koster penger, risiko kan styres og AI-råd bør veies.',
       'Reserven tok slutt før bygget var ferdig.',
     ]);
     expect(nextLines(root).map(l => l.split('.')[0])).toEqual([
       'Tid koster penger',
       'Risiko kan styres',
-      'KI-råd bør veies',
+      'AI-råd bør veies',
     ]);
   });
 

@@ -135,7 +135,7 @@ Goal names and «Neste gang» advice (mockup `:246`, in §4.10 order):
 - `time`: **Tid koster penger.** «En uke forsinkelse koster 0,3 MNOK i rigg og drift. Sammenlign det med prisen for å hente den inn.»
 - `resources`: **Ressurser har grenser.** «Innleie gir mindre per person. Prøv overtid først, innenfor lovens grenser.»
 - `risk`: **Risiko kan styres.** «Se på forventet kostnad når du velger tiltak, og sett av nok reserve.»
-- `ai`: **KI-råd bør veies.** «Bruk Rådgiver mer bevisst: følg rådet når begrunnelsen holder, og overstyr når den ikke gjør det.»
+- `ai`: **AI-råd bør veies.** «Bruk Rådgiver mer bevisst: følg rådet når begrunnelsen holder, og overstyr når den ikke gjør det.»
 
 Read 0,3 MNOK from S14 (params), not as a literal. Conclusion, for example: «Du endte Litt over på kostnad og På mål på tid. Du bommet på to læringsmål: tid koster penger og risiko kan styres. Reserven tok slutt før bygget var ferdig.», followed by one «Neste gang: …» line per missed goal.
 
