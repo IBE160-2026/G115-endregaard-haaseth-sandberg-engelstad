@@ -28,6 +28,12 @@ Oskar worked alone this day and decided these himself. On 2026-12-08 he set them
    Reply: "1. behold det som idg, i refleksjonen begrunner vi det med hoteller og overnattinger, verktøy og utstyr osv, du ser tegningen . 2 a ja innleie, de kan velge antall arbeidere inntil en maks og får et regnestykket av ki. 3. usikker hva som menes"
    Result: rules revision 11. R21 is unchanged, with the rationale added. R27 counts any hire as following. The card follows the stepper's h. Question 3 was read from reply 2 ("får et regnestykke av KI"), which the epics story 4.7 criteria already say.
 
+## R30 closeness pair, story 3.1 – 2026-12-01
+
+1. **Which two options R30 compares in Konsept, and S42.** Prompt: R30 says "two options for a choice" but not which two in stage 1. The AI offered option A: at the student's floors, the best system by suggested plan against the second best. It also showed that S42 = 2 % makes Konsept say "both work" at every floor count from 3 to 7.
+   Reply: Hedda chose option A: "rådgiveren tilpasser da anbefalingene til studentens valg" (her rationale as logged; the exact prompt reply was not kept). The group decision (retro A8 and B2) came from Oskar on 2026-12-08: "trenger ingen presentasjon, vårt valg er gjeldene og sett det som et utgangspunkt".
+   Result: `suggest.ts` builds option A, and S42 stays 2 %, so "both work" at every allowed height is accepted. R30 in `simulation-rules.md` does not name the pair yet. Oskar decided alone, not at a group meeting.
+
 ## R34 visible forecast, story 1.4 – 2026-11-24
 
 1. **When "the reserve ran out" is judged.** Prompt: with R34 the overrun can pass the reserve during stage 2 and drop back, and R28 does not say when it counts. The AI offered A (at the end), B (once run out, always run out) and C (leave it out of the rule and note it in the pull request), and recommended C.
