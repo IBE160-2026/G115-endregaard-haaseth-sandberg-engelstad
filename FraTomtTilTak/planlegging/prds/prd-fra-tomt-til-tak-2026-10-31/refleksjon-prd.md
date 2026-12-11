@@ -114,6 +114,7 @@ Write a few lines under your name: what you did, what you think of the AI's role
   - On the 3D view: "Savner og kunne gjøre noe med 3D vinduet. Det flytter litt på seg i passe fart, men er "kjedelig" å bare se på"
   - On the debrief: "ikke noe visuelle tilbakemeldinger om at det ikke gikk. kun tekst."
 - **Rebuilding with agents (11 Dec).** Claude Code proposed splitting the twelve follow-ups into seven parts and starting with the two smallest. His reply: "ta alle forbedringsforslag og sett i gang med skills og agenter og bygg om. Avklart med oskar.", then "fiks" for each of the seven parts and "start nå". Seven agents built them in parallel; all seven PRs passed their tests. When Claude Code recommended a review by Oskar, Hedda and Elisabeth before merging the three largest, he replied "merg alt og push". All were merged that evening, and main stayed green (1845 tests). None of it had been tried on a real GPU or with the key, so test round 2 has to cover it.
+- **Group work and how his sessions were used (added 2026-12-11):** "jeg synes gruppearbeidet var godt, men hadde  utfordringer med å gjøre større ting da dette var et felles prosjekt. det gjorde at økter jeg hadde alene gikk nesten alltid til små ting som issues, refleksjoner og rette bugs, mens de burde vært brukt til tyngre oppgaver for å fordele tokens bedre"
 
 ### Oskar
 
