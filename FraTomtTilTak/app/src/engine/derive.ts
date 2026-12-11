@@ -121,8 +121,23 @@ export interface Derived {
 
 const BREACH_WARNING: Record<Breach['limit'], WarningCode> = { height: 'heightLimit', footprint: 'footprintLimit' };
 
+/**
+ * One derive per state (deferred from review of story 2.6): a render asks many helpers, and each calls
+ * derive. A state is never changed in place (AD-7, `reduce` returns a new one), so its figures can be kept.
+ */
+const derived = new WeakMap<Playthrough, Derived>();
+
 /** Computes the figures, bands and warnings of a playthrough's draft plan. */
 export function derive(state: Playthrough): Derived {
+  let out = derived.get(state);
+  if (!out) {
+    out = computeDerived(state);
+    derived.set(state, out);
+  }
+  return out;
+}
+
+function computeDerived(state: Playthrough): Derived {
   const { concept, estimates, choices, reserve, milestones } = state.draft;
   const target = targets();
   const breaches = zoningBreaches(concept);
