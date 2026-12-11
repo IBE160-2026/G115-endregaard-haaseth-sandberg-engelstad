@@ -70,3 +70,4 @@
 - [ ] 2026-11-18 [branch-arbeidsflyt](987-2026-11-18-21-05-20-branch-arbeidsflyt.md) — The group approves and merges the PR with the branch rule in CLAUDE.md
 - [ ] 2026-12-11 [ga-rundt-knapp](972-2026-12-11-23-30-00-ga-rundt-knapp.md) — Se den nye gå rundt-knappen i nettleseren: dekker den noe i 3D-bildet? (PR #215)
 - [ ] 2026-12-11 [vindu-flimmer](973-2026-12-11-23-00-00-vindu-flimmer.md) — Sjekk i nettleser med GPU at vinduene ikke flimrer og er blå (3D-kortet og gåmodus)
+- [ ] 2026-12-11 [a-pluss-plan](971-2026-12-11-23-55-00-a-pluss-plan.md) — Kjør prompt 1 og 2 fra a-pluss-plan-2026-12-12.md når PR #216 og #214 er merget; lim først Canvas-teksten inn i prompt 2
