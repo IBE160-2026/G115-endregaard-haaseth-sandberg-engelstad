@@ -242,6 +242,33 @@ describe('story 4.6 the execution surface', () => {
     expect(q(root, '[data-action="togglePlay"]').textContent).toBe(RUN.pause);
   });
 
+  it('R1 F2: Space pauses with focus on a dotted term, which Space does nothing to, and a held Space toggles once', () => {
+    const { root, clock } = running();
+    const press = (target: EventTarget, repeat = false) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', repeat, bubbles: true, cancelable: true }));
+    // A student who Tabs to or clicks "MNOK" or "Reserve" in the top bar while the run plays.
+    const term = q(root, '[data-region="top-bar"] .term');
+    expect(term.tabIndex).toBe(0);
+    term.focus();
+    expect(press(term)).toBe(false);
+    expect(clock.running).toBe(false);
+    expect(q(root, '[data-action="togglePlay"]').textContent).toBe(RUN.resume);
+    // The student keeps their place: the pause does not replace the focused mark.
+    expect(document.activeElement).toBe(term);
+    // Auto-repeat while the key is held: no scroll, and the run stays as the first press left it.
+    expect(press(term, true)).toBe(false);
+    expect(press(term, true)).toBe(false);
+    expect(clock.running).toBe(false);
+    press(term);
+    expect(clock.running).toBe(true);
+    // Inside the decision log the frame is inert: Space on anything there leaves the run alone.
+    q(root, '[data-action="log"]').click();
+    const layer = q(root, '[data-region="dialog"]');
+    expect(layer.hidden).toBe(false);
+    press(layer.querySelector('.term') ?? layer.querySelector('h2') ?? layer);
+    expect(clock.running).toBe(true);
+  });
+
   it('"Hopp til neste hendelse" at week 0 goes straight to the first event', () => {
     const { root } = running();
     q(root, '[data-action="skipToEvent"]').click();
