@@ -192,3 +192,9 @@
 - source_spec: `FraTomtTilTak/implementering/spec-6-2-dom-click-flows-warned-plan-and-no-key.md`
   summary: With a hanging port, every new question waits the full client timeout (8 s, `CLIENT_LIMITS.timeoutMs`) behind "Rådgiver skriver …"; the client does not remember that the port failed.
   evidence: `ai/ask.ts:167`; no state carries a failed POST to the next question. A design choice for story 3.9's client, not for the 6.2 tests.
+
+## Deferred from: code review of spec-6-4-accessibility-check (2026-12-11)
+
+- source_spec: `FraTomtTilTak/implementering/spec-6-4-accessibility-check.md`
+  summary: axe `region` (moderate) on `.desktop-notice` on every surface: the notice sits outside all landmarks, also in a real browser. Only `landmark-unique` has a fix and an open item.
+  evidence: pinned as `region .desktop-notice` in `src/ui/a11y.test.ts`. Fix: put the notice in a landmark (`<main>` or a `role`), then drop the pin and the plan row. Story 6.4 could not change `src/`.
