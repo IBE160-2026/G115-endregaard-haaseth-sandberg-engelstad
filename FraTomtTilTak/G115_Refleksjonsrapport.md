@@ -134,7 +134,7 @@ mal: 01. Admin/reflection-report-template.md
 
 ### 3.2 Samarbeidsutfordringer
 
-*Kandidater:* story 3.3 ble bygget to ganger samtidig (F6, regel B5). Sprintstatus hang etter mergene (F7, regel B6). Gruppebeslutninger kom etter storyene som trengte dem (A8/B2). Det var vanskelig å se hva de andres KI-agenter hadde bestemt (Elisabeths innspill). Sprintstatus og `issues.md` måtte ryddes for hånd flere ganger (for eksempel PR #155 og #161–#162, 11. desember), og per 11. desember har repoet 105 greiner som skal ryddes før overleveringen. *Kilder:* `epic-3-retro-2026-12-07.md`, `sprint-status.yaml`, GitHub
+*Kandidater:* Gruppa har hatt ukentlige møter i over to måneder og tatt mange beslutninger i fellesskap, men én person har stort sett skrevet inn i prosjektet. Filer som KI genererte etter felles beslutninger, telles på den som pushet. Derfor kommer noen «høyt» og noen «lavere» ut på bidrag, selv om bidraget er ganske likt (Trond, `refleksjon-prd.md`). story 3.3 ble bygget to ganger samtidig (F6, regel B5). Sprintstatus hang etter mergene (F7, regel B6). Gruppebeslutninger kom etter storyene som trengte dem (A8/B2). Det var vanskelig å se hva de andres KI-agenter hadde bestemt (Elisabeths innspill). Sprintstatus og `issues.md` måtte ryddes for hånd flere ganger (for eksempel PR #155 og #161–#162, 11. desember), og per 11. desember har repoet 105 greiner som skal ryddes før overleveringen. *Kilder:* `epic-3-retro-2026-12-07.md`, `sprint-status.yaml`, GitHub
 ✍️ **SKRIV:** Hva skjedde, og hvordan løste dere det?
 
 ### 3.3 KI-spesifikke utfordringer
@@ -229,6 +229,8 @@ mal: 01. Admin/reflection-report-template.md
 *Forslag fra utkastet i `refleksjon-prd.md`:* «KI er god til å finne hull mot en sjekkliste, men gruppa må spørre om hvert tillegg tjener tesen før det godkjennes, ikke etterpå.»
 
 ### 7.2 Hva ville dere gjort annerledes?
+
+*Kandidat (Trond, `refleksjon-prd.md`):* Vi startet å bygge for tidlig, uten grunnlag for gode valg, fordi forelesningene oppfordret til å begynne så snart Git var åpnet. Det preget hele perioden. En klar plan fra gruppa på forhånd hadde trolig gitt et bedre produkt. Product brief kom tidlig og var bra, men den var i stor grad skrevet av KI, så grunnlaget bygde på valg KI hadde gjort. Med en senere start og bedre grunnlag hadde vi trolig endt opp med et annet produkt.
 - Tekniske valg: ✍️
 - Bruk av KI: ✍️
 - Samarbeid og organisering: ✍️
