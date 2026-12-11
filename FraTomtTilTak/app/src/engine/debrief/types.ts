@@ -93,6 +93,9 @@ export interface DebriefView {
   /** FR-26: the AI path's final result (R26 run 3, R24) and its bands (R29). */
   readonly ai: { readonly cost: number; readonly week: number };
   readonly aiBands: { readonly cost: Band; readonly week: Band };
+  /** Rådgivers egen plan (F7): the adviser's stage 1 plan through its own events with the AI's choices (R24), and its bands. */
+  readonly adviser: { readonly cost: number; readonly week: number };
+  readonly adviserBands: { readonly cost: Band; readonly week: Band };
   /** R27, FR-28. */
   readonly trust: Trust;
   /** R28, FR-27: the four goals in PRD §4.10 order. */

@@ -1,7 +1,7 @@
 // The debrief preview's data (story 5.4) until stories 5.1 and 5.3 compute it: worked examples (d) and (k)
 // in planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/simulation-rules.md, copied as whole NOK.
-// - (d) "The bridge" and "Reserve line": target 171.000, causes −7.646 / +4.800 / +5.646
-//   / +0.554, final 174.354 at week 69 against week 67, all 3.000 of the reserve used.
+// - (d) "The bridge" and "Reserve line": target 171.000, causes −7.646 / +4.800 / +5.536
+//   / +0.664 (rules revision 14), final 174.354 at week 69 against week 67, all 3.000 of the reserve used.
 // - (k) ranking table: ten rows, rows 4–10 small.
 // - Story 5.6's fields for (d): AI path, trust 9 / 1 / 7 / 6, goals, risks and events (see below).
 // The figures follow the simulation rules, not epics.md story 5.1 (stale, see epic-5-context.md).
@@ -65,17 +65,19 @@ export const DEBRIEF_FIXTURE: DebriefView = {
     causes: [
       { cause: 'plan', nok: -7_646_000 },
       { cause: 'estimate', nok: 4_800_000 },
-      { cause: 'events', nok: 5_646_000 },
-      { cause: 'decisions', nok: 554_000 },
+      { cause: 'events', nok: 5_536_000 },
+      { cause: 'decisions', nok: 664_000 },
     ],
     reserve: { budget: 3_000_000, used: 3_000_000 },
   },
   impact,
   // Story 5.6, example (d) as the engine computes it (derive.debrief.test.ts checks the same figures): the AI
-  // path follows R26 as coded, 173.690 at week 67, not the document's 173.800 (deferred-work.md); the
-  // bridge above keeps the document's causes.
+  // path is run 3 of the bridge, 173.690 at week 67.
   ai: { cost: 173_690_000, week: 67 },
   aiBands: { cost: 'slightly', week: 'on' },
+  // F7: Rådgivers egen plan for example (d)'s draws (ownPlan.test.ts checks the same figures): 172.830 at week 65.
+  adviser: { cost: 172_830_000, week: 65 },
+  adviserBands: { cost: 'slightly', week: 'on' },
   trust: {
     recommendations: 9,
     followed: 1,

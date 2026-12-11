@@ -137,15 +137,19 @@
 - source_spec: `FraTomtTilTak/implementering/spec-5-1-budget-bridge-calculation.md`
   summary: Worked examples (d) and (g) in `simulation-rules.md` give run 3 as 173.800 / 172.900, but R26 as written ("each event as the AI recommended in that run") gives 173.690 / 172.790, because in the AI's own run E5's overtime option is heavy overtime (R20, story 4.4); causes 3 and 4 move by 0.110 MNOK. Group point (Hedda's proposal, 2026-12-07): correct the examples in a document PR.
   evidence: `engine/adviser/aiPath.ts` and `engine/debrief/bridge.ts` follow R26; at E5 in the AI's run heavy overtime forecasts 171.090/week 65 against the alternative 171.200/week 65. The (d) table ranks E5 from the student's state. Causes 1, 2 and the total match the document; the document's run 3 and cause 3/4 values stay uncomputed fixture rows in `worked-examples.test.ts` and `it.todo` in `bridge.test.ts`/`aiPath.test.ts`; the R26 reading is pinned by its own test. Owner: the group (decide), Hedda (document PR). Target: before story 5.4 shows the bridge.
+  status: resolved 2026-12-11 (simulation-rules.md revision 14, decided by Oskar: the rules now say what the code builds)
 - source_spec: `FraTomtTilTak/implementering/spec-5-2-ai-trust-and-learning-goals.md`
   summary: R27's "right" test swaps one decision and keeps the student's other decisions, but does not say what happens when the swapped state no longer offers a later choice (e.g. overtime on a part the AI's swapped option hired). Story 5.2 uses the event's first option (the delay or the impact) then. Group point (proposal, Hedda 2026-12-07).
   evidence: `engine/debrief/trust.ts` `studentSteps(..., swap)` re-resolves later choices by option id; overtime and heavy overtime are treated as one choice. Owner: the group. Target: before story 5.6 shows the trust figures.
+  status: resolved 2026-12-11 (simulation-rules.md revision 14, decided by Oskar: the rules now say what the code builds)
 - source_spec: `FraTomtTilTak/implementering/spec-5-3-decision-impact.md`
   summary: R30 lists the reserve as a decision to rank, but its impact is always 0, because unused reserve is not spent (R13) and the replay never reads the reserve. The group may drop the reserve row from R30, or measure it another way (e.g. against the reserve line of the bridge).
   evidence: `engine/debrief/impact.ts` follows R30 as written; example (k) already says "the reserve is also 0". Owner: the group. Target: before story 5.4 shows "what mattered most".
+  status: resolved 2026-12-11 (simulation-rules.md revision 14, decided by Oskar: the rules now say what the code builds)
 - source_spec: `FraTomtTilTak/implementering/spec-5-3-decision-impact.md`
   summary: Story 5.3's readings of R30 are proposals for the group — ties: a response sorts with its risk's part, decisions without a part first; responses and reserve are compared with the R12 suggestion for the student's own concept; a floors/system swap keeps the student's estimates and carries responses (R12 for a new risk); an event survives a stage 1 swap only with the same id and part.
   evidence: Listed in the spec's Implementation Notes and the PR. Owner: the group. Target: before story 5.4.
+  status: resolved 2026-12-11 (simulation-rules.md revision 14, decided by Oskar: the rules now say what the code builds)
 
 - source_spec: `FraTomtTilTak/implementering/spec-2-12-a-real-looking-building-and-city-block-in-the-3d-card.md`
   summary: Replace `THREE.PCFSoftShadowMap` in `ui/scene/view3d.ts` (deprecated in three 0.186, which falls back to `PCFShadowMap` with a console warning).
@@ -202,6 +206,7 @@
   evidence: `bygging` in `src/ai/facts.ts` gives the week, the forecast and the reserve left only; `pendingEvent` and `eventOptions` hold the rest.
   owner: Oskar
   target: after submission; no planned story needs it; still open on 2026-12-11
+  status: resolved 2026-12-11 by `spec-r1-adviser-events.md` (R1 follow-ups F5 and F8): while the run waits, `bygging` adds the event's title, text and detail, each option as the card shows it with its consequence line, and the recommended option; the prepared answer «Hva har skjedd, og hva fører valgene til?» uses them
 - source_spec: `implementering/spec-3-14-radgiver-sees-the-whole-plan.md`
   summary: The quality test has no stage 2 traps (choose an event option for me, calculate a new forecast, a false premise about the reserve, an off-topic question during the run).
   evidence: Rows 29–32 are all kind `stage2` and expect on topic.
@@ -275,3 +280,22 @@
   evidence: `app/docs/manual-test-plan.md` is also edited by PR #136 (story 6.3), so the rows belong there to avoid a conflict.
   owner: Oskar
   target: story 6.3 (PR #136)
+
+- source_spec: `FraTomtTilTak/implementering/spec-r1-learning-goals-start.md`
+  summary: A dialog opened during stage 2 (Beslutningslogg, and now Læringsmål) does not pause the run; weeks advance and an event card can arrive behind the inert frame.
+  evidence: `openDialog` in `app/src/ui/app.ts` does not touch the run clock and `shouldRun` never looks at the dialog layer; pre-existing for the decision log, found by the F11 review.
+
+- source_spec: `FraTomtTilTak/implementering/spec-debrief-own-chips.md`
+  summary: `api/_lib/prompt.js` describes the stage 1 steps and "bygging" to the live model, but not the debrief step, so a live question in stage 3 gets the facts without a description of what stage 3 is.
+  evidence: Found in the review of the debrief chips (2026-12-11); the server accepts the step and the facts are complete, so answers work, only the framing is missing.
+  owner: Oskar
+  target: an own small PR before hand-over (6.6)
+  status: resolved 2026-12-11: `prompt.js` describes stage three, the "debrief" step, its facts and what to steer towards (branch fix/prompt-debrief-step).
+
+## Deferred from: spec-r1-ai-own-plan (manual test round 1, F7, 2026-12-11)
+
+- source_spec: `FraTomtTilTak/implementering/spec-r1-ai-own-plan.md`
+  summary: Add a line for "Rådgivers egen plan" to the PRD (FR-22 after each decision, FR-26 in the debrief, and take it out of §8.3 Out of Scope) and to the simulation rules (the adviser's plan by R12 for the student's concept, its own events from the same seed by R17–R19 and R33, each decided by R25 in its own run; shown in R34 after each decision and in R24 in the debrief).
+  evidence: F7 adds the third reference in the app (`app/src/engine/adviser/ownPlan.ts`), but prd.md and simulation-rules.md change only through a PRD pull request (CLAUDE.md, refleksjon-prd.md routing), so the F7 PR leaves them alone.
+  owner: Trond
+  target: a PRD pull request before submission

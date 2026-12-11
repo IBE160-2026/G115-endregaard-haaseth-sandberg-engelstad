@@ -1,31 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import { PLAN_STATUS } from '../content/adviser';
-import { factValue, PREPARED } from '../content/prepared';
+import { CARD, consequenceText, EVENT_DETAIL, eventText, OPTION_NAME } from '../content/events';
+import { EVENT_FACT, factValue, PREPARED, preparedById } from '../content/prepared';
 import { suggest } from '../engine/adviser/suggest';
 import { warn } from '../engine/adviser/warn';
 import { referenceDurations } from '../engine/concept';
 import type { Part, Response, Risk, System } from '../engine/data/params';
-import { type Command, type Playthrough, reduce, STEP_ORDER, start } from '../engine/playthrough';
+import { type Command, type Playthrough, pendingEvent, reduce, STEP_ORDER, start } from '../engine/playthrough';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { reserveLeftText } from '../content/execution';
-import { deriveRun } from '../engine/derive';
-import { contextFactsFor, factsFor } from './facts';
+import { BRIDGE_LABEL, bridgeValue, decisionName, IMPACT, impactWording } from '../content/debrief';
+import { BAND_NAME } from '../content/frame';
+import { deriveCard, deriveDebrief, deriveRun } from '../engine/derive';
+import { eventOptions, type OptionId } from '../engine/options';
+import { finished } from '../../test/finish';
+import { contextFactsFor, debriefOf, factsFor } from './facts';
 import { guard } from './guard';
+import { isOffTopic, nearestPrepared } from './prepared';
 import { termFacts } from './termFacts';
 
 const at = 0;
 const run = (state: Playthrough, commands: Command[]) => commands.reduce(reduce, state);
 
 /** A fresh playthrough with the given concept. */
-const fresh = (floors: number, system: System) =>
-  run(start({ seed: 115, difficulty: 'medium' }), [
+const fresh = (floors: number, system: System, seed = 115) =>
+  run(start({ seed, difficulty: 'medium' }), [
     { type: 'setSystem', at, system },
     { type: 'setFloors', at, floors },
   ]);
 
 /** The suggested plan filled in (reference durations, suggested responses and reserve), optionally approved. */
-function planned(floors: number, system: System, approve = false): Playthrough {
-  let state = fresh(floors, system);
+function planned(floors: number, system: System, approve = false, seed = 115): Playthrough {
+  let state = fresh(floors, system, seed);
   for (const r of suggest(state, 'tidsplan'))
     state = reduce(state, { type: 'setDuration', at, part: r.subject as Part, weeks: Number(r.values.weeks) });
   for (const r of suggest(state, 'risiko')) {
@@ -67,8 +73,9 @@ const cases = [3, 7].flatMap(floors =>
 describe('factsFor (story 3.5)', () => {
   it.each(cases)('%s: every answer renders with its step facts and passes the guard', (_, state) => {
     for (const answer of PREPARED) {
-      // Stage 2's answers read the run, which exists only once the plan is approved.
-      if (answer.step === 'bygging' && !state.approved) continue;
+      // Stage 2's answers read the run, which exists only once the plan is approved; stage 3's read the
+      // finished run (their own describe below).
+      if ((answer.step === 'bygging' && !state.approved) || answer.step === 'debrief') continue;
       const facts = factsFor(state, answer.step);
       const text = answer.render(facts);
       expect(text.length, answer.id).toBeGreaterThan(0);
@@ -78,7 +85,7 @@ describe('factsFor (story 3.5)', () => {
 
   it('8 floors (over the height limit) still gives facts for every step', () => {
     const state = fresh(8, 'steel');
-    for (const answer of PREPARED.filter(a => a.step !== 'bygging'))
+    for (const answer of PREPARED.filter(a => a.step !== 'bygging' && a.step !== 'debrief'))
       expect(() => answer.render(factsFor(state, answer.step))).not.toThrow();
   });
 
@@ -410,9 +417,205 @@ describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
     expect(got).toContain('planStatus');
   });
 
+  it("stage 3: the debrief's facts first, then the plan's steps, then the targets and the terms; at most 100", () => {
+    const state = finished(planned(7, 'steel', true));
+    const got = ids(contextFactsFor(state, 'debrief'));
+    const own = ids(factsFor(state, 'debrief')).filter(id => !TAIL.includes(id));
+    expect(got.slice(0, own.length)).toEqual(own);
+    expect(got.slice(-TAIL.length)).toEqual(TAIL);
+    expect(new Set(got).size).toBe(got.length);
+    expect(got.length).toBeLessThanOrEqual(100);
+    for (const step of STEP_ORDER) expect(missingIds(factsFor(state, step), new Set(got)), step).toEqual([]);
+  });
+
   it('the stage 1 facts are not changed: factsFor stays the own step, the targets and the terms', () => {
     const state = planned(7, 'steel');
     expect(ids(factsFor(state, 'konsept')).length).toBeLessThan(ids(contextFactsFor(state, 'konsept')).length);
     expect(ids(factsFor(state, 'oppdrag'))).toEqual(['workplaces', 'mnok', ...TARGET_IDS, ...TERM_FACT_IDS]);
+  });
+});
+
+describe('the waiting event (R1 follow-ups F5 and F8, closes the 3.14 deferral)', () => {
+  /** A run on some seed with every earlier event decided by its first option, stopped at the first event `id`. */
+  function waitingAt(id: string): { state: Playthrough; week: number } {
+    for (let seed = 0; seed < 400; seed++) {
+      let state = reduce(planned(7, 'steel', true, seed), { type: 'startRun', at });
+      for (let p = pendingEvent(state); p; p = pendingEvent(state)) {
+        if (p.event.id === id) return { state, week: p.week };
+        const plan = state.approved!;
+        const [first] = eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode });
+        state = reduce(state, { type: 'decideEvent', at, index: p.index, option: first.id });
+      }
+    }
+    throw new Error(`No seed reaches ${id}`);
+  }
+
+  const answer = preparedById('bygging-valgene')!;
+  const START = 12;
+
+  it.each(['E1', 'E4', 'E5', 'E2', 'E3', 'E8', 'O1', 'O2'])(
+    'at %s: the event, every option as the card shows it and the recommendation are facts; the answer passes the guard',
+    id => {
+      const { state, week } = waitingAt(id);
+      const facts = factsFor(state, 'bygging', week);
+      const card = deriveCard(state, START)!;
+      const { event, W } = card.pending;
+      expect(factValue(facts, EVENT_FACT.title)).toBe(eventText(event, state.approved!.durations[event.part], W).title);
+      expect(factValue(facts, EVENT_FACT.detail)).toBe(EVENT_DETAIL[event.id]);
+      expect(factValue(facts, EVENT_FACT.recommended)).toBe(OPTION_NAME[card.recommendation.values.option as OptionId]);
+      const options = facts.filter(f => f.id.startsWith(EVENT_FACT.optionPrefix));
+      expect(options.map(f => f.id)).toEqual(card.rows.map(r => `${EVENT_FACT.optionPrefix}${r.option.id}`));
+      card.rows.forEach((row, i) => {
+        expect(options[i].value).toContain(CARD.laterValue(row.later.week, row.later.cost));
+        expect(options[i].value).toContain(consequenceText(row));
+      });
+      expect(new Set(facts.map(f => f.id)).size).toBe(facts.length);
+      const text = answer.render(facts);
+      expect(text).toContain(EVENT_DETAIL[event.id]);
+      expect(guard([text, answer.basis], facts), text).toBe(true);
+      expect(guard([text], contextFactsFor(state, 'bygging', week))).toBe(true);
+    },
+  );
+
+  it('at the archaeological find, free text reaches the answer, which names the find and each option', () => {
+    const { state, week } = waitingAt('E4');
+    const question = 'Hva var det arkeologiske funnet?';
+    expect(nearestPrepared(question, 'bygging', PREPARED)?.id).toBe('bygging-valgene');
+    expect(isOffTopic(question, PREPARED)).toBe(false);
+    const text = answer.render(factsFor(state, 'bygging', week));
+    expect(text).toContain('middelalderbyen');
+    expect(text).toContain('Riksantikvaren');
+    for (const row of deriveCard(state, START)!.rows) expect(text).toContain(OPTION_NAME[row.option.id]);
+  });
+
+  it('the hire stepper value reaches the facts: the hire option follows the card at that value', () => {
+    const { state, week } = waitingAt('E1');
+    const card = deriveCard(state, 16)!;
+    const hire = card.rows.find(r => r.option.id === 'hire');
+    expect(hire).toBeDefined();
+    const facts = factsFor(state, 'bygging', week, 16);
+    expect(factValue(facts, `${EVENT_FACT.optionPrefix}hire`)).toContain(
+      CARD.nowValue(card.pending.event.part, hire!.now.weeks, hire!.now.cost),
+    );
+    expect(factsFor(state, 'bygging', week, 16)).toEqual(facts);
+  });
+
+  it('while the run plays before an event, no event fact is given and the answer says none is waiting', () => {
+    const { state, week } = waitingAt('E4');
+    expect(week).toBeGreaterThan(0);
+    const facts = factsFor(state, 'bygging', week - 1);
+    expect(facts.some(f => f.id.startsWith('event.'))).toBe(false);
+    const text = answer.render(facts);
+    expect(text).toMatch(/^Ingen hendelse venter/);
+    expect(guard([text], facts)).toBe(true);
+  });
+
+  it('before the run starts there is no event fact', () => {
+    const facts = factsFor(planned(7, 'steel', true), 'bygging', 0);
+    expect(facts.some(f => f.id.startsWith('event.'))).toBe(false);
+  });
+});
+
+describe('own figures of the student (live test 2026-12-11, 3.14 and 3.15)', () => {
+  it('Tidsplan gives the student estimate per part and the finish week, not only the reference', () => {
+    const state = reduce(planned(5, 'cast'), { type: 'setDuration', at, part: 'frame', weeks: 8 });
+    const facts = factsFor(state, 'tidsplan');
+    expect(factValue(facts, 'estimate.frame')).toBe('8 uker');
+    expect(factValue(facts, 'estimatedWeek')).toMatch(/^uke \d+$/);
+    expect(guard(['Du har satt råbygget til 8 uker.'], facts)).toBe(true);
+  });
+
+  it('a fresh plan has no estimates, so no estimate facts', () => {
+    const ids = factsFor(fresh(5, 'cast'), 'tidsplan').map(f => f.id);
+    expect(ids.filter(id => id.startsWith('estimate'))).toEqual([]);
+  });
+
+  it('Legg frem gives the plan cost and week and the gap to each target, so no calculate round is needed', () => {
+    const state = planned(5, 'cast');
+    const facts = factsFor(state, 'leggFrem');
+    const cost = facts.find(f => f.id === 'planCostGap');
+    expect(cost?.label).toMatch(/^Planen (over|under|akkurat på) målet for budsjett med$/);
+    expect(factValue(facts, 'planCost')).toMatch(/MNOK$/);
+    expect(facts.find(f => f.id === 'planWeekGap')?.value).toMatch(/uke/);
+    expect(factsFor(fresh(5, 'cast'), 'leggFrem').some(f => f.id.startsWith('plan') && f.id !== 'planStatus')).toBe(
+      false,
+    );
+  });
+});
+
+describe('factsFor: the debrief (stage 3)', () => {
+  const answer = (id: string) => PREPARED.find(a => a.id === id)!;
+  const runs = [
+    ['7 floors steel, first options', finished(planned(7, 'steel', true))],
+    ['3 floors cast, last options', finished(planned(3, 'cast', true), o => o[o.length - 1])],
+    ['5 floors clt, a warned plan', finished(reduce(warned(5, 'clt'), { type: 'approvePlan', at }))],
+  ] as const;
+
+  it.each(runs)('%s: the figures are the debrief page’s, and every answer passes the guard', (_, state) => {
+    const facts = factsFor(state, 'debrief');
+    const view = deriveDebrief(state);
+    const value = (id: string) => factValue(facts, id);
+    expect(debriefOf(state)).toEqual(view);
+    expect(value('finalCost')).toBe(formatNokAsMnok(view.final.cost));
+    expect(value('finalWeek')).toBe(formatWeek(view.final.week));
+    expect(value('targetCost')).toBe(formatNokAsMnok(view.targets.cost));
+    expect(value('targetWeek')).toBe(formatWeek(view.targets.week));
+    expect([value('costBand'), value('weekBand')]).toEqual([BAND_NAME[view.bands.cost], BAND_NAME[view.bands.week]]);
+    // The two largest causes, as the bridge labels and values them.
+    const largest = [...view.bridge.causes].sort((a, b) => Math.abs(b.nok) - Math.abs(a.nok)).slice(0, 2);
+    expect([value('cause.first.name'), value('cause.second.name')]).toEqual(largest.map(c => BRIDGE_LABEL[c.cause]));
+    expect([value('cause.first.value'), value('cause.second.value')]).toEqual(
+      largest.map(c => bridgeValue(c.nok, false)),
+    );
+    for (const c of view.bridge.causes.filter(x => !largest.includes(x)))
+      expect(Math.abs(c.nok)).toBeLessThanOrEqual(Math.abs(largest[1].nok));
+    expect(value('reserveUsed')).toBe(formatNokAsMnok(view.bridge.reserve.used));
+    // Det som betydde mest: the first ranked row, in the page's words.
+    expect(value('impact.name')).toBe(decisionName(view.impact[0].decision));
+    expect(value('impact.wording')).toBe(impactWording(view.impact[0]));
+    // AI-tillit: the four counts.
+    const t = view.trust;
+    expect(['recommendations', 'followed', 'right', 'rightNotFollowed'].map(k => value(`trust.${k}`))).toEqual(
+      [t.recommendations, t.followed, t.right, t.rightNotFollowed].map(String),
+    );
+    expect(new Set(facts.map(f => f.id)).size).toBe(facts.length);
+    for (const a of PREPARED.filter(x => x.step === 'debrief'))
+      expect(guard([a.render(facts), a.basis], facts), a.id).toBe(true);
+  });
+
+  it('«Hvorfor endte jeg der jeg endte?» names the final and target cost and the largest causes, in MNOK', () => {
+    const [, state] = runs[0];
+    const facts = factsFor(state, 'debrief');
+    const text = answer('debrief-resultat').render(facts);
+    for (const id of ['finalCost', 'targetCost', 'finalWeek', 'targetWeek', 'cause.first.value', 'cause.second.value'])
+      expect(text).toContain(factValue(facts, id));
+    expect(factValue(facts, 'cause.first.value')).toMatch(/MNOK$/);
+    expect(text).toContain(`«${factValue(facts, 'cause.first.name')}»`);
+  });
+
+  it('«Hva betydde mest?» quotes the first ranked decision, and says so plainly when none moved the result', () => {
+    const [, state] = runs[0];
+    const facts = factsFor(state, 'debrief');
+    const text = answer('debrief-viktigst').render(facts);
+    expect(text).toContain(`«${factValue(facts, 'impact.name')}» (${factValue(facts, 'impact.wording')})`);
+    const none = facts.map(f => (f.id === 'impact.any' ? { ...f, value: 'nei' } : f));
+    expect(answer('debrief-viktigst').render(none)).toContain(IMPACT.empty);
+  });
+
+  it('«Hvor godt fulgte jeg rådene dine?» gives the counts, and says plainly when nothing was followed or advised', () => {
+    const [, state] = runs[0];
+    const facts = factsFor(state, 'debrief');
+    const t = deriveDebrief(state).trust;
+    const a = answer('debrief-tillit');
+    expect(a.render(facts)).toMatch(new RegExp(`^Av ${t.recommendations} anbefalinger fulgte du ${t.followed}\\. `));
+    const swap = (id: string) => facts.map(f => (f.id === id ? { ...f, value: 'nei' } : f));
+    expect(a.render(swap('trust.anyFollowed'))).toMatch(/^Av \d+ anbefalinger fulgte du ingen, /);
+    const none = a.render(swap('trust.any'));
+    expect(none).toMatch(/^Jeg ga ingen forslag eller anbefalinger i denne runden, så det er ingenting å telle\. /);
+    expect(none).not.toMatch(/fulgte du \d/);
+  });
+
+  it('the debrief has no facts before the run is finished', () => {
+    expect(() => factsFor(planned(7, 'steel', true), 'debrief')).toThrow(/every event/);
   });
 });

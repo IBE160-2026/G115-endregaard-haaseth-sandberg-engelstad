@@ -82,7 +82,8 @@ mal: 01. Admin/reflection-report-template.md
 - **30. nov:** retro etter epic 1. **7. des:** retro etter epic 3, og første live-runde med rådgiveren i produksjon (SM-5).
 - **8. des:** kvalitetstest av rådgiveren mot produksjon: 32 spørsmål, 0 svar forkastet av tallkontrollen, median 3,8 s (`implementering/adviser-eval/2026-12-08-1705.md`).
 - **11. des:** nettlesersjekk av de manuelle testradene med Playwright. To feil ble funnet og rettet (PR #163).
-- **Status 11. des:** epic 1, 2, 3 og 5 er `done`. I epic 4 venter 4.12 på review, og i epic 6 gjenstår 6.3 og 6.6 (draft-PR #136 og #146), og 6.5 venter på review. ✍️ Sluttdato for byggingen.
+- **11. des, ettermiddag:** retrotiltakene A1 (FR-32–FR-35 i PRD-en, PR #169), A8/B2 (R30-nærhetsparet, PR #166) og B1 (kilden for R9-advarselen, PR #172) ble lukket. *Kilde:* `sprint-status.yaml` (action_items)
+- **Status 11. des kl. 18:40:** epic 1–5 er `done`, og 68 av 70 stories er `done`. I epic 6 gjenstår 6.3 (manuell test, runde 1) og 6.6 (README og overlevering), med draft-PR #136 og #146. *Kilde:* `sprint-status.yaml` på `main` (commit `0965361`). ✍️ Sluttdato for byggingen.
 
 **Fase 1: Planlegging**
 - *Fakta:* BMAD-flyten brief → research → PRD → UX → arkitektur → epics og stories. Simuleringsreglene (R1–R34) med regneeksempler ble skrevet før koden etter Bårds tilbakemelding om at simuleringsmodellen manglet.

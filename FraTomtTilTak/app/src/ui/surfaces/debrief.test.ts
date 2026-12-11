@@ -39,8 +39,8 @@ describe('the fixture (examples (d) and (k))', () => {
     expect(v.bridge.causes.map(c => [c.cause, c.nok])).toEqual([
       ['plan', -7_646_000],
       ['estimate', 4_800_000],
-      ['events', 5_646_000],
-      ['decisions', 554_000],
+      ['events', 5_536_000],
+      ['decisions', 664_000],
     ]);
     expect(v.bridge.reserve).toEqual({ budget: 3_000_000, used: 3_000_000 });
   });
@@ -111,8 +111,8 @@ describe('Budsjettbroen (example (d))', () => {
       '171,0 MNOK',
       '−7,6 MNOK',
       '+4,8 MNOK',
-      '+5,6 MNOK',
-      '+0,6 MNOK',
+      '+5,5 MNOK',
+      '+0,7 MNOK',
       '174,4 MNOK',
     ]);
     expect(nbsp(q(root, '[data-reserve]').textContent)).toContain('3,0 av 3,0 MNOK brukt');
@@ -136,7 +136,7 @@ describe('Budsjettbroen (example (d))', () => {
     const svg = q(root, '.waterfall');
     expect(svg.getAttribute('role')).toBe('img');
     const label = nbsp(svg.getAttribute('aria-label'));
-    for (const v of ['171,0 MNOK', '−7,6 MNOK', '+4,8 MNOK', '+5,6 MNOK', '+0,6 MNOK', '174,4 MNOK']) {
+    for (const v of ['171,0 MNOK', '−7,6 MNOK', '+4,8 MNOK', '+5,5 MNOK', '+0,7 MNOK', '174,4 MNOK']) {
       expect(label).toContain(v);
     }
   });
@@ -250,8 +250,8 @@ describe('waterfall running totals (example (d))', () => {
       ['target', null, 171_000_000],
       ['plan', 171_000_000, 163_354_000],
       ['estimate', 163_354_000, 168_154_000],
-      ['events', 168_154_000, 173_800_000],
-      ['decisions', 173_800_000, 174_354_000],
+      ['events', 168_154_000, 173_690_000],
+      ['decisions', 173_690_000, 174_354_000],
       ['final', null, 174_354_000],
     ]);
   });
