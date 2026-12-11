@@ -165,3 +165,5 @@
 - [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — refleksjonsrapporten 2.2: oppdater «66 av 70 stories», PR- og commit-tallene rett før innlevering
 - [x] 2026-12-11 [kodepunkter](972-2026-12-11-19-42-26-kodepunkter.md) — `api/_lib/prompt.js`: beskriv debrief-steget for den live modellen (deferred-work, før 6.6) (løst 2026-12-11: fix/prompt-debrief-step)
 - [ ] 2026-12-11 [kodepunkter](972-2026-12-11-19-42-26-kodepunkter.md) — 3D-kortet: kjør rad 2 for 2.12 i testplanen på nytt med ekte GPU etter PR #187
+- [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — F2 fra runde 1 (6.3): mellomrom pauser ikke byggingen i stadium 2, selv med #168 i bygget
+- [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — F7 og F9 fra runde 1 (6.3): avgjør hva AI-ens sti starter fra og hva resultatet måles mot
