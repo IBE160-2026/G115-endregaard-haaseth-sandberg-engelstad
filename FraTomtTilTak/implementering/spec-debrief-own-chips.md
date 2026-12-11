@@ -2,7 +2,7 @@
 title: 'Rådgiver has its own chips in the debrief (stage 3)'
 type: 'feature'
 created: '2026-12-11'
-status: 'in-progress'
+status: 'done'
 baseline_commit: 'fee40a4f72442952c9aef2614ead633e13f8a921'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -71,6 +71,13 @@ context: []
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|---|---|---|---|---|
+| 1 | inline (main session) | New debrief keywords can make a stage 1/2 free-text question land on a debrief answer | false | `preparedAnswer` (ai/ask.ts:143-154) re-matches within the current step when the nearest answer lacks its facts | reject |
+| 2 | inline (main session) | The server may reject step "debrief" | false | `api/_lib/contract.js:77` accepts any step string | reject |
+| 3 | inline (main session) | Answer 3 gives counts, not a percentage | low | the AI-tillit section shows counts, and the AC requires the page figures; the matrix row is about the "none" case | reject |
+| 4 | inline (main session) | `api/_lib/prompt.js` does not describe the debrief step to the live model | low | the model gets the facts; describing stage 3 is a small follow-up | defer |
 
 ## Verification
 
