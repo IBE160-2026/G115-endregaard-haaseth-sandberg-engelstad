@@ -89,4 +89,7 @@
 - [ ] 2026-12-10 [code-review-4-13-6-1-6-2](966-2026-12-10-00-34-21-code-review-4-13-6-1-6-2.md) — 4-13: manuell sjekk i nettleseren av byggegropen under gåing i grunnarbeid, og lysene i innredningen
 - [ ] 2026-12-10 [code-review-4-13-6-1-6-2](966-2026-12-10-00-34-21-code-review-4-13-6-1-6-2.md) — ta opp med gruppa: årsaken til forberedt svar (`fallbackLine`) vises aldri for studenten; vise den eller fjerne den (`deferred-work.md`)
 - [ ] 2026-12-10 [code-review-4-13-6-1-6-2](966-2026-12-10-00-34-21-code-review-4-13-6-1-6-2.md) — hengende port: hvert nytt spørsmål venter hele klient-timeouten (8 s) (`deferred-work.md`)
-- [ ] 2026-12-10 [code-review-4-13-6-1-6-2](966-2026-12-10-00-34-21-code-review-4-13-6-1-6-2.md) — sjekk om 4-12, 6-4 og 6-5 allerede er flettet og gjennomgått før ny review, og rett sprint-status
+- [ ] 2026-12-10 [code-review-4-13-6-1-6-2](966-2026-12-10-00-34-21-code-review-4-13-6-1-6-2.md) — sjekk om 4-12, 6-4 og 6-5 allerede er flettet og gjennomgått før ny review, og rett sprint-status (6-4 gjennomgått 2026-12-11, se [code-review-6-4](965-2026-12-11-09-20-33-code-review-6-4.md); 4-12 og 6-5 gjenstår)
+- [ ] 2026-12-11 [code-review-6-4](965-2026-12-11-09-20-33-code-review-6-4.md) — 6-4: sjekk de nye radene i testplanen for hånd (tastatur 10–12, skjermleser 4 og 7) og at a11y-testen går under 10 s
+- [ ] 2026-12-11 [code-review-6-4](965-2026-12-11-09-20-33-code-review-6-4.md) — axe `region` på `.desktop-notice`: legg meldingen i et landemerke og fjern pinnen (`deferred-work.md`)
+- [ ] 2026-12-11 [code-review-6-4](965-2026-12-11-09-20-33-code-review-6-4.md) — zoom 200 % er ført som kjent WCAG-avvik (1.4.4/1.4.10); nevn det i refleksjonen eller README
