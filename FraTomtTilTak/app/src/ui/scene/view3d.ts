@@ -18,7 +18,7 @@ import { BUILDING, buildScene, createSurroundings, disposeScene, siteSize } from
 import { cameraAt, cityLayout, framing, swayAngle } from './city';
 import { createCity, loadCityAssets } from './cityScene';
 import { FACADE, Materials } from './materials';
-import { type SceneState, type View3d, WALK_END, walkable, wipes } from './sceneState';
+import { type SceneMood, type SceneState, type View3d, WALK_END, walkable, wipes } from './sceneState';
 import { createSun, loadSky } from './sky';
 import { bubbleHtml } from './card';
 import { createSite, type Site } from './site';
@@ -137,6 +137,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   /** Story 4.12: the hut's meeting room while a meeting shows, and the student walking in stage 2. */
   let room: HutRoom | null = null;
   let roomKey = '';
+  let roomMood: SceneMood | null = null;
   let walker: Walker | null = null;
   const held = new Set<string>();
   /** The call-out the walker last turned to, so each call-out turns the camera once. */
@@ -210,9 +211,16 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       }
       room = createHutRoom(concept);
       roomKey = key;
+      roomMood = null;
       scene.add(room.group);
     }
     if (room) room.group.visible = state.place === 'hut';
+    // R1 follow-up F12: the closing meeting takes the outcome; a static change, drawn with the next frame.
+    const mood = state.place === 'hut' ? (state.mood ?? null) : null;
+    if (room && mood !== roomMood) {
+      room.setMood(mood);
+      roomMood = mood;
+    }
   }
 
   /** Story 4.12: walking is possible in stage 2 once the site is open (from groundworks), on the high and medium steps. */

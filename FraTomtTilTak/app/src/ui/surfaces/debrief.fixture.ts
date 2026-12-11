@@ -61,6 +61,14 @@ export const DEBRIEF_FIXTURE: DebriefView = {
   targets: target,
   final,
   bands: { cost: costBand(final.cost, target), week: weekBand(final.week, target) },
+  // R1 follow-up F9: the plan of examples (c) and (d), 166.354 at week 53 (49 + 4 reserve weeks); the result is 16 weeks
+  // and 8.000 over it: clearly over on the week (limit 56), slightly on cost (limit 174.672), so `bad`.
+  planResult: {
+    plan: { week: 53, cost: 166_354_000 },
+    gap: { weeks: 16, nok: 8_000_000 },
+    bands: { cost: 'slightly', week: 'clearly' },
+  },
+  outcome: 'bad',
   bridge: {
     causes: [
       { cause: 'plan', nok: -7_646_000 },

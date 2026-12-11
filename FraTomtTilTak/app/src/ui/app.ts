@@ -49,7 +49,7 @@ import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtm
 import { setLeaveGuard } from './leaveGuard';
 import { measuring, mountMeasure } from './measure';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
-import { buildProgress, inHut, inHutOn, type SceneState, sceneLook, sceneState } from './scene/sceneState';
+import { buildProgress, inHut, inHutOn, moodOf, type SceneState, sceneLook, sceneState } from './scene/sceneState';
 import { SPEAKER_AT, siteState } from './scene/siteState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
@@ -350,12 +350,14 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     // Story 4.11 part B: the person the event concerns calls it out while the run waits (not over a path comparison).
     const id = pending && ui.comparing === null ? pending.event.id : null;
     const callOut = id ? { ...CALL_OUT[id], at: SPEAKER_AT[id] } : undefined;
-    const key = JSON.stringify({ facts, progress, site, callOut });
+    // R1 follow-up F12: the closing meeting takes the debrief's outcome (the same bands as Resultat).
+    const mood = running ? undefined : moodOf(debriefView().outcome);
+    const key = JSON.stringify({ facts, progress, site, callOut, mood });
     if (!card || key === shownScene) return;
     shownScene = key;
     const scene = sceneState({ ...facts, progress, ...(site ? { site } : {}), ...(callOut ? { callOut } : {}) });
     // Story 4.12: stage 3 is the closing meeting in the site hut.
-    card.update(running ? scene : inHut(scene));
+    card.update(running ? scene : inHut(scene, mood));
   }
 
   /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */

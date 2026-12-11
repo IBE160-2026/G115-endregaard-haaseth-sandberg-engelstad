@@ -4,6 +4,7 @@
 // floor height and the zoning limits are read from params.ts.
 
 import { params, type System } from '../../engine/data/params';
+import type { Outcome } from '../../engine/debrief/outcome';
 import type { Step } from '../../engine/playthrough';
 import { PARTS } from '../../engine/concept';
 import type { Part } from '../../engine/data/params';
@@ -125,10 +126,22 @@ export type SceneState = (BuildingState | EmptyState) & {
   readonly heightLimitM: number;
   /** Story 4.12: 'hut' in the meetings (Oppdrag, Legg frem, stage 3): the card shows the hut's meeting room. */
   readonly place?: 'hut';
+  /** R1 follow-up F12: how the closing meeting in the hut takes the outcome; absent as at the start. */
+  readonly mood?: SceneMood;
 };
 
-/** Story 4.12: the state seen from the hut's meeting room. */
-export const inHut = (s: SceneState): SceneState => ({ ...s, place: 'hut' });
+/** F12: a good or a bad outcome in the closing meeting; a mixed one shows the room as at the start. */
+export type SceneMood = 'good' | 'bad';
+
+/** F12: the debrief's outcome (engine/debrief/outcome.ts) as the hut shows it. */
+export const moodOf = (outcome: Outcome): SceneMood | undefined => (outcome === 'mixed' ? undefined : outcome);
+
+/** Story 4.12: the state seen from the hut's meeting room; F12 adds the closing meeting's mood. */
+export const inHut = (s: SceneState, mood?: SceneMood): SceneState => ({
+  ...s,
+  place: 'hut',
+  ...(mood ? { mood } : {}),
+});
 
 /** Story 4.12: the stage 1 steps held in the hut: the start meeting and the plan presented to the client. */
 export const inHutOn = (step: Step): boolean => step === 'oppdrag' || step === 'leggFrem';

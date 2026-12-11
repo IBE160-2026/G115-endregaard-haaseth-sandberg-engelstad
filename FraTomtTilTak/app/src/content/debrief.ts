@@ -3,7 +3,9 @@
 // Wording from EXPERIENCE.md and simulation rules R26, R29 and R30 (example (k)).
 
 import type { Response } from '../engine/data/params';
+import type { Bands, PlanResult } from '../engine/debrief/outcome';
 import type { BridgeCause, Decision, EventId, EventOption, ImpactRow } from '../engine/debrief/types';
+import type { Band } from '../engine/targets';
 import { SYSTEM_LABEL } from './concept';
 import { PLAN_ACTUAL } from './debriefPlan';
 import { OPPORTUNITY_TITLE, OPTION_NAME } from './events';
@@ -39,13 +41,60 @@ export type DebriefFigureId = keyof typeof DEBRIEF_FIGURES;
 /** The rail's accessible name on the debrief. */
 export const DEBRIEF_RAIL = 'Deler av debriefen';
 
-/** Resultat: the final cost and week against the targets. */
+/** Resultat: the final cost and week against the targets and, since R1 follow-up F9, against the student's plan. */
 export const RESULT = {
   cost: 'Sluttkostnad',
   week: 'Ferdigstillelse',
   target: (value: string) => `mål ${value}`,
-  intro: 'Slik endte prosjektet, målt mot målene byggherren satte.',
+  intro: 'Slik endte prosjektet, målt mot målene byggherren satte og mot planen du la frem.',
+  targetsTitle: 'Mot byggherrens mål',
+  planTitle: 'Mot din egen plan',
+  planned: (value: string) => `plan ${value}`,
 } as const;
+
+/**
+ * F10: a glyph beside each band colour, so colour is never the only signal (the band's name says it in words).
+ * Decorative: the markup hides it from screen readers.
+ */
+export const BAND_ICON: Record<Band, string> = { on: '✓', slightly: '≈', clearly: '✗' };
+
+/** F9: the week gap to the plan, e.g. "16 uker senere enn planen". */
+export function planGapWeeks(weeks: number): string {
+  if (weeks === 0) return 'Samme uke som planen';
+  return weeks > 0 ? `${formatWeeks(weeks)} senere enn planen` : `${formatWeeks(-weeks)} tidligere enn planen`;
+}
+
+/** F9: the cost gap to the plan, e.g. "8,0 MNOK mer enn planen"; under 0,05 MNOK reads as the same cost. */
+export function planGapCost(nok: number): string {
+  if (costIsZero(nok)) return 'Samme kostnad som planen';
+  return nok > 0 ? `${formatNokAsMnok(nok)} mer enn planen` : `${formatNokAsMnok(-nok)} mindre enn planen`;
+}
+
+/** What went over the plan, e.g. "16 uker senere og 8,0 MNOK dyrere enn planen", or '' when nothing did. */
+function overPlan(gap: PlanResult['gap']): string {
+  const parts = [
+    gap.weeks > 0 ? `${formatWeeks(gap.weeks)} senere` : '',
+    gap.nok > 0 && !costIsZero(gap.nok) ? `${formatNokAsMnok(gap.nok)} dyrere` : '',
+  ].filter(Boolean);
+  return parts.length ? `${parts.join(' og ')} enn planen` : '';
+}
+
+const onBoth = (b: Bands) => b.cost === 'on' && b.week === 'on';
+
+/**
+ * F9: one sentence over both comparisons. Meeting the client's targets while missing the plan is never put as
+ * a plain success. Facts, no praise.
+ */
+export function resultVerdict(bands: Bands, plan: PlanResult): string {
+  const targets = onBoth(bands);
+  const own = onBoth(plan.bands);
+  // Over the plan by less than 0,05 MNOK and no weeks leaves nothing to name: the sentence then stops.
+  const over = overPlan(plan.gap) ? `: ${overPlan(plan.gap)}` : '';
+  if (targets && own) return 'Prosjektet endte innenfor både byggherrens mål og din egen plan.';
+  if (targets) return `Prosjektet nådde byggherrens mål, men endte over din egen plan${over}.`;
+  if (own) return 'Prosjektet holdt din egen plan, men ikke byggherrens mål: planen lå allerede over målet.';
+  return `Prosjektet endte over både byggherrens mål og din egen plan${over}.`;
+}
 
 /** The bridge's bar and table labels: the target, the four causes (R26) and the final cost. */
 export const BRIDGE_LABEL: Record<'target' | BridgeCause | 'final', string> = {

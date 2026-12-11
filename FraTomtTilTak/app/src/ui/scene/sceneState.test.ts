@@ -5,6 +5,7 @@ import {
   buildProgress,
   inHut,
   inHutOn,
+  moodOf,
   lookChanged,
   sceneLook,
   sceneState,
@@ -176,6 +177,15 @@ describe('story 4.12 the hut', () => {
 
   it('the start meeting and Legg frem are held in the hut; the other steps are not', () => {
     expect(STEP_ORDER.filter(inHutOn)).toEqual(['oppdrag', 'leggFrem']);
+  });
+
+  it('R1 F12: the closing meeting carries a good or bad outcome; a mixed one shows the room as at the start', () => {
+    const s = sceneState(null);
+    expect(moodOf('bad')).toBe('bad');
+    expect(moodOf('good')).toBe('good');
+    expect(moodOf('mixed')).toBeUndefined();
+    expect(inHut(s, moodOf('bad'))).toEqual({ ...s, place: 'hut', mood: 'bad' });
+    expect(inHut(s, moodOf('mixed'))).toEqual({ ...s, place: 'hut' });
   });
 });
 

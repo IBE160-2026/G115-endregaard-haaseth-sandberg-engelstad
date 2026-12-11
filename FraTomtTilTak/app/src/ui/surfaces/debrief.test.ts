@@ -95,6 +95,82 @@ describe('Resultat (example (d))', () => {
   });
 });
 
+describe('R1 follow-ups F9 and F10: against the plan, in colour with words and glyphs', () => {
+  /** Trond's R1 playthrough in shape: a 5-week plan, the result on the client's targets. */
+  const r1: DebriefView = {
+    ...DEBRIEF_FIXTURE,
+    final: { cost: 170_000_000, week: 66 },
+    bands: { cost: 'on', week: 'on' },
+    planResult: {
+      plan: { week: 5, cost: 150_000_000 },
+      gap: { weeks: 61, nok: 20_000_000 },
+      bands: { cost: 'clearly', week: 'clearly' },
+    },
+    outcome: 'bad',
+  };
+
+  it('shows both comparisons side by side, the plan block with planned figures and the gap', () => {
+    const root = render(debriefHtml(r1));
+    expect(texts(root, '.debrief-compare-block h3')).toEqual(['Mot byggherrens mål', 'Mot din egen plan']);
+    const plan = q(root, '[data-compare="plan"]');
+    expect(texts(plan, '.debrief-figure')).toEqual(['170,0 MNOK', 'uke 66']);
+    expect(texts(plan, '.debrief-target')).toEqual(['plan 150,0 MNOK', 'plan uke 5']);
+    expect(texts(plan, '.debrief-gap')).toEqual(['20,0 MNOK mer enn planen', '61 uker senere enn planen']);
+    expect(texts(plan, '.badge')).toEqual([BAND_NAME.clearly, BAND_NAME.clearly]);
+    expect(texts(root, '[data-compare="targets"] .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
+  });
+
+  it('targets met but the plan badly missed does not read as a plain success', () => {
+    const root = render(debriefHtml(r1));
+    const verdict = q(root, '.debrief-verdict');
+    expect(verdict.dataset.outcome).toBe('bad');
+    expect(verdict.dataset.tone).toBe('clearly');
+    expect(nbsp(verdict.textContent)).toBe(
+      '✗Prosjektet nådde byggherrens mål, men endte over din egen plan: 61 uker senere og 20,0 MNOK dyrere enn planen.',
+    );
+  });
+
+  it('all on reads as within both, with a tick; ahead of the plan reads as earlier', () => {
+    const view: DebriefView = {
+      ...r1,
+      planResult: {
+        plan: { week: 68, cost: 170_000_000 },
+        gap: { weeks: -2, nok: 0 },
+        bands: { cost: 'on', week: 'on' },
+      },
+      outcome: 'good',
+    };
+    const root = render(debriefHtml(view));
+    expect(nbsp(q(root, '.debrief-verdict').textContent)).toBe(
+      '✓Prosjektet endte innenfor både byggherrens mål og din egen plan.',
+    );
+    expect(texts(root, '[data-compare="plan"] .debrief-gap')).toEqual([
+      'Samme kostnad som planen',
+      '2 uker tidligere enn planen',
+    ]);
+  });
+
+  it('every tinted result item carries its band in a word and a decorative glyph', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    const items = [...root.querySelectorAll<HTMLElement>('.debrief-result-item')];
+    expect(items).toHaveLength(4);
+    for (const item of items) {
+      const band = item.dataset.tone as keyof typeof BAND_NAME;
+      expect(nbsp(q(item, '.badge').textContent)).toBe(BAND_NAME[band]);
+      expect(q(item, '.tone-icon').getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('the bridge table marks increases and decreases, with the sign on each value', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    expect(q(root, 'tr[data-step="plan"]').dataset.tone).toBe('down');
+    expect(nbsp(q(root, 'tr[data-step="plan"] td').textContent)).toMatch(/^−/);
+    expect(q(root, 'tr[data-step="estimate"]').dataset.tone).toBe('up');
+    expect(nbsp(q(root, 'tr[data-step="estimate"] td').textContent)).toMatch(/^\+/);
+    expect(q(root, 'tr[data-step="target"]').hasAttribute('data-tone')).toBe(false);
+  });
+});
+
 describe('Budsjettbroen (example (d))', () => {
   it('draws target, the four causes in order and final, each labelled in MNOK; reserve as a line', () => {
     const root = render(debriefHtml(DEBRIEF_FIXTURE));
@@ -205,7 +281,7 @@ describe('On target', () => {
       },
     };
     const root = render(stage3Html(view));
-    expect(texts(root, '[data-section="resultat"] .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
+    expect(texts(root, '[data-compare="targets"] .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
     expect(texts(root, '.top-bar .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
     expect(q(root, 'rect[data-step="plan"]').getAttribute('class')).toContain('wf-down');
     expect(q(root, 'rect[data-step="decisions"]').getAttribute('class')).toContain('wf-down');

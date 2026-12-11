@@ -2,6 +2,7 @@
 // betydde mest. Pure HTML builders over a DebriefView; figures and bands come from the view, text from
 // content. The bridge is one list of bars that drives both the waterfall SVG and its "Vis som tabell".
 import {
+  BAND_ICON,
   BRIDGE,
   BRIDGE_LABEL,
   bridgeValue,
@@ -10,12 +11,16 @@ import {
   decisionName,
   IMPACT,
   impactWording,
+  planGapCost,
+  planGapWeeks,
   RESULT,
+  resultVerdict,
   targetCost,
   targetWeek,
 } from '../../content/debrief';
 import { formatNokAsMnok, formatNokDeltaAsMnok, formatWeek } from '../../content/format';
 import type { DebriefView } from '../../engine/debrief/types';
+import type { Band } from '../../engine/targets';
 import { NOK_PER_MNOK, roundDiv } from '../../engine/units';
 import { bandBadge } from './concept';
 
@@ -128,7 +133,11 @@ export function bridgeTableHtml(bars: readonly BridgeBar[]): string {
     `<tr data-step="${id}"><th scope="row">${label}</th><td>${value}</td></tr>`;
   const causes = bars.filter(b => b.kind !== 'total');
   const sum = causes.reduce((s, b) => s + b.nok, 0);
-  const rows = bars.map(b => row(b.id, b.label, b.value));
+  // F10: a cause that raised the cost reads red, one that lowered it green; the sign on the value says the same.
+  const rows = bars.map(b => {
+    const html = row(b.id, b.label, b.value);
+    return b.kind === 'up' || b.kind === 'down' ? html.replace('<tr ', `<tr data-tone="${b.kind}" `) : html;
+  });
   // The sum goes after the last cause, before the final total.
   rows.splice(bars.length - 1, 0, row('sum', BRIDGE.sum, formatNokDeltaAsMnok(sum)));
   return `
@@ -147,24 +156,42 @@ export const section = (id: DebriefSectionId, body: string) => `
   ${heading(id)}${body}
 </section>`;
 
-function resultHtml(view: DebriefView): string {
-  const item = (
-    id: 'cost' | 'week',
-    label: string,
-    value: string,
-    band: DebriefView['bands']['cost'],
-    target: string,
-  ) => `
-    <div class="debrief-result-item" data-result="${id}">
+/** F10: a band's glyph beside its colour; decorative, the badge names the band in words. */
+export const bandIcon = (band: Band) => `<span class="tone-icon" aria-hidden="true">${BAND_ICON[band]}</span>`;
+
+/** One result figure with its band, the reference it is measured against and, against the plan, the gap. */
+function resultItem(id: string, label: string, value: string, band: Band, reference: string, gap = ''): string {
+  return `
+    <div class="debrief-result-item" data-result="${id}" data-tone="${band}">
       <dt>${label}</dt>
-      <dd><span class="debrief-figure">${value}</span>${bandBadge(band)}<span class="debrief-target">${target}</span></dd>
+      <dd>${bandIcon(band)}<span class="debrief-figure">${value}</span>${bandBadge(band)}<span class="debrief-target">${reference}</span>${gap ? `<span class="debrief-gap">${gap}</span>` : ''}</dd>
     </div>`;
+}
+
+function resultHtml(view: DebriefView): string {
+  const { final, bands, targets, planResult: p, outcome } = view;
+  const cost = formatNokAsMnok(final.cost);
+  const week = formatWeek(final.week);
+  // The verdict's glyph follows the outcome: all on target, something slightly over, something clearly over.
+  const verdictBand: Band = outcome === 'good' ? 'on' : outcome === 'mixed' ? 'slightly' : 'clearly';
+  const id = sectionId('resultat');
   return section(
     'resultat',
     `
   <p class="debrief-intro">${RESULT.intro}</p>
-  <dl class="debrief-result">${item('cost', RESULT.cost, formatNokAsMnok(view.final.cost), view.bands.cost, targetCost(view.targets.cost))}${item('week', RESULT.week, formatWeek(view.final.week), view.bands.week, targetWeek(view.targets.week))}
-  </dl>`,
+  <p class="debrief-verdict" data-outcome="${outcome}" data-tone="${verdictBand}">${bandIcon(verdictBand)}<span>${resultVerdict(bands, p)}</span></p>
+  <div class="debrief-compare">
+    <div class="debrief-compare-block" data-compare="targets">
+      <h3 class="debrief-subtitle" id="${id}-targets">${RESULT.targetsTitle}</h3>
+      <dl class="debrief-result">${resultItem('cost', RESULT.cost, cost, bands.cost, targetCost(targets.cost))}${resultItem('week', RESULT.week, week, bands.week, targetWeek(targets.week))}
+      </dl>
+    </div>
+    <div class="debrief-compare-block" data-compare="plan">
+      <h3 class="debrief-subtitle" id="${id}-plan">${RESULT.planTitle}</h3>
+      <dl class="debrief-result">${resultItem('planCost', RESULT.cost, cost, p.bands.cost, RESULT.planned(formatNokAsMnok(p.plan.cost)), planGapCost(p.gap.nok))}${resultItem('planWeek', RESULT.week, week, p.bands.week, RESULT.planned(formatWeek(p.plan.week)), planGapWeeks(p.gap.weeks))}
+      </dl>
+    </div>
+  </div>`,
   );
 }
 

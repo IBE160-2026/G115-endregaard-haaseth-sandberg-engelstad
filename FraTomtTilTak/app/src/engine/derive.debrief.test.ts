@@ -38,7 +38,8 @@ const finished = (decided = decisions.length, chosen = decisions): Playthrough =
     difficulty: 'easy',
     stage: 'debrief',
     draws,
-    approved: { ...plan, milestones: [] },
+    // Plan cost and week as R8 gives them: 163.354 + 3.000 reserve, 49 + 4 reserve weeks (example (c)).
+    approved: { ...plan, cost: plan.costExclReserve + plan.reserve.cost, week: 53, milestones: [] },
     log: chosen.slice(0, decided).map(([option, effect], index) => ({
       at: index,
       kind: 'eventDecided',
@@ -58,6 +59,16 @@ describe('story 5.4 deriveDebrief', () => {
     expect(v.bridge.causes.slice(0, 2).map(c => c.nok)).toEqual([-7_646_000, 4_800_000]);
     expect(v.bridge.causes.reduce((s, c) => s + c.nok, 0)).toBe(v.final.cost - v.targets.cost);
     expect(v.bridge.reserve).toEqual({ budget: 3_000_000, used: 3_000_000 });
+  });
+
+  it('R1 F9: the same result against the approved plan, 166.354 at week 53: 16 weeks and 8.000 over, so bad', () => {
+    const v = deriveDebrief(finished());
+    expect(v.planResult).toEqual({
+      plan: { week: 53, cost: 166_354_000 },
+      gap: { weeks: 16, nok: 8_000_000 },
+      bands: { cost: 'slightly', week: 'clearly' },
+    });
+    expect(v.outcome).toBe('bad');
   });
 
   it("the bridge's causes are the engine's, and the final equals stage 2's run", () => {
