@@ -59,3 +59,6 @@
 - [x] 2026-12-07 [anbefalinger-3-9-og-4-1](981-2026-12-07-09-24-31-anbefalinger-3-9-og-4-1.md) — Story 4.1: godkjenn spec-4-1-event-selection.md og bygg engine/events.ts (løst 2026-12-09: story 4.1 er done)
 - [ ] 2026-12-07 [anbefalinger-3-9-og-4-1](981-2026-12-07-09-24-31-anbefalinger-3-9-og-4-1.md) — Gruppen bekrefter: flere eksterne risikoer i samme del sorteres i R10-rekkefølge (antakelse, legg i regler §5)
 - [ ] 2026-12-07 [anbefalinger-3-9-og-4-1](981-2026-12-07-09-24-31-anbefalinger-3-9-og-4-1.md) — Story 3.9: sene modellsvar skrives til gammel store; håndter når «Spill igjen» kommer (Epic 4/5)
+- [ ] 2026-12-11 [brukertest-runde-1](976-2026-12-11-19-30-00-brukertest-runde-1.md) — F2: test på nytt at mellomrom setter byggingen på pause, etter at PR #168 er merget
+- [ ] 2026-12-11 [brukertest-runde-1](976-2026-12-11-19-30-00-brukertest-runde-1.md) — Gruppa avgjør F7 (AI-ens vei starter fra elevens plan) og F9 (resultatet måles mot uke 67, ikke elevens plan)
+- [ ] 2026-12-11 [brukertest-runde-1](976-2026-12-11-19-30-00-brukertest-runde-1.md) — Gruppa går gjennom F1, F3, F4, F6, F8, F10–F12 fra brukertest runde 1 (testplanen, «R1 follow-ups»)
