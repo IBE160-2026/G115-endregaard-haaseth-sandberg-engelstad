@@ -2,6 +2,12 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## Claude key per environment (F-3) – 2026-12-11
+
+1. **Production, Preview or both (F-3).** Prompt: since 2026-12-07 the key had been in Production only, although the 2026-12-06 decision said Preview only. The AI recommended both, but not Development: Production for examiners and testers, Preview so Rådgiver changes can be checked before merge (previews need a Vercel login), and `.env.local` for local work.
+   Reply: "f-3 kan ikke nøkkel stå i både production og preview? hva anbefaler du?", then "ja, jeg har lagt inn nøkkelen i preview nå"
+   Result: `FTTT_API_KEY` is set for Production and Preview, as a Secret (`vercel env ls`). F-3 in `implementering/b7-sm5-live-round-2026-12-07.md` is closed; the README is updated in story 6.6. Elisabeth decided.
+
 ## Height premium, story 2.13 – 2026-12-07
 
 1. **Is one more floor worth it (R5, S44).** Prompt: the AI offered B1 (each floor adds area, valued at about 100 000 kr/m²) or B2 (area fixed at 100 workplaces; a height premium per floor and a calculation from Rådgiver), and 2 % per floor from the 3rd floor (range 1–3 %, from Currie & Brown and RBA 2020) or 1 %.
