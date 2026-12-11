@@ -1,41 +1,101 @@
 # Manual test plan
 
 What automated tests cannot see: how it looks and how fast it runs on real machines (AD-19 layer 3).
-Run before a release and after any change to the 3D view. Epic 6 (story 6.3) extends this plan.
+Run before a release and after any change to the 3D view. Story 6.3 completed the plan for epic 6: every
+section has a Result column, and each round is recorded under "Test rounds" below. The automated version of
+the full playthrough is `src/ui/app.flow.test.ts` (story 6.1); this plan covers what it cannot see.
+
+## Test rounds
+
+One row per round. A round may cover the whole plan or only some sections. Record what was in scope.
+
+| Round | Date       | Tester | Build (commit, URL)                                                                             | Machine and browser | Scope                                                                                                         | Result | Follow-ups   |
+| ----- | ---------- | ------ | ----------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------- | ------ | ------------ |
+| R1    | 2026-12-11 | Trond  | Production, https://g115-endregaard-haaseth-sandberg-en.vercel.app (main `b8f2bdd` at the time) | Lenovo P1, Chrome   | Full playthrough only. A deliberately unrealistic plan (about 5 weeks), recommended responses, reserve 1 MNOK | Fail   | F1–F12 below |
+
+How to run a round:
+
+1. Note the build: run `git log -1 --format=%h` on the commit you test, and add the URL (`npm run dev`, Preview or Production).
+2. Pick the sections in scope. "Full playthrough" is always in scope.
+3. In each row's Result column, write `Pass R<n>`, `Fail R<n> (F<k>)` or `Skip R<n>` with the reason. A new round
+   overwrites the column, and the round's row above keeps the history.
+4. List each failure under Follow-ups as `F<k>: what happened, where`, and add it to the tester's
+   `.logs/<name>/issues.md`.
+5. Fill the round's row: Result is `Pass`, `Pass with follow-ups` or `Fail`.
+
+### R1 follow-ups (Trond, 2026-12-11)
+
+R1 fails on F2. The other follow-ups are about how the game feels and what it teaches, and the group decides on them.
+
+| #   | Kind     | What happened, where                                                                                                                                                                                                                        |
+| --- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1  | Clarity  | Step 6: a plan of about 5 weeks against week 67 can be approved, and the dialog lists the warnings, but it does not say clearly enough that the plan is unrealistic.                                                                        |
+| F2  | Defect   | Step 7: Space does not pause the run. PR #168 (focus returns to the stage) was already in the tested build (`b8f2bdd`), so it does not fix this.                                                                                            |
+| F3  | Clarity  | Step 7: it is hard to see what is happening on the site while it runs.                                                                                                                                                                      |
+| F4  | Wish     | Step 7: the 3D view cannot be used during the run; the camera moves, but watching is passive.                                                                                                                                               |
+| F5  | Adviser  | Step 8: asked about the archaeological find, Rådgiver had no data. Known: stage 2's facts hold no figures for the waiting event (deferred from 3.14). Events also lack concrete detail, such as what was found.                             |
+| F6  | Clarity  | Step 8: the speech bubble is hard to see; its text is readable.                                                                                                                                                                             |
+| F7  | Design   | Step 8: the AI's path is shown, but it equals the student's when the student follows the recommendation, because both start from the student's plan (FR-22). Trond thinks the AI should not start from an unrealistic plan. Group decision. |
+| F8  | Adviser  | Step 8: Rådgiver should say more clearly what each choice leads to, without stopping the student.                                                                                                                                           |
+| F9  | Design   | Step 9: the result counts as good because the building finished within week 67, though the plan said about 5 weeks. The gap between plan and outcome does not stand out. Group decision on what the result is judged against.               |
+| F10 | Clarity  | Step 9: the debrief is mostly text; what went well should be green and what went badly red.                                                                                                                                                 |
+| F11 | Learning | Step 9: the conclusion names the learning goals, but the game does not present them clearly at the start.                                                                                                                                   |
+| F12 | Wish     | Step 9: a failed project shows only in text. The view is back in the site office with the figures as at the start; they could react, with red figures on the wall and bills on the table.                                                   |
+
+## Full playthrough (stages 1–3)
+
+One playthrough from the landing page to the downloaded log, as a student meets it. Use a clean browser
+profile, or clear the site's data first, and time it with a stopwatch. Each step points to the section that
+checks it in detail.
+
+| #   | Action                                                                                          | Expected                                                                                                                  | Result                                                                  |
+| --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1   | Open the URL; press "Start ny gjennomspilling"                                                  | The site office meeting opens; the 3D card loads (3D card)                                                                | Pass R1 (a difficulty choice comes before the meeting; not in the plan) |
+| 2   | Read two meeting lines, then "Hopp over"                                                        | Konsept opens with the order's targets in the top bar                                                                     | Pass R1                                                                 |
+| 3   | Konsept: choose floors and a system; ask Rådgiver one question; "Neste: Tidsplan"               | The building follows the choice (Building step by step); an answer with "Grunnlag: …" or a prepared answer (Live adviser) | Pass R1 (did not notice whether the answer began with "Grunnlag:")      |
+| 4   | Tidsplan: an estimate for each part, 2 milestones; ask one question; "Neste: Risiko og reserve" | The Gantt chart follows the estimates (Tidsplan step, milestones); duration reasons show (Duration reasons)               | Pass R1                                                                 |
+| 5   | Risiko og reserve: a response to each risk, a reserve; ask one question; "Neste: Legg frem"     | Expected costs and the suggested reserve update as you choose (Risiko og reserve step)                                    | Pass R1                                                                 |
+| 6   | Legg frem: read the warnings; "Godkjenn planen", then confirm                                   | The approval dialog names any open warnings; stage 2 opens (Legg frem and plan approval)                                  | Pass R1 (F1)                                                            |
+| 7   | "Start byggingen"; let it run, pause with Space, then "Hopp til neste hendelse"                 | The building rises with the site around it; the run stops at the first event (Stage 2 polish)                             | Fail R1 (F2, F3, F4)                                                    |
+| 8   | At each event: read the card, choose an option, confirm, then "Fortsett byggingen"              | The person concerned calls it out before the card opens; the path comparison shows after each choice                      | Pass R1 with follow-ups (F5–F8)                                         |
+| 9   | The last event is decided and the run ends                                                      | Stage 3: Resultat, Budsjettbroen, Det som betydde mest, Plan mot faktisk (Debrief on real data)                           | Pass R1 with follow-ups (F9–F12)                                        |
+| 10  | "Last ned beslutningsloggen"                                                                    | One CSV file with one row per decision; it opens in Excel with Norwegian letters intact                                   | Pass R1 (æ, ø and å intact in Excel)                                    |
+| 11  | Stop the stopwatch                                                                              | The whole playthrough fits in one teaching session (SM-1); write the time in Result                                       | Pass R1: 30 min, including writing notes during the test                |
+| 12  | Any time: the console (F12)                                                                     | No red errors                                                                                                             | Skip R1: the console was not watched                                    |
 
 ## 3D card (story 2.4)
 
 Open `npm run dev`, then `http://localhost:5173/?ramme`. A concept is not chosen until story 2.5, so the
 card shows the empty site; after 2.5, check each row with the Konsept step.
 
-| #   | Check                                            | Expected                                                                                                                                     |
-| --- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The card loads                                   | "Laster 3D-visningen …" briefly, then the site in daylight; the landing page without `?ramme` loads no `three` (DevTools Network)            |
-| 2   | Empty site                                       | Gravel plot inside a white edge, dashed limit line at 28 m, text "Tom tomt på 2 000 m² i et bykvartal ved en gate. Høydegrense 28 m."        |
-| 3   | Each system at 3–8 floors (after 2.5)            | Facade is the system's material: render (cast), concrete panels (precast), glass curtain wall (steel), timber (CLT); windows sit in the wall |
-| 4   | 8 floors                                         | The top floor red, the limit line red, badge "Over grensen", text "1 etasje over grensen."                                                   |
-| 5   | `?ramme&kvalitet=lav`                            | No ambient occlusion, pixel ratio 1, smaller shadows; still readable                                                                         |
-| 6   | DevTools CPU 4× slowdown                         | After about 7 s the view drops to low quality by itself and stays above 30 fps                                                               |
-| 7   | WebGL off (`chrome://flags` or a VM without GPU) | Static drawing and the visible text, no error                                                                                                |
-| 8   | Reduced motion on (OS setting)                   | The camera does not drift; the skeleton does not pulse                                                                                       |
-| 9   | Scroll the card out of view                      | Rendering pauses (GPU use drops in Task Manager)                                                                                             |
-| 10  | Texture budget                                   | `dist/textures` + `dist/hdri` + `dist/models` ≤ 15 MB                                                                                        |
+| #   | Check                                            | Expected                                                                                                                                     | Result |
+| --- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | The card loads                                   | "Laster 3D-visningen …" briefly, then the site in daylight; the landing page without `?ramme` loads no `three` (DevTools Network)            |        |
+| 2   | Empty site                                       | Gravel plot inside a white edge, dashed limit line at 28 m, text "Tom tomt på 2 000 m² i et bykvartal ved en gate. Høydegrense 28 m."        |        |
+| 3   | Each system at 3–8 floors (after 2.5)            | Facade is the system's material: render (cast), concrete panels (precast), glass curtain wall (steel), timber (CLT); windows sit in the wall |        |
+| 4   | 8 floors                                         | The top floor red, the limit line red, badge "Over grensen", text "1 etasje over grensen."                                                   |        |
+| 5   | `?ramme&kvalitet=lav`                            | No ambient occlusion, pixel ratio 1, smaller shadows; still readable                                                                         |        |
+| 6   | DevTools CPU 4× slowdown                         | After about 7 s the view drops to low quality by itself and stays above 30 fps                                                               |        |
+| 7   | WebGL off (`chrome://flags` or a VM without GPU) | Static drawing and the visible text, no error                                                                                                |        |
+| 8   | Reduced motion on (OS setting)                   | The camera does not drift; the skeleton does not pulse                                                                                       |        |
+| 9   | Scroll the card out of view                      | Rendering pauses (GPU use drops in Task Manager)                                                                                             |        |
+| 10  | Texture budget                                   | `dist/textures` + `dist/hdri` + `dist/models` ≤ 15 MB                                                                                        |        |
 
 ## City block (story 2.12)
 
 Open `?ramme`, Start, "Hopp over", then try each system at 3 and 8 floors in Konsept.
 
-| #   | Check                                                | Expected                                                                                                                                                |
-| --- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | First seconds after the card loads                   | The plain site of story 2.4 first; then the block appears: streets with raised pavements and kerbs, street lights, trees, neighbours of several heights |
-| 2   | Every system at 3 and 8 floors, watched for a minute | The camera sways slowly on the street side; no neighbour or tree ever hides the building or the dashed limit line                                       |
-| 3   | `?ramme&kvalitet=hoy`                                | People walk on the pavements and cars drive in both lanes of both streets, never on the plot; the facades are sharp (2K)                                |
-| 4   | Lit rooms (cast, precast, CLT)                       | About a third of the windows show a faint warm room; the same windows stay lit when you change floors                                                   |
-| 5   | `?ramme&kvalitet=middels`                            | No people or cars, no ambient occlusion; the block is still there                                                                                       |
-| 6   | `?ramme&kvalitet=lav`                                | As story 2.4's low step, with the block                                                                                                                 |
-| 7   | DevTools CPU 6× slowdown, no `kvalitet`              | The view steps down by itself (people and cars vanish first) and stays above 30 fps                                                                     |
-| 8   | Reduced motion on                                    | People, cars and the camera stand still                                                                                                                 |
-| 9   | DevTools Network: block `models/`                    | The plain scene stays, without error                                                                                                                    |
+| #   | Check                                                | Expected                                                                                                                                                | Result |
+| --- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | First seconds after the card loads                   | The plain site of story 2.4 first; then the block appears: streets with raised pavements and kerbs, street lights, trees, neighbours of several heights |        |
+| 2   | Every system at 3 and 8 floors, watched for a minute | The camera sways slowly on the street side; no neighbour or tree ever hides the building or the dashed limit line                                       |        |
+| 3   | `?ramme&kvalitet=hoy`                                | People walk on the pavements and cars drive in both lanes of both streets, never on the plot; the facades are sharp (2K)                                |        |
+| 4   | Lit rooms (cast, precast, CLT)                       | About a third of the windows show a faint warm room; the same windows stay lit when you change floors                                                   |        |
+| 5   | `?ramme&kvalitet=middels`                            | No people or cars, no ambient occlusion; the block is still there                                                                                       |        |
+| 6   | `?ramme&kvalitet=lav`                                | As story 2.4's low step, with the block                                                                                                                 |        |
+| 7   | DevTools CPU 6× slowdown, no `kvalitet`              | The view steps down by itself (people and cars vanish first) and stays above 30 fps                                                                     |        |
+| 8   | Reduced motion on                                    | People, cars and the camera stand still                                                                                                                 |        |
+| 9   | DevTools Network: block `models/`                    | The plain scene stays, without error                                                                                                                    |        |
 
 Round 1: 2026-12-08, Claude for Oskar Lia, build `0e01f30` (`npm run dev`), headless Chrome at 1440 × 900 through
 Playwright, seed 1. Rows 3, 5, 6, 8 and 9 pass. Row 1 passes for the block (streets, raised pavements, street
@@ -52,16 +112,16 @@ automatic step down (row 7), which needs a real GPU to mean anything.
 
 Open `?ramme`, Start, "Hopp over". Konsept opens with 5 floors cast-in-place preselected.
 
-| #   | Check                                            | Expected                                                                                                     |
-| --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| 1   | Konsept, before touching the system              | An outline: thin light slabs and edges per floor, no facade or windows; header "5 etasjer · omriss · …"      |
-| 2   | Move the slider to 8                             | The outline grows at once; the top floor is red and the limit line red                                       |
-| 3   | Choose CLT                                       | The timber facade wipes up the building in under half a second; the header says "massivtre"                  |
-| 4   | Choose steel                                     | The curtain wall wipes up over the timber                                                                    |
-| 5   | New playthrough, click the selected cast radio   | The cast facade wipes in                                                                                     |
-| 6   | New playthrough, "Neste" without touching system | Tidsplan shows the cast building; back in Konsept it stays in material                                       |
-| 7   | Reduced motion on, repeat 3                      | The facade appears at once, no wipe                                                                          |
-| 8   | No WebGL (`--disable-3d-apis`)                   | The drawing shows outline floors without fill in Konsept, filled after a choice; the text says "Omriss av …" |
+| #   | Check                                            | Expected                                                                                                     | Result |
+| --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------ |
+| 1   | Konsept, before touching the system              | An outline: thin light slabs and edges per floor, no facade or windows; header "5 etasjer · omriss · …"      |        |
+| 2   | Move the slider to 8                             | The outline grows at once; the top floor is red and the limit line red                                       |        |
+| 3   | Choose CLT                                       | The timber facade wipes up the building in under half a second; the header says "massivtre"                  |        |
+| 4   | Choose steel                                     | The curtain wall wipes up over the timber                                                                    |        |
+| 5   | New playthrough, click the selected cast radio   | The cast facade wipes in                                                                                     |        |
+| 6   | New playthrough, "Neste" without touching system | Tidsplan shows the cast building; back in Konsept it stays in material                                       |        |
+| 7   | Reduced motion on, repeat 3                      | The facade appears at once, no wipe                                                                          |        |
+| 8   | No WebGL (`--disable-3d-apis`)                   | The drawing shows outline floors without fill in Konsept, filled after a choice; the text says "Omriss av …" |        |
 
 Round 1: 2026-12-08, Claude for Oskar Lia, build `0e01f30` (`npm run dev`), headless Chrome at 1440 × 900 through
 Playwright, `?ramme&seed=1&kvalitet=lav`. Rows 1, 2 and 4–8 pass; row 3 passes in its end state only.
@@ -79,48 +139,48 @@ when it runs (`wipes` in `sceneState.test.ts`); how it looks needs a real GPU.
 
 Open `http://localhost:5173/?ramme`, press Start, then "Hopp over".
 
-| #   | Check                                 | Expected                                                                                                      |
-| --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| 1   | Mouse: drag the floors slider 3 → 8   | Number field, bold tick, table and 3D building follow every stop at once; no lag                              |
-| 2   | Keyboard only: Tab to the slider      | Arrow keys move one stop, Home gives 3, End gives 8; focus stays on the slider                                |
-| 3   | Type in the number field              | "7" commits at once; "9" or "2" changes nothing, and on Tab or Enter the field shows the current floors again |
-| 4   | Arrow keys in the system radios       | Each arrow selects the next system; facade, building cost and finish week change at once                      |
-| 5   | 8 floors                              | Red InfoBar at the top, Høyde row red "32 m (maks 28 m)", top floor red in 3D, "1 varsel" in the top bar      |
-| 6   | 8 floors: Tab to "Neste: Tidsplan"    | Button greyed but focusable; Enter does nothing; "Velg 7 etasjer eller færre for å gå videre." under it       |
-| 7   | Screen reader (NVDA or Narrator) at 8 | The InfoBar is read at once (assertive); table changes are read politely; the button reads its reason         |
-| 8   | 7 floors, steel, "Neste: Tidsplan"    | Tidsplan opens with its heading focused; Konsept shows done; clicking Konsept brings back 7 floors and steel  |
+| #   | Check                                 | Expected                                                                                                      | Result |
+| --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Mouse: drag the floors slider 3 → 8   | Number field, bold tick, table and 3D building follow every stop at once; no lag                              |        |
+| 2   | Keyboard only: Tab to the slider      | Arrow keys move one stop, Home gives 3, End gives 8; focus stays on the slider                                |        |
+| 3   | Type in the number field              | "7" commits at once; "9" or "2" changes nothing, and on Tab or Enter the field shows the current floors again |        |
+| 4   | Arrow keys in the system radios       | Each arrow selects the next system; facade, building cost and finish week change at once                      |        |
+| 5   | 8 floors                              | Red InfoBar at the top, Høyde row red "32 m (maks 28 m)", top floor red in 3D, "1 varsel" in the top bar      |        |
+| 6   | 8 floors: Tab to "Neste: Tidsplan"    | Button greyed but focusable; Enter does nothing; "Velg 7 etasjer eller færre for å gå videre." under it       |        |
+| 7   | Screen reader (NVDA or Narrator) at 8 | The InfoBar is read at once (assertive); table changes are read politely; the button reads its reason         |        |
+| 8   | 7 floors, steel, "Neste: Tidsplan"    | Tidsplan opens with its heading focused; Konsept shows done; clicking Konsept brings back 7 floors and steel  |        |
 
 ## Tidsplan step (story 2.6)
 
 Open `?ramme`, press Start, "Hopp over", then "Neste: Tidsplan".
 
-| #   | Check                                 | Expected                                                                                                 |
-| --- | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 1   | The step opens                        | Six empty fields; the right column shows the Gantt card with "Fyll inn varighet for å se planen."        |
-| 2   | Keyboard only: type 12, press Enter   | The first bar appears; focus stays in the field; the count under Neste drops to 5                        |
-| 3   | Type in a field, then Tab             | The value commits on leaving the field; typing alone changes nothing                                     |
-| 4   | Type "abc", "0" or "2,5", then Tab    | The field shows the last accepted value again; nothing else changes                                      |
-| 5   | Fill parts 1, 2 and 4                 | Bars for parts 1 and 2 only; part 4 appears once part 3 is filled                                        |
-| 6   | All six filled                        | Six bars, each row says "kritisk linje"; dashed "mål uke 67" line; "Ferdig (uten reserve)" with its band |
-| 7   | "Vis som tabell", then change a value | The table opens with from/to weeks and stays open after the change                                       |
-| 8   | Back to Konsept by the rail           | The 3D card is back in the right column, still loaded (no new skeleton)                                  |
-| 9   | Screen reader                         | Fields are read with their part name; the Gantt is read as "Gantt-diagram, ferdig uke …"                 |
-| 10  | Type 12, press Enter, then Tab        | One change only; the bar does not flicker twice                                                          |
-| 11  | Type "012" or " 12 ", then Tab        | The field shows 12                                                                                       |
-| 12  | Window at 1280 px wide                | Gantt labels readable; the chart scrolls in its card rather than shrinking                               |
-| 13  | Long estimates (e.g. 40 weeks Råbygg) | The "mål uke 67" label and the last axis label are not cut off                                           |
+| #   | Check                                 | Expected                                                                                                 | Result |
+| --- | ------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | The step opens                        | Six empty fields; the right column shows the Gantt card with "Fyll inn varighet for å se planen."        |        |
+| 2   | Keyboard only: type 12, press Enter   | The first bar appears; focus stays in the field; the count under Neste drops to 5                        |        |
+| 3   | Type in a field, then Tab             | The value commits on leaving the field; typing alone changes nothing                                     |        |
+| 4   | Type "abc", "0" or "2,5", then Tab    | The field shows the last accepted value again; nothing else changes                                      |        |
+| 5   | Fill parts 1, 2 and 4                 | Bars for parts 1 and 2 only; part 4 appears once part 3 is filled                                        |        |
+| 6   | All six filled                        | Six bars, each row says "kritisk linje"; dashed "mål uke 67" line; "Ferdig (uten reserve)" with its band |        |
+| 7   | "Vis som tabell", then change a value | The table opens with from/to weeks and stays open after the change                                       |        |
+| 8   | Back to Konsept by the rail           | The 3D card is back in the right column, still loaded (no new skeleton)                                  |        |
+| 9   | Screen reader                         | Fields are read with their part name; the Gantt is read as "Gantt-diagram, ferdig uke …"                 |        |
+| 10  | Type 12, press Enter, then Tab        | One change only; the bar does not flicker twice                                                          |        |
+| 11  | Type "012" or " 12 ", then Tab        | The field shows 12                                                                                       |        |
+| 12  | Window at 1280 px wide                | Gantt labels readable; the chart scrolls in its card rather than shrinking                               |        |
+| 13  | Long estimates (e.g. 40 weeks Råbygg) | The "mål uke 67" label and the last axis label are not cut off                                           |        |
 
 ## Duration reasons (story 3.10)
 
 Open `?ramme`, Start, "Hopp over", choose 7 floors and steel, then "Neste: Tidsplan".
 
-| #   | Action                                                | Expected                                                                                                                                                                                                                                                      |
-| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Read Rådgiver's Forslag                               | The six weeks, then why: 12 weeks is the statutory processing time for a building permit (plan- og bygningsloven § 21-7); the frame is 7 × 1,2 weeks with its source and "anslag"; the four shares of 52 weeks from Elvebredden, "anslag"; "Grunnlag: …" last |
-| 2   | Back to Konsept, choose CLT, then Tidsplan            | The frame reason says 1,0 weeks per floor and mentions Valle Wood in Oslo                                                                                                                                                                                     |
-| 3   | "Bruk forslaget" on Råbygg                            | The note under the row: "Fra Rådgivers forslag (referanse … uker): … per etasje, anslag"                                                                                                                                                                      |
-| 4   | Chip "Hvor kommer referansevarighetene fra?" (no key) | The six weeks, the three reasons, the construction time in weeks and months, and Statens hus and Youngs gate to compare                                                                                                                                       |
-| 5   | With a key: "Hvorfor 12 uker for prosjektering?"      | The answer gives the reason; no figure outside the facts (otherwise a prepared answer replaces it)                                                                                                                                                            |
+| #   | Action                                                | Expected                                                                                                                                                                                                                                                      | Result |
+| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Read Rådgiver's Forslag                               | The six weeks, then why: 12 weeks is the statutory processing time for a building permit (plan- og bygningsloven § 21-7); the frame is 7 × 1,2 weeks with its source and "anslag"; the four shares of 52 weeks from Elvebredden, "anslag"; "Grunnlag: …" last |        |
+| 2   | Back to Konsept, choose CLT, then Tidsplan            | The frame reason says 1,0 weeks per floor and mentions Valle Wood in Oslo                                                                                                                                                                                     |        |
+| 3   | "Bruk forslaget" on Råbygg                            | The note under the row: "Fra Rådgivers forslag (referanse … uker): … per etasje, anslag"                                                                                                                                                                      |        |
+| 4   | Chip "Hvor kommer referansevarighetene fra?" (no key) | The six weeks, the three reasons, the construction time in weeks and months, and Statens hus and Youngs gate to compare                                                                                                                                       |        |
+| 5   | With a key: "Hvorfor 12 uker for prosjektering?"      | The answer gives the reason; no figure outside the facts (otherwise a prepared answer replaces it)                                                                                                                                                            |        |
 
 Round 1: 2026-12-08, Claude for Oskar Lia, build `0e01f30` (`npm run dev`, no key), headless Chrome at 1440 × 900
 through Playwright, seed 1. Rows 1–4 pass. Row 1: the Forslag gives 12, 13, 8, 10, 10 and 5 weeks, then § 21-7,
@@ -134,87 +194,87 @@ has the keys and runs it.
 
 Open `?ramme`, go to Tidsplan and fill the six estimates (12, 13, 8, 10, 10, 5).
 
-| #   | Check                             | Expected                                                                                      |
-| --- | --------------------------------- | --------------------------------------------------------------------------------------------- |
-| 1   | The milestone rows                | _Råbygg ferdig_ uke 33 and _Tett bygg_ uke 43, both "følger planen"; diamonds on rows 3 and 4 |
-| 2   | Change Råbygg to 10 weeks         | Both milestone weeks move by 2; the diamonds move                                             |
-| 3   | Type 30 for Råbygg ferdig, Tab    | "endret" and "Før planlagt ferdig (uke 33)"; nothing blocked, no InfoBar                      |
-| 4   | Clear that week, Tab              | Back to uke 33, "følger planen"                                                               |
-| 5   | "Legg til milepæl" by keyboard    | A third row; focus on its name list; the add button now explains the limit of 3               |
-| 6   | "Fjern" on a row                  | Two rows left; focus on "Legg til milepæl"; "Fjern" explains the minimum of 2                 |
-| 7   | Pick another name in a row's list | Only free milestones are offered; the row moves to that part and follows the plan             |
-| 8   | "Vis som tabell"                  | A "Milepæler" table with name and week                                                        |
-| 9   | Screen reader on a milestone week | Read as "Uke for Råbygg ferdig", then "følger planen" or "endret"                             |
+| #   | Check                             | Expected                                                                                      | Result |
+| --- | --------------------------------- | --------------------------------------------------------------------------------------------- | ------ |
+| 1   | The milestone rows                | _Råbygg ferdig_ uke 33 and _Tett bygg_ uke 43, both "følger planen"; diamonds on rows 3 and 4 |        |
+| 2   | Change Råbygg to 10 weeks         | Both milestone weeks move by 2; the diamonds move                                             |        |
+| 3   | Type 30 for Råbygg ferdig, Tab    | "endret" and "Før planlagt ferdig (uke 33)"; nothing blocked, no InfoBar                      |        |
+| 4   | Clear that week, Tab              | Back to uke 33, "følger planen"                                                               |        |
+| 5   | "Legg til milepæl" by keyboard    | A third row; focus on its name list; the add button now explains the limit of 3               |        |
+| 6   | "Fjern" on a row                  | Two rows left; focus on "Legg til milepæl"; "Fjern" explains the minimum of 2                 |        |
+| 7   | Pick another name in a row's list | Only free milestones are offered; the row moves to that part and follows the plan             |        |
+| 8   | "Vis som tabell"                  | A "Milepæler" table with name and week                                                        |        |
+| 9   | Screen reader on a milestone week | Read as "Uke for Råbygg ferdig", then "følger planen" or "endret"                             |        |
 
 ## Risiko og reserve step (story 2.8)
 
 Open `?ramme`, go through Konsept (5 etasjer, plasstøpt) and Tidsplan (12, 13, 8, 10, 10, 5), then "Neste: Risiko og reserve".
 
-| #   | Check                                                   | Expected                                                                                                                                                    |
-| --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The step opens                                          | Four risks (Arkeologiske funn, Forurenset grunn, Vind stopper kranløft 25 %, Frost og vinterstøp); nothing chosen; _Risikoeksponering_ shows in the top bar |
-| 2   | Keyboard only: Tab into a risk, arrows                  | The arrows move the choice; exposure in the table and the top bar follows at once                                                                           |
-| 3   | Compare the options of one risk                         | Each row shows the cost now and the effect if it occurs; "Unngå" says "risikoen fjernes"                                                                    |
-| 4   | Reserve 2 weeks and "4,5", Tab                          | The fields keep 2 and 4,5; the plan rows show cost and week with reserve and a band                                                                         |
-| 5   | Reserve 0 and 0                                         | Accepted; "Neste" enabled once every risk has a choice                                                                                                      |
-| 6   | "abc" or "1,2345" in MNOK, Tab                          | The field shows its last value                                                                                                                              |
-| 7   | Back to Konsept, choose stål, return                    | Streik hos utenlandsk leverandør replaces Frost og vinterstøp, without "Overfør"; count "1 risiko til"                                                      |
-| 8   | "Neste: Legg frem"                                      | Legg frem opens; back on the rail, every choice and the reserve are kept                                                                                    |
-| 9   | Screen reader on a risk                                 | The group is read with the risk's name and facts, each option with its cost and effect                                                                      |
-| 10  | Top bar before and after the step                       | _Risikoeksponering_ shows "–" until the step opens, then stays on Legg frem and back on Konsept                                                             |
-| 11  | Clear a reserve field, then click Legg frem in the rail | Legg frem does not open while the field is empty                                                                                                            |
+| #   | Check                                                   | Expected                                                                                                                                                    | Result |
+| --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | The step opens                                          | Four risks (Arkeologiske funn, Forurenset grunn, Vind stopper kranløft 25 %, Frost og vinterstøp); nothing chosen; _Risikoeksponering_ shows in the top bar |        |
+| 2   | Keyboard only: Tab into a risk, arrows                  | The arrows move the choice; exposure in the table and the top bar follows at once                                                                           |        |
+| 3   | Compare the options of one risk                         | Each row shows the cost now and the effect if it occurs; "Unngå" says "risikoen fjernes"                                                                    |        |
+| 4   | Reserve 2 weeks and "4,5", Tab                          | The fields keep 2 and 4,5; the plan rows show cost and week with reserve and a band                                                                         |        |
+| 5   | Reserve 0 and 0                                         | Accepted; "Neste" enabled once every risk has a choice                                                                                                      |        |
+| 6   | "abc" or "1,2345" in MNOK, Tab                          | The field shows its last value                                                                                                                              |        |
+| 7   | Back to Konsept, choose stål, return                    | Streik hos utenlandsk leverandør replaces Frost og vinterstøp, without "Overfør"; count "1 risiko til"                                                      |        |
+| 8   | "Neste: Legg frem"                                      | Legg frem opens; back on the rail, every choice and the reserve are kept                                                                                    |        |
+| 9   | Screen reader on a risk                                 | The group is read with the risk's name and facts, each option with its cost and effect                                                                      |        |
+| 10  | Top bar before and after the step                       | _Risikoeksponering_ shows "–" until the step opens, then stays on Legg frem and back on Konsept                                                             |        |
+| 11  | Clear a reserve field, then click Legg frem in the rail | Legg frem does not open while the field is empty                                                                                                            |        |
 
 ## Legg frem and plan approval (story 2.9)
 
 Open `?ramme`, finish Konsept, Tidsplan and Risiko og reserve, then press "Neste: Legg frem".
 
-| #   | Action                                                  | Expected                                                                                                                                                                                        |
-| --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Look at Legg frem                                       | "Byggherren, på brakka", the summary table (concept, budget and finish "plan / mål" with band badges, risk exposure, reserve, milestones), a small Gantt under it, and the 3D card on the right |
-| 2   | Narrow window                                           | The Gantt scrolls sideways inside its box; the table wraps                                                                                                                                      |
-| 3   | Tab to "Godkjenn planen", press Enter                   | The dialog opens over a dark scrim, focus on "Gå tilbake"; open warnings are listed with figures                                                                                                |
-| 4   | Tab and Shift+Tab in the dialog                         | Focus moves only between its two buttons; the page behind cannot be clicked                                                                                                                     |
-| 5   | Esc, then "Gå tilbake" after reopening                  | The dialog closes each time and focus is back on "Godkjenn planen"                                                                                                                              |
-| 6   | Screen reader on the dialog                             | Read as a dialog named "Godkjenn planen?" with "Planen låses som utgangspunkt for byggingen."                                                                                                   |
-| 7   | Confirm with "Godkjenn planen"                          | The dialog closes; "Planen er godkjent" is announced and focused; no approve button left                                                                                                        |
-| 8   | Rail to Konsept, Tidsplan and Risiko og reserve         | Each opens with the plan's values; every field is greyed out and does not respond; "Planen er godkjent og låst …" under the title; Neste and the milestone buttons do nothing                   |
-| 9   | Reload the page after approval                          | The browser asks before leaving                                                                                                                                                                 |
-| 10  | Open the dialog, click the dark scrim, press Esc        | The dialog closes; focus is on "Godkjenn planen"                                                                                                                                                |
-| 11  | After approval, rail to Konsept, then back to Legg frem | Legg frem opens again with "Planen er godkjent"                                                                                                                                                 |
-| 12  | Narrow the window below 1280 px with the dialog open    | Only the desktop notice shows, no dialog over it                                                                                                                                                |
+| #   | Action                                                  | Expected                                                                                                                                                                                        | Result |
+| --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Look at Legg frem                                       | "Byggherren, på brakka", the summary table (concept, budget and finish "plan / mål" with band badges, risk exposure, reserve, milestones), a small Gantt under it, and the 3D card on the right |        |
+| 2   | Narrow window                                           | The Gantt scrolls sideways inside its box; the table wraps                                                                                                                                      |        |
+| 3   | Tab to "Godkjenn planen", press Enter                   | The dialog opens over a dark scrim, focus on "Gå tilbake"; open warnings are listed with figures                                                                                                |        |
+| 4   | Tab and Shift+Tab in the dialog                         | Focus moves only between its two buttons; the page behind cannot be clicked                                                                                                                     |        |
+| 5   | Esc, then "Gå tilbake" after reopening                  | The dialog closes each time and focus is back on "Godkjenn planen"                                                                                                                              |        |
+| 6   | Screen reader on the dialog                             | Read as a dialog named "Godkjenn planen?" with "Planen låses som utgangspunkt for byggingen."                                                                                                   |        |
+| 7   | Confirm with "Godkjenn planen"                          | The dialog closes; "Planen er godkjent" is announced and focused; no approve button left                                                                                                        |        |
+| 8   | Rail to Konsept, Tidsplan and Risiko og reserve         | Each opens with the plan's values; every field is greyed out and does not respond; "Planen er godkjent og låst …" under the title; Neste and the milestone buttons do nothing                   |        |
+| 9   | Reload the page after approval                          | The browser asks before leaving                                                                                                                                                                 |        |
+| 10  | Open the dialog, click the dark scrim, press Esc        | The dialog closes; focus is on "Godkjenn planen"                                                                                                                                                |        |
+| 11  | After approval, rail to Konsept, then back to Legg frem | Legg frem opens again with "Planen er godkjent"                                                                                                                                                 |        |
+| 12  | Narrow the window below 1280 px with the dialog open    | Only the desktop notice shows, no dialog over it                                                                                                                                                |        |
 
 ## Term explanations (story 2.10)
 
 Open `?ramme` and go through every step to Legg frem.
 
-| #   | Action                                                  | Expected                                                                                                                                    |
-| --- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Look at each card on each step                          | The first MNOK, %BYA, CLT, kritisk linje, reserve and rigg og drift on each card has a dotted underline; later ones on the same card do not |
-| 2   | Hover an underlined term, then move onto the box        | A small box with a plain explanation opens under it and stays while the pointer is on the term or the box; moving away closes it            |
-| 3   | Tab through a step                                      | Each underlined term takes focus once and opens its box; Tab on closes it                                                                   |
-| 4   | Esc on an open box                                      | It closes; focus stays on the term                                                                                                          |
-| 5   | Open the approval dialog, focus a term in it, press Esc | Only the box closes; the dialog stays open; a second Esc closes the dialog                                                                  |
-| 6   | Move the floors slider on Konsept                       | The underlines stay on the first occurrence; the table does not flicker                                                                     |
-| 7   | Screen reader on a term                                 | It reads the term and then its explanation                                                                                                  |
-| 8   | A term near the bottom or right edge                    | The box stays inside the window                                                                                                             |
-| 9   | Konsept: click "CLT" in "Massivtre (CLT)"               | The box opens on hover; the system does not change. Tab to the CLT option: the box opens                                                    |
-| 10  | Tidsplan and Legg frem: the line under the Gantt        | "kritisk linje" is underlined there, visible without opening "Vis som tabell"                                                               |
-| 11  | Scroll the page with a box open                         | The box closes rather than floating away                                                                                                    |
+| #   | Action                                                  | Expected                                                                                                                                    | Result |
+| --- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Look at each card on each step                          | The first MNOK, %BYA, CLT, kritisk linje, reserve and rigg og drift on each card has a dotted underline; later ones on the same card do not |        |
+| 2   | Hover an underlined term, then move onto the box        | A small box with a plain explanation opens under it and stays while the pointer is on the term or the box; moving away closes it            |        |
+| 3   | Tab through a step                                      | Each underlined term takes focus once and opens its box; Tab on closes it                                                                   |        |
+| 4   | Esc on an open box                                      | It closes; focus stays on the term                                                                                                          |        |
+| 5   | Open the approval dialog, focus a term in it, press Esc | Only the box closes; the dialog stays open; a second Esc closes the dialog                                                                  |        |
+| 6   | Move the floors slider on Konsept                       | The underlines stay on the first occurrence; the table does not flicker                                                                     |        |
+| 7   | Screen reader on a term                                 | It reads the term and then its explanation                                                                                                  |        |
+| 8   | A term near the bottom or right edge                    | The box stays inside the window                                                                                                             |        |
+| 9   | Konsept: click "CLT" in "Massivtre (CLT)"               | The box opens on hover; the system does not change. Tab to the CLT option: the box opens                                                    |        |
+| 10  | Tidsplan and Legg frem: the line under the Gantt        | "kritisk linje" is underlined there, visible without opening "Vis som tabell"                                                               |        |
+| 11  | Scroll the page with a box open                         | The box closes rather than floating away                                                                                                    |        |
 
 ## Filmisk look (story 2.11)
 
 Open `?ramme` in Chrome or Edge at 1440 × 900. Compare with variant B in `planlegging/ux-designs/ux-fra-tomt-til-tak-2026-10-31/.working/directions-filmisk.html`.
 
-| #   | Action                                          | Expected                                                                                                                                                   |
-| --- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Start screen                                    | Dark page, cream card, "Fra tomt til tak" in Instrument Serif, a dark pill "Start ny gjennomspilling"                                                      |
-| 2   | Start, then the meeting                         | Dark top bar and step rail; the project name in serif italic; "Møte på brakka" in serif; "Neste" a dark pill and "Hopp over" an underlined link            |
-| 3   | Konsept                                         | Cream form and consequence cards; "Konsept" in gold-brown serif italic in the form card; serif key figures with gold meters; dark 3D card; outlined badges |
-| 4   | 8 floors                                        | Red InfoBar and red row on cream; "Over grensen" outlined in light red in the 3D card, the top floor light red; "1 varsel" in the top bar                  |
-| 5   | Tab through the top bar, rail, form and adviser | The focus ring is gold on the dark frame and dark gold on the cream cards, visible everywhere                                                              |
-| 6   | Legg frem, then "Godkjenn planen"               | The dialog is cream over a darker scrim, its title in serif                                                                                                |
-| 7   | DevTools Network, filter "font"                 | Only `/node_modules/@fontsource/…` or `/assets/*.woff2` from the app; nothing from fonts.googleapis.com or fonts.gstatic.com                               |
-| 8   | The landing page without `?ramme`               | Looks exactly as before                                                                                                                                    |
+| #   | Action                                          | Expected                                                                                                                                                   | Result |
+| --- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Start screen                                    | Dark page, cream card, "Fra tomt til tak" in Instrument Serif, a dark pill "Start ny gjennomspilling"                                                      |        |
+| 2   | Start, then the meeting                         | Dark top bar and step rail; the project name in serif italic; "Møte på brakka" in serif; "Neste" a dark pill and "Hopp over" an underlined link            |        |
+| 3   | Konsept                                         | Cream form and consequence cards; "Konsept" in gold-brown serif italic in the form card; serif key figures with gold meters; dark 3D card; outlined badges |        |
+| 4   | 8 floors                                        | Red InfoBar and red row on cream; "Over grensen" outlined in light red in the 3D card, the top floor light red; "1 varsel" in the top bar                  |        |
+| 5   | Tab through the top bar, rail, form and adviser | The focus ring is gold on the dark frame and dark gold on the cream cards, visible everywhere                                                              |        |
+| 6   | Legg frem, then "Godkjenn planen"               | The dialog is cream over a darker scrim, its title in serif                                                                                                |        |
+| 7   | DevTools Network, filter "font"                 | Only `/node_modules/@fontsource/…` or `/assets/*.woff2` from the app; nothing from fonts.googleapis.com or fonts.gstatic.com                               |        |
+| 8   | The landing page without `?ramme`               | Looks exactly as before                                                                                                                                    |        |
 
 Round 1: 2026-12-07, Claude for Oskar Lia, build `9f21ff4` (`npm run dev`), headless Chrome at 1440 × 900 through the DevTools protocol, seed 42.
 All eight rows pass. Rows 1–4: screenshots of the start screen, the meeting, Konsept and 8 floors. Row 5: Tab reaches the
@@ -230,42 +290,42 @@ On a real Windows laptop, open `?ramme` in Chrome or Edge with Windows display s
 (`ms-settings:display`), the browser at 100 % zoom and the window maximised. `e2e/adviser-layout.spec.ts` covers
 1024 × 600 and 1280 × 720 headless.
 
-| #   | Action                                      | Expected                                                                                                        |
-| --- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| 1   | Start screen, each scaling                  | The start card, no desktop notice                                                                               |
-| 2   | Konsept, Tidsplan, Risiko, Legg frem        | No sideways scroll of the page; key-figure labels whole; the adviser's chips and input on screen without scroll |
-| 3   | Tidsplan                                    | "hele uker" and "Bruk forslaget" on one line each; the Gantt scrolls inside its card                            |
-| 4   | Approve the plan, start the run             | Stage 2 fits the window; "Pause" reachable; the three key figures whole                                         |
-| 5   | Browser zoom 125 % on a 1280 px wide window | Below 1024 px CSS width the desktop notice shows instead of the frame                                           |
+| #   | Action                                      | Expected                                                                                                        | Result |
+| --- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Start screen, each scaling                  | The start card, no desktop notice                                                                               |        |
+| 2   | Konsept, Tidsplan, Risiko, Legg frem        | No sideways scroll of the page; key-figure labels whole; the adviser's chips and input on screen without scroll |        |
+| 3   | Tidsplan                                    | "hele uker" and "Bruk forslaget" on one line each; the Gantt scrolls inside its card                            |        |
+| 4   | Approve the plan, start the run             | Stage 2 fits the window; "Pause" reachable; the three key figures whole                                         |        |
+| 5   | Browser zoom 125 % on a 1280 px wide window | Below 1024 px CSS width the desktop notice shows instead of the frame                                           |        |
 
 ## Stage 2 polish (2026-12-08)
 
 Open `?ramme&seed=115`, play plan (c) (7 floors steel, estimates 12/10/7/8/8/4, accept every risk, reserve 4 weeks and
 3 MNOK), approve and press "Start byggingen".
 
-| #   | Action                                  | Expected                                                                                                             |
-| --- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| 1   | Look at Rådgiver                        | Four chips about the build: prognosen, reserven, hendelse, kritisk linje; none from Legg frem                        |
-| 2   | Press "Hva er reserven til?"            | The answer names the reserve left as the top bar shows it, and ends with what to weigh                               |
-| 3   | Type "hva betyr prognosen?" and send    | The prognosis answer, with this week's forecast; not a Legg frem answer                                              |
-| 4   | Look at the panel                       | "Pause" is a dark pill; "Hopp til neste hendelse" an underlined link; Space still pauses                             |
-| 5   | Under the panel, before any event       | "Hendelser så langt" with "Ingen hendelser ennå."                                                                    |
-| 6   | Decide the first event, then "Fortsett" | The card lists "Forurenset grunn", "Du valgte …" and the change, e.g. "+4 uker · +3,2 MNOK"; newest first after more |
+| #   | Action                                  | Expected                                                                                                             | Result |
+| --- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Look at Rådgiver                        | Four chips about the build: prognosen, reserven, hendelse, kritisk linje; none from Legg frem                        |        |
+| 2   | Press "Hva er reserven til?"            | The answer names the reserve left as the top bar shows it, and ends with what to weigh                               |        |
+| 3   | Type "hva betyr prognosen?" and send    | The prognosis answer, with this week's forecast; not a Legg frem answer                                              |        |
+| 4   | Look at the panel                       | "Pause" is a dark pill; "Hopp til neste hendelse" an underlined link; Space still pauses                             |        |
+| 5   | Under the panel, before any event       | "Hendelser så langt" with "Ingen hendelser ennå."                                                                    |        |
+| 6   | Decide the first event, then "Fortsett" | The card lists "Forurenset grunn", "Du valgte …" and the change, e.g. "+4 uker · +3,2 MNOK"; newest first after more |        |
 
 ## Debrief on real data (story 5.4, 2026-12-08)
 
 Play the stage 2 polish round above to the end, choosing the first option at every event.
 
-| #   | Action                        | Expected                                                                                      |
-| --- | ----------------------------- | --------------------------------------------------------------------------------------------- |
-| 1   | The last event is decided     | Stage 3: Resultat, Budsjettbroen, Det som betydde mest and Plan mot faktisk in a wide column  |
-| 2   | Look at the top bar           | Final cost and week against the targets, each with its band (På mål, Litt over or Klart over) |
-| 3   | Compare Resultat with the bar | The same cost and week; the bridge's last bar is the same cost                                |
-| 4   | Open "Vis som tabell"         | The table rows equal the bar labels, with the sum of the changes                              |
-| 5   | Click each link in the rail   | The page scrolls to that section                                                              |
-| 6   | Look right                    | The 3D card shows the finished building and Rådgiver is still open                            |
-| 7   | "Last ned beslutningsloggen"  | One CSV file, as in story 5.7                                                                 |
-| 8   | Open `?ramme&debrief`         | The start screen: the fixture preview is gone                                                 |
+| #   | Action                        | Expected                                                                                      | Result |
+| --- | ----------------------------- | --------------------------------------------------------------------------------------------- | ------ |
+| 1   | The last event is decided     | Stage 3: Resultat, Budsjettbroen, Det som betydde mest and Plan mot faktisk in a wide column  |        |
+| 2   | Look at the top bar           | Final cost and week against the targets, each with its band (På mål, Litt over or Klart over) |        |
+| 3   | Compare Resultat with the bar | The same cost and week; the bridge's last bar is the same cost                                |        |
+| 4   | Open "Vis som tabell"         | The table rows equal the bar labels, with the sum of the changes                              |        |
+| 5   | Click each link in the rail   | The page scrolls to that section                                                              |        |
+| 6   | Look right                    | The 3D card shows the finished building and Rådgiver is still open                            |        |
+| 7   | "Last ned beslutningsloggen"  | One CSV file, as in story 5.7                                                                 |        |
+| 8   | Open `?ramme&debrief`         | The start screen: the fixture preview is gone                                                 |        |
 
 ## Deploy and local adviser (story 3.8)
 
@@ -279,14 +339,14 @@ and row 6 on the pull request's preview deploy. `<url>` is the deploy's address 
 it, and previews run without it. Row 4 needs the key put in `.env.local` by hand (see "Kjøre lokalt"). Without a key,
 `vercel dev` gave `{"live":false}` on the status route, 503 on `POST /api/adviser` with `{}` and 405 on `GET`.
 
-| #   | Action                                                                                               | Expected                                                                                           |
-| --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 1   | Open the no-key deploy and play to Legg frem; open `<url>/api/adviser/status`                        | The game runs and questions get _Forberedt svar_; the status route gives `{"live":false}`          |
-| 2   | `curl -i -X POST <url>/api/adviser -H 'content-type: application/json' -d '{}'` on the no-key deploy | Status 503                                                                                         |
-| 3   | `curl -i <url>/api/adviser`                                                                          | Status 405                                                                                         |
-| 4   | `npx vercel dev` with the pulled `.env.local`; open `/api/adviser/status`                            | `{"live":true}`                                                                                    |
-| 5   | `npm run dev`; open `http://localhost:5173/api/adviser/status`, then play a step and ask a question  | The status route returns HTML, not JSON; the game shows no error and answers with _Forberedt svar_ |
-| 6   | Open the pull request's preview deploy at `<url>/api/adviser/status`                                 | `{"live":true}`                                                                                    |
+| #   | Action                                                                                               | Expected                                                                                           | Result |
+| --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Open the no-key deploy and play to Legg frem; open `<url>/api/adviser/status`                        | The game runs and questions get _Forberedt svar_; the status route gives `{"live":false}`          |        |
+| 2   | `curl -i -X POST <url>/api/adviser -H 'content-type: application/json' -d '{}'` on the no-key deploy | Status 503                                                                                         |        |
+| 3   | `curl -i <url>/api/adviser`                                                                          | Status 405                                                                                         |        |
+| 4   | `npx vercel dev` with the pulled `.env.local`; open `/api/adviser/status`                            | `{"live":true}`                                                                                    |        |
+| 5   | `npm run dev`; open `http://localhost:5173/api/adviser/status`, then play a step and ask a question  | The status route returns HTML, not JSON; the game shows no error and answers with _Forberedt svar_ |        |
+| 6   | Open the pull request's preview deploy at `<url>/api/adviser/status`                                 | `{"live":true}`                                                                                    |        |
 
 ## Live adviser (story 3.9)
 
@@ -297,16 +357,21 @@ record); the judges judge that rerun (round B). The record, with all 20 answers 
 `FraTomtTilTak/implementering/b7-sm5-live-round-2026-12-07.md`. It ran on **Production**: today the key is set for
 Production only, as a Secret, so Preview and `vercel dev` do not run live (follow-up F-3 in the record). Story 3.9
 merged on the fake-`fetch` tests. Elisabeth owns the key; the cost cap is the prepaid credit. Open `<url>/?ramme`
-and press Start.
+and press Start. **Rows 7–10 (stories 3.14–3.17, 2026-12-08 and 12-09) are open** until a round runs with the key;
+they were tested with a fake model only.
 
-| #   | Action                                                                    | Expected                                                                                                              | Result                                                                                           |
-| --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 1   | DevTools Network, then press Start                                        | Exactly one request to `/api/adviser/status`, answering `{"live":true}`; the header caption "Forberedte svar" is gone | Pass, 2026-12-07 (Playwright, Production)                                                        |
-| 2   | Ask "Hvorfor er stål dyrere enn tre?" on Konsept                          | _Du spurte_ at once, "Rådgiver skriver …" under the log, the field still usable; then a _Svar_ with "Grunnlag: …"     | Pass, answer after 3,0 s                                                                         |
-| 3   | Time each of the 20 answers in row 6 (request duration in Network)        | Each under 7 s; the slowest: 6,8 s (question 1, cold start); median 2,3 s                                             | Pass                                                                                             |
-| 4   | Ask more than 20 questions in one playthrough                             | From the 21st on, _Forberedt svar_ at once with no POST; the header says "Forberedte svar" again                      | Pass for no POST and _Forberedt svar_ (app client from Node); the header caption was not checked |
-| 5   | Cost: Claude Console usage before and after one full playthrough of row 6 | Cost per playthrough: 0,0017 USD (21 calls, all usage on 2026-12-07); credit left: 5 USD                              | Done, 2026-12-07 (Claude Console, read by Elisabeth)                                             |
-| 6   | The 20-question round below                                               | No answer shown has a figure outside the approved facts; at least 16 of 20 judged on topic and useful by both         | Figures: pass (0 of 20 outside, 0 discards). Judges: open                                        |
+| #   | Action                                                                           | Expected                                                                                                                | Result                                                                                           |
+| --- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | DevTools Network, then press Start                                               | Exactly one request to `/api/adviser/status`, answering `{"live":true}`; the header caption "Forberedte svar" is gone   | Pass, 2026-12-07 (Playwright, Production)                                                        |
+| 2   | Ask "Hvorfor er stål dyrere enn tre?" on Konsept                                 | _Du spurte_ at once, "Rådgiver skriver …" under the log, the field still usable; then a _Svar_ with "Grunnlag: …"       | Pass, answer after 3,0 s                                                                         |
+| 3   | Time each of the 20 answers in row 6 (request duration in Network)               | Each under 7 s; the slowest: 6,8 s (question 1, cold start); median 2,3 s                                               | Pass                                                                                             |
+| 4   | Ask more than 20 questions in one playthrough                                    | From the 21st on, _Forberedt svar_ at once with no POST; the header says "Forberedte svar" again                        | Pass for no POST and _Forberedt svar_ (app client from Node); the header caption was not checked |
+| 5   | Cost: Claude Console usage before and after one full playthrough of row 6        | Cost per playthrough: 0,0017 USD (21 calls, all usage on 2026-12-07); credit left: 5 USD                                | Done, 2026-12-07 (Claude Console, read by Elisabeth)                                             |
+| 6   | The 20-question round below                                                      | No answer shown has a figure outside the approved facts; at least 16 of 20 judged on topic and useful by both           | Figures: pass (0 of 20 outside, 0 discards). Judges: open                                        |
+| 7   | Story 3.14: on Risiko, ask "Hvor lang tid tar råbygget i planen min?"            | The answer uses the Tidsplan estimate; the POST's `facts` hold every stage 1 step, the asked step first                 | Open (needs key)                                                                                 |
+| 8   | Story 3.15: on Oppdrag after Konsept, ask "Hvor mye under kostnadsmålet er jeg?" | A difference such as "7,6 MNOK" in the answer; the reply's `calculations` lists it; the answer is shown, not discarded  | Open (needs key)                                                                                 |
+| 9   | Story 3.16: on Risiko, ask "Hva er forskjellen på å redusere og overføre?"       | Both explained in the game's words: reduce halves delay and cost; transfer moves the cost, but the delay still hits you | Open (needs key)                                                                                 |
+| 10  | Story 3.17: in DevTools Network, find a question with two POSTs                  | The second POST has `retry` with the rejected figures; the student sees one answer, within about 15 s                   | Open (needs key; a retry happens only when the guard rejects)                                    |
 
 The 20-question round (SM-5). Ask each question on the step named, in one playthrough. Two group members judge
 each answer independently: on topic and useful (yes/no), and any figure not in the step's facts (the facts are
