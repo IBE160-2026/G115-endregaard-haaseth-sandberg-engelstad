@@ -238,7 +238,7 @@ All eleven examples (a)–(k) in the simulation rules run as tests, and a covera
   - `src/ui/`: the frame, the surfaces for each step and the debrief, the Gantt chart, the adviser window, and the 3D site (`scene/`, `walk/`).
   - `api/`: the one server function on Vercel. It holds the key in `FTTT_API_KEY` and calls Claude. Requests are limited to 32 KB, and calls are limited per playthrough and per IP address. The hard cap on cost is the prepaid credit on the Claude account, with auto-reload off.
 - **Key protection:** the key is never in the repository or the browser. `npm run check:bundle` fails the build if `dist/` contains the key name, the SDK or `process.env`.
-- **Tests:** 1704 Vitest tests in 97 files (as of 2026-12-11). They cover:
+- **Tests:** 1734 Vitest tests in 97 files (as of 2026-12-11). They cover:
   - the worked examples as expected answers, with rule coverage for R1–R34;
   - seeded tables and purity checks;
   - the adviser rules and the figure check;

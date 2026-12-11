@@ -7,7 +7,7 @@ An assessment of how well the simulator meets its goals, measured against the in
 **Overall:** the app is built. Epics 1 to 5 are done, epic 6 (quality and hand-over) is under way, and all three stages can be played from start to debrief, with or without a key.
 
 **Evidence:**
-- **Tests and CI:** 1663 tests pass (1704 on 2026-12-11), every worked example runs as a test, and CI on `main` is green.
+- **Tests and CI:** 1663 tests pass (1734 on 2026-12-11), every worked example runs as a test, and CI on `main` is green.
 - **Process:** every story has a spec, a branch, a pull request and a review.
 
 **The gap** has moved from building to proving and handing over. The user tests have not been run, the reflection is a skeleton, and the README still says the app is not built.
