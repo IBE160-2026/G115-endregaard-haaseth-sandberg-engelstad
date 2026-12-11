@@ -279,3 +279,7 @@
   evidence: `app/docs/manual-test-plan.md` is also edited by PR #136 (story 6.3), so the rows belong there to avoid a conflict.
   owner: Oskar
   target: story 6.3 (PR #136)
+
+- source_spec: `FraTomtTilTak/implementering/spec-r1-learning-goals-start.md`
+  summary: A dialog opened during stage 2 (Beslutningslogg, and now Læringsmål) does not pause the run; weeks advance and an event card can arrive behind the inert frame.
+  evidence: `openDialog` in `app/src/ui/app.ts` does not touch the run clock and `shouldRun` never looks at the dialog layer; pre-existing for the decision log, found by the F11 review.
