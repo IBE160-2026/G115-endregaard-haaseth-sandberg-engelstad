@@ -286,7 +286,7 @@ So that not every event is bad news and the event count stays within FR-19.
 
 **A consequence accepted [CONFIRMED by the group 2026-11-18].** A student who avoids every risk and has no overrun gets two events (change request and opportunity), one short of FR-19's 3–4. Lifting the limit of one opportunity would conflict with FR-35, so this edge case stays.
 
-**Worked example (g), example (d) with slot 15 = 0.20 and slot 16 = 0.20:** n = 3 and 0.20 < 0.30, so an opportunity occurs; floor(0.40) = 0 gives O1. Taking it is 174.354 − 1.200 + 0.300 = **173.454**, week 70. Declining stays 174.354, week 69. The AI recommends taking it, so run 3 is 173.800 − 0.900 = **172.900**, week 68. The bridge is −7.646 + 4.800 + 4.746 + 0.554 = **+2.454** = 173.454 − 171.000 ✓. (Re-based to the 171 MNOK target as in `simulation-rules.md` example (g); retro A3.)
+**Worked example (g), example (d) with slot 15 = 0.20 and slot 16 = 0.20:** n = 3 and 0.20 < 0.30, so an opportunity occurs; floor(0.40) = 0 gives O1. Taking it is 174.354 − 1.200 + 0.300 = **173.454**, week 70. Declining stays 174.354, week 69. The AI recommends taking it, so run 3 is 173.690 − 0.900 = **172.790**, week 68 (rules revision 13). The bridge is −7.646 + 4.800 + 4.636 + 0.664 = **+2.454** = 173.454 − 171.000 ✓. (Re-based to the 171 MNOK target as in `simulation-rules.md` example (g); retro A3.)
 
 **Acceptance Criteria:**
 
@@ -1943,7 +1943,7 @@ So that I can see what came from my plan, the events and my own decisions.
 
 **Given** example (d)
 **When** the bridge runs
-**Then** causes are −7.646, +4.800, +5.646, +0.554, summing to +3.354, with run 3 at 173.800 and week 67
+**Then** causes are −7.646, +4.800, +5.536, +0.664, summing to +3.354, with run 3 at 173.690 and week 67 (rules revision 13: the AI takes heavy overtime at E5 in its own run)
 
 **Given** example (g)
 **When** the bridge runs

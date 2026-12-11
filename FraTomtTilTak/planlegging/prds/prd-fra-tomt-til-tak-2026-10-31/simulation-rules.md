@@ -2,7 +2,7 @@
 title: "Simulation rules: Fra tomt til tak"
 status: draft
 created: 2026-10-31
-updated: 2026-12-07
+updated: 2026-12-11
 ---
 
 # Simulation rules: Fra tomt til tak
@@ -40,6 +40,13 @@ Simplicity beats precision (PRD SM-C3). Every value is either sourced or marked 
 **Revision 11 (hiring, decided by Oskar 2026-12-07; to be presented to the group):** R21's cost for hiring stays as it is. Its rationale now also names lodging, travel, tools and equipment, and the event card follows the stepper's `h` while the AI ranks at 12. R27 counts any hire as following an AI hire recommendation. The higher hiring cost raised on 2026-11-25 is dropped. No figure or example changes.
 
 **Revision 12 (height premium, decided by Oskar 2026-12-07; to be presented to the group):** each floor above the 2nd costs 2 % more per m² to build (S44, R5): more load-bearing below, bigger cranes and hoists, longer vertical transport. The premium is calibrated to the reference plan (7 floors), so the targets (171 MNOK, week 67) and every 7-floor figure stay as they were; 3–6 floors become 0.6–2.4 MNOK cheaper. Appendix A, R14's puzzle table, example (b) and example (k)'s closeness table are recomputed; no band or closeness verdict changes. The floor area stays fixed (100 workplaces), so one more floor gives no more offices to sell: the adviser's floor calculation in Konsept (story 2.13) sets the plot saved against the premium, lifts, fire class and frame time. No market value or revenue is modelled.
+
+**Revision 13 (the debrief readings, decided by Oskar 2026-12-11, epic 5):** the rules now say what stories 5.1–5.3 already build.
+- **R26:** run 3 decides each event from the AI's own run. In example (d) that is heavy overtime at E5, so run 3 is 173.690, not 173.800. Examples (d) and (g) are recomputed; causes 1, 2 and the total do not change.
+- **R27:** a later choice the swapped state no longer offers falls back to the event's first option.
+- **R30:** the reserve row stays and is always 0. Ties and the stage 1 comparisons are written out.
+
+No parameter changes.
 
 Sources:
 
@@ -463,11 +470,13 @@ The forecast has two views of one replay. R24 is the **full forecast** and knows
 | 4 The student's decisions | The real playthrough | `final cost − run3` |
 
 - The four causes add up exactly to `final cost − target cost`.
+- **Run 3 is the AI's own run.** Each event is decided by R25 from the state of run 3, not from the student's state. The options can therefore differ from the student's. In example (d), groundworks is already on overtime in run 3 at E5, so overtime there is heavy overtime (R20), and the AI takes it. [Decided by Oskar 2026-12-11, revision 13.]
 - The reserve is a separate line showing how much of it was used (R13), not a cause.
 
 **R27. "Right" recommendations** (FR-28)
 
 - **Stage 2:** a recommendation is right when the final cost with it is **equal to or lower than** with the student's option. Only that one decision is swapped; the student's other decisions and all future events stay the same.
+- **Later choices after the swap.** Each of the student's later decisions is made again in the swapped state, by option and `h`. Overtime and heavy overtime count as one choice. If the swapped state no longer offers that option, for example overtime on a part the AI's option hired for, the event's first option is used (the delay or the impact). [Decided by Oskar 2026-12-11, revision 13.]
 - **Hiring with another `h`.** When the AI recommends hiring, a student who hires has followed it, whatever `h` they chose: the recommendation is the option, and `h` is the student's fine-tuning within site capacity (R32). The "right" test swaps in the AI's option at `h = 12`, as R25 ranks it. [Decided by Oskar 2026-12-07.]
 - **Stage 1:** a duration suggestion is right when `|actual − suggestion| ≤ 0.20 × suggestion`. It counts as followed when the estimate equals the suggestion.
 - The debrief shows: the number of recommendations, the number followed, the number right, and the number of right ones not followed.
@@ -496,9 +505,12 @@ With the current targets the slightly-over limits are 171 × 1.05 = **179.550 MN
 **R30. Decision impact ranking** (FR-38, FR-14)
 
 - **Decisions measured against the result.** For floors, structural system, each risk response, the reserve and each stage 2 event, the impact is the change in final cost and final week if that one decision is replaced by the reference plan's choice (stage 1) or by the AI's recommendation (stage 2), with everything else unchanged.
+- **What a stage 1 decision is compared with.** Floors and system are compared with the reference plan (7 floors, steel). Each risk response and the reserve are compared with the suggestion for the student's own concept (R12); for 7 floors and steel that is the reference plan.
+- **A floors or system swap** keeps the student's estimates and reserve and carries the responses over. A known risk the swapped concept has that the student gave no response to gets its R12 suggestion. An event in the student's playthrough survives the swap only if the same event fires at the same part. Any other event is decided by the AI. Kept choices are made again as in R27.
+- **The reserve row is always 0.** Unused reserve is not spent (R13), so swapping it never changes the result. The row stays, labelled small, and shows that the reserve did not change the result; how much of it was used is the reserve line of the bridge (R26). [Decided by Oskar 2026-12-11, revision 13.]
 - **Estimates measured against the plan.** Actual durations do not depend on the estimates (R16), so swapping an estimate would barely move the final cost. An estimate's impact is instead what it hid from the plan: `0.300 × (actual − estimate)` MNOK and `actual − estimate` weeks for parts 2 to 6, and 0 MNOK with `actual − estimate` weeks for the permit (it has no site overhead). The estimate rows sum exactly to bridge cause 2 (R26), so the ranking and the bridge always agree.
 - **Wording.** Estimate rows say what the plan hid, not what the decision cost, because the money would have been spent anyway: *"Planen skjulte 6 uker og 1,8 MNOK"* for an estimate that was too low, and *"Planen var 2 uker for forsiktig (0,6 MNOK)"* for one that was too high. Other rows say how the result changed.
-- **Ranking.** The debrief lists all decisions from the largest to the smallest absolute cost impact, with the week impact beside it, and shows the top three. Ties go to the earlier part, then to the earlier decision. A decision is labelled "liten betydning" (small) only when its cost impact is under S43 (0.900 MNOK) **and** its week impact is under 3 weeks, so a cheap decision that costs many weeks is never called small.
+- **Ranking.** The debrief lists all decisions from the largest to the smallest absolute cost impact, with the week impact beside it, and shows the top three. Ties go to the earlier part, then to the earlier decision. A response sorts with its risk's part, and floors, system and the reserve have no part, so they come first. The order of decisions is floors, system, estimates, responses, reserve, events. A decision is labelled "liten betydning" (small) only when its cost impact is under S43 (0.900 MNOK) **and** its week impact is under 3 weeks, so a cheap decision that costs many weeks is never called small.
 - **Closeness in stage 1.** When two options for a choice differ by less than S42 (2 % of the target cost, 3.420) and fall in the same week band (R29), the adviser says so ("both work; the difference is about X MNOK") instead of recommending one firmly.
 
 ### Across the stages: milestones
@@ -682,8 +694,21 @@ Difficulty: easy.
 |---|---|---|---|---|---|
 | Plan excl. reserve | 37 (estimates) | 11.100 | 0 | **163.354** | 49 |
 | Run 2: actual durations, no events | 16 + 9 + 10 + 13 + 5 = 53 | 15.900 | 0 | **168.154** | 65 |
-| Run 3: events, AI choices | (14 + 2) + 9 + 10 + (13 + 2) + 5 = 55 | 16.500 | 0.546 + 2.500 + 2.000 = 5.046 | **173.800** | 67 |
+| Run 3: events, AI choices | (12 + 4) + 9 + 10 + (13 + 2) + 5 = 55 | 16.500 | 0.546 + 2.390 + 2.000 = 4.936 | **173.690** | 67 |
 | Run 4: student's choices | (16 + 4) + 9 + 10 + 13 + 5 = 57 | 17.100 | 2.000 + 3.000 = 5.000 | **174.354** | 69 |
+
+**E5 in run 3 (R26).** The table above ranks E5 from the student's state, where groundworks has no overtime. In run 3 the AI has already put groundworks on overtime at E1 (14 work weeks), so E5's third option (R22) is heavy overtime (R20):
+- Work: round(16 × 3 ÷ 4) = 12 weeks.
+- Premium: 0.078 × 12 = 0.936, less the 0.546 already paid = 0.390.
+- With the impact (+4 idle weeks, +2.000), the effect is 4 idle weeks and 2.390.
+
+| E5 option in run 3 | Construction weeks | Forecast final cost | Week |
+|---|---|---|---|
+| Take the impact | 14 + 4 + 37 = 55 | 152.254 + 16.500 + 0.546 + 2.000 = 171.300 | 67 |
+| Alternative | 14 + 2 + 37 = 53 | 152.254 + 15.900 + 0.546 + 2.500 = 171.200 | 65 |
+| Heavy overtime | 12 + 4 + 37 = 53 | 152.254 + 15.900 + 0.546 + 2.390 = **171.090** | **65** |
+
+The AI takes heavy overtime (lowest forecast final cost, R25). At E8 it approves now, as above.
 
 **The bridge (target cost 171.000):**
 
@@ -691,9 +716,9 @@ Difficulty: easy.
 |---|---|---|
 | 1 The plan | 163.354 − 171.000 | **−7.646** |
 | 2 The schedule estimate | 168.154 − 163.354 | **+4.800** |
-| 3 Events | 173.800 − 168.154 | **+5.646** |
-| 4 The student's decisions | 174.354 − 173.800 | **+0.554** |
-| **Sum** | −7.646 + 4.800 + 5.646 + 0.554 | **+3.354** |
+| 3 Events | 173.690 − 168.154 | **+5.536** |
+| 4 The student's decisions | 174.354 − 173.690 | **+0.664** |
+| **Sum** | −7.646 + 4.800 + 5.536 + 0.664 | **+3.354** |
 | Check: final − target | 174.354 − 171.000 | **+3.354** ✓ |
 
 **Reserve line (R13):**
@@ -702,7 +727,7 @@ Difficulty: easy.
 - Time: 69 − 49 = 20 weeks > 4 weeks of reserve.
 - The reserve ran out.
 
-**Final result:** week 69 against target 67, and 174.354 against target 171. Both are slightly over (R29). The AI path (FR-26) ends at week 67 and 173.800: on target for the week, slightly over on cost.
+**Final result:** week 69 against target 67, and 174.354 against target 171. Both are slightly over (R29). The AI path (FR-26) ends at week 67 and 173.690: on target for the week, slightly over on cost.
 
 **AI trust (R27):**
 
@@ -798,7 +823,7 @@ The AI recommends taking it (lowest forecast final cost, R25; difficulty easy).
 - **Take it:** 174.354 − 1.200 + 0.300 = **173.454**, week 69 + 1 = **70**.
 - **Decline** (for comparison): **174.354**, week **69**, exactly example (d).
 
-**Run 3 (R26).** The AI takes O1 too, so run 3 is 173.800 − 1.200 + 0.300 = **172.900**, week 67 + 1 = **68**.
+**Run 3 (R26).** The AI takes O1 too, so run 3 is 173.690 − 1.200 + 0.300 = **172.790**, week 67 + 1 = **68**.
 
 **The bridge for the student who takes it (target cost 171.000):**
 
@@ -806,9 +831,9 @@ The AI recommends taking it (lowest forecast final cost, R25; difficulty easy).
 |---|---|---|
 | 1 The plan | 163.354 − 171.000 | **−7.646** |
 | 2 The schedule estimate | 168.154 − 163.354 | **+4.800** |
-| 3 Events | 172.900 − 168.154 | **+4.746** |
-| 4 The student's decisions | 173.454 − 172.900 | **+0.554** |
-| **Sum** | −7.646 + 4.800 + 4.746 + 0.554 | **+2.454** |
+| 3 Events | 172.790 − 168.154 | **+4.636** |
+| 4 The student's decisions | 173.454 − 172.790 | **+0.664** |
+| **Sum** | −7.646 + 4.800 + 4.636 + 0.664 | **+2.454** |
 | Check: final − target | 173.454 − 171.000 | **+2.454** ✓ |
 
 The opportunity saves 0.900 net in both run 3 and run 4, so it moves cause 3 and leaves cause 4 as in example (d). The bands do not change (R29): 173.454 and week 70 are both slightly over (limits 179.550 and week 71).
