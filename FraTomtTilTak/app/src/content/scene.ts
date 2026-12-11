@@ -234,6 +234,8 @@ export function describeScene(s: SceneText): string {
 export const WALK = {
   hut: 'Møtet holdes i brakka: byggherren og Rådgiver sitter ved bordet.',
   start: 'Gå rundt på plassen',
+  /** The large button on the 3D view itself, so the student sees that walking is possible. */
+  cta: 'Gå rundt på byggeplassen',
   stop: 'Tilbake til oversikt',
   help: 'W og S eller pil opp og ned for å gå, A og D til siden, Q og E eller pil venstre og høyre for å snu, Shift for å løpe. Dra for å se deg rundt. Mellomrom setter byggingen på pause. Esc går tilbake.',
   walking: 'Du står i døra til brakka og kan gå rundt på plassen.',
