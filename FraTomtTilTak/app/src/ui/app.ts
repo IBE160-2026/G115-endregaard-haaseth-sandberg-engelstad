@@ -770,12 +770,13 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
    */
   function postOpenedWarnings(): boolean {
     const ui = store.getUi();
-    const records = warn(store.get());
+    const state = store.get();
+    const records = warn(state);
     const keys = records.map(warningKey);
     if (keys.length === ui.openWarnings.length && keys.every((k, i) => k === ui.openWarnings[i])) return false;
     const posts = records
       .filter(r => !ui.openWarnings.includes(warningKey(r)))
-      .map((record): AdviserMessage => ({ kind: 'varsel', record }));
+      .map((record): AdviserMessage => ({ kind: 'varsel', record, concept: state.draft.concept }));
     store.setUi({ openWarnings: keys, messages: posts.length ? [...ui.messages, ...posts] : ui.messages });
     return true;
   }

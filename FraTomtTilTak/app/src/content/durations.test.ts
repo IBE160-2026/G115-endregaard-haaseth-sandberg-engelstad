@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { PARTS, referenceDurations } from '../engine/concept';
 import type { System } from '../engine/data/params';
-import { references } from '../engine/data/references';
+import { references, scheduleSource } from '../engine/data/references';
 import { formatInt } from './format';
-import { durationReasons, monthsOf, PERMIT_LAW, projectLine, shortReason } from './durations';
+import {
+  durationReasons,
+  monthsOf,
+  PERMIT_LAW,
+  projectLine,
+  scheduleSourceShort,
+  scheduleSourceText,
+  shortReason,
+} from './durations';
 
+const NBSP = String.fromCharCode(0xa0);
 const SYSTEMS: readonly System[] = ['cast', 'precast', 'steel', 'clt'];
 const FLOORS = [3, 4, 5, 6, 7, 8];
 const reasons = (floors: number, system: System) =>
@@ -17,11 +26,16 @@ describe('duration reasons (story 3.10)', () => {
     );
   });
 
-  it('frame: floors × weeks per floor for the system, said to be an estimate', () => {
-    expect(reasons(7, 'steel').frame).toMatch(
-      /^Råbygg tar 7 etasjer × 1,2 uker = 8 uker: stål med hulldekker .*anslag/,
+  it('frame: floors × weeks per floor for the system, an estimate, with the source the R9 warning cites (B1)', () => {
+    expect(reasons(7, 'steel').frame).toBe(
+      `Råbygg tar 7 etasjer × 1,2 uker = 8 uker: Elvebredden i Kongsvinger, stål og hulldekker, brukte om lag 3 uker per etasje på om lag 1${NBSP}400 m² (Byggeindustrien 2025); tallet er et anslag.`,
     );
-    expect(reasons(5, 'cast').frame).toMatch(/5 etasjer × 2,0 uker = 10 uker: plasstøpt betong/);
+    expect(reasons(7, 'precast').frame).toMatch(
+      /: Elvebredden i Kongsvinger, .*\(Byggeindustrien 2025\); tallet er et anslag\.$/,
+    );
+    expect(reasons(5, 'cast').frame).toBe(
+      'Råbygg tar 5 etasjer × 2,0 uker = 10 uker: plasstøpte betongrammer tar typisk om lag dobbelt så lang tid som massivtre (TU 2015); tallet er et anslag.',
+    );
     expect(reasons(4, 'clt').frame).toMatch(/Valle Wood i Oslo.*lenger tid enn planlagt.*anslag/);
   });
 
@@ -60,5 +74,32 @@ describe('duration reasons (story 3.10)', () => {
   it('months of construction, rounded', () => {
     expect(monthsOf(46)).toBe(11);
     expect(monthsOf(52)).toBe(12);
+  });
+});
+
+describe('B1 the R9 warning names its source', () => {
+  it('in short, for the InfoBar and the debrief: project and publisher with year, or the law', () => {
+    expect(scheduleSourceShort('elvebredden')).toBe('Elvebredden, Byggeindustrien 2025');
+    expect(scheduleSourceShort('valle-wood')).toBe('Valle Wood, TU 2018');
+    expect(scheduleSourceShort('tu-2015')).toBe('TU 2015');
+    expect(scheduleSourceShort('pbl-21-7')).toBe(PERMIT_LAW);
+  });
+
+  it('in full, the frame figure stands beside the student floor size, which follows the floors', () => {
+    expect(scheduleSourceText('elvebredden', 'frame', { floors: 4, system: 'steel' })).toMatch(
+      /\(rapportert, Byggeindustrien 2025\); dine etasjer er på 575 m²\.$/,
+    );
+    expect(scheduleSourceText('valle-wood', 'frame', { floors: 7, system: 'clt' })).toMatch(
+      /^Referansen er 7 etasjer × 1,0 uker, et anslag\. Til sammenligning planla Valle Wood i Oslo, massivtre, om lag 2,5 uker per etasje på om lag 960 m² og brukte lenger tid \(planlagt, TU 2018\)/,
+    );
+  });
+
+  it('every part and system has a sentence without a rule id or an exclamation mark', () => {
+    for (const system of SYSTEMS)
+      for (const part of PARTS) {
+        const text = scheduleSourceText(scheduleSource(part, system), part, { floors: 7, system });
+        expect(text, `${system} ${part}`).toMatch(/^[A-ZÆØÅ].*\.$/);
+        expect(text).not.toMatch(/\b(R|S)\d|!/);
+      }
   });
 });

@@ -20,7 +20,7 @@ describe('Legg frem texts (story 2.9)', () => {
     const lines = [
       warningText(record('R4', 'height', { value: 32, max: 28 })),
       warningText(record('R4', 'footprint', { value: 2100, max: 2000 })),
-      warningText(record('R9', 'frame', { estimate: 3, reference: 8 })),
+      warningText(record('R9', 'frame', { estimate: 3, reference: 8, source: 'elvebredden' })),
       warningText(record('FR-36', 'reserve', { weeks: 0, cost: 0 })),
       warningText(record('FR-36', 'reserve', { weeks: 0, cost: 4_500_000 })),
       warningText(record('FR-36', 'reserve', { weeks: 3, cost: 0 })),
@@ -31,7 +31,7 @@ describe('Legg frem texts (story 2.9)', () => {
     expect(lines).toEqual([
       'Over høydegrensen: 32 m, tomta tillater maks 28 m.',
       `Over grensen for bebygd areal: 2${NBSP}100 m², tomta tillater maks 2${NBSP}000 m².`,
-      'Råbygg er langt fra referansen: 3 uker mot 8 uker.',
+      'Råbygg er langt fra referansen: 3 uker mot 8 uker (Elvebredden, Byggeindustrien 2025).',
       `Reserven er tom: 0 uker og 0,0${NBSP}MNOK.`,
       `Reserven har ingen uker: 0 uker og 4,5${NBSP}MNOK.`,
       `Reserven har ingen penger: 3 uker og 0,0${NBSP}MNOK.`,

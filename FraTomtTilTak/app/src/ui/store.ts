@@ -4,6 +4,7 @@
 // has come, the adviser's messages) never feeds a calculation.
 
 import type { Fact } from '../ai/contract';
+import type { Concept } from '../engine/concept';
 import { params } from '../engine/data/params';
 import type { Recommendation } from '../engine/adviser/recommend';
 import type { Suggestion } from '../engine/adviser/suggest';
@@ -20,7 +21,8 @@ import type { Band } from '../engine/targets';
 export type AdviserMessage =
   | { readonly kind: 'greeting' }
   | { readonly kind: 'forslag'; readonly step: Step; readonly records: readonly Suggestion[] }
-  | { readonly kind: 'varsel'; readonly record: Warning }
+  // B1: the concept the warning was raised on, so an R9 Varsel keeps the floor size it cited.
+  | { readonly kind: 'varsel'; readonly record: Warning; readonly concept: Concept }
   | { readonly kind: 'vurdering'; readonly cost: Band; readonly week: Band; readonly openWarnings: number }
   // Story 3.5: a chip pressed. The question as the student asked it, then the prepared answer's id and the
   // facts it was filled from, captured when pressed, so an old answer never changes.

@@ -5,6 +5,7 @@
 import type { WarningKey } from '../adviser/warn';
 import { PARTS, referenceDurations } from '../concept';
 import type { Part } from '../data/params';
+import { type ScheduleSourceId, scheduleSource } from '../data/references';
 import { type MilestoneState, milestoneState } from '../derive';
 import type { ApprovedPlan } from '../playthrough';
 import type { Run } from '../replay';
@@ -34,6 +35,8 @@ export type PastWarning =
       readonly kind: 'estimate';
       readonly part: Part;
       readonly reference: number;
+      /** What the reference rests on (B1), so the debrief can name it. */
+      readonly source: ScheduleSourceId;
       readonly estimate: number;
       readonly actual: number;
       readonly right: boolean;
@@ -92,7 +95,8 @@ export function planVsActual(
       const actual = run.parts[part].finish - run.parts[part].start;
       // Rådgiver was right when the outcome came closer to the reference than to the student's estimate.
       const right = Math.abs(actual - reference[part]) < Math.abs(actual - estimate);
-      return { key, kind: 'estimate', part, reference: reference[part], estimate, actual, right };
+      const source = scheduleSource(part, plan.concept.system);
+      return { key, kind: 'estimate', part, reference: reference[part], source, estimate, actual, right };
     }
     if (subject === 'cost' || subject === 'week') {
       const final = subject === 'cost' ? run.cost : run.week;

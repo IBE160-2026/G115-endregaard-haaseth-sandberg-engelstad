@@ -49,15 +49,20 @@ describe('R4 zoning warnings', () => {
   });
 });
 
-describe('R9 schedule warnings (without citations)', () => {
+describe('R9 schedule warnings with their source (B1)', () => {
   it('R9 reference 10: estimates 8 and 12 are within the band, no warning', () => {
     expect(byRule(estimate(at(7, 'steel'), 'envelope', 8), 'R9')).toEqual([]);
     expect(byRule(estimate(at(7, 'steel'), 'envelope', 12), 'R9')).toEqual([]);
   });
 
-  it('R9 reference 10: estimate 7 warns with the estimate and the reference', () => {
+  it('R9 reference 10: estimate 7 warns with the estimate, the reference and the source', () => {
     expect(byRule(estimate(at(7, 'steel'), 'envelope', 7), 'R9')).toEqual([
-      { kind: 'warning', ruleId: 'R9', subject: 'envelope', values: { estimate: 7, reference: 10 } },
+      {
+        kind: 'warning',
+        ruleId: 'R9',
+        subject: 'envelope',
+        values: { estimate: 7, reference: 10, source: 'elvebredden' },
+      },
     ]);
   });
 
@@ -67,9 +72,17 @@ describe('R9 schedule warnings (without citations)', () => {
     s = estimate(s, 'permit', 20);
     s = estimate(s, 'frame', 8);
     expect(byRule(s, 'R9').map(r => [r.subject, r.values])).toEqual([
-      ['permit', { estimate: 20, reference: 12 }],
-      ['handover', { estimate: 1, reference: 5 }],
+      ['permit', { estimate: 20, reference: 12, source: 'pbl-21-7' }],
+      ['handover', { estimate: 1, reference: 5, source: 'elvebredden' }],
     ]);
+  });
+
+  it('R9 a frame cites Elvebredden for steel and precast, Valle Wood for CLT and TU 2015 for cast', () => {
+    expect(byRule(estimate(at(7, 'steel'), 'frame', 5), 'R9')).toEqual([
+      { kind: 'warning', ruleId: 'R9', subject: 'frame', values: { estimate: 5, reference: 8, source: 'elvebredden' } },
+    ]);
+    const frameSource = (system: System) => byRule(estimate(at(7, system), 'frame', 1), 'R9')[0].values.source;
+    expect((['precast', 'clt', 'cast'] as const).map(frameSource)).toEqual(['elvebredden', 'valle-wood', 'tu-2015']);
   });
 });
 
@@ -215,6 +228,11 @@ describe('AD-10 warning records are data', () => {
       'on',
       'slightly',
       'clearly',
+      // B1: the source an R9 record cites.
+      'elvebredden',
+      'valle-wood',
+      'tu-2015',
+      'pbl-21-7',
     ]);
     const states = [
       suggestedDraft(8, 'steel', { durations: { envelope: 7, interior: 14 }, reserveCost: 20_000_000 }),

@@ -196,7 +196,7 @@ describe('adviser window', () => {
     const opened = ['greeting', 'forslag', 'forslag', 'varsel', 'forslag', 'varsel', 'varsel'];
     expect(kinds(root)).toEqual(opened);
     const records = warn(current());
-    expect(texts(root, 'varsel')).toEqual(records.map(r => said(varselText(r))));
+    expect(texts(root, 'varsel')).toEqual(records.map(r => said(varselText(r, current().draft.concept))));
     expect(texts(root, 'varsel')[2]).toContain(BAND_NAME[derive(current()).bands!.week]);
     for (const li of items(root).filter(li => li.dataset.kind === 'varsel'))
       expect(li.dataset.severity).toBe('non-blocking');
@@ -333,8 +333,10 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     expect(keys()).toEqual(['R9:frame']);
     const [bar] = bars(root, 'schedule-alert');
     expect(bar.classList.contains('infobar-warning')).toBe(true);
-    expect(bar.textContent).toContain(`${PART_NAME.frame}: du har 3 uker, referansen er 8 uker.`);
-    expect(varselTexts(root)).toEqual([varselText(warn(current())[0]).text]);
+    expect(bar.textContent).toContain(
+      `${PART_NAME.frame}: du har 3 uker, referansen er 8 uker (Elvebredden, Byggeindustrien 2025).`,
+    );
+    expect(varselTexts(root)).toEqual([varselText(warn(current())[0], current().draft.concept).text]);
     expect(varselTexts(root)[0]).toContain('3 uker');
     expect(varselTexts(root)[0]).toContain('8 uker');
     expect(varsels(root)[0].dataset.severity).toBe('non-blocking');
@@ -356,6 +358,17 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     expectCountFollowsWarn(root);
   });
 
+  it('an R9 Varsel keeps the concept it was raised on: 4 floors later it still says 329 m² (B1)', () => {
+    const root = tidsplan(7, 'steel');
+    fillSchedule(root, { ...WEEKS, frame: 3 });
+    stepButton(root, 'konsept').click();
+    slide(root, 4);
+    expect(keys()).toContain('R9:frame');
+    expect(varselTexts(root)).toHaveLength(1);
+    expect(varselTexts(root)[0]).toContain('329 m²');
+    expect(varselTexts(root)[0]).not.toContain('575 m²');
+  });
+
   it('a zero reserve: a yellow InfoBar and a Varsel, the count rises, Neste stays enabled', () => {
     const root = risiko(7, 'steel');
     for (const input of root.querySelectorAll<HTMLInputElement>('input[data-input="response"][value="accept"]'))
@@ -370,7 +383,7 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     expect(bar.classList.contains('infobar-warning')).toBe(true);
     expect(bar.textContent).toContain('Reserven er 0 uker');
     const record = warn(current()).find(r => warningKey(r) === 'FR-36:reserve')!;
-    expect(varselTexts(root)).toContain(varselText(record).text);
+    expect(varselTexts(root)).toContain(varselText(record, current().draft.concept).text);
     expect(warn(current()).length).toBe(before + 1);
     expectCountFollowsWarn(root);
     expect(q(root, '[data-action="riskNext"]').getAttribute('aria-disabled')).toBeNull();
@@ -386,7 +399,7 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     expect(bar.textContent).toContain(formatNokAsMnokFine(Number(record.values.upfront)));
     expect(bar.textContent).toContain(formatNokAsMnokFine(Number(record.values.expectedCost)));
     const text = varselTexts(root).at(-1)!;
-    expect(text).toBe(varselText(record).text);
+    expect(text).toBe(varselText(record, current().draft.concept).text);
     expect(text).toContain(formatNokAsMnokFine(Number(record.values.upfront)));
     expect(text).toContain(formatNokAsMnokFine(Number(record.values.expectedCost)));
     expectCountFollowsWarn(root);
@@ -445,7 +458,7 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     const listed = [...root.querySelectorAll('.dialog-warnings li')].map(li => li.textContent);
     const [r9, fr13] = warn(current());
     expect(listed).toEqual([warningText(r9), warningText(fr13)]);
-    expect(listed[0]).toBe('Råbygg er langt fra referansen: 12 uker mot 8 uker.');
+    expect(listed[0]).toBe('Råbygg er langt fra referansen: 12 uker mot 8 uker (Elvebredden, Byggeindustrien 2025).');
     expect(listed[1]).toMatch(/^Ferdigstillelsen er etter målet: uke \d+ mot uke \d+\.$/);
     q(root, '[data-action="confirmApprove"]').click();
     const entry = current().log.at(-1);

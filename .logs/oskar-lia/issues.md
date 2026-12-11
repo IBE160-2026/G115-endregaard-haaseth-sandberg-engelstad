@@ -118,7 +118,7 @@
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — kjør «Laptops with display scaling» i testplanen på en ekte bærbar med 125 % og 150 % skalering
 - [ ] 2026-12-08 [2-14-done-og-testplan](987-2026-12-08-12-10-00-2-14-done-og-testplan.md) — ved 1024 × 600 viser Rådgivers logg rundt to linjer over chipsene; følg med på om det er godt nok
 - [x] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — Trond: når 5.4 merges, sett inn 5.5-seksjonen (debriefPlanHtml) som seksjon 4 i debriefHtml (løst 2026-12-08: gjort i 5.4 del 2)
-- [ ] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — B1: legg R9-kilden inn i Plan mot faktisk når gruppa har valgt referanseprosjekter
+- [x] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — B1: legg R9-kilden inn i Plan mot faktisk når gruppa har valgt referanseprosjekter (løst 2026-12-11: [b1-r9-kilde](974-2026-12-11-18-23-11-b1-r9-kilde.md), PR #172)
 - [x] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — vise gruppa PR #101 (prototype 4.12 på `/byggeplass.html`, flettet 98b5aa5) og endringen i AD-15 (gåmodus er lov som frivillig visning) (lukket 2026-12-11: PR #101 er flettet; vedtatte og flettede valg står (beslutning 2026-12-08))
 - [x] 2026-12-08 [epics](986-2026-12-08-12-31-02-epics.md) — 4.11 del B: utrop i snakkeboble før hendelseskortet (deferred-work.md) (løst 2026-12-08: PR #116)
 - [x] 2026-12-08 [prototype-byggeplass](988-2026-12-08-12-08-07-prototype-byggeplass.md) — 4.11 del B (utrop i snakkeboble før hendelseskortet) som egen spec etter del A + C (står i deferred-work.md) (2026-12-08: en annen økt jobber med det på feat/4-11b-event-call-outs) (løst 2026-12-08: PR #116)

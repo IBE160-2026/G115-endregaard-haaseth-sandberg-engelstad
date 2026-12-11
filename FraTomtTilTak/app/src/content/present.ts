@@ -3,6 +3,8 @@
 
 import type { Warning } from '../engine/adviser/warn';
 import type { Part, Response, Risk } from '../engine/data/params';
+import type { ScheduleSourceId } from '../engine/data/references';
+import { scheduleSourceShort } from './durations';
 import { formatInt, formatNokAsMnokFine, formatWeek, formatWeeks } from './format';
 import { RESPONSE_NAME, RISK_NAME } from './risk';
 import { PART_NAME } from './schedule';
@@ -49,7 +51,7 @@ export function warningText(r: Warning): string {
   if (r.ruleId === 'R4')
     return `Over grensen for bebygd areal: ${formatInt(n('value'))} m², tomta tillater maks ${formatInt(n('max'))} m².`;
   if (r.ruleId === 'R9')
-    return `${PART_NAME[r.subject as Part]} er langt fra referansen: ${formatWeeks(n('estimate'))} mot ${formatWeeks(n('reference'))}.`;
+    return `${PART_NAME[r.subject as Part]} er langt fra referansen: ${formatWeeks(n('estimate'))} mot ${formatWeeks(n('reference'))} (${scheduleSourceShort(v.source as ScheduleSourceId)}).`;
   if (r.ruleId === 'FR-36' && r.subject === 'reserve') {
     const lead =
       n('weeks') === 0 && n('cost') === 0
