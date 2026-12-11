@@ -2702,6 +2702,24 @@ body:has(.start-screen) {
   display: flex;
 }
 
+/* Review of 4.12: between events the run's panel (status, Pause/Fortsett, Hopp til neste hendelse) stays in a
+   narrow column beside the walk, so the student can pause or skip without leaving it. "Hendelser så langt" and
+   the adviser come back with the overview. */
+.app-frame.is-walking .main-grid:has(.run-panel) {
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  grid-template-areas:
+    "form view"
+    "form view";
+}
+
+.app-frame.is-walking .main-grid:has(.run-panel) .form-column {
+  display: flex;
+}
+
+.app-frame.is-walking .main-grid:has(.run-panel) .consequence-card {
+  display: none;
+}
+
 /* Debrief sections 5–8 (story 5.6): Risikoer, Din vei mot AI-veien, AI-tillit and Konklusjon. Status is
    always in words (Inntraff / Inntraff ikke, band names); the badge colour only repeats it. */
 .app-frame .debrief-subtitle {

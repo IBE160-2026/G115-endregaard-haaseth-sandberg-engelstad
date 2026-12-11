@@ -69,7 +69,13 @@ export function plotCost(concept: Concept): number {
   return toThousandNok(plotArea(concept) * params.S7.value);
 }
 
-/** R4: the zoning limits the concept breaks; empty when it is allowed. A breach is data, not an error. */
+/**
+ * R4: the zoning limits the concept breaks; empty when it is allowed. A breach is data, not an error.
+ * The footprint check cannot fire with the floor set 3–8: the plot bought is at most 1,278 m² (3 floors), and S10
+ * is 2,000 m², "more than any option needs" (simulation-rules.md, a group decision). It is kept on purpose as a
+ * guard: the plot is the trade-off the student weighs against floors, so the limit stays shown and checked, and
+ * a wider floor set (1 floor needs 3,833 m²) would be stopped by the same rule. Tested in derive.test.ts.
+ */
 export function zoningBreaches(concept: Concept): Breach[] {
   checkConcept(concept);
   const breaches: Breach[] = [];

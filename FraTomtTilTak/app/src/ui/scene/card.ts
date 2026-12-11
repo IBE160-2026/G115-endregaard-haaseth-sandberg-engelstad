@@ -241,7 +241,23 @@ export function mountViewCard(
     const hadFocus = document.activeElement === stage;
     stage.removeAttribute('tabindex');
     for (const a of ['role', 'aria-label', 'aria-describedby']) stage.removeAttribute(a);
-    if (hadFocus) frame()?.querySelector<HTMLElement>('[data-region="form"] [tabindex="-1"]')?.focus();
+    if (hadFocus) focusStepTitle();
+  }
+
+  /**
+   * Focus to the open step's title. The app may replace the form right after it updates the card (the run reaching
+   * stage 3 writes the debrief after the card has ended walking), which drops focus to body; so it is checked again
+   * at the end of the task, and a focus lost by then goes to the new form's title.
+   */
+  function focusStepTitle(): void {
+    const title = () => frame()?.querySelector<HTMLElement>('[data-region="form"] [tabindex="-1"]');
+    title()?.focus();
+    queueMicrotask(() => {
+      if (disposed) return;
+      const active = document.activeElement;
+      if (active && active !== document.body && active.isConnected) return;
+      title()?.focus();
+    });
   }
 
   // ── R1 follow-up F4: the label of what the student clicked or stepped to ────────────────────────────
@@ -333,7 +349,7 @@ export function mountViewCard(
     const button = toggle();
     if (button && !part('walk')?.hidden) {
       if (askView || hadFocus) button.focus();
-    } else if (hadFocus) frame()?.querySelector<HTMLElement>('[data-region="form"] [tabindex="-1"]')?.focus();
+    } else if (hadFocus) focusStepTitle();
   }
 
   const releaseKeys = () => {
