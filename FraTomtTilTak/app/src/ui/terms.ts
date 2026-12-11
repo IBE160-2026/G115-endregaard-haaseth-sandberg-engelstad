@@ -251,6 +251,8 @@ export function termPopover(root: HTMLElement): TermPopover {
       // Below if it fits, else above; if neither fits, below: it may run off the screen, never over the term.
       const top = below + height <= viewH || above < 0 ? below : above;
       pop.style.top = `${top}px`;
+      // Which side the mark is on, so the box's bridge (styles.css) covers the gap toward it.
+      pop.dataset.side = top === below ? 'below' : 'above';
       pop.style.left = `${Math.max(EDGE, Math.min(rect.left, viewW - width - EDGE))}px`;
     },
     hide() {
@@ -296,8 +298,9 @@ export function wireTerms(root: HTMLElement): TermPopover {
     else popover.hide();
   };
 
-  // The box sits GAP px from its mark, so a pointer on its way to the box first leaves for whatever is in the
-  // gap. Settling waits LEAVE_DELAY ms, and reaching the mark or the box in that time keeps it open (WCAG 1.4.13).
+  // The box sits GAP px from its mark. A transparent bridge on the box (styles.css) covers that gap, so a pointer on
+  // its way to the box stays on the mark or the box. Settling also waits LEAVE_DELAY ms, and reaching the mark or the
+  // box in that time keeps it open, for a pointer that slips past the bridge's ends (WCAG 1.4.13).
   let leaving: ReturnType<typeof setTimeout> | undefined;
   const stay = () => {
     clearTimeout(leaving);

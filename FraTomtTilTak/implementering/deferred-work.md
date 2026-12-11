@@ -198,3 +198,7 @@
 - source_spec: `FraTomtTilTak/implementering/spec-6-4-accessibility-check.md`
   summary: axe `region` (moderate) on `.desktop-notice` on every surface: the notice sits outside all landmarks, also in a real browser. Only `landmark-unique` has a fix and an open item.
   evidence: pinned as `region .desktop-notice` in `src/ui/a11y.test.ts`. Fix: put the notice in a landmark (`<main>` or a `role`), then drop the pin and the plan row. Story 6.4 could not change `src/`.
+
+- source_spec: `FraTomtTilTak/implementering/spec-fix-narrow-dialog-and-term-popover-gap.md`
+  summary: When the window narrows below 1024 px with the approval dialog open and then widens again, return focus to the dialog.
+  evidence: Below 1024 px the dialog is `display: none`, so its focused button loses focus. When the window widens again, the dialog shows, but focus stays on `body` while the frame is inert, so a keyboard user has no focus in the modal (Blind Hunter review, 2026-12-11).

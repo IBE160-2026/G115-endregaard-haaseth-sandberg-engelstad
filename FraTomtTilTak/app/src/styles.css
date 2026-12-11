@@ -1693,8 +1693,10 @@ body:has(.start-screen) {
 }
 
 /* The page behind the scrim does not scroll */
-body:has(.dialog-layer:not([hidden])) {
-  overflow: hidden;
+@media (width >= 1024px) {
+  body:has(.dialog-layer:not([hidden])) {
+    overflow: hidden;
+  }
 }
 
 .dialog-layer .scrim {
@@ -1757,6 +1759,24 @@ body:has(.dialog-layer:not([hidden])) {
 
 .term-popover[hidden] {
   display: none;
+}
+
+/* A transparent bridge over the gap between the box and its term (GAP in ui/terms.ts, 6 px, plus the 1 px border),
+   so a pointer moving from the term to the box never leaves both (WCAG 1.4.13) */
+.term-popover::before {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 7px;
+  content: "";
+}
+
+.term-popover[data-side="below"]::before {
+  top: -7px;
+}
+
+.term-popover[data-side="above"]::before {
+  bottom: -7px;
 }
 
 /* Stage 2, the execution (story 4.6): the forecast cards, the progress rail and the progress panel */

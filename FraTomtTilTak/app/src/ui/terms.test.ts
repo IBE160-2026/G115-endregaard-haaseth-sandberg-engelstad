@@ -198,6 +198,42 @@ describe('term popover (story 2.10)', () => {
     expect(pop.textContent).toBe(TERMS.mnok.explanation);
   });
 
+  it('marks the side of the box, so its bridge covers the gap toward the term', () => {
+    const { pop, mark } = mounted();
+    mark('mnok').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    // jsdom has no layout: the mark is at the top of a tall window, so the box goes below.
+    expect(pop.dataset.side).toBe('below');
+  });
+
+  it('stays open when the pointer goes from the box back to the term', () => {
+    const { pop, mark } = mounted();
+    mark('mnok').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    pop.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
+    mark('mnok').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    vi.advanceTimersByTime(LEAVE_DELAY);
+    expect(pop.hidden).toBe(false);
+  });
+
+  it('scrolling while a close is pending closes the box at once and for good', () => {
+    const { pop, mark } = mounted();
+    mark('mnok').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    mark('mnok').dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
+    globalThis.dispatchEvent(new Event('scroll'));
+    expect(pop.hidden).toBe(true);
+    mark('mnok').focus();
+    vi.advanceTimersByTime(LEAVE_DELAY);
+    expect(pop.textContent).toBe(TERMS.mnok.explanation);
+    expect(pop.hidden).toBe(false);
+  });
+
+  it('a pending close does nothing once the root is gone', () => {
+    const { root, mark } = mounted();
+    mark('mnok').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    mark('mnok').dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
+    root.remove();
+    expect(() => vi.advanceTimersByTime(LEAVE_DELAY)).not.toThrow();
+  });
+
   it('a pointer that left does not reopen the box after Esc closed it', () => {
     const { pop, mark } = mounted();
     mark('mnok').focus();

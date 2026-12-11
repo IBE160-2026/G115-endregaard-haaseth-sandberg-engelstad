@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Term explanations on every card through the app (story 2.10).
 // Split from app.test.ts by surface (epic 3 retro B3); the shared setup is test/appHarness.ts.
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // The landing page has its own scroll and 3D code; here we only check that mountApp hands it the root.
 vi.mock('../landing', () => ({ mountLanding: vi.fn() }));
@@ -31,6 +31,11 @@ import {
 useAppHooks();
 
 // Story 2.10: term explanations on every card (I/O matrix rows and the scan).
+// One test below switches to fake timers for the popover's leave delay; never let them reach the next test.
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('term explanations', () => {
   const WEEKS = { permit: 12, ground: 13, frame: 8, envelope: 10, interior: 10, handover: 5 };
   const CARDS = ['key-figures', 'form', 'consequence', 'gantt', 'dialog'];
@@ -203,7 +208,6 @@ describe('term explanations', () => {
     expect(popover(root).textContent).toBe(TERMS.mnok.explanation);
     mnok.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: root }));
     vi.advanceTimersByTime(LEAVE_DELAY);
-    vi.useRealTimers();
     expect(popover(root).hidden).toBe(true);
     mnok.focus();
     expect(popover(root).hidden).toBe(false);
