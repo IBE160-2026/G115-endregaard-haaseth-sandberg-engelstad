@@ -9,6 +9,7 @@ import type { Band } from '../engine/targets';
 import { LOG_TEXT } from './decisionLog';
 import { OPTION_NAME } from './events';
 import { formatNokAsMnok } from './format';
+import { LEARNING_GOALS } from './goals';
 import { BAND_NAME } from './frame';
 
 /** Risikoer (FR-25): the known risks against what happened, then the events with the choice made. */
@@ -32,6 +33,9 @@ export const eventChoice = (row: Pick<EventRow, 'option' | 'h'>) =>
 export const AI_PATH = {
   intro:
     'Begge veiene bygger på den samme planen og de samme hendelsene. AI-veien tar Rådgivers anbefaling ved hver hendelse.',
+  /** F7: Rådgivers egen plan, one line under the two cards; week and cost each "value (band, target)". */
+  adviser: (week: string, cost: string) =>
+    `<strong>Rådgivers egen plan</strong> endte ${week} og ${cost}. Det er Rådgivers forslag til tidsplan, tiltak og reserve for det samme konseptet, med de samme faktiske varighetene og Rådgivers valg. Hendelsene følger av planen, så de kan være andre enn dine.`,
 } as const;
 
 /** AI-tillit (FR-28, R27): the four counts. */
@@ -45,26 +49,29 @@ export const TRUST = {
   note: `Et forslag til varighet var riktig når den faktiske varigheten avvek høyst ${params.S25.value} % fra forslaget. En anbefaling ved en hendelse var riktig når den ville gitt samme eller lavere sluttkostnad enn valget ditt.`,
 } as const;
 
-/** The four learning goals (PRD §4.10): the name as a heading, the name inside a sentence, and the advice. */
+/**
+ * The four learning goals (PRD §4.10): the name as a heading and inside a sentence (both from the shared
+ * content/goals.ts, so the start and the debrief match), and the advice.
+ */
 export const GOAL_TEXT: Record<GoalId, { readonly name: string; readonly inline: string; readonly next: string }> = {
   time: {
-    name: 'Tid koster penger',
-    inline: 'tid koster penger',
+    name: LEARNING_GOALS.time.name,
+    inline: LEARNING_GOALS.time.inline,
     next: `En uke forsinkelse koster ${formatNokAsMnok(params.S14.value)} i rigg og drift. Sammenlign det med prisen for å hente den inn.`,
   },
   resources: {
-    name: 'Ressurser har grenser',
-    inline: 'ressurser har grenser',
+    name: LEARNING_GOALS.resources.name,
+    inline: LEARNING_GOALS.resources.inline,
     next: 'Innleie gir mindre per person. Prøv overtid først, innenfor lovens grenser.',
   },
   risk: {
-    name: 'Risiko kan styres',
-    inline: 'risiko kan styres',
+    name: LEARNING_GOALS.risk.name,
+    inline: LEARNING_GOALS.risk.inline,
     next: 'Se på forventet kostnad når du velger tiltak, og sett av nok reserve.',
   },
   ai: {
-    name: 'KI-råd bør veies',
-    inline: 'KI-råd bør veies',
+    name: LEARNING_GOALS.ai.name,
+    inline: LEARNING_GOALS.ai.inline,
     next: 'Bruk Rådgiver mer bevisst: følg rådet når begrunnelsen holder, og overstyr når den ikke gjør det.',
   },
 };

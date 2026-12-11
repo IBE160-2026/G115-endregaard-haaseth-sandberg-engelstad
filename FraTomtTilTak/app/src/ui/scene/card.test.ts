@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 // The 3D card with a fake view factory (story 2.4): skeleton, 3D, fallback and update while loading.
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import { FALLBACK_NOTE, LOADING, OVER_LIMIT_BADGE, WALK } from '../../content/scene';
+import { FALLBACK_NOTE, LOADING, OVER_LIMIT_BADGE, type PickKind, VIEW, WALK } from '../../content/scene';
 import { elevationSvg, mountViewCard, type View3dFactory } from './card';
 import { inHut, type SceneState, sceneState, type View3d, WALK_END } from './sceneState';
+import { siteState } from './siteState';
 
 const steel7 = sceneState({ floors: 7, system: 'steel', footprintM2: 329, plotM2: 548 });
 const cast8 = sceneState({ floors: 8, system: 'cast', footprintM2: 288, plotM2: 479 });
@@ -23,7 +24,23 @@ const flush = () => new Promise(r => setTimeout(r, 0));
 describe('3D card (story 2.4)', () => {
   it('View3d is update, setActive and dispose, plus the optional walking calls (AD-15, amended for story 4.12)', () => {
     expectTypeOf<keyof View3d>().toEqualTypeOf<
-      'update' | 'setActive' | 'dispose' | 'canWalk' | 'walk' | 'key' | 'look'
+      | 'update'
+      | 'setActive'
+      | 'dispose'
+      | 'canWalk'
+      | 'walk'
+      | 'key'
+      | 'look'
+      // R1 follow-up F4: moving the overview and naming what is clicked.
+      | 'canOrbit'
+      | 'orbit'
+      | 'zoom'
+      | 'orbitKey'
+      | 'resetView'
+      | 'viewMoved'
+      | 'pick'
+      | 'cycle'
+      | 'showLabel'
     >();
   });
 
@@ -428,5 +445,167 @@ describe('story 4.12 walking on the site and the meetings in the hut', () => {
     view.canWalk.mockReturnValue(false);
     el.querySelector('[data-region="view3d-host"]')!.dispatchEvent(new CustomEvent(WALK_END));
     expect(part(el, 'walk').hidden).toBe(true);
+  });
+});
+
+describe('R1 follow-ups F3 and F4: following and moving the overview during the run (Trond, 2026-12-11)', () => {
+  const progress = {
+    week: 34,
+    step: 'frame',
+    percent: 60,
+    ground: 'foundation',
+    skeleton: 5,
+    closed: 0,
+    lit: 0,
+    event: null,
+  } as const;
+  const run = sceneState({
+    floors: 7,
+    system: 'steel',
+    footprintM2: 329,
+    plotM2: 548,
+    progress,
+    site: siteState(progress, 0, true),
+  });
+  const part = (el: HTMLElement, name: string) => el.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
+  /** A fake view that can move its overview and names the crane at any point. */
+  function orbitView(allowed = true) {
+    return {
+      ...fakeView(),
+      canWalk: vi.fn(() => false),
+      canOrbit: vi.fn(() => allowed),
+      orbit: vi.fn<(dx: number, dy: number) => void>(),
+      zoom: vi.fn<(deltaY: number, factor?: number) => void>(),
+      orbitKey: vi.fn((key: string) => key.startsWith('Arrow')),
+      resetView: vi.fn(),
+      pick: vi.fn((): PickKind | null => 'crane'),
+      cycle: vi.fn((): PickKind | null => 'building'),
+      showLabel: vi.fn<(html: string | null) => void>(),
+    };
+  }
+  async function mounted(allowed = true) {
+    document.body.innerHTML = '<div class="app-frame"><section data-region="view3d"></section></div>';
+    const el = document.querySelector<HTMLElement>('[data-region="view3d"]')!;
+    const view = orbitView(allowed);
+    const card = mountViewCard(el, run, () => Promise.resolve(view), true);
+    await flush();
+    const stage = el.querySelector<HTMLElement>('.view-stage')!;
+    const pointer = (type: string, x: number, y = 10) =>
+      stage.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }));
+    const keydown = (key: string) =>
+      stage.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    return { el, view, card, stage, pointer, keydown };
+  }
+
+  it('the caption names the week, the part, the machines and the workers; hidden from screen readers', async () => {
+    const { el, card } = await mounted();
+    const caption = part(el, 'caption');
+    expect(caption.hidden).toBe(false);
+    expect(caption.getAttribute('aria-hidden')).toBe('true');
+    expect(caption.textContent).toContain('Uke 34 · Råbygg 60 %');
+    expect(caption.textContent).toContain('Tårnkran og betongpumpe');
+    // The same words reach screen readers through the text alternative.
+    expect(part(el, 'text').textContent).toContain('Uke 34: råbygget er 60 % ferdig');
+    card.update(steel7);
+    expect(part(el, 'caption').hidden).toBe(true);
+  });
+
+  it('the caption also shows in the drawing, without the controls', () => {
+    const el = region();
+    mountViewCard(el, run, undefined, false);
+    expect(part(el, 'caption').hidden).toBe(false);
+    expect(part(el, 'walk').hidden).toBe(true);
+    expect(el.querySelector('.view-stage')?.hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('in the overview the stage is a focusable group described by the help, with a reset button', async () => {
+    const { el, stage } = await mounted();
+    expect(part(el, 'walk').hidden).toBe(false);
+    expect(part(el, 'walk-toggle').hidden).toBe(true);
+    expect(part(el, 'view-reset').hidden).toBe(false);
+    expect(part(el, 'view-help').textContent).toBe(VIEW.help);
+    expect(stage.tabIndex).toBe(0);
+    expect(stage.getAttribute('role')).toBe('group');
+    expect(stage.getAttribute('aria-label')).toBe(VIEW.stage);
+    expect(stage.getAttribute('aria-describedby')).toBe(part(el, 'view-help').id);
+  });
+
+  it('a drag turns the view; a click without a drag names what is under it, in the status line', async () => {
+    const { el, view, pointer } = await mounted();
+    pointer('pointerdown', 100);
+    pointer('pointermove', 140);
+    pointer('pointerup', 140);
+    expect(view.orbit).toHaveBeenLastCalledWith(40, 0);
+    expect(view.pick).not.toHaveBeenCalled();
+    pointer('pointerdown', 200, 30);
+    pointer('pointerup', 201, 30);
+    expect(view.pick).toHaveBeenCalledTimes(1);
+    expect(view.showLabel).toHaveBeenLastCalledWith(expect.stringContaining('Tårnkran'));
+    expect(part(el, 'pick-status').textContent).toMatch(/^Tårnkran: Løfter/);
+    // A click on nothing hides it again.
+    view.pick.mockReturnValue(null);
+    pointer('pointerdown', 10, 10);
+    pointer('pointerup', 10, 10);
+    expect(view.showLabel).toHaveBeenLastCalledWith(null);
+    expect(part(el, 'pick-status').textContent).toBe('');
+  });
+
+  it('the wheel zooms instead of scrolling the page', async () => {
+    const { view, stage } = await mounted();
+    const wheel = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
+    stage.dispatchEvent(wheel);
+    expect(wheel.defaultPrevented).toBe(true);
+    expect(view.zoom).toHaveBeenLastCalledWith(100);
+  });
+
+  it('the keys: arrows go to the view, Enter names the next thing, Esc hides it, and Space is left to the app', async () => {
+    const { el, view, keydown } = await mounted();
+    expect(keydown('ArrowLeft')).toBe(false);
+    expect(view.orbitKey).toHaveBeenLastCalledWith('ArrowLeft');
+    expect(keydown(' ')).toBe(true);
+    expect(keydown('Enter')).toBe(false);
+    expect(view.cycle).toHaveBeenCalledTimes(1);
+    expect(part(el, 'pick-status').textContent).toMatch(/^Bygget: 5 av 7 etasjer reist/);
+    expect(keydown('Escape')).toBe(false);
+    expect(part(el, 'pick-status').textContent).toBe('');
+    // With no label, Esc is not the view's.
+    expect(keydown('Escape')).toBe(true);
+  });
+
+  it('the reset button sends the view back to the sway and says so', async () => {
+    const { el, view } = await mounted();
+    part(el, 'view-reset').click();
+    expect(view.resetView).toHaveBeenCalled();
+    expect(part(el, 'walk-status').textContent).toBe(VIEW.wasReset);
+  });
+
+  it('a label follows the week, and goes when the overview cannot move (stage 3)', async () => {
+    const { el, view, card, keydown } = await mounted();
+    keydown('Enter');
+    const later = sceneState({
+      floors: 7,
+      system: 'steel',
+      footprintM2: 329,
+      plotM2: 548,
+      progress: { ...progress, skeleton: 6 },
+      site: siteState({ ...progress, skeleton: 6 }, 0, true),
+    });
+    card.update(later);
+    expect(view.showLabel).toHaveBeenLastCalledWith(expect.stringContaining('6 av 7'));
+    view.canOrbit.mockReturnValue(false);
+    card.update(steel7);
+    expect(view.showLabel).toHaveBeenLastCalledWith(null);
+    expect(part(el, 'view-reset').hidden).toBe(true);
+    expect(el.querySelector('.view-stage')?.hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('when the view cannot move the overview, the stage takes no keys and no drag', async () => {
+    const { view, stage, pointer, keydown } = await mounted(false);
+    expect(stage.hasAttribute('tabindex')).toBe(false);
+    pointer('pointerdown', 100);
+    pointer('pointermove', 140);
+    keydown('ArrowLeft');
+    expect(view.orbit).not.toHaveBeenCalled();
+    expect(view.orbitKey).not.toHaveBeenCalled();
   });
 });

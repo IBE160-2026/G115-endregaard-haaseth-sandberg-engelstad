@@ -14,6 +14,7 @@ import {
 } from '../../content/debriefClose';
 import { PATHS } from '../../content/execution';
 import { formatNokAsMnok, formatWeek } from '../../content/format';
+import { BAND_NAME } from '../../content/frame';
 import { RESPONSE_NAME, RISK_NAME } from '../../content/risk';
 import type { DebriefView } from '../../engine/debrief/types';
 import { bandBadge } from './concept';
@@ -79,7 +80,8 @@ function aiHtml(view: DebriefView): string {
     `
   <p class="debrief-intro">${AI_PATH.intro}</p>
   <div class="path-cards">${pathCardHtml('mine', view.final, view.bands, view.targets)}${pathCardHtml('ai', view.ai, view.aiBands, view.targets)}
-  </div>`,
+  </div>
+  <p class="debrief-note" data-path="adviser">${AI_PATH.adviser(`<span data-cell="week">${formatWeek(view.adviser.week)} (${BAND_NAME[view.adviserBands.week]}, ${targetWeek(view.targets.week)})</span>`, `<span data-cell="cost">${formatNokAsMnok(view.adviser.cost)} (${BAND_NAME[view.adviserBands.cost]}, ${targetCost(view.targets.cost)})</span>`)}</p>`,
   );
 }
 

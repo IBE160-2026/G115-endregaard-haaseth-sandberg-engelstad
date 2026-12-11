@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { PARTS, referenceDurations } from '../concept';
-import type { Part, Response, Risk, System } from '../data/params';
+import { PARTS, referenceDurations, totalWeeks } from '../concept';
+import { type Part, params, type Response, type Risk, type System } from '../data/params';
 import { derive } from '../derive';
 import { type Playthrough, reduce, start } from '../playthrough';
 import { knownRisks, responseOutcomes, suggestedReserve, suggestedResponses } from '../risks';
-import { warn } from './warn';
+import { unrealisticSchedule, warn } from './warn';
 
 /** A fresh playthrough with the given concept and nothing else filled. */
 function at(floors: number, system: System): Playthrough {
@@ -263,5 +263,62 @@ describe('AD-10 warning records are data', () => {
       expect(Object.isFrozen(r)).toBe(true);
       expect(Object.isFrozen(r.values)).toBe(true);
     }
+  });
+});
+
+// R1 follow-up F1: the schedule as a whole against the references, by the R9 test (S25) on the R6 sums.
+describe('unrealisticSchedule: the whole schedule far below the references (R1 F1)', () => {
+  const concept = { floors: 7, system: 'steel' } as const;
+  const reference = totalWeeks(referenceDurations(concept));
+
+  /** The suggested draft with the estimates cut by `cut` weeks in all, from the permit on, each part at least 1. */
+  function cutBy(cut: number): Playthrough {
+    const durations: Record<Part, number> = { ...referenceDurations(concept) };
+    let left = cut;
+    for (const part of PARTS) {
+      const take = Math.min(left, durations[part] - 1);
+      durations[part] -= take;
+      left -= take;
+    }
+    if (left > 0) throw new Error('Cut too large');
+    return suggestedDraft(concept.floors, concept.system, { durations });
+  }
+
+  it('F1 one week per part gives both sums, frozen, with R9 warnings open', () => {
+    let s = at(concept.floors, concept.system);
+    for (const part of PARTS) s = estimate(s, part, 1);
+    const r = unrealisticSchedule(s);
+    expect(r).toEqual({ estimate: 6, reference });
+    expect(Object.isFrozen(r)).toBe(true);
+    expect(byRule(s, 'R9').length).toBeGreaterThan(0);
+  });
+
+  it('F1 the boundary is the R9 one: S25 % below is within, one week more is far below', () => {
+    const within = Math.floor((reference * params.S25.value) / 100);
+    expect(unrealisticSchedule(cutBy(within))).toBeNull();
+    expect(unrealisticSchedule(cutBy(within + 1))).toEqual({ estimate: reference - within - 1, reference });
+  });
+
+  it('F1 one part far off with the sum within S25 % gives an R9 warning but no headline', () => {
+    const s = suggestedDraft(concept.floors, concept.system, { durations: { handover: 1 } });
+    expect(byRule(s, 'R9').map(r => r.subject)).toEqual(['handover']);
+    expect(unrealisticSchedule(s)).toBeNull();
+  });
+
+  it('F1 a sum far above the references gives no headline', () => {
+    const s = suggestedDraft(concept.floors, concept.system, {
+      durations: { permit: referenceDurations(concept).permit + reference },
+    });
+    expect(unrealisticSchedule(s)).toBeNull();
+  });
+
+  it('F1 an unfilled estimate gives no headline', () => {
+    let s = at(concept.floors, concept.system);
+    for (const part of PARTS.slice(1)) s = estimate(s, part, 1);
+    expect(unrealisticSchedule(s)).toBeNull();
+  });
+
+  it('F1 the reference durations themselves give no headline', () => {
+    expect(unrealisticSchedule(cutBy(0))).toBeNull();
   });
 });

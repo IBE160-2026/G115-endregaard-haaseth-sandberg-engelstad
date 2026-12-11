@@ -27,6 +27,7 @@ const SURFACES: Record<string, { on: string }> = {
   paths: { on: '[data-action="continueRun"]' },
   debrief: { on: '.debrief-section' },
   log: { on: '.dialog-log' },
+  goals: { on: '.dialog-goals' },
 };
 
 /** Every surface scanned, with what axe found there. */
@@ -112,6 +113,10 @@ describe('story 6.4 axe on every surface', () => {
     await scan(root, 'debrief');
     q(root, '[data-action="log"]').click();
     await scan(root, 'log');
+    // R1 follow-up F11: the learning goals' dialog from the top bar.
+    q(root, '[data-action="closeLog"]').click();
+    q(root, '[data-action="goals"]').click();
+    await scan(root, 'goals');
 
     expect([...found.keys()]).toEqual(Object.keys(SURFACES));
     const serious = [...found].flatMap(([surface, f]) => f.serious.map(s => `${surface}: ${s}`));

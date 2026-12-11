@@ -20,6 +20,7 @@ import {
   withTarget,
   ZONES,
 } from '../content/frame';
+import { GOALS } from '../content/goals';
 import { TARGET_LINE } from '../content/meeting';
 import { exposureText } from '../content/risk';
 import { derive } from '../engine/derive';
@@ -164,6 +165,7 @@ export function frameHtml(view: FrameView = EMPTY_VIEW): string {
     <div class="key-figures" data-region="key-figures">${keyFiguresHtml(view)}</div>
     <div class="top-bar-tools">
       <span class="warnings" data-region="warnings"></span>
+      <button type="button" class="log-button" data-action="goals">${GOALS.button}</button>
       <button type="button" class="log-button" data-action="log">${DECISION_LOG}</button>
     </div>
   </header>

@@ -224,6 +224,10 @@ describe('contrast (DESIGN.md, WCAG 2)', () => {
     ['ink-body-muted', 'good-subtle'],
     ['ink-body-muted', 'warning-subtle'],
     ['ink-body-muted', 'bad-subtle'],
+    // R1 follow-ups F6 and F4: the cream call-out bubble and labels (--bubble-*), and F3's caption on its dark plate.
+    ['ink-primary', 'surface-sunken'],
+    ['accent-strong', 'surface-sunken'],
+    ['gold', 'surface-app'],
   ];
   const controls: [string, string][] = [
     ['accent', 'surface-card'],
@@ -238,6 +242,16 @@ describe('contrast (DESIGN.md, WCAG 2)', () => {
 
   it.each(controls)('%s on %s is at least 3:1', (fg, bg) => {
     expect(contrast(v(fg), v(bg))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('the call-out bubble and the labels take the cream tokens from the root, not the card remapping (F6)', () => {
+    expect(rootValue('bubble-fill')).toBe('var(--surface-sunken)');
+    expect(rootValue('bubble-ink')).toBe('var(--ink-primary)');
+    expect(rootValue('bubble-who')).toBe('var(--accent-strong)');
+    const bubble = /\.view-card \.scene-bubble \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(bubble).toContain('background: var(--bubble-fill);');
+    expect(bubble).toContain('color: var(--bubble-ink);');
+    expect(bubble).toMatch(/font: 600 16px/);
   });
 });
 

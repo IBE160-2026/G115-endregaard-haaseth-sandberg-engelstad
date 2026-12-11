@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { formatInt } from './format';
-import { describeScene, OVER_LIMIT_BADGE, progressSentence, sceneFooter, sceneHeader } from './scene';
+import {
+  activityCaption,
+  describeScene,
+  nowTag,
+  OVER_LIMIT_BADGE,
+  PICK_LABEL,
+  type PickKind,
+  pickText,
+  progressSentence,
+  sceneFooter,
+  sceneHeader,
+  VIEW,
+} from './scene';
 
 const steel7 = {
   kind: 'building',
@@ -139,5 +151,67 @@ describe('the workers on the plot (story 4.11)', () => {
       'Uke 30: råbygget er 40 % ferdig, 3 av 7 etasjer reist. 24 arbeidere på plassen. Byggingen står stille: Vind stopper kranløft.',
     );
     expect(progressSentence(p, 7)).not.toContain('arbeidere');
+  });
+});
+
+describe('R1 follow-ups F3 and F4: the caption, the labels and the help (Trond, 2026-12-11)', () => {
+  const frame = {
+    week: 34,
+    step: 'frame',
+    percent: 60,
+    ground: 'foundation',
+    skeleton: 5,
+    closed: 0,
+    event: null,
+  } as const;
+  const none = { excavator: false, crane: false, pump: false };
+
+  it('names the week, the part and its share, what happens, the machines and the workers', () => {
+    expect(activityCaption(frame, 7, { excavator: false, crane: true, pump: true }, 36)).toEqual({
+      title: 'Uke 34 · Råbygg 60 %',
+      detail: '5 av 7 etasjer reist · Tårnkran og betongpumpe · 36 arbeidere',
+    });
+    const dig = { ...frame, step: 'ground', ground: 'pit', percent: 20, skeleton: 0 } as const;
+    expect(activityCaption(dig, 7, { ...none, excavator: true }, 12)).toEqual({
+      title: 'Uke 34 · Grunnarbeid 20 %',
+      detail: 'Byggegropen graves · Gravemaskin · 12 arbeidere',
+    });
+  });
+
+  it('says the building waits at an event instead of what happens', () => {
+    expect(activityCaption({ ...frame, event: 'Vind stopper kranen' }, 7, none, 36).detail).toBe(
+      'Står stille: Vind stopper kranen',
+    );
+  });
+
+  it('before the start and after handover: no machines, no workers', () => {
+    expect(activityCaption({ ...frame, step: 'permit', percent: 50 }, 7, none, 0)).toEqual({
+      title: 'Uke 34 · Prosjektering og tillatelse 50 %',
+      detail: 'Tomta venter på byggestart',
+    });
+    expect(activityCaption({ ...frame, step: 'finished', percent: 100 }, 7, none, 0)).toEqual({
+      title: 'Uke 34 · Ferdig',
+      detail: 'Bygget er overlevert.',
+    });
+  });
+
+  it('a label for every part: the building and the workers from the week, the speaker by name', () => {
+    const c = { progress: frame, floors: 7, workers: 36 };
+    expect(pickText('building', c)).toEqual({ name: 'Bygget', does: '5 av 7 etasjer reist.' });
+    expect(pickText('workers', c)).toEqual({
+      name: 'Arbeidslaget',
+      does: '36 arbeidere på plassen. De jobber med råbygget.',
+    });
+    expect(pickText('speaker', { ...c, speaker: 'Kranfører' }).name).toBe('Kranfører');
+    expect(pickText('crane', c)).toEqual(PICK_LABEL.crane);
+  });
+
+  it('every text is Norwegian with no exclamation marks, and the help names the keys but never Space', () => {
+    const kinds = [...Object.keys(PICK_LABEL), 'building', 'workers', 'speaker'] as PickKind[];
+    const texts = kinds.flatMap(k => Object.values(pickText(k, { progress: frame, floors: 7, workers: 1 })));
+    for (const t of [...texts, ...Object.values(VIEW), nowTag('frame')]) expect(t).not.toContain('!');
+    expect(VIEW.help).toMatch(/pilene/);
+    expect(VIEW.help).not.toMatch(/mellomrom/i);
+    expect(nowTag('frame')).toBe('Nå: Råbygg');
   });
 });

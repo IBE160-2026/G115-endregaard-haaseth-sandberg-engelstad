@@ -83,6 +83,9 @@ export const DEBRIEF_FIXTURE: DebriefView = {
   // path is run 3 of the bridge, 173.690 at week 67.
   ai: { cost: 173_690_000, week: 67 },
   aiBands: { cost: 'slightly', week: 'on' },
+  // F7: Rådgivers egen plan for example (d)'s draws (ownPlan.test.ts checks the same figures): 172.830 at week 65.
+  adviser: { cost: 172_830_000, week: 65 },
+  adviserBands: { cost: 'slightly', week: 'on' },
   trust: {
     recommendations: 9,
     followed: 1,

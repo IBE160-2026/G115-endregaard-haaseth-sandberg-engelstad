@@ -64,6 +64,9 @@ export const PATHS = {
   aiChose: (option: string) => `Rådgiver anbefalte «${option}».`,
   youChose: (option: string) => `Du valgte «${option}».`,
   same: 'Du valgte det samme som Rådgiver.',
+  /** F7: Rådgivers egen plan, one line under the two cards; week and cost each "value / target (band)". */
+  adviser: (week: string, cost: string) =>
+    `<strong>Rådgivers egen plan</strong>: ferdig ${week}, sluttkostnad ${cost}. Det er Rådgivers forslag til tidsplan, tiltak og reserve for det samme konseptet, regnet fra samme tidspunkt, med de samme faktiske varighetene og Rådgivers valg. Hendelsene følger av planen, så de kan være andre enn dine.`,
   week: 'Ferdig',
   cost: 'Sluttkostnad',
   continue: 'Fortsett byggingen',
