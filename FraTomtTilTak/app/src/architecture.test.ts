@@ -168,14 +168,15 @@ describe('spine arrows: the code follows them', () => {
   });
 });
 
+/** Static, non-type imports in a file (a dynamic import() and `import type` are not followed). */
+const staticImports = (text: string) =>
+  [
+    ...text.matchAll(
+      /^\s*(?:import|export)\s+(?!type\b)[^'"`;]*?from\s*['"]([^'"]+)['"]|^\s*import\s+['"]([^'"]+)['"]/gm,
+    ),
+  ].map(m => (m[1] ?? m[2]).split('?')[0]);
+
 describe('lazy 3D (story 2.4): three never reaches the entry chunk', () => {
-  /** Static, non-type imports in a file (a dynamic import() and `import type` are not followed). */
-  const staticImports = (text: string) =>
-    [
-      ...text.matchAll(
-        /^\s*(?:import|export)\s+(?!type\b)[^'"`;]*?from\s*['"]([^'"]+)['"]|^\s*import\s+['"]([^'"]+)['"]/gm,
-      ),
-    ].map(m => (m[1] ?? m[2]).split('?')[0]);
   const sourceAt = (path: string) =>
     srcFiles[`./${path.slice(4)}.ts`] ?? srcFiles[`./${path.slice(4)}`] ?? srcFiles[`./${path.slice(4)}/index.ts`];
 
@@ -204,6 +205,17 @@ describe('lazy 3D (story 2.4): three never reaches the entry chunk', () => {
     expect(files).toContain('src/ui/scene/card');
     for (const pkg of packages) expect(pkg.startsWith('three'), pkg).toBe(false);
     for (const lazy of ['view3d', 'building', 'materials', 'sky']) expect(files).not.toContain(`src/ui/scene/${lazy}`);
+  });
+});
+
+describe('part names (story 2.6 review): one source, no cycle', () => {
+  it('content/parts.ts imports types only, so the landing page bundles no engine code through it', () => {
+    expect(staticImports(srcFiles['./content/parts.ts'])).toEqual([]);
+  });
+
+  it('content/durations.ts does not import content/schedule.ts, which imports it', () => {
+    expect(staticImports(srcFiles['./content/schedule.ts'])).toContain('./durations');
+    expect(specifiers(srcFiles['./content/durations.ts'])).not.toContain('./schedule');
   });
 });
 

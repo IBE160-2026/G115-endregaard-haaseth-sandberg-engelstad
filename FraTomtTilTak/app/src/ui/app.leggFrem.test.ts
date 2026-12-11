@@ -11,12 +11,13 @@ vi.mock('../engine/playthrough', async importOriginal => {
   return { ...actual, start: vi.fn(actual.start), reduce: vi.fn(actual.reduce) };
 });
 
-import { warn, warningKey } from '../engine/adviser/warn';
+import { unrealisticSchedule, warn, warningKey } from '../engine/adviser/warn';
 import { formatNokAsMnok } from '../content/format';
 import { exposureText } from '../content/risk';
 import { MILESTONE_NAME } from '../content/schedule';
 import { BAND_NAME, STEPS } from '../content/frame';
-import { APPROVAL, PRESENT, warningText } from '../content/present';
+import { APPROVAL, PRESENT, UNREALISTIC, warningText } from '../content/present';
+import { referenceDurations, totalWeeks } from '../engine/concept';
 import { derive } from '../engine/derive';
 import { reduce } from '../engine/playthrough';
 import { mountApp } from './app';
@@ -241,6 +242,40 @@ describe('Legg frem step', () => {
     stepButton(root, 'konsept').click();
     expect(title(root)).toBe(STEPS.leggFrem);
     expect(layer(root).hidden).toBe(false);
+  });
+
+  it('F1 (test round 1): a schedule far below the references says so on Legg frem and first in the dialog, and still approves', () => {
+    const ONE = { permit: 1, ground: 1, frame: 1, envelope: 1, interior: 1, handover: 1 };
+    const root = leggFrem(ONE);
+    // The figures are the R6 sums, computed here apart from the surface: 6 weeks against the 5-floor cast references.
+    const reference = totalWeeks(referenceDurations(current().draft.concept));
+    expect(unrealisticSchedule(current())).toEqual({ estimate: 6, reference });
+    const line = `${UNREALISTIC.lead} ${UNREALISTIC.text(6, reference)}`;
+    expect(q(root, '[data-region="present-alert"] .infobar-warning p').textContent).toBe(line);
+    approve(root).click();
+    const dialog = q(root, '[role="dialog"]');
+    const headline = dialog.querySelector('.dialog-title + #approval-unrealistic .infobar-warning p');
+    expect(headline?.textContent).toBe(line);
+    expect(dialog.getAttribute('aria-describedby')).toBe('approval-unrealistic approval-lock');
+    // A headline over the open R9 warnings, not a warning of its own: the list and the log are warn()'s.
+    const open = warn(current()).map(warningKey);
+    expect(open.filter(k => k.startsWith('R9:')).length).toBeGreaterThan(0);
+    expect([...root.querySelectorAll('.dialog-warnings li')]).toHaveLength(open.length);
+    q(root, '[data-action="confirmApprove"]').click();
+    const state = current();
+    expect(state.approved).not.toBeNull();
+    const entry = state.log.at(-1);
+    expect(entry?.kind === 'planApproved' && entry.openWarnings).toEqual(open);
+    expect(q(root, '[data-region="present-alert"]').textContent).toBe('');
+  });
+
+  it('F1 (test round 1): a schedule near the references shows no such line', () => {
+    const root = leggFrem();
+    expect(unrealisticSchedule(current())).toBeNull();
+    expect(q(root, '[data-region="present-alert"]').textContent).toBe('');
+    approve(root).click();
+    expect(q(root, '[role="dialog"]').querySelector('.infobar')).toBeNull();
+    expect(q(root, '[role="dialog"]').getAttribute('aria-describedby')).toBe('approval-lock');
   });
 
   it('confirming approves the plan, logs it and says so on Legg frem', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Warning } from '../engine/adviser/warn';
-import { APPROVAL, PRESENT, warningText } from './present';
+import { APPROVAL, PRESENT, UNREALISTIC, warningText } from './present';
 
 const NBSP = String.fromCharCode(0xa0);
 const record = (ruleId: Warning['ruleId'], subject: string, values: Warning['values']): Warning => ({
@@ -40,6 +40,15 @@ describe('Legg frem texts (story 2.9)', () => {
       'Ferdigstillelsen er etter målet: uke 72 mot uke 67.',
     ]);
     for (const line of lines) expect(line).not.toMatch(/\b(R\d+|FR-\d+|E\d+|reduce|undefined|NaN)\b/);
+  });
+
+  it('says plainly when the schedule as a whole is too far below the references (R1 F1)', () => {
+    expect(`${UNREALISTIC.lead} ${UNREALISTIC.text(6, 58)}`).toBe(
+      'Tidsplanen holder neppe. Anslagene dine gir 6 uker til sammen, referanseverdiene gir 58 uker.',
+    );
+    expect(UNREALISTIC.text(1, 6)).toBe('Anslagene dine gir 1 uke til sammen, referanseverdiene gir 6 uker.');
+    for (const line of [UNREALISTIC.lead, UNREALISTIC.text(1, 6)])
+      expect(line).not.toMatch(/!|urealistisk|\b(R\d+|FR-\d+|S\d+|undefined|NaN)\b/);
   });
 
   it('writes the summary values', () => {

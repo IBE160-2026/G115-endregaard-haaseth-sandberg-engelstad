@@ -12,6 +12,8 @@ describe('SYSTEM_PROMPT', () => {
       'leggFrem',
       'Stage two',
       'bygging',
+      'Stage three',
+      'debrief',
       'På mål',
       'Klart over',
     ])
@@ -47,7 +49,9 @@ describe('SYSTEM_PROMPT', () => {
 
   it("says the facts hold the whole plan, the student's step or the run first (story 3.14)", () => {
     expect(SYSTEM_PROMPT).toContain('The facts hold the whole plan');
-    expect(SYSTEM_PROMPT).toContain("first the facts of the student's step (in stage two, the run)");
+    expect(SYSTEM_PROMPT).toContain(
+      "first the facts of the student's step (in stage two, the run; in stage three, the debrief)",
+    );
     expect(SYSTEM_PROMPT).not.toContain('the facts belong to that step');
   });
 

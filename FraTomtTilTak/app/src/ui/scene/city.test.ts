@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { params } from '../../engine/data/params';
-import { type Block, cameraAt, cityLayout, framing, pathLength, positionAt, SWAY, swayAngle } from './city';
+import { footprint, plotArea } from '../../engine/concept';
+import { params, type System } from '../../engine/data/params';
+import {
+  type Block,
+  cameraAt,
+  cityLayout,
+  frameTop,
+  framing,
+  OVERVIEW_FOV,
+  pathLength,
+  positionAt,
+  ROOF_M,
+  SWAY,
+  swayAngle,
+} from './city';
+import { sceneState } from './sceneState';
 
 // The site as building.ts draws it: S10 as a 1.7 rectangle centred on the origin.
 const siteW = Math.sqrt(params.S10.value * 1.7);
@@ -44,6 +58,37 @@ function hitsSphere(a: Vec, b: Vec, c: Vec, r: number): boolean {
   return Math.hypot(...a.map((v, i) => v + ab[i] * t - c[i])) < r;
 }
 
+type Framing = ReturnType<typeof framing>;
+const LIMIT = params.S9.value;
+const SYSTEMS: readonly System[] = ['cast', 'precast', 'steel', 'clt'];
+/** A point counts as inside when it is within this share of the half-picture from the centre. */
+const INSIDE = 0.95;
+/** The narrowest 3D card in use, width ÷ height: stage 3 at 1024 × 900 px (about 328 × 316 px). */
+const NARROWEST = 1;
+
+const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const unit = (a: Vec): Vec => a.map(v => v / Math.hypot(...a)) as Vec;
+
+/** Where p lands in the picture of a camera at cam looking at target through the overview lens, −1 to 1 each way. */
+function project(cam: Vec, target: Vec, p: Vec, aspect: number): [number, number] {
+  const forward = unit(sub(target, cam));
+  const right = unit([-forward[2], 0, forward[0]]);
+  const up: Vec = [
+    right[1] * forward[2] - right[2] * forward[1],
+    right[2] * forward[0] - right[0] * forward[2],
+    right[0] * forward[1] - right[1] * forward[0],
+  ];
+  const v = sub(p, cam);
+  const half = Math.tan((OVERVIEW_FOV * Math.PI) / 360);
+  const depth = dot(v, forward);
+  return [dot(v, right) / (depth * half * aspect), dot(v, up) / (depth * half)];
+}
+
+/** The four top corners of a w × d box centred on the origin, at height y. */
+const topCorners = (w: number, d: number, y: number): Vec[] =>
+  [-1, 1].flatMap(sx => [-1, 1].map(sz => [(sx * w) / 2, y, (sz * d) / 2] as Vec));
+
 // Every plot the game can show (from the smallest 3-floor plot to the whole empty site) and every height.
 const plots = [300, 400, 479, 548, 767, 1_000, 1_400, 2_000].map(m2 => {
   const w = Math.sqrt(m2 * 1.7);
@@ -75,7 +120,7 @@ describe('city block layout (story 2.12)', () => {
     const blocked: string[] = [];
     for (const [pw, pd] of plots) {
       for (const h of heights) {
-        const f = framing(h, pw, pd);
+        const f = framing(h, pw, pd, frameTop(h, LIMIT));
         for (const angle of angles) {
           const cam = cameraAt(angle, f);
           // The building's centre, its foot on the street side and the four top corners (a building is never wider than its plot).
@@ -94,6 +139,44 @@ describe('city block layout (story 2.12)', () => {
       }
     }
     expect([...new Set(blocked)]).toEqual([]);
+  });
+
+  it('keeps the roof and the limit line inside the picture, with a margin, from every camera angle', () => {
+    const outside: string[] = [];
+    const check = (what: string, f: Framing, corners: Vec[], aspect: number | null) => {
+      for (const angle of angles) {
+        const cam = cameraAt(angle, f);
+        for (const p of corners) {
+          const [x, y] = project(cam, [0, f.targetY, 0], p, aspect ?? 1);
+          if (y > INSIDE || y < -1 || (aspect !== null && Math.abs(x) > INSIDE))
+            outside.push(`${what} at ${angle.toFixed(2)}: ${x.toFixed(2)}, ${y.toFixed(2)}`);
+        }
+      }
+    };
+    // Every concept the game can draw, in every system: its roof's and limit line's top corners, both ways.
+    for (const system of SYSTEMS) {
+      for (const floors of [3, 4, 5, 6, 7, 8]) {
+        const concept = { floors, system };
+        const s = sceneState({ ...concept, footprintM2: footprint(concept), plotM2: plotArea(concept) });
+        if (s.kind !== 'building') throw new Error('expected a building');
+        const f = framing(s.heightM, s.plotWidthM, s.plotDepthM, frameTop(s.heightM, s.heightLimitM));
+        check(`${floors} floors ${system} roof`, f, topCorners(s.widthM, s.depthM, s.heightM + ROOF_M), NARROWEST);
+        check(`${floors} floors ${system} limit`, f, topCorners(s.widthM + 2.4, s.depthM + 2.4, LIMIT), NARROWEST);
+      }
+    }
+    // Every plot and height in the loops above, up and down only: the building as wide as its plot.
+    for (const [pw, pd] of plots) {
+      for (const h of heights) {
+        const f = framing(h, pw, pd, frameTop(h, LIMIT));
+        check(`${pw.toFixed(0)}×${h} roof`, f, topCorners(pw, pd, h + ROOF_M), null);
+        check(`${pw.toFixed(0)}×${h} limit`, f, topCorners(pw, pd, LIMIT), null);
+      }
+    }
+    // The empty site is framed on the limit line, as before this fix (its corners may leave a narrow card's sides).
+    const empty = framing(LIMIT, siteW, siteD, frameTop(null, LIMIT));
+    expect(empty).toEqual({ targetY: LIMIT * 0.42, distance: siteW * 1.45 + 24 });
+    check('empty limit', empty, topCorners(siteW, siteD, LIMIT), null);
+    expect(outside).toEqual([]);
   });
 
   it('has streets, pavements, neighbours of several heights and facades, lights, trees and routes', () => {

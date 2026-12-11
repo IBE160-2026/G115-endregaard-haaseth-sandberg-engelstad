@@ -14,7 +14,7 @@ import {
   type ScheduleSourceId,
 } from '../engine/data/references';
 import { formatInt, formatWeeks, formatWeeksTenths } from './format';
-import { PART_NAME } from './schedule';
+import { PART_NAME } from './parts';
 
 /** The law behind the permit phase (S20: Oslo kommune, statutory processing time). */
 export const PERMIT_LAW = 'plan- og bygningsloven § 21-7';

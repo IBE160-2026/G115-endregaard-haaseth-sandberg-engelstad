@@ -3,6 +3,7 @@
 // A5, 2026-12-09, which also deleted the old /spill prototype). `?ramme`, the switch from before the game was
 // complete, still opens it, so tests, bookmarks and the manual test plan keep working.
 import type { AdviserSession } from '../ai/ask';
+import { debriefOf } from '../ai/facts';
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
 import { PRESENT } from '../content/present';
@@ -14,15 +15,7 @@ import { EVENTS_SO_FAR, RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
-import {
-  type CardFigures,
-  derive,
-  deriveCard,
-  deriveDebrief,
-  derivePaths,
-  deriveRun,
-  type RunFigures,
-} from '../engine/derive';
+import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
 import type { DebriefView } from '../engine/debrief/types';
 import { DEBRIEF_RAIL } from '../content/debrief';
 import { type PlanVsActual, planVsActual } from '../engine/debrief/planActual';
@@ -110,8 +103,9 @@ import {
 import { debriefCloseHtml } from './surfaces/debriefClose';
 import { debriefPlanHtml } from './surfaces/debriefPlan';
 import { logDialogHtml } from './surfaces/decisionLog';
+import { goalsDialogHtml } from './surfaces/goals';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
-import { wireAdviser } from './adviser';
+import { adviserTopic, wireAdviser } from './adviser';
 import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
 
 /** Everything with an effect that the app needs from outside. Grows with the stories. */
@@ -544,17 +538,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     return planVsActual(state.approved, f.run, open, f.targets);
   }
 
-  /** Story 5.4: the debrief of the finished playthrough, computed once per state (many replays). */
-  let debriefFor: Playthrough | null = null;
-  let debriefCached: DebriefView | null = null;
-  function debriefView(): DebriefView {
-    const state = store.get();
-    if (debriefFor !== state || !debriefCached) {
-      debriefCached = deriveDebrief(state);
-      debriefFor = state;
-    }
-    return debriefCached;
-  }
+  /**
+   * Story 5.4: the debrief of the finished playthrough, computed once per state (many replays). Rådgiver's
+   * debrief chips read the same view, so their figures are the page's.
+   */
+  const debriefView = (): DebriefView => debriefOf(store.get());
 
   /** Stage 2's figures at the cursor (story 4.6). */
   const runFigures = (): RunFigures => deriveRun(store.get(), store.getUi().week);
@@ -606,8 +594,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const warnings = region('warnings');
       if (warnings && state.stage !== 'run') setHtml(warnings, '');
       root.querySelector('.app-frame')?.setAttribute('data-stage', state.stage);
-      // Rådgiver's chips for the build (stage 2 polish); stage 1's chips no longer apply.
-      adviser.showChips('bygging');
+      // Rådgiver's chips for the stage: the build's in stage 2 (stage 2 polish), the debrief's in stage 3.
+      adviser.showChips(adviserTopic(state.stage, ui.step));
     }
     renderRunScene(f);
     // Story 4.7: the event card while the run waits. A new event resets the card's UiState and posts the
@@ -950,7 +938,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
 
   /**
    * Opens a dialog over a scrim; the frame behind it is inert. The plan-approval dialog starts on "Gå tilbake"
-   * (story 2.9); the decision log on "Lukk" (story 5.7).
+   * (story 2.9); the decision log (story 5.7) and the learning goals (R1 follow-up F11) on "Lukk".
    */
   function openDialog(html: string, firstFocus: string, opener: () => HTMLElement | null | undefined): void {
     const layer = region('dialog');
@@ -966,7 +954,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     dialogButton(firstFocus)?.focus();
   }
 
-  /** Closes the dialog; `returnFocus` puts focus back on "Godkjenn planen". */
+  /** Closes the dialog; `returnFocus` puts focus back on the button that opened it. */
   function closeDialog(returnFocus: boolean): void {
     const layer = region('dialog');
     if (!layer || layer.hidden) return;
@@ -1010,6 +998,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       );
     },
     closeLog: () => closeDialog(true),
+    // R1 follow-up F11: the four learning goals, on demand in every stage.
+    goals: () =>
+      openDialog(goalsDialogHtml(), 'closeGoals', () => root.querySelector<HTMLElement>('[data-action="goals"]')),
+    closeGoals: () => closeDialog(true),
     downloadLog: () => {
       if (store.get().stage !== 'debrief') return;
       (deps.save ?? saveFile)(LOG_TEXT.filename, logCsv(logRows(store.get().log)));
@@ -1257,6 +1249,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   });
   // Story 4.6 (UX-DR23): Space pauses and resumes stage 2 when focus is not on a field or a control, which
   // Space would operate. On the document, so it works with focus on the page itself.
+  // R1 F2: a dotted term (a focusable mark Space does nothing to) is not such a control, so Space pauses there too;
+  // a held key toggles once, not on every auto-repeat.
   const onSpace = (e: KeyboardEvent) => {
     if (!root.isConnected) {
       document.removeEventListener('keydown', onSpace);
@@ -1264,9 +1258,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     if (e.key !== ' ' || store.get().stage !== 'run') return;
     const target = e.target as Element | null;
-    if (target?.closest?.('input, select, textarea, button, [contenteditable], .term')) return;
+    // Nor inside an open dialog (the decision log): the frame behind it is inert.
+    if (target?.closest?.('input, select, textarea, button, [contenteditable], [data-region="dialog"]')) return;
     e.preventDefault();
-    togglePlay();
+    if (!e.repeat) togglePlay();
   };
   document.addEventListener('keydown', onSpace);
   // The greeting, once, when the site office opens.
