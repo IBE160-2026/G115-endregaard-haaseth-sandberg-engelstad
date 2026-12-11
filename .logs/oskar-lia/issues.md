@@ -161,3 +161,5 @@
 - [x] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — PRD-PR: FR-32 til FR-35 sier fortsatt «proposed in epics story 1.x» (deferred-work.md, eier Oskar) (lukket 2026-12-11: Trond tar A1, og deferred-work.md peker på ham)
 - [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — testplanen mangler rader for FR-17-linjen og dialogfokuset; legges inn i story 6.3 (PR #136), og `manual-test-plan.md` krasjer med #136
 - [ ] 2026-12-11 [issues-gjennomgang](973-2026-12-11-19-11-33-issues-gjennomgang.md) — avgjøre de fire epic 5-regelpunktene i deferred-work (R26 eksempel (d)/(g), R27 når et senere valg forsvinner, reserveraden i R30, lesningene av R30 i 5.3); Claude fører dem inn i reglene etterpå
+- [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — refleksjonsrapporten: gruppa fordeler seksjonene («Hvem skriver hva» står som «avklar»), og Oskar skriver 7.4 selv
+- [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — refleksjonsrapporten 2.2: oppdater «66 av 70 stories», PR- og commit-tallene rett før innlevering
