@@ -157,3 +157,5 @@
 - [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 4.13 mangler i `epics.md` (står i sprint-status som review)
 - [ ] 2026-12-09 [refleksjon-trond-pr](976-2026-12-09-22-00-59-refleksjon-trond-pr.md) — Oskar, Hedda og Elisabeth: kryss «Read and approved» i refleksjon-prd.md (Trond har godkjent)
 - [ ] 2026-12-09 [refleksjon-trond-pr](976-2026-12-09-22-00-59-refleksjon-trond-pr.md) — G115_Refleksjonsrapport.md 7.4 personlig refleksjon + student-ID/e-post: alle fire mangler
+- [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — A9: Elisabeth, Hedda og Trond rydder hver sin `issues.md` (Tronds v0.x- og AI_BYGGplant-punkter, Heddas PRD-punkter fra 3. november); deretter settes A9 til `done`
+- [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — PRD-PR: FR-32 til FR-35 sier fortsatt «proposed in epics story 1.x» (deferred-work.md, eier Oskar)
