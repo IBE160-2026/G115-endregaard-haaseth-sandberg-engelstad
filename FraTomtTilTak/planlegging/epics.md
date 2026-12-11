@@ -1865,9 +1865,9 @@ Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og s
 
 **Acceptance Criteria:**
 
-**Given** the 3D card in stage 2
+**Given** the 3D card in stage 2, once the site is open (from the groundworks), with the 3D view live and not on the low quality step
 **When** the student chooses "Gå rundt på plassen"
-**Then** the camera moves to eye height at the site gate, and the student walks with the arrow keys or WASD and looks around with the mouse or touch; "Tilbake til oversikt" returns to the overview camera
+**Then** the card expands over the form column, the camera moves to eye height at the hut door, and the student walks with the arrow keys or WASD, turns with Q/E, runs with Shift and looks around by dragging with the mouse or touch; "Tilbake til oversikt" or Esc returns to the overview camera and gives the space back (Oskar, 2026-12-09: "Utvid kortet")
 
 **Given** walking mode
 **When** an event stops the run
@@ -1879,21 +1879,53 @@ Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og s
 
 **Given** a slower machine
 **When** walking mode runs
-**Then** it stays at 30 fps or more on the quality steps from story 2.12, or the button is hidden on the lowest step
+**Then** it stays at 30 fps or more on the quality steps from story 2.12; on the lowest step the button is hidden, and a drop to it ends walking
 
-The site hut and the stairs (Oskar, 2026-12-07: «man står ved arbeidsplassen, det er en arbeidsbrakke der hvor møter blir holdt, hvor man kommer gående ut til prosjektet fra, og hvor man avslutter. Jeg tenker at det hadde vært kult å kunne gå i trappa opp i etasjene, hvis det lar seg gjøre og har hensikt.»). A prototype of all of this is on its own page, `/byggeplass.html`, from branch `proto/4-12-walk-around-the-site`:
+The site hut and the stairs (Oskar, 2026-12-07: «man står ved arbeidsplassen, det er en arbeidsbrakke der hvor møter blir holdt, hvor man kommer gående ut til prosjektet fra, og hvor man avslutter. Jeg tenker at det hadde vært kult å kunne gå i trappa opp i etasjene, hvis det lar seg gjøre og har hensikt.»). The meetings in the hut came into the game as well (Oskar, 2026-12-09: "Også møtene i brakka"). The prototype on `/byggeplass.html` (PR #101) keeps what the game left out: the start meeting with the site manager, the clock starting at the door, and the walk back to the hut at handover.
 
-**Given** the start of stage 2 in walking mode
-**When** the run begins
-**Then** the student stands in the site hut (brakka) at a start meeting with the site manager and the schedule on the wall, and the clock starts when the student walks out of the door
-
-**Given** handover
-**When** the building is handed over
-**Then** the student is asked to walk back to the hut, and the closing meeting there shows the handover week against the plan, the decisions taken and their extra cost
+**Given** the meetings in Oppdrag (the start meeting), Legg frem (the plan presented in the site office) and stage 3 (the closing meeting)
+**When** the surface is shown
+**Then** the 3D card shows the hut's meeting room from inside, with the client and Rådgiver at the table; the meeting, Legg frem and debrief texts and flows are unchanged
 
 **Given** the frame part has slabs
 **When** the student walks into the stair core
-**Then** the stairs go up floor by floor as far as the skeleton stands, the slab edges have rails until the facade closes them, and the status line says which floor the student is on; from the top the student sees the whole site and the crew at work
+**Then** the stairs go up floor by floor as far as the skeleton stands, and the slab edges have rails until the facade closes them; from the top the student sees the whole site and the crew at work
+
+### Story 4.13: The prototype's building in walking mode
+
+As a student,
+I want to see the building I walk in, with its stairs, front door and rooms,
+So that I can find my way up the floors and in and out of the building.
+
+**Traces:** FR-18, AD-15 (amended 2026-12-07 for walking mode). **Depends on:** Story 4.12. Added after the build (spec `spec-4-13-prototype-building-in-walk-mode.md`, PR #143, review fixes in PR #147).
+
+Walking (story 4.12) collides with the prototype's building in `/byggeplass.html` (stairwell, lift shaft, a facade with a front door, fitted rooms), but the 3D card drew its own simple building: no door, no stairs and no rooms. Oskar could not find the way out (2026-12-09). Decision (Oskar, 2026-12-09): the overview keeps the card's own building, and the prototype's building is drawn only while walking, with the chosen system's facade.
+
+**Acceptance Criteria:**
+
+**Given** walking in stage 2 while the frame rises
+**When** the student looks around
+**Then** the slabs, the columns, the stairs with rails and the lift shaft show as far as they are built, from the same layout and site state the walker collides with, and the stairs lift the student floor by floor
+
+**Given** a closed floor
+**When** the student walks to the entrance side
+**Then** the facade has windows in the chosen system's material, the ground floor has the front door, and the student can walk in and out through it
+
+**Given** the interior part under way or done
+**When** the student walks inside
+**Then** the fitted floors show rooms with doors, floor finish and lights as in the prototype (lights follow 85 % of the interior progress), and desks from handover
+
+**Given** the groundworks before the foundation
+**When** the student walks
+**Then** the card's own building, with the pit and the spoil heap, stays until the foundation is laid
+
+**Given** a new week while walking
+**When** the site changes
+**Then** the drawn building follows the walker's site state and is rebuilt only when the site changes
+
+**Given** walking ends ("Tilbake til oversikt", Esc, stage 3 or the low quality step)
+**When** the overview returns
+**Then** the card's own building shows again, and the prototype's building is removed and freed; nothing in `/byggeplass.html` or the engine changes
 
 ## Epic 5: Understand the result
 
