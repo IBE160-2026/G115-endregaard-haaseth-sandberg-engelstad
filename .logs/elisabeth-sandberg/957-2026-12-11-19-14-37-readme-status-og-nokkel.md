@@ -15,6 +15,7 @@ Gjennomgang av hva som gjenstår før ferdigstillelse, deretter: oppdatere READM
   - Linje 21: appen er bygget, epic 0–5 er done, 6.3 og 6.6 pågår, v0.5 er fjernet i story 1.6 og ligger som tag `v0.5`.
   - Linje 61: `FTTT_API_KEY` ligger i Production og Preview, ikke Development (F-3, avgjort 2026-12-11).
   - «Without a key»-avsnittet og motor-setningen («will live» → «lives») rettet så README-en ikke motsier seg selv.
+- Retro-punktene B5 og B6 satt til `done` i `sprint-status.yaml` som innført (samme PR, commit `e965158`).
 - Story 4.14: finnes ikke noe sted (ikke i `epics.md`, `sprint-status.yaml`, greiner, PR-er eller commits; siste i epic 4 er 4.13). Ingenting å logge som utgått.
 - Gjennomgangen fant fortsatt utdatert tekst i `G115_FinalPrompt.md` (linje 165, 284, 287), `G115_Recommendations.md` (punkt 3, 4, 6, «1663 tests») og `G115_Refleksjonsrapport.md` linje 85. Ikke rettet i denne økten.
 
