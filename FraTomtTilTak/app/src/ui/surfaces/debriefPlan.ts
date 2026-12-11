@@ -8,11 +8,16 @@ import { MILESTONES_RUN } from '../../content/execution';
 import { GANTT, MILESTONE_NAME, PART_NAME } from '../../content/schedule';
 import type { PlanVsActual } from '../../engine/debrief/planActual';
 import { GANTT_LAYOUT, ganttAxis } from '../gantt';
+import { bandIcon } from './debrief';
 
 const ID = 'debrief-plan';
 const { LABEL_W, CHART_W, ROW_H, TOP, BOTTOM, WIDTH } = GANTT_LAYOUT;
 
 const status = (late: number) => (late > 0 ? PLAN_ACTUAL.late(late) : PLAN_ACTUAL.onTime);
+
+/** F10: late or missed reads red with a cross, on time or reached green with a tick; the words say the same. */
+const tone = (bad: boolean) => (bad ? 'clearly' : 'on');
+const missed = (m: PlanVsActual['milestones'][number]) => m.state !== 'reached';
 
 /** Plan (outline) and actual (solid, late in its own class) per part; target line; milestone diamonds. */
 export function planActualSvgHtml(view: PlanVsActual): string {
@@ -24,7 +29,9 @@ export function planActualSvgHtml(view: PlanVsActual): string {
     const y = TOP + i * ROW_H;
     if (i % 2 === 0) out.push(`<rect x="0" y="${y}" width="${WIDTH}" height="${ROW_H}" class="g-stripe"/>`);
     out.push(`<text x="8" y="${y + 17}" class="g-label">${PART_NAME[p.part]}</text>`);
-    out.push(`<text x="8" y="${y + 32}" class="g-critical-label">${status(p.lateWeeks)}</text>`);
+    out.push(
+      `<text x="8" y="${y + 32}" class="g-critical-label g-status-${p.lateWeeks > 0 ? 'late' : 'ok'}">${status(p.lateWeeks)}</text>`,
+    );
     const bar = (from: number, to: number, top: number, cls: string) =>
       `<rect x="${x(from)}" y="${y + top}" width="${Math.max(2, x(to) - x(from))}" height="10" rx="2" class="${cls}" data-part="${p.part}"/>`;
     out.push(bar(p.plan.start, p.plan.finish, 8, 'g-bar g-plan'));
@@ -51,13 +58,13 @@ function tableHtml(view: PlanVsActual): string {
   const rows = view.parts
     .map(
       p =>
-        `<tr data-part="${p.part}"${p.lateWeeks > 0 ? ' data-late' : ''}><th scope="row">${PART_NAME[p.part]}</th><td>${PLAN_ACTUAL.span(p.plan.start, p.plan.finish)}</td><td>${PLAN_ACTUAL.span(p.actual.start, p.actual.finish)}</td><td>${status(p.lateWeeks)}</td></tr>`,
+        `<tr data-part="${p.part}"${p.lateWeeks > 0 ? ' data-late' : ''} data-tone="${tone(p.lateWeeks > 0)}"><th scope="row">${PART_NAME[p.part]}</th><td>${PLAN_ACTUAL.span(p.plan.start, p.plan.finish)}</td><td>${PLAN_ACTUAL.span(p.actual.start, p.actual.finish)}</td><td>${bandIcon(tone(p.lateWeeks > 0))}${status(p.lateWeeks)}</td></tr>`,
     )
     .join('');
   const milestones = view.milestones
     .map(
       m =>
-        `<tr data-part="${m.part}"><th scope="row">${MILESTONE_NAME[m.part]}</th><td>${m.week}</td><td>${m.finish}</td><td>${MILESTONES_RUN.state[m.state]}</td></tr>`,
+        `<tr data-part="${m.part}" data-tone="${tone(missed(m))}"><th scope="row">${MILESTONE_NAME[m.part]}</th><td>${m.week}</td><td>${m.finish}</td><td>${bandIcon(tone(missed(m)))}${MILESTONES_RUN.state[m.state]}</td></tr>`,
     )
     .join('');
   return `
@@ -72,7 +79,7 @@ function milestonesHtml(view: PlanVsActual): string {
   const items = view.milestones
     .map(
       m =>
-        `<li class="plan-actual-milestone" data-part="${m.part}" data-state="${m.state}">${PLAN_ACTUAL.milestoneLine(MILESTONE_NAME[m.part], m.week, m.finish)} · <span class="badge ${m.state === 'reached' ? 'badge-ok' : 'badge-bad'}">${MILESTONES_RUN.state[m.state]}</span></li>`,
+        `<li class="plan-actual-milestone" data-part="${m.part}" data-state="${m.state}" data-tone="${tone(missed(m))}">${bandIcon(tone(missed(m)))}${PLAN_ACTUAL.milestoneLine(MILESTONE_NAME[m.part], m.week, m.finish)} · <span class="badge ${m.state === 'reached' ? 'badge-ok' : 'badge-bad'}">${MILESTONES_RUN.state[m.state]}</span></li>`,
     )
     .join('');
   return `<h3 class="plan-actual-subtitle">${PLAN_ACTUAL.milestonesTitle}</h3><ul class="plan-actual-milestones">${items}</ul>`;

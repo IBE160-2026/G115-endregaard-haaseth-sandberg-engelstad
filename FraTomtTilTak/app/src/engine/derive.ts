@@ -22,6 +22,7 @@ import { type Part, params, type Response, type Risk, type System } from './data
 import { deepFreeze } from './adviser/record';
 import { bridge } from './debrief/bridge';
 import { goals } from './debrief/goals';
+import { outcomeOf, planResult } from './debrief/outcome';
 import { trust } from './debrief/trust';
 import { selectEvents } from './events';
 import { type ImpactRow as EngineImpactRow, impact } from './debrief/impact';
@@ -448,11 +449,15 @@ export function deriveDebrief(state: Playthrough): DebriefView {
   });
   const { final, ai } = b.runs;
   const fired = new Set<string>(selectEvents(plan, state.draws).events.map(e => e.id));
+  // R1 follow-up F9: the same result against the approved plan (week and cost incl. reserve, as presented).
+  const againstPlan = planResult({ week: plan.week, cost: plan.cost }, final);
   const adviser = adviserFinal(plan.concept, state.draws, state.difficulty);
   return deepFreeze({
     targets: target,
     final: { cost: final.cost, week: final.week },
     bands: bands(final),
+    planResult: againstPlan,
+    outcome: outcomeOf(bands(final), againstPlan.bands),
     bridge: {
       causes: [cause('plan'), cause('estimate'), cause('events'), cause('decisions')],
       reserve: { budget: plan.reserve.cost, used: b.reserve.cost },

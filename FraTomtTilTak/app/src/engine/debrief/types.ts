@@ -7,6 +7,7 @@ import type { GameEvent } from '../events';
 import type { OptionId } from '../options';
 import type { Band, Targets } from '../targets';
 import type { Goal } from './goals';
+import type { Outcome, PlanResult } from './outcome';
 import type { Trust } from './trust';
 
 /** The four bridge causes (R26), in the fixed order the debrief shows them. */
@@ -87,6 +88,10 @@ export interface DebriefView {
   readonly final: { readonly cost: number; readonly week: number };
   /** R29, from `costBand` and `weekBand`. */
   readonly bands: { readonly cost: Band; readonly week: Band };
+  /** R1 follow-up F9: the result against the student's approved plan, with the gap and its bands. */
+  readonly planResult: PlanResult;
+  /** F9, F12: the four bands summed up (targets and plan). */
+  readonly outcome: Outcome;
   readonly bridge: Bridge;
   /** R30: every decision, largest absolute cost impact first; ties go to the earlier part, then the earlier decision. */
   readonly impact: readonly ImpactRow[];

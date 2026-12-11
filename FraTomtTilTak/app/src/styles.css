@@ -2779,3 +2779,123 @@ body:has(.start-screen) {
   margin: 0;
   padding-left: var(--space-5);
 }
+
+/* R1 follow-ups F9 and F10 (2026-12-11): the result against the targets and against the student's own plan,
+   two equal blocks under a one-line verdict. Each figure, verdict and status is tinted by its band (good,
+   warning, bad tokens) and always carries a glyph and a word, so colour is never the only signal. */
+.app-frame .debrief-verdict {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid currentColor;
+  border-radius: var(--radius-sm);
+  font: var(--type-card-title);
+}
+
+.app-frame .debrief-verdict > span:last-child {
+  color: var(--ink-primary);
+}
+
+.app-frame .debrief-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.app-frame .debrief-compare .debrief-subtitle {
+  margin: 0 0 var(--space-2);
+  font: var(--type-card-title);
+}
+
+.app-frame .debrief-compare .debrief-result {
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.app-frame .debrief-result-item {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid currentColor;
+  border-radius: var(--radius-sm);
+}
+
+.app-frame .debrief-result-item .debrief-figure {
+  color: var(--ink-primary);
+}
+
+/* On the tints, the secondary ink falls just under 4.5:1 on bad-subtle; the body-muted ink holds it. */
+.app-frame .debrief-result-item dt,
+.app-frame .debrief-result-item .debrief-target {
+  color: var(--ink-body-muted);
+}
+
+.app-frame .debrief-gap {
+  flex-basis: 100%;
+  font: var(--type-body);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.app-frame .tone-icon {
+  margin-right: var(--space-1);
+  font-weight: 700;
+}
+
+.app-frame .debrief-result-item .tone-icon {
+  font-size: 22px;
+}
+
+.app-frame .debrief-verdict[data-tone="on"],
+.app-frame .debrief-result-item[data-tone="on"] {
+  color: var(--good);
+  background: var(--good-subtle);
+}
+
+.app-frame .debrief-verdict[data-tone="slightly"],
+.app-frame .debrief-result-item[data-tone="slightly"] {
+  color: var(--warning-text);
+  background: var(--warning-subtle);
+}
+
+.app-frame .debrief-verdict[data-tone="clearly"],
+.app-frame .debrief-result-item[data-tone="clearly"] {
+  color: var(--bad-text);
+  background: var(--bad-subtle);
+}
+
+/* Budsjettbroen's table: a cause that raised the cost in bad, one that lowered it in good, beside its sign.
+   Plan mot faktisk's rows: only the status cell takes the colour, beside its glyph and words. */
+.app-frame .debrief-section .debrief-table tr[data-tone="up"] td {
+  color: var(--bad-text);
+  font-weight: 600;
+}
+
+.app-frame .debrief-section .debrief-table tr[data-tone="down"] td {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.app-frame .debrief-section tr[data-tone="on"] td:last-child {
+  color: var(--good);
+}
+
+.app-frame .debrief-section tr[data-tone="clearly"] td:last-child {
+  color: var(--bad-text);
+}
+
+.app-frame .plan-actual-milestone[data-tone="on"] .tone-icon {
+  color: var(--good);
+}
+
+.app-frame .plan-actual-milestone[data-tone="clearly"] .tone-icon {
+  color: var(--bad-text);
+}
+
+.app-frame .gantt .g-status-late {
+  fill: var(--bad-text);
+}
+
+.app-frame .gantt .g-status-ok {
+  fill: var(--good);
+}

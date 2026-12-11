@@ -1031,7 +1031,19 @@ export interface Figure {
   sit(): void;
   /** Kneels to work at the ground (the archaeologists). */
   kneel(): void;
+  /**
+   * R1 follow-up F12: how a seated person in the closing meeting takes the result. `bad` slumps with the head
+   * down, and with `hand` a hand to the head; `good` sits up straight; null as at the start. A static pose:
+   * it shows at the next `animate`.
+   */
+  mood(mood: FigureMood | null, hand?: boolean): void;
 }
+
+export type FigureMood = 'good' | 'bad';
+
+/** The body's own sideways and forward axes, for the mood's bone turns (F12). */
+const X_AXIS = new THREE.Vector3(1, 0, 0);
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
 
 // Shared geometry for people: capsules for limbs and body, a sphere head, a shell helmet with a brim.
 const LIMB = new THREE.CapsuleGeometry(0.06, 0.32, 4, 10).translate(0, -0.22, 0);
@@ -1179,6 +1191,8 @@ export function createFigure(pal: Palette, kind: FigureKind): Figure {
   }
   let phase = (n * 1.7) % 6.28;
   let calling = false;
+  let feeling: FigureMood | null = null;
+  let handToHead = false;
   const headLook = ((n * 13) % 7) / 7;
   // The real body (people.ts): same colours as the simple figure, a woman now and then, the tools re-hung on its bones.
   let real: Body | null = null;
@@ -1238,6 +1252,19 @@ export function createFigure(pal: Palette, kind: FigureKind): Figure {
         // The simple figure's seats were set for its hips; the real body kneels from the ground.
         real.root.position.y = kneeling ? 0.45 : 0;
         real.update(dt, pose, speed);
+        // F12: the mood on top of the seated clip, about the body's own axes (+x its left, +z forward).
+        if (seated && feeling === 'bad') {
+          real.turn('spine_02', X_AXIS, 0.3);
+          real.turn('neck_01', X_AXIS, 0.45);
+          if (handToHead) {
+            real.turn('upperarm_r', X_AXIS, -1.9);
+            real.turn('upperarm_r', Z_AXIS, -0.5);
+            real.turn('lowerarm_r', X_AXIS, -1.6);
+          }
+        } else if (seated && feeling === 'good') {
+          real.turn('spine_02', X_AXIS, -0.12);
+          real.turn('neck_01', X_AXIS, -0.12);
+        }
         carried.visible = walking && carryKind !== null && !calling;
         if (tool) tool.visible = working && !walking && !calling && workPose === 'work';
         return;
@@ -1266,6 +1293,18 @@ export function createFigure(pal: Palette, kind: FigureKind): Figure {
           a.elbow.rotation.set(-0.5, 0, 0);
         }
         neck.rotation.y = Math.sin(phase * 0.3) * 0.4;
+        // F12: slumped, head down, perhaps a hand to the head; or sitting up straight.
+        if (feeling === 'bad') {
+          chest.rotation.x = 0.35;
+          neck.rotation.set(0.5, 0, 0);
+          if (handToHead) {
+            arms[1].shoulder.rotation.set(-2.5, 0, -0.3);
+            arms[1].elbow.rotation.set(-1.9, 0, 0);
+          }
+        } else if (feeling === 'good') {
+          chest.rotation.x = -0.08;
+          neck.rotation.set(-0.1, 0, 0);
+        }
       } else if (calling) {
         arms[1].shoulder.rotation.set(0, 0, 2.7);
         arms[1].elbow.rotation.set(0, 0, 0.3);
@@ -1311,6 +1350,10 @@ export function createFigure(pal: Palette, kind: FigureKind): Figure {
     kneel() {
       kneeling = true;
       seated = true;
+    },
+    mood(next, hand = false) {
+      feeling = next;
+      handToHead = hand;
     },
   };
 }

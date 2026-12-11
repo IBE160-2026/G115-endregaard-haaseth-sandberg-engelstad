@@ -217,6 +217,13 @@ describe('contrast (DESIGN.md, WCAG 2)', () => {
     ['ink-primary', 'bad-subtle'],
     ['ink-primary', 'warning-subtle'],
     ['accent-strong', 'accent-subtle'],
+    // R1 follow-ups F9 and F10: the debrief's tinted result figures, verdict and badges.
+    ['good', 'good-subtle'],
+    ['warning-text', 'warning-subtle'],
+    ['ink-primary', 'good-subtle'],
+    ['ink-body-muted', 'good-subtle'],
+    ['ink-body-muted', 'warning-subtle'],
+    ['ink-body-muted', 'bad-subtle'],
     // R1 follow-ups F6 and F4: the cream call-out bubble and labels (--bubble-*), and F3's caption on its dark plate.
     ['ink-primary', 'surface-sunken'],
     ['accent-strong', 'surface-sunken'],
