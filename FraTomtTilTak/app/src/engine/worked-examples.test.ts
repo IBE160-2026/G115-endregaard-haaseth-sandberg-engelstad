@@ -28,6 +28,7 @@ import {
   zoningBreaches,
 } from './concept';
 import { closeness } from './adviser/closeness';
+import { aiOwnAt, aiOwnFinal, aiOwnRun } from './adviser/ownPlan';
 import { recommend } from './adviser/recommend';
 import { bridge } from './debrief/bridge';
 import { type Goal, goals } from './debrief/goals';
@@ -52,7 +53,7 @@ import {
 } from './options';
 import { type Effect, type Policy, type ReplayPlan, replay, reserveUse, modeAt } from './replay';
 import { exposure, knownRisks, responseOutcomes, suggestedReserve, suggestedResponses } from './risks';
-import { type Band, bandLimits, costBand, suggestedPlan, targets, weekBand } from './targets';
+import { aiOwnPlan, type Band, bandLimits, costBand, suggestedPlan, targets, weekBand } from './targets';
 import { drawTable } from '../../test/draws';
 
 const steel = (floors: number): Concept => ({ floors, system: 'steel' });
@@ -635,7 +636,7 @@ const examples: Example[] = [
       },
       {
         rule: 'R29',
-        what: 'AI path: on target for the week, slightly over on cost',
+        what: "run 3 (Rådgiver's run): on target for the week, slightly over on cost",
         value: ['På mål', 'Litt over'],
         actual: () => bands(67, '173.690'),
       },
@@ -1083,12 +1084,63 @@ const examples: Example[] = [
       },
     ],
   },
+  {
+    id: 'l',
+    rules: ['R18', 'R25', 'R34', 'R29'],
+    inputs: { playthrough: 'example (d)', aiVeien: 'the reference plan (R14), the best option at every event' },
+    answers: [
+      {
+        rule: 'R18',
+        what: "AI-veien's overrun hits groundworks with 3 weeks (tie with technical and interior)",
+        value: ['ground', wk(3)],
+        actual: () => {
+          const e1 = selectEvents(aiOwnPlan(), tableCD()).events.find(e => e.id === 'E1');
+          return [e1?.part, e1?.size];
+        },
+      },
+      {
+        rule: 'R25',
+        what: 'AI-veien picks overtime 168.840, heavy overtime 170.230, approve now 172.830',
+        value: [
+          ['overtime', mnok('168.840')],
+          ['heavyOvertime', mnok('170.230')],
+          ['now', mnok('172.830')],
+        ],
+        actual: () => aiOwnRun(tableCD()).records.map(r => [r.values.option, r.values.cost]),
+      },
+      {
+        rule: 'R25',
+        what: "AI-veien's final result: week 65 and 172.830",
+        value: [mnok('172.830'), wk(65)],
+        actual: () => {
+          const f = aiOwnFinal(tableCD());
+          return [f.cost, f.week];
+        },
+      },
+      {
+        rule: 'R34',
+        what: "AI-veien after the student's E1, E5 and E8: 167.640 (59), 169.030 (59), 172.830 (65)",
+        value: [mnok('167.640'), wk(59), mnok('169.030'), wk(59), mnok('172.830'), wk(65)],
+        actual: () =>
+          [aiOwnAt(tableCD(), 12, 2, 1), aiOwnAt(tableCD(), 12, 2, 2), aiOwnAt(tableCD(), 51, 5, 1)].flatMap(r => [
+            r.cost,
+            r.week,
+          ]),
+      },
+      {
+        rule: 'R29',
+        what: 'AI-veien: on target for the week, slightly over on cost',
+        value: ['På mål', 'Litt over'],
+        actual: () => bands(65, '172.830'),
+      },
+    ],
+  },
 ];
 
 describe('FR-31 every worked example in rules §4 has a fixture', () => {
-  it('the fixtures are exactly the examples (a)–(k) in the document, in order', () => {
+  it('the fixtures are exactly the examples (a)–(l) in the document, in order', () => {
     const headings = [...rules.matchAll(/^### Example \(([a-z])\)/gm)].map(m => m[1]);
-    expect(headings.length).toBeGreaterThanOrEqual(11);
+    expect(headings.length).toBeGreaterThanOrEqual(12);
     expect(examples.map(e => e.id)).toEqual(headings);
   });
 
@@ -1222,7 +1274,7 @@ describe('R2–R14 and R29 worked examples: the building-block model, risks, tar
   it('R12 example (a): suggested responses, upfront 0.740, expected delay 4.2 and cost 0.735, reserve 9 weeks and 3.435', () =>
     checkRule('R12'));
   it('R14 example (a): plan week 67 and cost 170.229, targets week 67 and 171 MNOK', () => checkRule('R14'));
-  it('R29 examples (d), (g), (j): limits 179.550 and week 71, and every band', () => checkRule('R29'));
+  it('R29 examples (d), (g), (j), (l): limits 179.550 and week 71, and every band', () => checkRule('R29'));
 });
 
 describe('R13 example (d): the reserve (story 4.2)', () => {
@@ -1232,12 +1284,12 @@ describe('R13 example (d): the reserve (story 4.2)', () => {
 describe('R24 and R34 worked examples: replay and the visible forecast (stories 4.2–4.4)', () => {
   it('R24 examples (c), (g): every overrun option, and taking O1 170.454 (week 70) against 171.354 (69)', () =>
     checkRule('R24'));
-  it('R34 example (h): week 0, and at week 12 every overrun option 3.000 and 10 weeks below R24, same order', () =>
+  it('R34 examples (h), (l): week 0, at week 12 every overrun option 3.000 and 10 weeks below R24, and AI-veien', () =>
     checkRule('R34'));
 });
 
 describe('R25 worked examples: the AI recommendation (story 4.5)', () => {
-  it('R25 examples (c), (g), (i): overtime, taking O1, and the ranks on medium and hard for seed 115', () =>
+  it('R25 examples (c), (g), (i), (l): overtime, taking O1, the ranks on medium and hard for seed 115, and AI-veien', () =>
     checkRule('R25'));
 });
 
@@ -1264,7 +1316,8 @@ describe('R20, R21 and R32 worked examples: overtime and hiring (story 4.3)', ()
 describe('R16–R19 and R33 worked examples: event selection (story 4.1)', () => {
   it('R16 examples (c), (i): actual durations 12, 16, 9, 10, 13, 5 and 13, 10, 13, 10, 6', () => checkRule('R16'));
   it('R17 example (i): only E5 occurs, and E2 occurs instead when E5 is avoided', () => checkRule('R17'));
-  it('R18 examples (c), (i): the overrun hits groundworks, and the envelope', () => checkRule('R18'));
+  it('R18 examples (c), (i), (l): the overrun hits groundworks, the envelope, and groundworks on a tie', () =>
+    checkRule('R18'));
   it('R19 example (d): E1 and E5 at groundworks, then E8 at technical and interior', () => checkRule('R19'));
   it('R31 example (e): milestone weeks and states at weeks 0, 12 and 30, the debrief, the edited week', () =>
     checkRule('R31'));

@@ -52,11 +52,11 @@ FR-18: The project advances week by week from the plan, shows in 3D, and pauses 
 FR-19: 3–4 events per playthrough decided by seed: one estimate overrun, one or two external risks, one change request.
 FR-20: 2–4 options per event, each showing effect now and later, with overtime premium and caps, crowding and change-request timing.
 FR-21: A known risk that occurs applies the chosen response; an avoided risk does not occur.
-FR-22: After each decision, the student's outcome is shown next to the AI path from the same state.
+FR-22: After each decision, the student's outcome is shown next to the AI path (the AI opponent's own plan) at the same week, with what the adviser recommended.
 FR-23: The plan's Gantt chart is overlaid with what happened, with late parts marked.
 FR-24: A budget bridge splits target-to-final cost into four causes that sum exactly; the reserve is a separate line.
 FR-25: Every known risk is listed with its response and whether it occurred; every event with the option chosen.
-FR-26: Final result next to the AI path through the same events.
+FR-26: Final result next to the AI path: the AI opponent's own plan on the same plot and draws.
 FR-27: A 2–3 sentence conclusion naming the missed learning goals, with one next-time advice per missed goal.
 FR-28: AI trust figures: recommendations, followed, right, and right but not followed.
 FR-29: View and download the decision log, with one entry per decision.
@@ -1627,7 +1627,7 @@ So that the comparison is fair, and difficulty changes how far I can trust it.
 
 **Given** a decision in example (d)
 **When** the AI path is computed
-**Then** it comes from `replay` with the AI's option from the same state
+**Then** it comes from `replay` of the AI's own plan (the reference plan, R14) with the best option at each of its own events, shown at the same week (example (l); rules revision 15, 2026-12-11)
 
 ### Story 4.6: Execution surface and playback
 
@@ -1709,11 +1709,11 @@ So that I see the consequence while I still remember the choice.
 
 **Given** a committed decision
 **When** the cards show
-**Then** "Din vei" and "AI-veien" each show week and cost against targets with a band, from the visible forecast and the same state
+**Then** "Din vei" and "AI-veien" each show week and cost against targets with a band, from the visible forecast at the same week; AI-veien is the AI's own plan (rules revision 15, 2026-12-11)
 
-**Given** the student chose as the AI did
+**Given** the student chose as the adviser recommended
 **When** the cards show
-**Then** both show the same figures
+**Then** "Din vei" says so; on the reference plan on easy, both show the same figures
 
 **Given** "Fortsett byggingen"
 **When** pressed
@@ -2085,7 +2085,7 @@ So that I leave knowing what to do differently.
 
 **Given** *Din vei mot AI-veien*
 **When** it renders
-**Then** both show final week and cost against targets, from the same seed and plan, by R24
+**Then** both show final week and cost against targets, from the same seed, by R24; AI-veien is the AI's own plan, not bridge run 3 (rules revision 15, 2026-12-11)
 
 **Given** *AI-tillit*
 **When** it renders
