@@ -278,6 +278,8 @@ const causesOf = (b: ReturnType<typeof bridge>) => {
   const [plan, estimate] = b.causes.map(c => c.cost);
   return [plan, estimate, b.causes.reduce((sum, c) => sum + c.cost, 0)];
 };
+/** R26: causes 3 and 4 (events, the student's decisions); run 3 is the AI's own run (rules revision 14). */
+const laterCausesOf = (b: ReturnType<typeof bridge>) => b.causes.slice(2).map(c => c.cost);
 const knownIds = new Set<string>(knownRisks(steel(7)).map(r => r.risk.id));
 const risksOf = (s: Selection) => s.events.filter(e => knownIds.has(e.id)).map(e => e.id);
 const overrunOf = (s: Selection) => s.events.find(e => e.id === 'E1')?.part;
@@ -592,7 +594,12 @@ const examples: Example[] = [
         value: [mnok('168.154'), wk(65)],
         actual: () => runOf(bridgeD().runs.estimate),
       },
-      { rule: 'R26', what: 'run 3 (AI choices): 173.800, week 67', value: [mnok('173.800'), wk(67)] },
+      {
+        rule: 'R26',
+        what: 'run 3 (AI choices): 173.690, week 67',
+        value: [mnok('173.690'), wk(67)],
+        actual: () => runOf(bridgeD().runs.ai),
+      },
       {
         rule: 'R26',
         what: 'run 4 (student): 174.354, week 69',
@@ -607,8 +614,9 @@ const examples: Example[] = [
       },
       {
         rule: 'R26',
-        what: 'bridge causes 3 and 4: +5.646, +0.554',
-        value: [mnok('5.646'), mnok('0.554')],
+        what: 'bridge causes 3 and 4: +5.536, +0.664',
+        value: [mnok('5.536'), mnok('0.664')],
+        actual: () => laterCausesOf(bridgeD()),
       },
       {
         rule: 'R13',
@@ -629,7 +637,7 @@ const examples: Example[] = [
         rule: 'R29',
         what: 'AI path: on target for the week, slightly over on cost',
         value: ['På mål', 'Litt over'],
-        actual: () => bands(67, '173.800'),
+        actual: () => bands(67, '173.690'),
       },
       {
         rule: 'R27',
@@ -814,7 +822,12 @@ const examples: Example[] = [
         value: [mnok('173.454'), wk(70)],
         actual: () => runOf(bridgeG().runs.final),
       },
-      { rule: 'R26', what: 'run 3: 172.900, week 68', value: [mnok('172.900'), wk(68)] },
+      {
+        rule: 'R26',
+        what: 'run 3: 172.790, week 68',
+        value: [mnok('172.790'), wk(68)],
+        actual: () => runOf(bridgeG().runs.ai),
+      },
       {
         rule: 'R26',
         what: 'bridge causes 1 and 2: −7.646, +4.800; sum +2.454',
@@ -823,8 +836,9 @@ const examples: Example[] = [
       },
       {
         rule: 'R26',
-        what: 'bridge causes 3 and 4: +4.746, +0.554',
-        value: [mnok('4.746'), mnok('0.554')],
+        what: 'bridge causes 3 and 4: +4.636, +0.664',
+        value: [mnok('4.636'), mnok('0.664')],
+        actual: () => laterCausesOf(bridgeG()),
       },
       {
         rule: 'R29',
