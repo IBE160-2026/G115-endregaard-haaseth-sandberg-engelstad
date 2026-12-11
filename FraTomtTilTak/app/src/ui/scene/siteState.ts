@@ -229,3 +229,24 @@ export function placeBubble(
   }
   return { x: clamp(x, 4, view.w - size.w - 4), y: clamp(y, 4, view.h - size.h - 4) };
 }
+
+/** A leader line on screen: from (x, y), `length` pixels long, at `angle` radians (0 is to the right, y down). */
+export interface Leader {
+  readonly x: number;
+  readonly y: number;
+  readonly length: number;
+  readonly angle: number;
+}
+
+/**
+ * R1 follow-up F6: the line from the bubble to the speaker, so the bubble points at who speaks even after
+ * `placeBubble` moved it sideways. It starts at the point of the bubble's box nearest the speaker's head; null when
+ * the head is inside the box or right at its edge (under 6 px).
+ */
+export function bubbleLeader(box: ScreenBox, head: { readonly x: number; readonly y: number }): Leader | null {
+  const x = Math.min(Math.max(head.x, box.x0), box.x1);
+  const y = Math.min(Math.max(head.y, box.y0), box.y1);
+  const length = Math.hypot(head.x - x, head.y - y);
+  if (length < 6) return null;
+  return { x, y, length, angle: Math.atan2(head.y - y, head.x - x) };
+}

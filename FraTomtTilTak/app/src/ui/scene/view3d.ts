@@ -8,6 +8,9 @@
 // street side instead of circling, so the neighbours never hide the building.
 // Story 4.12 (AD-15 amended): in the meetings the camera stands in the site hut (hutRoom.ts), and in stage 2 the
 // student may walk the site (walkMode.ts); the keys and the drag come from the card, never from the shell.
+// R1 follow-ups (Trond, 2026-12-11): in stage 2 the overview aims at and frames the part being built (F3), the student
+// may turn, tilt and zoom it and click things to have them named (F4, orbit.ts), and the call-out bubble has a leader
+// line to the speaker (F6).
 
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -15,14 +18,29 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { BUILDING, buildScene, createSurroundings, disposeScene, siteSize } from './building';
-import { cameraAt, cityLayout, framing, swayAngle } from './city';
+import { cityLayout, framing, swayAngle } from './city';
 import { createCity, loadCityAssets } from './cityScene';
 import { FACADE, Materials } from './materials';
-import { type SceneState, type View3d, WALK_END, walkable, wipes } from './sceneState';
+import { type SceneState, type View3d, orbitable, WALK_END, walkable, wipes } from './sceneState';
 import { createSun, loadSky } from './sky';
 import { bubbleHtml } from './card';
-import { createSite, type Site } from './site';
-import { cardLayout, placeBubble, toWalkSite } from './siteState';
+import { createSite, SITE_PARTS, type Site } from './site';
+import { bubbleLeader, cardLayout, placeBubble, type ScreenBox, toWalkSite } from './siteState';
+import {
+  activeZone,
+  dragBy,
+  ease,
+  focusY,
+  ORBIT_HOME,
+  type Orbit,
+  orbitCamera,
+  orbitKey,
+  touched,
+  wheelBy,
+  type Zone,
+  zoomBy,
+} from './orbit';
+import { nowTag, type PickKind } from '../../content/scene';
 import { createHutRoom, type HutRoom, MEETING_CONCEPT } from './hutRoom';
 import { createWalker, type Pose, WALK_KEYS, type Walker } from './walkMode';
 import { loadPeople } from '../walk/people';
@@ -134,6 +152,35 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   bubble.hidden = true;
   host.append(bubble);
   let bubbleKey = '';
+  /**
+   * R1 follow-up F6: a leader line from the bubble to the speaker, ending in a dot on the speaker. R1 follow-up F3: a
+   * frame around the part being built, with a tag. F4: the label of what the student clicked. All decorative
+   * (`aria-hidden`), placed after every frame like the bubble; the card's text says the same.
+   */
+  const overlay = (className: string) => {
+    const el = document.createElement('div');
+    el.className = className;
+    el.setAttribute('aria-hidden', 'true');
+    el.hidden = true;
+    host.append(el);
+    return el;
+  };
+  const leader = overlay('scene-bubble-leader');
+  const dot = overlay('scene-bubble-dot');
+  const focus = overlay('scene-focus');
+  const focusTag = document.createElement('span');
+  focusTag.className = 'scene-focus-tag';
+  focus.append(focusTag);
+  const label = overlay('scene-label');
+  /** F4: what the label is about: the object, and the point on it in its own coordinates. */
+  let picked: { kind: PickKind; object: THREE.Object3D; local: THREE.Vector3 } | null = null;
+  /** F4: the student's move of the overview; F3: the active zone and the height the camera aims at. */
+  let orbit: Orbit = ORBIT_HOME;
+  let zone: Zone | null = null;
+  let aimY = 0;
+  let aimed = false;
+  /** F4: which thing Enter named last, so the next Enter names the next one. */
+  let cycleAt = -1;
   /** Story 4.12: the hut's meeting room while a meeting shows, and the student walking in stage 2. */
   let room: HutRoom | null = null;
   let roomKey = '';
@@ -194,10 +241,24 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       return;
     }
     lens(OVERVIEW_FOV, OVERVIEW_NEAR);
-    const [x, y, z] = cameraAt(swayAngle(reducedMotion ? 0 : elapsed), frame);
+    // F4: the student's turn, tilt and zoom on top of story 2.12's sway (untouched, this is cameraAt).
+    const [x, y, z] = orbitCamera(sway(), frame, orbit);
     camera.position.set(x, y, z);
     camera.lookAt(target);
   }
+
+  const sway = () => swayAngle(reducedMotion ? 0 : elapsed);
+
+  /** F4: a new orbit from the student; the camera follows at once (also under reduced motion: it is their move). */
+  function setOrbit(next: Orbit): void {
+    orbit = next;
+    if (walker) return;
+    placeCamera();
+    renderIfStill();
+  }
+
+  /** Whether the overview can be moved now (F4). */
+  const canOrbit = () => !disposed && !walker && orbitable(shown);
 
   /** Story 4.12: the meeting room in the hut, for a state seen from there (a new concept moves the hut). */
   function showRoom(state: SceneState): void {
@@ -300,7 +361,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   function renderIfStill(): void {
     if (!running && !disposed) {
       composer.render();
-      placeSpeechBubble();
+      placeOverlays();
     }
   }
 
@@ -351,29 +412,219 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   function placeSpeechBubble(): void {
     const s = shown;
     const at = site?.anchor();
-    if (bubble.hidden || s?.kind !== 'building') return;
+    if (bubble.hidden || s?.kind !== 'building') {
+      leader.hidden = true;
+      dot.hidden = true;
+      return;
+    }
     const w = host.clientWidth;
     const h = host.clientHeight;
-    const toScreen = (v: THREE.Vector3) => {
-      const p = v.project(camera);
-      return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h, behind: p.z > 1 };
-    };
     const head = at ? toScreen(at.clone()) : null;
     if (!head || head.behind) {
       bubble.style.visibility = 'hidden';
+      leader.hidden = true;
+      dot.hidden = true;
       return;
     }
     const top = s.progress?.skeleton ?? 0;
-    const ys = [Math.max(0, top - 1) * s.floorHeightM, (top + 1) * s.floorHeightM];
-    const corners = [-1, 1].flatMap(sx =>
-      [-1, 1].flatMap(sz => ys.map(y => toScreen(new THREE.Vector3((sx * s.widthM) / 2, y, (sz * s.depthM) / 2)))),
-    );
-    const xs = corners.map(c => c.x);
-    const yScreen = corners.map(c => c.y);
-    const avoid = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...yScreen), y1: Math.max(...yScreen) };
-    const p = placeBubble(head, { w: bubble.offsetWidth, h: bubble.offsetHeight }, avoid, { w, h });
+    const avoid = screenBox({
+      x0: -s.widthM / 2,
+      x1: s.widthM / 2,
+      y0: Math.max(0, top - 1) * s.floorHeightM,
+      y1: (top + 1) * s.floorHeightM,
+      z0: -s.depthM / 2,
+      z1: s.depthM / 2,
+    });
+    const size = { w: bubble.offsetWidth, h: bubble.offsetHeight };
+    const p = placeBubble(head, size, avoid, { w, h });
     bubble.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
     bubble.style.visibility = 'visible';
+    // F6: the leader from the bubble's nearest edge to the dot on the speaker's head.
+    const line = bubbleLeader({ x0: p.x, y0: p.y, x1: p.x + size.w, y1: p.y + size.h }, head);
+    dot.hidden = false;
+    dot.style.transform = `translate(${Math.round(head.x)}px, ${Math.round(head.y)}px)`;
+    leader.hidden = !line;
+    if (line) {
+      leader.style.width = `${Math.round(line.length)}px`;
+      leader.style.transform = `translate(${Math.round(line.x)}px, ${Math.round(line.y)}px) rotate(${line.angle}rad)`;
+    }
+  }
+
+  /** A world point on the stage, in pixels from its top left; `behind` when it is behind the camera. */
+  function toScreen(v: THREE.Vector3): { x: number; y: number; behind: boolean } {
+    const p = v.project(camera);
+    return { x: ((p.x + 1) / 2) * host.clientWidth, y: ((1 - p.y) / 2) * host.clientHeight, behind: p.z > 1 };
+  }
+
+  /** The screen box around a box in the card's metres (its eight corners, projected). */
+  function screenBox(b: Zone): ScreenBox {
+    const corners = [b.x0, b.x1].flatMap(x =>
+      [b.y0, b.y1].flatMap(y => [b.z0, b.z1].map(z => toScreen(new THREE.Vector3(x, y, z)))),
+    );
+    const xs = corners.map(c => c.x);
+    const ys = corners.map(c => c.y);
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  }
+
+  /**
+   * F3: the frame around the part being built, in the overview of stage 2 (not while walking, not in the hut). It
+   * hides when it would fill most of the stage (zoomed right in), where it would frame nothing.
+   */
+  function placeFocus(): void {
+    const s = shown;
+    const step = s?.kind === 'building' ? s.progress?.step : undefined;
+    if (!zone || walker || !orbitable(s) || !step || step === 'finished') {
+      focus.hidden = true;
+      return;
+    }
+    const b = screenBox(zone);
+    const w = host.clientWidth;
+    const h = host.clientHeight;
+    const x0 = Math.max(2, b.x0);
+    const y0 = Math.max(2, b.y0);
+    const x1 = Math.min(w - 2, b.x1);
+    const y1 = Math.min(h - 2, b.y1);
+    if (x1 - x0 < 8 || y1 - y0 < 4 || (x1 - x0) * (y1 - y0) > 0.8 * w * h) {
+      focus.hidden = true;
+      return;
+    }
+    const tag = nowTag(step);
+    if (focusTag.textContent !== tag) focusTag.textContent = tag;
+    focus.hidden = false;
+    focus.style.transform = `translate(${Math.round(x0)}px, ${Math.round(y0)}px)`;
+    focus.style.width = `${Math.round(x1 - x0)}px`;
+    focus.style.height = `${Math.round(y1 - y0)}px`;
+  }
+
+  /** F4: the label over the point the student clicked; it goes when the thing goes. */
+  function placeLabel(): void {
+    if (label.hidden) return;
+    if (!picked || walker || !shownInScene(picked.object)) {
+      hideLabel();
+      return;
+    }
+    const at = toScreen(picked.object.localToWorld(picked.local.clone()));
+    if (at.behind) {
+      label.style.visibility = 'hidden';
+      return;
+    }
+    const w = host.clientWidth;
+    const lw = label.offsetWidth;
+    const lh = label.offsetHeight;
+    const x = Math.min(Math.max(4, at.x - lw / 2), Math.max(4, w - lw - 4));
+    const y = Math.max(4, at.y - lh - 14);
+    label.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    label.style.visibility = 'visible';
+  }
+
+  function hideLabel(): void {
+    picked = null;
+    label.hidden = true;
+  }
+
+  function placeOverlays(): void {
+    placeSpeechBubble();
+    placeFocus();
+    placeLabel();
+  }
+
+  /** Whether an object is in the scene and shown: it and every parent visible. */
+  function shownInScene(o: THREE.Object3D): boolean {
+    let at: THREE.Object3D | null = o;
+    while (at) {
+      if (!at.visible) return false;
+      if (at === scene) return true;
+      at = at.parent;
+    }
+    return false;
+  }
+
+  /** The names a click can find, and what each is. */
+  const PICK_NAMES: Record<string, PickKind> = {
+    [BUILDING]: 'building',
+    [SITE_PARTS.crane]: 'crane',
+    [SITE_PARTS.excavator]: 'excavator',
+    [SITE_PARTS.pump]: 'pump',
+    [SITE_PARTS.tipper]: 'tipper',
+    [SITE_PARTS.mixer]: 'mixer',
+    [SITE_PARTS.flatbed]: 'flatbed',
+    [SITE_PARTS.workers]: 'workers',
+    [SITE_PARTS.speaker]: 'speaker',
+    [SITE_PARTS.scaffold]: 'scaffold',
+    [SITE_PARTS.hut]: 'hut',
+    [SITE_PARTS.fence]: 'fence',
+    [SITE_PARTS.yard]: 'yard',
+  };
+
+  /**
+   * The named part an object belongs to. For the workers and the speaker it is the one figure, not the group, so
+   * the label follows the figure that was clicked.
+   */
+  function named(o: THREE.Object3D): { kind: PickKind; object: THREE.Object3D } | null {
+    let child: THREE.Object3D = o;
+    let at: THREE.Object3D | null = o;
+    while (at) {
+      const kind = PICK_NAMES[at.name];
+      if (kind) return { kind, object: kind === 'workers' || kind === 'speaker' ? child : at };
+      child = at;
+      at = at.parent;
+    }
+    return null;
+  }
+
+  const raycaster = new THREE.Raycaster();
+
+  /** F4: what is at x, y pixels on the stage; the first shown, named thing the ray meets. */
+  function pickAt(x: number, y: number): PickKind | null {
+    const roots = [current?.getObjectByName(BUILDING), site?.group].filter((o): o is THREE.Object3D => !!o);
+    const ndc = new THREE.Vector2(
+      (x / Math.max(1, host.clientWidth)) * 2 - 1,
+      1 - (y / Math.max(1, host.clientHeight)) * 2,
+    );
+    raycaster.setFromCamera(ndc, camera);
+    for (const hit of raycaster.intersectObjects(roots, true)) {
+      if (!shownInScene(hit.object)) continue;
+      const found = named(hit.object);
+      if (!found) continue;
+      picked = { ...found, local: found.object.worldToLocal(hit.point.clone()) };
+      return found.kind;
+    }
+    hideLabel();
+    return null;
+  }
+
+  /** F4: the things Enter steps through, in a fixed order: those shown now, each with the top of its box. */
+  function cycleNext(): PickKind | null {
+    const parts = [
+      current?.getObjectByName(BUILDING),
+      ...[
+        SITE_PARTS.crane,
+        SITE_PARTS.excavator,
+        SITE_PARTS.pump,
+        SITE_PARTS.tipper,
+        SITE_PARTS.mixer,
+        SITE_PARTS.flatbed,
+        SITE_PARTS.scaffold,
+        SITE_PARTS.hut,
+        SITE_PARTS.yard,
+        SITE_PARTS.fence,
+      ].map(n => site?.group.getObjectByName(n)),
+      site?.group.getObjectByName(SITE_PARTS.workers)?.children[0],
+      site?.group.getObjectByName(SITE_PARTS.speaker)?.children[0],
+    ];
+    const shownParts = parts.filter((o): o is THREE.Object3D => !!o && shownInScene(o));
+    if (!shownParts.length) {
+      hideLabel();
+      return null;
+    }
+    cycleAt = (cycleAt + 1) % shownParts.length;
+    const object = shownParts[cycleAt];
+    const found = named(object);
+    if (!found) return null;
+    const box = new THREE.Box3().setFromObject(object);
+    const top = new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2);
+    picked = { kind: found.kind, object, local: object.worldToLocal(top) };
+    return found.kind;
   }
   /** Applies a quality step: pixel ratio, ambient occlusion, shadow size, people and cars, 2K facades. */
   function apply(next: Step): void {
@@ -470,13 +721,15 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     }
     if (!reducedMotion) {
       elapsed += dt;
+      // F3: the aim glides to the part being built (it jumps under reduced motion, in update).
+      target.y = ease(target.y, aimY, dt, false);
       if (!walker) placeCamera();
       if (traffic?.group.visible) traffic.update(dt);
       // Story 4.11: the site moves only while the run plays (site.animate checks), never under reduced motion.
       if (site && !reducedMotion && STEP_SETTINGS[step].siteMotion) site.animate(dt);
     }
     composer.render();
-    placeSpeechBubble();
+    placeOverlays();
     if (reportFps) {
       if (!fpsStart) fpsStart = now;
       fpsFrames++;
@@ -594,7 +847,20 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
         turnToSpeaker(state);
       } else stopWalk(true);
       frame = framing(height, state.plotWidthM, state.plotDepthM);
-      target = new THREE.Vector3(0, frame.targetY, 0);
+      // F3: in stage 2 the camera aims towards the part being built; it glides there while the loop runs.
+      zone = state.kind === 'building' && state.progress && orbitable(state) ? activeZone(state.progress, state) : null;
+      aimY = focusY(frame.targetY, zone);
+      const glide = aimed && running && !reducedMotion;
+      target = new THREE.Vector3(0, glide ? target.y : aimY, 0);
+      aimed = true;
+      // F4: out of stage 2 the overview goes back to the sway and the label goes; a rebuilt building keeps its label.
+      if (!orbitable(state)) {
+        orbit = ORBIT_HOME;
+        hideLabel();
+      } else if (picked?.kind === 'building') {
+        const building = current.getObjectByName(BUILDING);
+        if (building) picked = { ...picked, object: building };
+      }
       placeCamera();
       renderIfStill();
     },
@@ -617,6 +883,39 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       walker?.look(dx, dy);
       if (walker) renderIfStill();
     },
+    canOrbit,
+    orbit(dx: number, dy: number): void {
+      if (canOrbit()) setOrbit(dragBy(orbit, dx, dy, sway()));
+    },
+    zoom(deltaY: number, factor?: number): void {
+      if (canOrbit()) setOrbit(factor === undefined ? wheelBy(orbit, deltaY) : zoomBy(orbit, factor));
+    },
+    orbitKey(key: string): boolean {
+      if (!canOrbit()) return false;
+      const next = orbitKey(orbit, key, sway());
+      if (next) setOrbit(next);
+      return next !== null;
+    },
+    resetView(): void {
+      setOrbit(ORBIT_HOME);
+    },
+    viewMoved: () => touched(orbit),
+    pick(x: number, y: number): PickKind | null {
+      return canOrbit() ? pickAt(x, y) : null;
+    },
+    cycle(): PickKind | null {
+      return canOrbit() ? cycleNext() : null;
+    },
+    showLabel(html: string | null): void {
+      if (html === null || !picked) {
+        hideLabel();
+        return;
+      }
+      label.innerHTML = html;
+      label.hidden = false;
+      label.style.visibility = 'hidden';
+      placeLabel();
+    },
     dispose(): void {
       wanted = false;
       run();
@@ -630,7 +929,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       if (traffic) disposeScene(traffic.group, mats);
       site?.dispose();
       room?.dispose();
-      bubble.remove();
+      for (const el of [bubble, leader, dot, focus, label]) el.remove();
       mats.dispose();
       sky?.dispose();
       sun.shadow.map?.dispose();

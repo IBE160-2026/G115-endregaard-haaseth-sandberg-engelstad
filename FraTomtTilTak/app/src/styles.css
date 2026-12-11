@@ -64,6 +64,11 @@
   --view-building-side: #3a322a;
   --view-building-roof: #5a5246;
   --view-window: #f2c779;
+  /* R1 follow-ups F4 and F6: the call-out bubble and the labels in the 3D card are cream, as speech bubbles in the
+     adviser are. Resolved here, at the root, so the card's remapping of the cream tokens does not reach them. */
+  --bubble-fill: var(--surface-sunken);
+  --bubble-ink: var(--ink-primary);
+  --bubble-who: var(--accent-strong);
 
   /* Typography: Instrument Serif for names, titles and key figures; Inter for what you read or type.
      Both are served from the app (@fontsource, OFL). Tabular numerals for every figure. */
@@ -800,35 +805,189 @@ body:has(.app-frame) {
 }
 
 /* Story 4.11 part B: the speech bubble over the person calling out an event (after the prototype's .walk-bubble).
-   The 3D view places it in its host; in the drawing it sits at the top left. */
+   The 3D view places it in its host; in the drawing it sits at the top left.
+   R1 follow-up F6 (Trond, 2026-12-11: hard to see): larger, cream with dark text (16:1), a dark rim and a gold ring
+   that stand out on both sky and concrete, above the other overlays, with a leader line and a dot on the speaker. */
 .view-card .scene-bubble {
   position: absolute;
   left: 0;
   top: 0;
-  max-width: min(260px, 70%);
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--surface-card);
-  color: var(--ink-primary);
-  border: 2px solid var(--gold);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
+  z-index: 3;
+  max-width: min(340px, 80%);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bubble-fill);
+  color: var(--bubble-ink);
+  border: 2px solid var(--on-gold);
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 8px 24px rgb(0 0 0 / 55%);
   pointer-events: none;
   display: grid;
-  gap: 2px;
-  font: 600 14px / 18px var(--font-text);
+  gap: 4px;
+  font: 600 16px / 22px var(--font-text);
   text-align: left;
 }
 
-.view-card .scene-bubble[hidden] {
+.view-card .scene-bubble:not([hidden]) {
+  animation: scene-bubble-in 0.25s ease-out;
+}
+
+@keyframes scene-bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+.view-card .scene-bubble[hidden],
+.view-card .scene-bubble-leader[hidden],
+.view-card .scene-bubble-dot[hidden],
+.view-card .scene-focus[hidden],
+.view-card .scene-label[hidden],
+.view-card .view-caption[hidden] {
   display: none;
 }
 
 .view-card .scene-bubble-who {
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--accent);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--bubble-who);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+/* F6: the leader from the bubble to the speaker: gold on a dark edge, so it reads on light and dark ground. */
+.view-card .scene-bubble-leader {
+  position: absolute;
+  left: 0;
+  top: -2px;
+  z-index: 2;
+  height: 4px;
+  background: var(--gold);
+  box-shadow: 0 0 0 1px var(--on-gold);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.view-card .scene-bubble-dot {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--on-gold);
+  pointer-events: none;
+}
+
+.view-card .scene-bubble-dot::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  animation: scene-dot-pulse 1.6s ease-out infinite;
+}
+
+@keyframes scene-dot-pulse {
+  from {
+    opacity: 1;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 1.4;
+  }
+}
+
+/* F3: the frame around the part being built, with its tag. Gold on a dark edge, dashed, so it never reads as a
+   status colour; it frames, the caption says what. */
+.view-card .scene-focus {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  border: 2px dashed var(--gold);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 45%),
+    inset 0 0 0 1px rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+
+.view-card .scene-focus-tag {
+  position: absolute;
+  left: -2px;
+  bottom: 100%;
+  margin-bottom: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 600 12px / 18px var(--font-text);
+  white-space: nowrap;
+}
+
+/* F4: the label of what the student clicked, cream like the bubble but smaller. */
+.view-card .scene-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  max-width: min(280px, 70%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bubble-fill);
+  color: var(--bubble-ink);
+  border: 2px solid var(--on-gold);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 45%);
+  pointer-events: none;
+  display: grid;
+  gap: 2px;
+  font: 400 13px / 18px var(--font-text);
+}
+
+.view-card .scene-label-name {
+  font-weight: 700;
+}
+
+/* F3: the caption at the bottom left of the stage: the week and the part being built, what happens on the plot. */
+.view-card .view-caption {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 1;
+  max-width: calc(100% - 16px);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: rgb(15 14 12 / 88%);
+  border-left: 3px solid var(--gold);
+  color: var(--ink-frame);
+  display: grid;
+  gap: 2px;
+  font: 400 13px / 18px var(--font-text);
+  pointer-events: none;
+}
+
+.view-card .view-caption-title {
+  font: 600 14px / 18px var(--font-text);
+  color: var(--gold);
+}
+
+/* In the drawing the caption would cover the note under it, so the drawing moves up. */
+.view-card .view-stage[data-mode="fallback"]:has(.view-caption:not([hidden])) .view-overlay {
+  padding-bottom: 60px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-card .scene-bubble:not([hidden]),
+  .view-card .scene-bubble-dot::after {
+    animation: none;
+  }
 }
 
 .view-card .view-overlay .scene-bubble-fixed {
@@ -2450,12 +2609,15 @@ body:has(.start-screen) {
   color: var(--ink-secondary);
 }
 
-.view-card[data-walking] .view-stage {
+/* R1 follow-up F4: the overview in stage 2 also takes the drag and the pinch, not the browser. */
+.view-card[data-walking] .view-stage,
+.view-card[data-orbit] .view-stage {
   cursor: grab;
   touch-action: none;
 }
 
-.view-card[data-walking] .view-stage:focus-visible {
+.view-card[data-walking] .view-stage:focus-visible,
+.view-card[data-orbit] .view-stage:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
