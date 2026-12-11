@@ -92,6 +92,12 @@ Write a few lines under your name: what you did, what you think of the AI's role
 - **The AI's role:** "foreløpig mye avklaringer å lite bruk i selve utviklingen. men i utviklingen av "regjeringskvartelet" ble jeg imponert over hva som ble generert og hvor bra agentene fungerte. Bmad og skills er definitivft en claude styrke."
 - **Keeping control of the AI:** "venner meg til å bruke visual studio code, som jeg syntes gir meg lettere og bedre kontroll over hva AIen gjør ved å se i koder, ha filtrer oppe etc."
 - **The draft answers (8 Dec, after reading answer 2 as rewritten on 7 Dec):** "godkjent. kryss av."
+- **From the earlier apps (Oct–Nov), word for word from `FraTomtTilTak/G115_Dilemmas.md` (ByggAPP v0.4–v0.5) and `02. Arkiv/AI_BYGGplant/G115_Dilemmas.md`:**
+  - ByggAPP v0.4, 27 Oct: "spillet er alt for kjedelig. Det er bare masse masse tekst, ingen visualisering av hva som skjer. Bygg 3d modellen sammen med spillet, og ikke som et lite vindu."
+  - ByggAPP v0.5, first test round: "1. Vis bedre hvem som snakker. zoom gjerne litt inn på personen. 2.Mindre tekst. det blir veldig repetativt med alle tall og uker hele tiden."
+  - AI_BYGGplant v0.1, 29 Oct, the starting idea: "Inputen skal være AI generert uten regler."
+  - AI_BYGGplant v0.5, 9 Nov: "appen fungerer ikke som tenkt.Jeg skulle bygge en liten hytte, og det ble valgt  12 etasjers lelighetsbygg. den skal generere det som blir forespurt. ikke mer."
+  - Context (Claude Code): the AI_BYGGplant experience is why Rådgiver answers only within approved facts (answer 1). The same two points came back in test round 1 on 11 Dec: too much text and too little visual feedback, and a 3D view that is passive to watch (below).
 - **Testing the game as a player (11 Dec, manual test round 1, a plan of about 5 weeks against week 67).** What he said while playing:
   - On the result: "resultatet gikk. Det er ikke OK fordi det er bygget innen 67 uker. Jeg ba den bygge på 5 uker."
   - On the AI's path: "Når jeg velger så ser jeg AIens vei. Den er helt lik som min fordi jeg bruker "som anbefalt" og AI tar også utgangspunktet i min håpløse plan. Det burde den ikke gjort."

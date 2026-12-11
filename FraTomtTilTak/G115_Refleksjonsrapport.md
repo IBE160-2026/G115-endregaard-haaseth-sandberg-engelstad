@@ -75,6 +75,7 @@ mal: 01. Admin/reflection-report-template.md
 *Fakta, tidslinje (fra `G115_Dilemmas.md`, `planlegging/` og git):*
 - **7. sep:** repoet opprettet
 - **22.–27. okt:** ByggAPP v0.1–v0.5 (Trond) med tre testrunder. AI_BYGGplant som tidligere idé.
+- **29. okt – 9. nov:** AI_BYGGplant v0.1–v0.5 (Trond): en app der KI skulle generere bygget «uten regler». Da Trond ba om en liten hytte, tegnet den et leilighetsbygg på 12 etasjer. Det ble grunnen til at rådgiveren i *Fra tomt til tak* bare svarer innenfor godkjente fakta. *Kilde:* `02. Arkiv/AI_BYGGplant/G115_Dilemmas.md`
 - **29. okt:** brief for tre stadier. Prosjektet *Fra tomt til tak* ble valgt.
 - **31. okt – 5. nov:** research (referanseprosjekter, brannregel), PRD, simuleringsregler, UX, arkitektur
 - **12. nov:** Bårds tilbakemelding på brief og PRD. **18. nov:** PRD revidert og tidligere planer arkivert.
@@ -138,14 +139,14 @@ mal: 01. Admin/reflection-report-template.md
 
 ### 3.3 KI-spesifikke utfordringer
 
-*Kandidater:* KI tok mange valg tidlig fordi gruppa manglet inngangsverdier (Oskar). Mengden dokumenter gjorde det vanskelig å vite hva man godkjente (Elisabeth). Feilmeldingene fra CI var vanskelige å forstå (Elisabeth). Bruksgrensene i Claude-abonnementet (Elisabeth). Tekniske begreper og kommandoer (Hedda).
+*Kandidater:* KI uten regler genererte mer enn det ble bedt om: en hytte ble et leilighetsbygg på 12 etasjer (Trond, AI_BYGGplant v0.5; `02. Arkiv/AI_BYGGplant/G115_Dilemmas.md`). Spillet ble «alt for kjedelig … bare masse masse tekst» (Trond, ByggAPP v0.4), og det samme kom tilbake i testrunde 1 den 11. desember (`app/docs/manual-test-plan.md`, R1 follow-ups). KI tok mange valg tidlig fordi gruppa manglet inngangsverdier (Oskar). Mengden dokumenter gjorde det vanskelig å vite hva man godkjente (Elisabeth). Feilmeldingene fra CI var vanskelige å forstå (Elisabeth). Bruksgrensene i Claude-abonnementet (Elisabeth). Tekniske begreper og kommandoer (Hedda).
 ✍️ **SKRIV:** Hvordan håndterte dere dette?
 
 ---
 
 ## 4. Kritisk vurdering av KI sin påvirkning
 
-*Råstoff:* innspillene fra Oskar, Hedda og Elisabeth i `refleksjon-prd.md` («Input from the group»).
+*Råstoff:* innspillene fra Oskar, Hedda og Elisabeth i `refleksjon-prd.md` («Input from the group»), og Tronds innspill samme sted, også fra de tidligere appene ByggAPP og AI_BYGGplant.
 
 ### 4.1 Fordeler med KI-assistanse
 **Effektivitet og produktivitet:** ✍️
