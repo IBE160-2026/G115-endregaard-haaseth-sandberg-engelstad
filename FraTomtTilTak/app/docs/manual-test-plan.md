@@ -130,6 +130,10 @@ forslag (referanse 7 uker): 1,0 uker per etasje, anslag". Row 4: the answer has 
 "45 uker, rundt 10 måneder", and Statens hus and Youngs gate. No page errors. **Open:** row 5 needs a key; Elisabeth
 has the keys and runs it.
 
+Row 5: 2026-12-11, Claude for Elisabeth, Production (`/?ramme`, live key), headless Chromium through Playwright, seed 1,
+5 floors cast-in-place. **Pass** (6,5 s): «Hvorfor 12 uker for prosjektering?» gives the statutory processing time for a
+building permit, and no figure outside the facts. Log: `.logs/elisabeth-sandberg/957-2026-12-11-19-14-43-live-radgiver-test.md`.
+
 ## Tidsplan milestones (story 2.7)
 
 Open `?ramme`, go to Tidsplan and fill the six estimates (12, 13, 8, 10, 10, 5).
