@@ -111,7 +111,10 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
    * adviser's text is cut to the server's limit per turn, so a long answer never gets the next question rejected.
    */
   function remember(question: string, reply: AdviserMessage): void {
-    const text = messageText(reply)?.slice(0, CLIENT_LIMITS.historyChars);
+    // A cut through an emoji would leave a lone high surrogate; it is dropped.
+    const text = messageText(reply)
+      ?.slice(0, CLIENT_LIMITS.historyChars)
+      .replace(/[\uD800-\uDBFF]$/, '');
     history.push({ role: 'user', text: question });
     if (text) history.push({ role: 'adviser', text });
     history.splice(0, Math.max(0, history.length - CLIENT_LIMITS.historyItems));

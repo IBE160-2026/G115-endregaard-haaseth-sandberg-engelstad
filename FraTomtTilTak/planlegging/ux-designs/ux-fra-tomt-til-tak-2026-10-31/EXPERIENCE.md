@@ -120,7 +120,7 @@ Behavioural. Visual specs live in `DESIGN.md` Components.
 | Blocked Next (incomplete) | Tidsplan, Risiko og reserve | Disabled primary with count of what is missing: "Fyll inn varighet for 2 hoveddeler til." No InfoBar — missing input is not a warning. |
 | Target missed but allowed | Legg frem | Band badges in the summary; dialog lists the warning; approval allowed (FR-13). |
 | Adviser thinking | Adviser window | Typing indicator "Rådgiver skriver …"; input stays enabled. After about 8 s without an answer, fall back to the nearest prepared answer. [ASSUMPTION: 8 s timeout] |
-| No key / model call failed | Adviser window | Free text still works; the answer is the nearest prepared answer, with caption "Forberedt svar". Header caption shows "Forberedte svar". No error message; the student is never told something is broken (NFR-1, FR-17). |
+| No key / model call failed | Adviser window | Free text still works; the answer is the nearest prepared answer, with caption "Forberedt svar". Header caption shows "Forberedte svar". When the live model fails, times out, hits the call limit or fails the figure check, one plain line under the prepared answer says why (FR-17, Oskar 2026-12-11); with no key there is no line. No error message; the student is never told something is broken (NFR-1, FR-17). |
 | Off-topic question | Adviser window | "Det kan jeg ikke svare på her. I dette steget handler det om tidsplanen – vil du vite hvordan forslaget er regnet ut?" + current chips. |
 | Empty: adviser on entry | Adviser window | Greeting at the site office: "Hei, jeg er Rådgiver. Jeg foreslår, advarer og svarer – men du bestemmer." Then step chips. |
 | Empty: Gantt before estimates | Tidsplan | Empty rows with "Fyll inn varighet for å se planen." |

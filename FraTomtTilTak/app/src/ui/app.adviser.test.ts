@@ -1068,6 +1068,22 @@ describe('live adviser client (story 3.9)', () => {
     expect(adviser).toEqual({ role: 'adviser', text: long.slice(0, CLIENT_LIMITS.historyChars) });
   });
 
+  it('a cut through an emoji drops its lone first half, so the history turn stays valid text', async () => {
+    const head = 'Råbygget tar tid. '.repeat(120).slice(0, CLIENT_LIMITS.historyChars - 1);
+    const post = vi.fn<Post>(() =>
+      Promise.resolve(json({ answer: `${head}🏗 og mer`, basis: 'Konsept', onTopic: true })),
+    );
+    const f = fakeFetch(true, post);
+    const { root } = await startedLive(f);
+    skipButton(root).click();
+    ask(root, 'Hvorfor tar råbygget så lang tid?');
+    await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
+    ask(root, 'Hvorfor det?');
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    const [, adviser] = post.mock.calls[1][0].history as { role: string; text: string }[];
+    expect(adviser).toEqual({ role: 'adviser', text: head });
+  });
+
   const fallbacks: [string, Post, FallbackReason][] = [
     [
       'a guard miss',
@@ -1099,7 +1115,7 @@ describe('live adviser client (story 3.9)', () => {
       // FR-17 (Oskar, 2026-12-11): the reason in one line under the answer, the basis still last; never an error.
       expect(why(added[1])).toBe(fallbackLine[reason]);
       expect(added[1].lastElementChild?.textContent).toMatch(/^Grunnlag: .+\.$/);
-      expect(root.textContent).not.toMatch(/feil|error/i);
+      expect(root.textContent).not.toMatch(/feil|error|svarer ikke/i);
       expect(typing(root).hidden).toBe(true);
     },
   );

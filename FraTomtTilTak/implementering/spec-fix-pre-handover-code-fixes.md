@@ -2,7 +2,7 @@
 title: 'Fix: six small code fixes before hand-over'
 type: 'bugfix'
 created: '2026-12-11'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '7ba7b3d65a7819c6e11c49c473ad3659f22bf43e'
 review_loop_iteration: 0
@@ -75,11 +75,30 @@ The pins in `a11y.test.ts` and the "not fixed" table in the manual test plan go.
 
 ## Implementation Notes
 
-- Fixes 1 and 2 are done; their tests are not run yet. Stopped at fix 3: story 3.9 decided against the reason line that FR-17 asks for. Oskar chose FR-17 (2026-12-11).
+- Fix 3 conflicted with story 3.9, which decided against the reason line that FR-17 asks for. Oskar chose FR-17 (2026-12-11).
 - All six done (2026-12-11). Every new or changed test was checked to fail with its fix taken out.
 - Fix 3: the reason line (`.adviser-message-why`) sits between the text and the "Grunnlag" line, so the basis stays last. Besides `askModel`, the direct path also passes `limit` when the model is live but the calls are used (FR-17: "after 20 calls ... told why in one line"); without that branch `limit` would only show in a race.
 - Fix 5: it focuses the button the dialog opened on ("Gå tilbake", the AC), not the first in DOM order ("Godkjenn").
 - `npm run lint` reports 4 format errors in untouched files (`api/adviser/index.js`, `status.js`, `assets/icons/generate.mjs`, `manifest.json`): CRLF in this Windows worktree, LF in the index. Not from this change.
+
+## Review Triage Log
+
+Three reviewers (Blind Hunter, Edge Case Hunter, Verification Gap), 2026-12-11.
+
+- **Patched:** "Språkmodellen svarer ikke" read as error wording → now "er opptatt", and `svarer ikke` is back in the test's forbidden list.
+- **Patched:** EXPERIENCE.md "No key / model call failed" still said no reason shows → it now records the FR-17 decision.
+- **Patched:** the five deferred-work entries were still open → marked resolved. `landmark-unique` has no entry of its own.
+- **Patched:** the 1024 px check used `innerWidth`, which can disagree with the CSS media query at fractional zoom → `matchMedia` first.
+- **Patched:** cutting the history could split an emoji → a trailing lone high surrogate is dropped, with a test.
+- **Patched:** the `id="events-so-far-title"` left unused → removed.
+- **Deferred:** manual test plan rows for the reason line and the dialog focus → story 6.3 (PR #136), in deferred-work.md.
+- **Rejected:** the limit line repeating after 20 calls (rare, would need new state).
+- **Rejected:** the region and its heading sharing a name.
+- **Rejected:** the resize test covering only the approval dialog (one dialog shares the code).
+- **Rejected:** axe not scanning the reason line (same colour pair as the basis line).
+- **Rejected:** test cleanup on failure.
+- **False:** the "removed" naming for PCFSoftShadowMap; three's own warning says it.
+- **False:** focus jumping on unrelated resizes; focus outside an open modal is the bug.
 
 ## Verification
 

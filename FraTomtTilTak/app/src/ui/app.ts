@@ -941,7 +941,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
    */
   function onDialogResize(): void {
     const layer = region('dialog');
-    if (!layer || layer.hidden || globalThis.innerWidth < DESKTOP_MIN_WIDTH) return;
+    // The same test as the CSS media query, so fractional zoom cannot make the two disagree; jsdom has no matchMedia.
+    const wide = globalThis.matchMedia?.('(width >= 1024px)').matches ?? globalThis.innerWidth >= DESKTOP_MIN_WIDTH;
+    if (!layer || layer.hidden || !wide) return;
     if (layer.contains(document.activeElement)) return;
     dialogButton(dialogFirst)?.focus();
   }

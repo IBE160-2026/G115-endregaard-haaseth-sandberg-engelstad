@@ -182,7 +182,7 @@ export function eventsSoFarHtml(rows: readonly EventSoFar[]): string {
     .join('');
   return `
 <div class="events-so-far">
-  <h2 class="events-so-far-heading" id="events-so-far-title">${EVENTS_SO_FAR.title}</h2>
+  <h2 class="events-so-far-heading">${EVENTS_SO_FAR.title}</h2>
   ${
     rows.length
       ? `<ol class="events-so-far-list">${items}
