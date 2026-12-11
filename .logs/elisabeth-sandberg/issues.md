@@ -93,3 +93,6 @@
 - [ ] 2026-12-11 [code-review-6-4](965-2026-12-11-09-20-33-code-review-6-4.md) — 6-4: sjekk de nye radene i testplanen for hånd (tastatur 10–12, skjermleser 4 og 7) og at a11y-testen går under 10 s
 - [ ] 2026-12-11 [code-review-6-4](965-2026-12-11-09-20-33-code-review-6-4.md) — axe `region` på `.desktop-notice`: legg meldingen i et landemerke og fjern pinnen (`deferred-work.md`)
 - [ ] 2026-12-11 [code-review-6-4](965-2026-12-11-09-20-33-code-review-6-4.md) — zoom 200 % er ført som kjent WCAG-avvik (1.4.4/1.4.10); nevn det i refleksjonen eller README
+- [ ] 2026-12-11 [final-prompt-og-recommendations](964-2026-12-11-13-37-38-final-prompt-og-recommendations.md) — få PR #152 (FinalPrompt) og #153 (Recommendations) gjennomgått og flettet; gruppa ser over punkt 7 om arbeidsfordeling i #153
+- [ ] 2026-12-11 [final-prompt-og-recommendations](964-2026-12-11-13-37-38-final-prompt-og-recommendations.md) — sprint-status: legg inn 3-10 (done i specen) og sett epic 2 og 3 til `done`
+- [ ] 2026-12-11 [final-prompt-og-recommendations](964-2026-12-11-13-37-38-final-prompt-og-recommendations.md) — CRLF i arbeidskopien gjør `npm run lint` rød lokalt (5 filer i `app/api/` og `app/assets/icons/`): slett dem og kjør `git checkout -- .`
