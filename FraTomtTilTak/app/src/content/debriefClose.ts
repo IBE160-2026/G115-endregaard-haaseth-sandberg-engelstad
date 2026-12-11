@@ -63,8 +63,8 @@ export const GOAL_TEXT: Record<GoalId, { readonly name: string; readonly inline:
     next: 'Se på forventet kostnad når du velger tiltak, og sett av nok reserve.',
   },
   ai: {
-    name: 'KI-råd bør veies',
-    inline: 'KI-råd bør veies',
+    name: 'AI-råd bør veies',
+    inline: 'AI-råd bør veies',
     next: 'Bruk Rådgiver mer bevisst: følg rådet når begrunnelsen holder, og overstyr når den ikke gjør det.',
   },
 };

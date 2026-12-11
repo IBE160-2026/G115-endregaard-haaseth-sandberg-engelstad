@@ -174,7 +174,7 @@ function html(): string {
       <h2 class="serif">Tre stadier. <em>Ett bygg.</em></h2>
       <div class="cols">
         <div><h3 class="serif">Planlegg</h3><p>Velg høyde og bæresystem, anslå tidsplanen og møt risikoene. Rådgiver foreslår og advarer, men du bestemmer.</p><span>Ca. 10 minutter</span></div>
-        <div><h3 class="serif">Bygg</h3><p>Planen møter virkeligheten. Hendelser tvinger fram valg, og du ser din vei ved siden av KI-ens.</p><span>Ca. 6 minutter</span></div>
+        <div><h3 class="serif">Bygg</h3><p>Planen møter virkeligheten. Hendelser tvinger fram valg, og du ser din vei ved siden av AI-ens.</p><span>Ca. 6 minutter</span></div>
         <div><h3 class="serif">Lær</h3><p>Budsjettbroen viser hvor avviket kom fra, og hvilke av valgene dine som betydde mest.</p><span>Ca. 4 minutter</span></div>
       </div>
     </div>
