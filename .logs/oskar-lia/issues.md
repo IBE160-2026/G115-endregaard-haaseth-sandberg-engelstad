@@ -163,3 +163,5 @@
 - [ ] 2026-12-11 [issues-gjennomgang](973-2026-12-11-19-11-33-issues-gjennomgang.md) — avgjøre de fire epic 5-regelpunktene i deferred-work (R26 eksempel (d)/(g), R27 når et senere valg forsvinner, reserveraden i R30, lesningene av R30 i 5.3); Claude fører dem inn i reglene etterpå
 - [ ] 2026-12-11 [kodepunkter](972-2026-12-11-19-42-26-kodepunkter.md) — `api/_lib/prompt.js`: beskriv debrief-steget for den live modellen (deferred-work, før 6.6)
 - [ ] 2026-12-11 [kodepunkter](972-2026-12-11-19-42-26-kodepunkter.md) — 3D-kortet: kjør rad 2 for 2.12 i testplanen på nytt med ekte GPU etter PR #187
+- [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — F2 fra runde 1 (6.3): mellomrom pauser ikke byggingen i stadium 2, selv med #168 i bygget
+- [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — F7 og F9 fra runde 1 (6.3): avgjør hva AI-ens sti starter fra og hva resultatet måles mot
