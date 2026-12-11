@@ -27,6 +27,26 @@ describe('lit rooms (story 2.12)', () => {
   });
 });
 
+describe('window panes (R1 follow-up: flicker in the windows)', () => {
+  it('every pane stands clear in front of its frame, so no two faces share a plane', () => {
+    const facts = { floors: 5, system: 'cast', footprintM2: 329, plotM2: 548, look: 'material' } as const;
+    const building = buildScene(sceneState(facts), mats).getObjectByName(BUILDING)!;
+    const [frames, glass, rooms] = building.children.filter(
+      o => o instanceof THREE.InstancedMesh,
+    ) as THREE.InstancedMesh[];
+    const front = (mesh: THREE.InstancedMesh) => {
+      mesh.computeBoundingBox();
+      return mesh.boundingBox!.max.z;
+    };
+    // The front side faces +z: its frames' front face, and the panes' front and back faces.
+    const frameFront = front(frames);
+    for (const pane of [glass, rooms]) {
+      const depth = (pane.geometry as THREE.BoxGeometry).parameters.depth;
+      expect(front(pane) - depth).toBeGreaterThan(frameFront);
+    }
+  });
+});
+
 describe('the outline (story 2.14)', () => {
   const facts = { floors: 7, system: 'steel', footprintM2: 329, plotM2: 548 } as const;
   const parts = (look: 'outline' | 'material', floors = 7) => {

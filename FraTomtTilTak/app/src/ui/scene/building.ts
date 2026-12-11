@@ -50,6 +50,9 @@ export function createSurroundings(mats: Materials): THREE.Group {
   return group;
 }
 
+/** How far a window pane's centre sits out from the wall, in metres: just in front of the 0.12 m frame. */
+const PANE_Z = 0.15;
+
 /** Punched windows per system: width, height and bay, in metres. Steel has none (curtain wall). */
 const WINDOWS: Partial<Record<System, { w: number; h: number; bay: number }>> = {
   cast: { w: 1.7, h: 2.3, bay: 3.0 },
@@ -307,7 +310,9 @@ function addEnvelope(
           const along = -len / 2 + (k + 0.5) * (len / n);
           const local = new THREE.Vector3(along, f * FH + FH / 2, 0.06).applyQuaternion(q);
           framesAt.push(m.compose(new THREE.Vector3(x + local.x, local.y, z + local.z), q, one).clone());
-          const pane = new THREE.Vector3(along, f * FH + FH / 2, 0.1).applyQuaternion(q);
+          // The pane sits in front of the frame (frame 0–0.12 m, pane 0.13–0.17 m): a coplanar front face made
+          // the two fight for the same pixels, so the windows flickered when the camera moved.
+          const pane = new THREE.Vector3(along, f * FH + FH / 2, PANE_Z).applyQuaternion(q);
           (isLit(side, f, k, lit) ? litAt : dark).push(
             m.compose(new THREE.Vector3(x + pane.x, pane.y, z + pane.z), q, one).clone(),
           );
@@ -329,12 +334,12 @@ function addEnvelope(
     const pane = new THREE.BoxGeometry(win.w, win.h, 0.04);
     const glass = instanced(
       pane,
+      // Clear blue glass with a soft reflection: the mirror-like clearcoat glared at most angles.
       new THREE.MeshPhysicalMaterial({
-        color: 0x223040,
-        metalness: 0.1,
-        roughness: 0.04,
-        clearcoat: 1,
-        envMapIntensity: 1.4,
+        color: 0x4a7fae,
+        metalness: 0,
+        roughness: 0.18,
+        envMapIntensity: 0.5,
       }),
       dark,
     );
@@ -345,9 +350,8 @@ function addEnvelope(
         color: 0x3d3529,
         emissive: 0xffc070,
         emissiveIntensity: 0.16,
-        roughness: 0.2,
-        clearcoat: 1,
-        envMapIntensity: 0.6,
+        roughness: 0.25,
+        envMapIntensity: 0.3,
       }),
       litAt,
     );
