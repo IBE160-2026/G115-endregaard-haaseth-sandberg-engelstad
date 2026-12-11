@@ -3,7 +3,8 @@
 // findings fail, as in e2e/helpers.ts. Moderate and minor findings are pinned per surface and element, so a new one
 // fails, and so does a fixed one until it is taken off the list; each pinned one is listed with its reason in
 // docs/manual-test-plan.md ("Accessibility (story 6.4)").
-// `color-contrast` needs layout, which jsdom does not have: contrast is checked in Node (styles.test.ts) and by hand.
+// Rules that need layout (`color-contrast`, `target-size`) give no answer in jsdom: contrast is checked in Node
+// (styles.test.ts), and the focus ring and target sizes by hand (manual-test-plan.md, keyboard rows 11 and 12).
 import axe from 'axe-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { change, fakeClock, mount, openStep, q, settle, slide } from '../../test/flowHarness';
@@ -83,6 +84,7 @@ describe('story 6.4 axe on every surface', () => {
     await scan(root, 'popover');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(q(root, '#term-popover').hidden).toBe(true);
+    expect(document.activeElement, 'focus stays on the term after Esc').toBe(term);
     slide(root, 7);
     change(q<HTMLInputElement>(root, 'input[data-input="system"][value="steel"]'));
     q(root, '[data-action="conceptNext"]').click();
@@ -123,7 +125,7 @@ describe('story 6.4 axe on every surface', () => {
     const other = Object.fromEntries([...found].map(([surface, f]) => [surface, f.other]));
     const pinned = Object.fromEntries(Object.entries(SURFACES).map(([surface, s]) => [surface, [...s.pinned].sort()]));
     expect(other).toEqual(pinned);
-  }, 30_000);
+  }, 30_000); // The AC asks for under 10 s; the margin keeps slow machines from failing it (checked by hand).
 });
 
 /** Decides every remaining event with its first option and plays to stage 3 (no figures checked here, so no shadow). */

@@ -340,10 +340,12 @@ the step without new figures.
 
 ## Accessibility (story 6.4)
 
-Automated: `src/ui/a11y.test.ts` runs axe-core on 13 surfaces of a click flow (the term popover open) and fails on any
-serious or critical finding. Moderate and minor findings are pinned by rule and element: a new one fails, and so does
+Automated: `src/ui/a11y.test.ts` runs axe-core on 13 surfaces of a click flow and fails on any serious or critical
+finding. The term popover is `aria-hidden` (screen readers get the term through its description), so axe skips its
+content; the popover itself is checked by hand (keyboard row 5). The test should run in under 10 s (story 6.4's
+acceptance criterion); its timeout is 30 s so slow machines do not fail it, so check the time by hand. Moderate and minor findings are pinned by rule and element: a new one fails, and so does
 a fixed one until it is taken off the test's list and the table below. `src/styles.test.ts` checks the DESIGN.md colour pairs against WCAG 2.2 AA (4.5:1 text, 3:1 controls).
-What they cannot reach is below. Use Chrome on a laptop at 100 % zoom, `npm run dev`, `http://localhost:5173/?ramme`
+Rules that need layout (`color-contrast`, `target-size`) give no answer in jsdom. What the tests cannot reach is below. Use Chrome on a laptop at 100 % zoom, `npm run dev`, `http://localhost:5173/?ramme`
 (`?ramme` opens the game frame; without it the landing page shows).
 
 Keyboard only (no mouse from start to the downloaded log):
@@ -352,14 +354,16 @@ Keyboard only (no mouse from start to the downloaded log):
 | --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------ |
 | 1   | Tab order            | Follows reading order: skip link, top bar, step rail, form, 3D card, Rådgiver; focus ring always visible                 |        |
 | 2   | Skip link            | The first Tab shows "Hopp til Rådgiver"; Enter moves focus to the adviser                                                |        |
-| 3   | Floors slider        | Arrow keys move it one floor; 8 floors blocks "Neste" and the reason is read with it                                     |        |
+| 3   | Floors slider        | Arrow keys move it one floor; 8 floors blocks "Neste"                                                                    |        |
 | 4   | Radios               | Arrow keys move between systems, risk responses and event options; Space selects                                         |        |
 | 5   | Term popover         | Tab to a dotted term opens its popover; Esc closes it and focus stays on the term                                        |        |
 | 6   | Approval dialog      | Focus moves into the dialog and stays there; Esc or "Tilbake" closes it and focus returns to "Godkjenn"                  |        |
 | 7   | Event card           | When the run stops, focus moves to the event title; the options, the hire stepper (+/−) and "Bekreft valg" are reachable |        |
 | 8   | Space pauses the run | Space outside fields and buttons pauses and resumes; inside the adviser field it types a space                           |        |
 | 9   | Decision log         | "Beslutningslogg" opens the dialog; "Last ned" in stage 3 saves the CSV; Esc closes it                                   |        |
-| 10  | Zoom 200 %           | The frame gives way to the desktop notice (below 1024 px wide); the notice is readable and nothing is cut off            |        |
+| 10  | Focus not obscured   | No focused control is hidden behind the Rådgiver panel, the InfoBar or a sticky bar (WCAG 2.4.11)                        |        |
+| 11  | Target size          | Every button, radio, slider thumb and stepper control is at least 24 × 24 px, or spaced so it counts (WCAG 2.5.8)        |        |
+| 12  | Focus ring contrast  | The focus ring is at least 3:1 against the surface next to it, on light cards and on the dark frame (WCAG 1.4.11)        |        |
 
 Screen reader (NVDA on Windows, or VoiceOver on macOS), one full playthrough:
 
@@ -368,9 +372,15 @@ Screen reader (NVDA on Windows, or VoiceOver on macOS), one full playthrough:
 | 1   | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          |        |
 | 2   | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus |        |
 | 3   | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           |        |
-| 4   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   |        |
-| 5   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        |        |
-| 6   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  |        |
+| 4   | Blocked "Neste"        | On the blocked "Neste" at 8 floors, the reason is read with the button                                                         |        |
+| 5   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   |        |
+| 6   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        |        |
+| 7   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  |        |
+
+Known deviation (WCAG 1.4.4 Resize text, 1.4.10 Reflow): at 200 % zoom on a laptop the window is below 1024 px, and
+the frame gives way to the desktop notice, so the game cannot be played. The game is made for desktop only (NFR-7), and
+its layout needs at least 1024 px (UX-DR25); reflow to a narrow layout is out of scope. Check only that the notice is readable
+and nothing in it is cut off.
 
 Findings not fixed (pinned in `a11y.test.ts`; both moderate):
 
