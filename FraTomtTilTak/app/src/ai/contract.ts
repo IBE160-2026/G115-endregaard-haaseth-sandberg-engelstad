@@ -40,6 +40,8 @@ export interface AdviserReply {
 export const CLIENT_LIMITS = {
   questionChars: 500,
   historyItems: 6,
+  /** One history turn's text at most; the server rejects a longer one with 400 (api/_lib/contract.js). */
+  historyChars: 2000,
   /** Calls per playthrough (PRD §6, AD-14). */
   callsPerPlaythrough: 20,
   /** One call to the model never takes longer than this (FR-17). */

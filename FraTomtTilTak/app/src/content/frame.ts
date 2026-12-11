@@ -45,6 +45,8 @@ export const ZONES = {
 } as const;
 
 export const DESKTOP_NOTICE = 'Fra tomt til tak er laget for PC. Gjør vinduet bredere eller bruk en datamaskin.';
+/** The desktop notice's region name, so the notice sits in a landmark of its own (axe `region`). */
+export const DESKTOP_NOTICE_LABEL = 'Skjermbredde';
 
 /** Shown in place of a figure that does not exist yet. */
 export const EMPTY_VALUE = '–';

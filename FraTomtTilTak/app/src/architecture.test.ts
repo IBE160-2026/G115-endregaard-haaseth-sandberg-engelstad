@@ -206,3 +206,12 @@ describe('lazy 3D (story 2.4): three never reaches the entry chunk', () => {
     for (const lazy of ['view3d', 'building', 'materials', 'sky']) expect(files).not.toContain(`src/ui/scene/${lazy}`);
   });
 });
+
+describe('three 0.186: no removed API', () => {
+  it('no source sets PCFSoftShadowMap, which three replaces with PCFShadowMap and a console warning', () => {
+    const using = Object.entries(srcFiles)
+      .filter(([, text]) => text.includes('PCFSoftShadowMap'))
+      .map(([path]) => path);
+    expect(using).toEqual([]);
+  });
+});

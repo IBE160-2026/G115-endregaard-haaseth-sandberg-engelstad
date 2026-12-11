@@ -101,7 +101,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.9;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     const [siteW] = siteSize();
     sun = createSun(siteW * 1.6, STEP_SETTINGS[step].shadow);
     surroundings = createSurroundings(mats);

@@ -33,6 +33,7 @@ describe('story 3.17: retry in the request', () => {
     expect(CLIENT_LIMITS.retryFigures).toBe(LIMITS.retryFigures);
     expect(CLIENT_LIMITS.retryFigureChars).toBe(LIMITS.retryFigureChars);
     expect(CLIENT_LIMITS.retryAnswerChars).toBe(LIMITS.retryAnswerChars);
+    expect(CLIENT_LIMITS.historyChars).toBe(LIMITS.historyChars);
   });
 
   it('a request without retry has none; a valid retry is kept', () => {

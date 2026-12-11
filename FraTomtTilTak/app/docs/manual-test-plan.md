@@ -343,8 +343,8 @@ the step without new figures.
 Automated: `src/ui/a11y.test.ts` runs axe-core on 13 surfaces of a click flow and fails on any serious or critical
 finding. The term popover is `aria-hidden` (screen readers get the term through its description), so axe skips its
 content; the popover itself is checked by hand (keyboard row 5). The test should run in under 10 s (story 6.4's
-acceptance criterion); its timeout is 30 s so slow machines do not fail it, so check the time by hand. Moderate and minor findings are pinned by rule and element: a new one fails, and so does
-a fixed one until it is taken off the test's list and the table below. `src/styles.test.ts` checks the DESIGN.md colour pairs against WCAG 2.2 AA (4.5:1 text, 3:1 controls).
+acceptance criterion); its timeout is 30 s so slow machines do not fail it, so check the time by hand. Moderate and minor
+findings fail too: since the pre-hand-over fixes (2026-12-11) no surface has any. `src/styles.test.ts` checks the DESIGN.md colour pairs against WCAG 2.2 AA (4.5:1 text, 3:1 controls).
 Rules that need layout (`color-contrast`, `target-size`) give no answer in jsdom. What the tests cannot reach is below. Use Chrome on a laptop at 100 % zoom, `npm run dev`, `http://localhost:5173/?ramme`
 (`?ramme` opens the game frame; without it the landing page shows).
 
@@ -381,12 +381,5 @@ Known deviation (WCAG 1.4.4 Resize text, 1.4.10 Reflow): at 200 % zoom on a lapt
 the frame gives way to the desktop notice, so the game cannot be played. The game is made for desktop only (NFR-7), and
 its layout needs at least 1024 px (UX-DR25); reflow to a narrow layout is out of scope. Check only that the notice is readable
 and nothing in it is cut off.
-
-Findings not fixed (pinned in `a11y.test.ts`; both moderate):
-
-| Rule              | Where                            | Reason it stays for now                                                                                                                                                                                                                                                                                                                  |
-| ----------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `region`          | `.desktop-notice`, every surface | The notice shows only below 1024 px, where the frame is hidden, so a screen reader user meets it alone. jsdom ignores the media query.                                                                                                                                                                                                   |
-| `landmark-unique` | `.consequence-card`, stage 2     | In stage 2 the card is labelled "Hendelser så langt", and the `.events-so-far` section inside it has the same name, so a screen reader hears it twice. Fix: drop the inner section's label or give the card another one, in `app.ts`/`surfaces/execution.ts`, which other sessions are changing now; take it with the next change there. |
 
 Record: date, tester, build (commit), results and follow-ups.

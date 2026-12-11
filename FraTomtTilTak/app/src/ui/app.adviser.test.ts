@@ -16,6 +16,7 @@ import {
   type AdviserText,
   ASK,
   CHIPS_LABEL,
+  fallbackLine,
   NO_PREPARED_ANSWER,
   PREPARED_CAPTION,
   PREPARED_LABEL,
@@ -28,7 +29,7 @@ import {
   vurderingText,
 } from '../content/adviser';
 import { chipsFor, PREPARED } from '../content/prepared';
-import { createAdviser, preparedAnswer } from '../ai/ask';
+import { type AdviserSession, createAdviser, type FallbackReason, preparedAnswer } from '../ai/ask';
 import { CLIENT_LIMITS } from '../ai/contract';
 import { contextFactsFor, factsFor } from '../ai/facts';
 import { guard } from '../ai/guard';
@@ -912,6 +913,8 @@ describe('live adviser client (story 3.9)', () => {
   const text = (li: HTMLElement) => li.querySelector('.adviser-message-text')!.textContent!;
   const caption = (root: HTMLElement) => q(root, '[data-region="adviser-status"]');
   const typing = (root: HTMLElement) => q(root, '[data-region="adviser-typing"]');
+  /** FR-17: the one line under a prepared reply that says why the live path fell back, or null. */
+  const why = (li: HTMLElement) => li.querySelector('.adviser-message-why')?.textContent ?? null;
 
   function ask(root: HTMLElement, question: string) {
     field(root).focus();
@@ -975,6 +978,8 @@ describe('live adviser client (story 3.9)', () => {
     expect(caption(root).hidden).toBe(false);
     expect(caption(root).textContent).toBe(ADVISER.status);
     expect(typing(root).hidden).toBe(true);
+    // No key: the caption says it, and no reply carries a reason line (FR-17).
+    expect(root.querySelector('.adviser-message-why')).toBeNull();
   });
 
   it('while the status call is still out, a question is answered at once from prepared answers', async () => {
@@ -1048,31 +1053,72 @@ describe('live adviser client (story 3.9)', () => {
     ]);
   });
 
-  const fallbacks: [string, Post][] = [
-    ['a guard miss', () => Promise.resolve(json({ answer: 'Det tar 98765 uker.', basis: 'x', onTopic: true }))],
-    ['a 503', () => Promise.resolve(json({ error: 'x' }, 503))],
-    ['a 429', () => Promise.resolve(json({ error: 'x' }, 429))],
-    ['a network error', () => Promise.reject(new TypeError('offline'))],
-    ['a reply that is not JSON', () => Promise.resolve(new Response('<html>', { status: 200 }))],
-  ];
-
-  it.each(fallbacks)('%s: the same prepared answer as without a server, captioned, with no error', async (_, post) => {
+  it("a long answer goes into the history cut to the server's limit, so the next question is not rejected", async () => {
+    const long = 'Råbygget er en stor del av byggetiden. '.repeat(80);
+    expect(long.length).toBeGreaterThan(CLIENT_LIMITS.historyChars);
+    const post = vi.fn<Post>(() => Promise.resolve(json({ answer: long, basis: 'Konsept', onTopic: true })));
     const f = fakeFetch(true, post);
     const { root } = await startedLive(f);
     skipButton(root).click();
-    q(root, '[data-action="conceptNext"]').click();
-    const question = 'hvor lang tid tar råbygget?';
-    const before = items(root).length;
-    ask(root, question);
-    await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
-    const added = items(root).slice(before);
-    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
-    const facts = factsFor(current(), 'tidsplan');
-    expect(text(added[1])).toBe(preparedAnswer({ step: 'tidsplan', question, facts }, PREPARED, 'offline').text);
-    expect(added[1].querySelector('.adviser-message-label')?.textContent).toBe(PREPARED_LABEL);
-    expect(root.textContent).not.toMatch(/feil|error|svarer ikke/i);
-    expect(typing(root).hidden).toBe(true);
+    ask(root, 'Hvorfor tar råbygget så lang tid?');
+    await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
+    ask(root, 'Hvorfor det?');
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    const [, adviser] = post.mock.calls[1][0].history as { role: string; text: string }[];
+    expect(adviser).toEqual({ role: 'adviser', text: long.slice(0, CLIENT_LIMITS.historyChars) });
   });
+
+  it('a cut through an emoji drops its lone first half, so the history turn stays valid text', async () => {
+    const head = 'Råbygget tar tid. '.repeat(120).slice(0, CLIENT_LIMITS.historyChars - 1);
+    const post = vi.fn<Post>(() =>
+      Promise.resolve(json({ answer: `${head}🏗 og mer`, basis: 'Konsept', onTopic: true })),
+    );
+    const f = fakeFetch(true, post);
+    const { root } = await startedLive(f);
+    skipButton(root).click();
+    ask(root, 'Hvorfor tar råbygget så lang tid?');
+    await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
+    ask(root, 'Hvorfor det?');
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    const [, adviser] = post.mock.calls[1][0].history as { role: string; text: string }[];
+    expect(adviser).toEqual({ role: 'adviser', text: head });
+  });
+
+  const fallbacks: [string, Post, FallbackReason][] = [
+    [
+      'a guard miss',
+      () => Promise.resolve(json({ answer: 'Det tar 98765 uker.', basis: 'x', onTopic: true })),
+      'guard',
+    ],
+    ['a 503', () => Promise.resolve(json({ error: 'x' }, 503)), 'unavailable'],
+    ['a 429', () => Promise.resolve(json({ error: 'x' }, 429)), 'unavailable'],
+    ['a network error', () => Promise.reject(new TypeError('offline')), 'unavailable'],
+    ['a reply that is not JSON', () => Promise.resolve(new Response('<html>', { status: 200 })), 'unavailable'],
+  ];
+
+  it.each(fallbacks)(
+    '%s: the same prepared answer as without a server, captioned, with its reason in one line and no error',
+    async (_, post, reason) => {
+      const f = fakeFetch(true, post);
+      const { root } = await startedLive(f);
+      skipButton(root).click();
+      q(root, '[data-action="conceptNext"]').click();
+      const question = 'hvor lang tid tar råbygget?';
+      const before = items(root).length;
+      ask(root, question);
+      await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
+      const added = items(root).slice(before);
+      expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
+      const facts = factsFor(current(), 'tidsplan');
+      expect(text(added[1])).toBe(preparedAnswer({ step: 'tidsplan', question, facts }, PREPARED, 'offline').text);
+      expect(added[1].querySelector('.adviser-message-label')?.textContent).toBe(PREPARED_LABEL);
+      // FR-17 (Oskar, 2026-12-11): the reason in one line under the answer, the basis still last; never an error.
+      expect(why(added[1])).toBe(fallbackLine[reason]);
+      expect(added[1].lastElementChild?.textContent).toMatch(/^Grunnlag: .+\.$/);
+      expect(root.textContent).not.toMatch(/feil|error|svarer ikke/i);
+      expect(typing(root).hidden).toBe(true);
+    },
+  );
 
   it('timeout: no reply within the limit gives the prepared answer and the indicator goes away', async () => {
     const post: Post = (_, signal) =>
@@ -1088,6 +1134,7 @@ describe('live adviser client (story 3.9)', () => {
     await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
     expect(offlineKinds(root, before)).toEqual(['question', 'steer']);
     expect(text(items(root)[before + 1])).toBe(steerText('konsept').text);
+    expect(why(items(root)[before + 1])).toBe(fallbackLine.timeout);
     expect(typing(root).hidden).toBe(true);
   });
 
@@ -1104,8 +1151,29 @@ describe('live adviser client (story 3.9)', () => {
     const before = items(root).length;
     ask(root, 'hvem vant fotballkampen?');
     expect(offlineKinds(root, before)).toEqual(['question', 'steer']);
+    expect(why(items(root)[before + 1])).toBe(fallbackLine.limit);
     await settle();
     expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it('a session that throws gives the prepared answer with the "unavailable" line', async () => {
+    const session: AdviserSession = {
+      status: () => Promise.resolve(true),
+      ask: () => Promise.reject(new Error('x')),
+      atLimit: () => false,
+      stats: () => ({ calls: 0, discards: 0 }),
+    };
+    setUrl('?ramme');
+    const root = newRoot();
+    mountApp(root, { ...flowDeps, adviser: () => session });
+    startPlaythrough(root);
+    await settle();
+    skipButton(root).click();
+    const before = items(root).length;
+    ask(root, 'hvem vant fotballkampen?');
+    await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
+    expect(offlineKinds(root, before)).toEqual(['question', 'steer']);
+    expect(why(items(root)[before + 1])).toBe(fallbackLine.unavailable);
   });
 
   it('story 3.14: a reply on Konsept that names a Tidsplan figure passes; a figure in no step gets the prepared answer', async () => {

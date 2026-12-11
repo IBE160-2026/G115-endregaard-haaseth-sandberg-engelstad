@@ -10,6 +10,7 @@ import type { Recommendation } from '../engine/adviser/recommend';
 import type { Suggestion } from '../engine/adviser/suggest';
 import type { CapacityRecord, CapWarning, OptionId } from '../engine/options';
 import type { Warning, WarningKey } from '../engine/adviser/warn';
+import type { FallbackReason } from '../content/adviser';
 import type { AdviserTopic } from '../content/prepared';
 import { type Command, type Playthrough, reduce, type Step } from '../engine/playthrough';
 import type { Band } from '../engine/targets';
@@ -28,15 +29,17 @@ export type AdviserMessage =
   // facts it was filled from, captured when pressed, so an old answer never changes.
   // Story 3.6: free text gets the same pair. Its answer carries `prepared: true` for the "Forberedt svar"
   // caption, and `answerId` null when no prepared answer fits (the fixed line). An off-topic question gets a
-  // steer back to the step it was asked on.
+  // steer back to the step it was asked on. FR-17: `why` is set when the live path fell back (story 3.9), and
+  // the window shows its one line under the reply; with no key there is none.
   | { readonly kind: 'question'; readonly text: string }
   | {
       readonly kind: 'svar';
       readonly answerId: string | null;
       readonly facts: readonly Fact[];
       readonly prepared?: true;
+      readonly why?: FallbackReason;
     }
-  | { readonly kind: 'steer'; readonly step: AdviserTopic }
+  | { readonly kind: 'steer'; readonly step: AdviserTopic; readonly why?: FallbackReason }
   // Story 3.9: a language-model answer to free text that passed the figure check. Like the question, it
   // holds text, since the model wrote it; `basis` names the facts it rests on.
   | { readonly kind: 'modelSvar'; readonly text: string; readonly basis: string }

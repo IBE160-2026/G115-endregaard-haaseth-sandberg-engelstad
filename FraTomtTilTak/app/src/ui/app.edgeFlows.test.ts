@@ -3,7 +3,8 @@
 // the warning goes from the approval dialog to the log and back in the debrief. And the no-key path (FR-17, NFR-1):
 // with no key, or a port that fails or times out, Rådgiver answers from prepared answers and nothing looks broken.
 // The port is `fetch` under the real createAdviser: the client sends, aborts on its timeout and settles, and the
-// window then shows its own prepared reply (askModel's preparedReply), not the answer the client picked.
+// window then shows its own prepared reply (askModel's preparedReply), not the answer the client picked, with the
+// client's reason in one line under it (FR-17).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   change,
@@ -20,7 +21,7 @@ import {
 } from '../../test/flowHarness';
 import { createAdviser } from '../ai/ask';
 import { ADVISER_PATH, STATUS_PATH } from '../ai/contract';
-import { ADVISER, NO_PREPARED_ANSWER, PREPARED_LABEL } from '../content/adviser';
+import { ADVISER, fallbackLine, NO_PREPARED_ANSWER, PREPARED_LABEL } from '../content/adviser';
 import { pastWarningText } from '../content/debriefPlan';
 import { LOG_TEXT, logRows, warningLabel } from '../content/decisionLog';
 import { STAGE_LABELS } from '../content/execution';
@@ -261,20 +262,29 @@ describe('story 6.2 a port that fails or times out', () => {
     return { reply: last(root), urls: f.mock.calls.map(([url]) => String(url)) };
   }
 
-  it('a failing POST gives the same prepared reply as no key', async () => {
+  /** FR-17: the reply without its reason line, and that line (null when there is none). */
+  function split(reply: HTMLElement): { html: string; why: string | null } {
+    const copy = reply.cloneNode(true) as HTMLElement;
+    const line = copy.querySelector('.adviser-message-why');
+    line?.remove();
+    return { html: copy.outerHTML, why: line?.textContent ?? null };
+  }
+
+  it('a failing POST gives the no-key prepared reply plus the "unavailable" line', async () => {
     const offline = await replyOn('unused', false);
     const failed = await replyOn('fails', true);
     expect(offline.urls).toEqual([STATUS_PATH]);
     expect(failed.urls).toEqual([STATUS_PATH, ADVISER_PATH]);
     expect(offline.reply.dataset.prepared).toBe('true');
-    expect(failed.reply.outerHTML).toBe(offline.reply.outerHTML);
+    expect(split(offline.reply).why).toBeNull();
+    expect(split(failed.reply)).toEqual({ html: offline.reply.outerHTML, why: fallbackLine.unavailable });
   });
 
-  it('a POST that never answers is cut by the client timeout and gives the same prepared reply', async () => {
+  it('a POST that never answers is cut by the client timeout and gives the no-key prepared reply plus the "timeout" line', async () => {
     const offline = await replyOn('unused', false);
     const timedOut = await replyOn('hangs', true);
     expect(timedOut.urls).toEqual([STATUS_PATH, ADVISER_PATH]);
     expect(offline.reply.dataset.prepared).toBe('true');
-    expect(timedOut.reply.outerHTML).toBe(offline.reply.outerHTML);
+    expect(split(timedOut.reply)).toEqual({ html: offline.reply.outerHTML, why: fallbackLine.timeout });
   });
 });

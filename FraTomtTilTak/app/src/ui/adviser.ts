@@ -6,6 +6,7 @@ import { type AdviserSession, preparedAnswer } from '../ai/ask';
 import { CLIENT_LIMITS, type Fact, type Turn } from '../ai/contract';
 import { contextFactsFor, factsFor } from '../ai/facts';
 import { isOffTopic } from '../ai/prepared';
+import type { FallbackReason } from '../content/adviser';
 import { type AdviserTopic, PREPARED, preparedById } from '../content/prepared';
 import {
   ADVISER_CHIPS,
@@ -82,29 +83,38 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
       void askModel(session, question, step, facts, contextFactsFor(store.get(), step, week));
       return;
     }
-    const reply = preparedReply(question, step, facts);
+    // FR-17: with the model live but its calls used, the reply says so in one line; with no key it says nothing.
+    const reply = preparedReply(question, step, facts, session && live ? 'limit' : undefined);
     remember(question, reply);
     store.setUi({ messages: [...messages, { kind: 'question', text: question }, reply] });
   }
 
   /**
    * The answer from prepared answers (story 3.6): the nearest prepared answer for the step, or a steer back
-   * to the step when no prepared answer shares a word with the question. Also every fallback in story 3.9.
+   * to the step when no prepared answer shares a word with the question. Also every fallback in story 3.9,
+   * which passes `why`: the reason the live path fell back, shown in one line under the reply (FR-17).
    */
-  function preparedReply(question: string, step: AdviserTopic, facts: Fact[]): AdviserMessage {
-    if (isOffTopic(question, PREPARED)) return { kind: 'steer', step };
+  function preparedReply(question: string, step: AdviserTopic, facts: Fact[], why?: FallbackReason): AdviserMessage {
+    const reason = why ? { why } : {};
+    if (isOffTopic(question, PREPARED)) return { kind: 'steer', step, ...reason };
     const answer = preparedAnswer({ step, question, facts }, PREPARED, 'offline');
     // The answer shown must share a word with the question; the step-only fallback may not (its first
     // chip), and then the steer is the honest reply.
     const chosen = preparedById(answer.preparedId ?? '');
     return chosen && !isOffTopic(question, [chosen])
-      ? { kind: 'svar', answerId: answer.preparedId, facts, prepared: true }
-      : { kind: 'steer', step };
+      ? { kind: 'svar', answerId: answer.preparedId, facts, prepared: true, ...reason }
+      : { kind: 'steer', step, ...reason };
   }
 
-  /** Keeps the free-text exchange for the next question's history, at most the contract's six turns. */
+  /**
+   * Keeps the free-text exchange for the next question's history, at most the contract's six turns. The
+   * adviser's text is cut to the server's limit per turn, so a long answer never gets the next question rejected.
+   */
   function remember(question: string, reply: AdviserMessage): void {
-    const text = messageText(reply);
+    // A cut through an emoji would leave a lone high surrogate; it is dropped.
+    const text = messageText(reply)
+      ?.slice(0, CLIENT_LIMITS.historyChars)
+      .replace(/[\uD800-\uDBFF]$/, '');
     history.push({ role: 'user', text: question });
     if (text) history.push({ role: 'adviser', text });
     history.splice(0, Math.max(0, history.length - CLIENT_LIMITS.historyItems));
@@ -113,7 +123,8 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
   /**
    * Story 3.9 (FR-17, AD-12): one question to the language model. "Rådgiver skriver …" shows until the answer
    * comes; the input stays enabled. A reply that passed the figure check shows with its basis; anything else
-   * gets the prepared reply, with no error. The step and facts are those the question was asked with:
+   * gets the prepared reply, with no error but with the reason in one line (FR-17): the client's reason, or
+   * "unavailable" if the session throws. "offline" gets no line. The step and facts are those the question was asked with:
    * `contextFacts` go to the model and guard its reply, `facts` render the fallback.
    */
   async function askModel(
@@ -131,9 +142,9 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
       reply =
         answer.source === 'model'
           ? { kind: 'modelSvar', text: answer.text, basis: answer.basis }
-          : preparedReply(question, step, facts);
+          : preparedReply(question, step, facts, answer.reason === 'offline' ? undefined : answer.reason);
     } catch {
-      reply = preparedReply(question, step, facts);
+      reply = preparedReply(question, step, facts, 'unavailable');
     }
     pending -= 1;
     remember(question, reply);

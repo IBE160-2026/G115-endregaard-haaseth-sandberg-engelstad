@@ -203,6 +203,38 @@ describe('Legg frem step', () => {
     expect(document.activeElement).toBe(approve(root));
   });
 
+  it('a window that narrows below 1024 px and widens again puts focus back on Gå tilbake', () => {
+    const width = window.innerWidth;
+    const resize = (w: number) => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: w });
+      window.dispatchEvent(new Event('resize'));
+    };
+    try {
+      const root = leggFrem();
+      approve(root).click();
+      // Below 1024 px the dialog is hidden, so its button loses focus to the body.
+      resize(800);
+      (document.activeElement as HTMLElement).blur();
+      expect(document.activeElement).toBe(document.body);
+      // Still narrow: focus is not pulled into a hidden dialog.
+      resize(1000);
+      expect(document.activeElement).toBe(document.body);
+      resize(1280);
+      expect(document.activeElement?.textContent).toBe(APPROVAL.back);
+      // Focus inside the dialog stays where it is.
+      q(root, '[data-action="confirmApprove"]').focus();
+      resize(1300);
+      expect(document.activeElement?.textContent).toBe(APPROVAL.confirm);
+      // Once closed, a resize moves nothing.
+      key(root, 'Escape');
+      (document.activeElement as HTMLElement).blur();
+      resize(1400);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+    }
+  });
+
   it('nothing behind the open dialog acts: a rail click is ignored', () => {
     const root = leggFrem();
     approve(root).click();

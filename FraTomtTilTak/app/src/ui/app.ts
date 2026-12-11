@@ -148,6 +148,9 @@ export interface AppDeps {
 /** Story 4.11 part B: the event card opens this long after the call-out. */
 export const CALL_OUT_MS = 1_500;
 
+/** The narrowest window the frame shows in; below it styles.css shows the desktop notice instead. */
+const DESKTOP_MIN_WIDTH = 1024;
+
 const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** Story 5.7: the default save: a Blob behind a temporary [download]. Nothing leaves the browser. */
@@ -928,6 +931,22 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
 
   /** Where focus goes when the open dialog closes with returnFocus (the button that opened it). */
   let dialogOpener: (() => HTMLElement | null | undefined) | null = null;
+  /** The action of the button the open dialog starts on. */
+  let dialogFirst = '';
+
+  /**
+   * Below the desktop width the dialog is hidden with the frame, so a focused button in it loses focus to the body.
+   * When the window is wide again and focus is still outside the dialog, it goes back to the button the dialog
+   * started on; the frame behind is inert, so nothing else could take it.
+   */
+  function onDialogResize(): void {
+    const layer = region('dialog');
+    // The same test as the CSS media query, so fractional zoom cannot make the two disagree; jsdom has no matchMedia.
+    const wide = globalThis.matchMedia?.('(width >= 1024px)').matches ?? globalThis.innerWidth >= DESKTOP_MIN_WIDTH;
+    if (!layer || layer.hidden || !wide) return;
+    if (layer.contains(document.activeElement)) return;
+    dialogButton(dialogFirst)?.focus();
+  }
 
   /**
    * Opens a dialog over a scrim; the frame behind it is inert. The plan-approval dialog starts on "Gå tilbake"
@@ -941,7 +960,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     markTerms(layer);
     appFrame()?.setAttribute('inert', '');
     document.addEventListener('keydown', onDialogKey);
+    globalThis.addEventListener('resize', onDialogResize);
     dialogOpener = opener;
+    dialogFirst = firstFocus;
     dialogButton(firstFocus)?.focus();
   }
 
@@ -953,6 +974,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     setHtml(layer, '');
     appFrame()?.removeAttribute('inert');
     document.removeEventListener('keydown', onDialogKey);
+    globalThis.removeEventListener('resize', onDialogResize);
     terms.hide();
     if (returnFocus) dialogOpener?.()?.focus();
     dialogOpener = null;

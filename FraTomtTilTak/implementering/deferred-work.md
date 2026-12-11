@@ -152,6 +152,7 @@
   evidence: Seen in the e2e web-server log during story 2.12; the setting dates from story 2.4. Check the soft shadows still look right after the change.
   owner: Oskar
   target: an own PR before hand-over (story 6.6); `landing3d.ts` and `ui/walk/run.ts` use the same setting
+  status: resolved 2026-12-11 (spec-fix-pre-handover-code-fixes.md)
 - source_spec: `implementering/spec-3-11-radgiver-teaches-in-a-larger-window.md`
   summary: The system prompt now lets the model name a law, practice or reference project in words, and the guard checks only digits, so a wrong source named in words is not caught.
   evidence: Unverified (maybe-false, medium if true). To settle it, check the 20 questions in the live round (B7) for sources not in the facts or not real. If any turn up, add a fixed list of allowed source names to the facts.
@@ -181,6 +182,7 @@
   evidence: `src/ui/adviser.ts` `remember` keeps the full text; `api/_lib/contract.js` `historyChars` is 2000. Answers are about 1000 characters today, so it is rare.
   owner: Oskar
   target: an own PR before hand-over (story 6.6): cut the adviser text to `historyChars` in `remember`
+  status: resolved 2026-12-11 (spec-fix-pre-handover-code-fixes.md)
 - source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
   summary: The main loop of `app/eval/adviser.eval.js` (an id per question, the history threading) has no automated test.
   evidence: Unverified (maybe-false, medium if true); a single hand-run produced the baseline. Moving the loop into a tested `runAll` in `run.js` would settle it.
@@ -243,6 +245,7 @@
   evidence: `ai/ask.ts:160` sets `why: fallbackLine[reason]`; `ui/adviser.ts:131-134` keeps only `answer.source`. Decide whether the line should show (then the 6.2 port tests must expect it), or remove `fallbackLine`.
   owner: Oskar
   target: an own PR before hand-over (story 6.6)
+  status: resolved 2026-12-11 (spec-fix-pre-handover-code-fixes.md)
 - source_spec: `FraTomtTilTak/implementering/spec-6-2-dom-click-flows-warned-plan-and-no-key.md`
   summary: With a hanging port, every new question waits the full client timeout (8 s, `CLIENT_LIMITS.timeoutMs`) behind "Rådgiver skriver …"; the client does not remember that the port failed.
   evidence: `ai/ask.ts:167`; no state carries a failed POST to the next question. A design choice for story 3.9's client, not for the 6.2 tests.
@@ -256,9 +259,19 @@
   evidence: pinned as `region .desktop-notice` in `src/ui/a11y.test.ts`. Fix: put the notice in a landmark (`<main>` or a `role`), then drop the pin and the plan row. Story 6.4 could not change `src/`.
   owner: Oskar
   target: an own PR before hand-over (story 6.6), which drops the pin in `a11y.test.ts`
+  status: resolved 2026-12-11 (spec-fix-pre-handover-code-fixes.md)
 
 - source_spec: `FraTomtTilTak/implementering/spec-fix-narrow-dialog-and-term-popover-gap.md`
   summary: When the window narrows below 1024 px with the approval dialog open and then widens again, return focus to the dialog.
   evidence: Below 1024 px the dialog is `display: none`, so its focused button loses focus. When the window widens again, the dialog shows, but focus stays on `body` while the frame is inert, so a keyboard user has no focus in the modal (Blind Hunter review, 2026-12-11).
   owner: Oskar
   target: an own PR before hand-over (story 6.6)
+  status: resolved 2026-12-11 (spec-fix-pre-handover-code-fixes.md)
+
+## Deferred from: code review of spec-fix-pre-handover-code-fixes (2026-12-11)
+
+- source_spec: `FraTomtTilTak/implementering/spec-fix-pre-handover-code-fixes.md`
+  summary: The manual test plan has no rows for the new behaviour: the FR-17 reason line under a prepared answer, and focus returning to the approval dialog when the window widens again.
+  evidence: `app/docs/manual-test-plan.md` is also edited by PR #136 (story 6.3), so the rows belong there to avoid a conflict.
+  owner: Oskar
+  target: story 6.3 (PR #136)

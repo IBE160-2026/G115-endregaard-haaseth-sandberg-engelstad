@@ -7,6 +7,7 @@ import { formatNokAsMnok, formatWeek } from '../content/format';
 import {
   DECISION_LOG,
   DESKTOP_NOTICE,
+  DESKTOP_NOTICE_LABEL,
   EMPTY_VALUE,
   KEY_FIGURES,
   type KeyFigureId,
@@ -150,9 +151,9 @@ export function debriefRailHtml(): string {
 /** The whole frame with `data-region` hooks for the parts later stories render into. */
 export function frameHtml(view: FrameView = EMPTY_VIEW): string {
   return `
-<div class="desktop-notice" data-region="desktop-notice">
+<section class="desktop-notice" data-region="desktop-notice" aria-label="${DESKTOP_NOTICE_LABEL}">
   <p>${DESKTOP_NOTICE}</p>
-</div>
+</section>
 <div class="app-frame">
   <a class="skip-link" href="#${ADVISER_ID}">${SKIP_TO_ADVISER}</a>
   <header class="top-bar" data-region="top-bar" aria-label="${ZONES.topBar}">
