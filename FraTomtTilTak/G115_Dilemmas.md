@@ -2,6 +2,18 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## Manual test round 1 and the rebuild (Trond) – 2026-12-11
+
+1. **FR-32 *Ikke nådd* (retro A1).** Prompt: the PRD said only "when the week passes first", so a part that finished late could read as *Nådd*. The AI proposed new wording that matches R31 and the code.
+   Reply: "During stage 2 each milestone has one status: Planlagt while the forecast (FR-34) meets its week, I fare when it does not, Nådd when the main part finishes on or before the week, and Ikke nådd as soon as the week passes with the main part unfinished. A milestone that is Ikke nådd stays so when the main part finishes later; it never becomes Nådd."
+   Result: in `prd.md` FR-32 (PR #169). The proposed debrief line ("weeks early / weeks late") was not approved and stays with the group.
+2. **Split the twelve follow-ups or build all (bmad-build scope check).** Prompt: F1–F12 were seven parts that could each ship alone. The AI recommended splitting, starting with F2 and F1, and leaving F7 (the AI's own plan) and the heavy 3D work to last.
+   Reply: "1. fiks 2. fiks 3. fiks. 4. fiks. 5. Fiks 6.fiks. 7. fiks. start nå"
+   Result: seven agents, one PR each (#192, #194, #195, #202–#205). For F9 and F7 the AI chose the additive option (compare with the student's plan too; add "Rådgivers egen plan"), so R28 and FR-22 are unchanged.
+3. **Review before merge.** Prompt: the AI recommended that Oskar, Hedda and Elisabeth review #203, #204 and #205 first, since no reviewer agents had checked them.
+   Reply: "merg alt og push"
+   Result: all merged on 2026-12-11. The AI resolved the conflicts and main stayed green (`781897d`, 1845 tests). Test round 2 on a real GPU and with the key has to cover what no one has seen yet.
+
 ## R9 warning citations (epic 3 retro B1) – 2026-12-11
 
 1. **What the schedule warning cites (R9).** Prompt: the warning said only "referansen er N uker", so two story 3.2 criteria were unmet. The AI asked which source each main part cites per system and offered A (recommended): the same sources as Rådgiver's duration reasons in story 3.10, with precast citing Elvebredden (steel + hollow-core); B: one whole-project comparable per system (Statens hus for steel and precast, Lumber 5 for CLT, TU 2015 for cast-in-place); or C: as A, but precast cites no project.

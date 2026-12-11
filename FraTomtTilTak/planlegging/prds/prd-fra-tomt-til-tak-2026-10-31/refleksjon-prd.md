@@ -2,7 +2,7 @@
 title: "Reflection: answers to Bård's PRD feedback, §7"
 status: draft
 created: 2026-11-18
-updated: 2026-12-08
+updated: 2026-12-11
 answers: tilbakemelding-prd.md §7 (2026-11-12)
 ---
 
@@ -38,7 +38,7 @@ Facts for both answers. Check that your own row is right.
 
 | Who | What the logs show | Source |
 |---|---|---|
-| **Trond** | Built ByggAPP v0.1–v0.5 with Claude Code (game, 3D site, AI roles), including three test rounds with comments. Made the two earlier ideas: the brief of 29 Oct and AI_BYGGplant v0.1–v0.5. Restructured the repo (29 Oct and 18 Nov). Approved PR #2 and #3, and the R30 fix on 18 Nov. On 22 Nov: built story 1.6 (removed the v0.5 code, with a review by three AI reviewers) and wrote the draft `save-code-context.md` (what a playthrough code must hold). Since then: marked story 3.9 done (6 Dec), and on 7 Dec built story 5.4 with Claude Code: the first three debrief sections (*Resultat*, *Budsjettbroen*, *Det som betydde mest*) against fixed data from worked examples (d) and (k), with three AI reviewers; 18 findings, 9 fixed. Oskar finished it on 8 Dec with the real bridge and ranking from stories 5.1 and 5.3, and it was merged (PR #121). | `.logs/trond-engelstad/` 980–999, `brief-G115-2026-10-29/.memlog.md` |
+| **Trond** | Built ByggAPP v0.1–v0.5 with Claude Code (game, 3D site, AI roles), including three test rounds with comments. Made the two earlier ideas: the brief of 29 Oct and AI_BYGGplant v0.1–v0.5. Restructured the repo (29 Oct and 18 Nov). Approved PR #2 and #3, and the R30 fix on 18 Nov. On 22 Nov: built story 1.6 (removed the v0.5 code, with a review by three AI reviewers) and wrote the draft `save-code-context.md` (what a playthrough code must hold). Since then: marked story 3.9 done (6 Dec), and on 7 Dec built story 5.4 with Claude Code: the first three debrief sections (*Resultat*, *Budsjettbroen*, *Det som betydde mest*) against fixed data from worked examples (d) and (k), with three AI reviewers; 18 findings, 9 fixed. Oskar finished it on 8 Dec with the real bridge and ranking from stories 5.1 and 5.3, and it was merged (PR #121). On 11 Dec: closed retro item A1 (FR-32 to FR-35 point at R31–R34, PR #169) and his part of A9, and ran manual test round 1 himself on Production with a deliberately unrealistic plan of about 5 weeks (12 follow-ups, F1–F12, PR #183). He then had Claude Code rebuild all twelve with seven agents in parallel (`bmad-build`, PRs #192–#205) and merged them the same evening. | `.logs/trond-engelstad/` 975–999, `brief-G115-2026-10-29/.memlog.md` |
 | **Oskar** | Proposed the three stages (plan → execute → debrief) and carried out "Fra tomt til tak" with Claude Code: brief, research, PRD, simulation rules, UX, architecture and epics. The product decisions in them were made by the group in its weekly meetings; Oskar brought them into the sessions, which is why the memlogs record them as "Source: Oskar" (23 in the brief, 27 in the PRD, 7 in UX). Challenged the AI on the fire rule and the 30 % warning threshold. Answered Bård's feedback (PR #3). From 30 Nov to 7 Dec Oskar built stories 1.9–1.13 (units, seeded draws, worked examples as tests, the building-block model, risks and bands), 2.4 (the 3D card), 2.11–2.13 (the "Filmisk" restyle, a real-looking building and city block, the floor calculation), 3.10–3.11 (Rådgiver argues for each duration and teaches in a larger window) and 4.1–4.9 (all of stage 2: events, replay and forecasts, overtime and hiring, options, the AI path, the execution surface, the event card, path comparison, milestone status). He also ran the epic 3 retrospective, wrote rules revisions 10 and 11, and brought the figures in `epics.md` to the 171 MNOK target. | `.logs/oskar-lia/`, the `.memlog.md` files, git history; Oskar's input below |
 | **Hedda** | Wrote the PRD for ByggAPP (3 Nov) with 22 proposals (P-1 to P-22) and a decisions overview for the group to decide, ahead of the group meeting on 5 Nov. Wrote a PRD draft for AI_BYGGplant (5 Nov). Built stories 1.3 (R33 opportunities, PR #10) and 1.4 (R34 visible forecast, PR #11) with Claude Code (23–24 Nov). Since then: stories 1.7 and 1.8 (Biome linter and CI on every pull request, 29 Nov), 3.1–3.4 and 3.6 (Rådgiver's suggestion and warning rules, the adviser window, "Bruk forslaget", free text without a server, 1–6 Dec) and 5.1–5.3 (the budget bridge, AI trust and learning goals, and the decision-impact ranking, 7 Dec). | `.logs/hedda-endregaard/`, git history |
 | **Elisabeth** | Set up the deploy on Vercel (3, 5, 11 and 18 Nov) and owns the Claude key, with the prepaid credit as the cost cap (25 Nov). Built with Claude Code: the rule-gap rules R31 and R32 with worked examples (stories 1.1 and 1.2, 22 Nov) and closed 1.5; the adviser server function with Claude Haiku and the figure guard (25 Nov, story 3.7); the frame and app shell, playthrough state and start screen (2.2, 2.1, 2.3, 29–30 Nov); all of stage 1's steps, Konsept, Tidsplan, milestones, Risiko og reserve, Legg frem and the term explanations (2.5–2.10, 5–6 Dec); the chips and prepared answers (3.5), the Vercel deploy shape (3.8) and the live adviser client (3.9, 6 Dec). Ran the epic 1 retrospective (30 Nov) and the SM-5 live round and `vercel dev` check (retro item B7, 7 Dec). | `.logs/elisabeth-sandberg/` 973–999, git commits on `main` |
@@ -86,12 +86,34 @@ Write a few lines under your name: what you did, what you think of the AI's role
 
 ### Trond
 
-*Added 2026-11-22 and 2026-12-08, word for word from Claude Code sessions.*
+*Added 2026-11-22, 2026-12-08 and 2026-12-11, word for word from Claude Code sessions. Text outside quotation marks is context added by Claude Code.*
 
 - **On his row in "Who did what":** "ja, det stemmer."
 - **The AI's role:** "foreløpig mye avklaringer å lite bruk i selve utviklingen. men i utviklingen av "regjeringskvartelet" ble jeg imponert over hva som ble generert og hvor bra agentene fungerte. Bmad og skills er definitivft en claude styrke."
 - **Keeping control of the AI:** "venner meg til å bruke visual studio code, som jeg syntes gir meg lettere og bedre kontroll over hva AIen gjør ved å se i koder, ha filtrer oppe etc."
 - **The draft answers (8 Dec, after reading answer 2 as rewritten on 7 Dec):** "godkjent. kryss av."
+- **Looking back on the whole period (11 Dec), word for word:**
+
+  > «Vi startet og bygge for tidlig. Vi hadde ikke grunnlag til å gjøre gode valg i starten. Det var "oppfordret" i forelesnignene og begynne så fort GIT var åpnet. Dette gjorde at vi kom til dels litt skeivt ut, og preget hele perioden. Det er dog en læringskurve så etter endt stuide så kan vi mer, og ser tidligere feil selv.
+  >
+  > Det burde vært laget en klar storymode fra gruppa. Vi fikk oppgaver å velge i, og valgte uten å ha særlig godt grunnlag for det så veien ble til mens vi fulgte forelesninger. Hadde vi hatt en klarere plan så tror jeg vi hadde hatt et bedre produkt. Vi hadde product brief tidlig. denne biten var bra, men skrevet i stor grad av AI, så basen var basert på Ai genererte valg. Jeg tror vi hadde endt opp med et annet produkt om vi hadde startet senere, med bedre grunnlag.
+  >
+  > gruppearbeidet har fungert bra. Vi har hatt ukenltige møter i over 2 måneder. Vi har gjort mange beslutninger i fellesskap, men det er en som stort sett har skrevet i prosjektet. Dette gjør at noen kommer "høyt" ut på bidragelse og noen "lavere". det er litt dumt for vurderingene og bidrag er ganske likt i gruppa, men AI genererte filer i GH er gjort i fellesskap men telt av den som pushet.»
+
+  Context (Claude Code): this matches Oskar's point in answer 2 that the AI made many early choices because the group had no input values. It is also a counterweight to the commit counts in the reflection report (§2.1), which count the person who pushed.
+- **From the earlier apps (Oct–Nov), word for word from `FraTomtTilTak/G115_Dilemmas.md` (ByggAPP v0.4–v0.5) and `02. Arkiv/AI_BYGGplant/G115_Dilemmas.md`:**
+  - ByggAPP v0.4, 27 Oct: "spillet er alt for kjedelig. Det er bare masse masse tekst, ingen visualisering av hva som skjer. Bygg 3d modellen sammen med spillet, og ikke som et lite vindu."
+  - ByggAPP v0.5, first test round: "1. Vis bedre hvem som snakker. zoom gjerne litt inn på personen. 2.Mindre tekst. det blir veldig repetativt med alle tall og uker hele tiden."
+  - AI_BYGGplant v0.1, 29 Oct, the starting idea: "Inputen skal være AI generert uten regler."
+  - AI_BYGGplant v0.5, 9 Nov: "appen fungerer ikke som tenkt.Jeg skulle bygge en liten hytte, og det ble valgt  12 etasjers lelighetsbygg. den skal generere det som blir forespurt. ikke mer."
+  - Context (Claude Code): the AI_BYGGplant experience is why Rådgiver answers only within approved facts (answer 1). The same two points came back in test round 1 on 11 Dec: too much text and too little visual feedback, and a 3D view that is passive to watch (below).
+- **Testing the game as a player (11 Dec, manual test round 1, a plan of about 5 weeks against week 67).** What he said while playing:
+  - On the result: "resultatet gikk. Det er ikke OK fordi det er bygget innen 67 uker. Jeg ba den bygge på 5 uker."
+  - On the AI's path: "Når jeg velger så ser jeg AIens vei. Den er helt lik som min fordi jeg bruker "som anbefalt" og AI tar også utgangspunktet i min håpløse plan. Det burde den ikke gjort."
+  - On Rådgiver at an event, after asking about the archaeological find and getting "no data": "Rådgiver virker litt "dum"", and "Ai burde i tillegg vært klarere på hva som skjer ved valgene til spilleren, uten å nødvendigvis stoppe spilleren."
+  - On the 3D view: "Savner og kunne gjøre noe med 3D vinduet. Det flytter litt på seg i passe fart, men er "kjedelig" å bare se på"
+  - On the debrief: "ikke noe visuelle tilbakemeldinger om at det ikke gikk. kun tekst."
+- **Rebuilding with agents (11 Dec).** Claude Code proposed splitting the twelve follow-ups into seven parts and starting with the two smallest. His reply: "ta alle forbedringsforslag og sett i gang med skills og agenter og bygg om. Avklart med oskar.", then "fiks" for each of the seven parts and "start nå". Seven agents built them in parallel; all seven PRs passed their tests. When Claude Code recommended a review by Oskar, Hedda and Elisabeth before merging the three largest, he replied "merg alt og push". All were merged that evening, and main stayed green (1845 tests). None of it had been tried on a real GPU or with the key, so test round 2 has to cover it.
 
 ### Oskar
 
