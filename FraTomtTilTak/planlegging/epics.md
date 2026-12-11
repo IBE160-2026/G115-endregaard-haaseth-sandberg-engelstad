@@ -57,7 +57,7 @@ FR-23: The plan's Gantt chart is overlaid with what happened, with late parts ma
 FR-24: A budget bridge splits target-to-final cost into four causes that sum exactly; the reserve is a separate line.
 FR-25: Every known risk is listed with its response and whether it occurred; every event with the option chosen.
 FR-26: Final result next to the AI path through the same events.
-FR-27: A 2–3 sentence conclusion naming the missed learning goals, with one next-time advice per missed goal.
+FR-27: A 3–4 sentence conclusion with the plan's finish week against the actual one and the missed learning goals, with one next-time advice per missed goal.
 FR-28: AI trust figures: recommendations, followed, right, and right but not followed.
 FR-29: View and download the decision log, with one entry per decision.
 FR-30: Same seed, plan and decisions give the same result.
@@ -2093,7 +2093,7 @@ So that I leave knowing what to do differently.
 
 **Given** *Konklusjon*
 **When** it renders
-**Then** it has 2–3 sentences naming exactly the missed goals, with one "Neste gang" for each
+**Then** it has 3–4 sentences: the bands, the approved plan's finish week against the actual one (R1 F9, simulation rules note under R29), exactly the missed goals, and whether the reserve ran out, with one "Neste gang" for each missed goal
 
 ### Story 5.7: Decision log view and download
 

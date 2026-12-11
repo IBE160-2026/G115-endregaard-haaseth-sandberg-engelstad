@@ -50,6 +50,8 @@ Simplicity beats precision (PRD SM-C3). Every value is either sourced or marked 
 
 No parameter changes.
 
+**Revision 15 (a floor on the permit estimate, and plan against actual in the debrief, decided by Oskar 2026-12-11, manual test round 1 F1 and F9):** the permit estimate is now at least 12 weeks (§1.1), because the municipality has 12 weeks to process the application (S20, pbl § 21-7). A lower value is refused with a message that says why. The other five parts keep their floor of 1 week, so underestimating them stays possible; that is the lesson. The debrief's conclusion now says the approved plan's finish week against the week the building was finished (R29). R29's bands, the parameters and the worked examples do not change; every example already has a permit estimate of 12.
+
 Sources:
 
 - **P1–P17**: parameter table in `../../research/research-fra-tomt-til-tak-2026-10-31/research.md`.
@@ -85,7 +87,7 @@ Flags: **[SOURCED]** means the value comes directly from a source. **[ESTIMATE]*
 |---|---|---|
 | `floors` | 3, 4, 5, 6, 7 or 8 (8 is offered but breaks the height limit, R4) | FR-4 |
 | `system` | cast-in-place concrete, precast concrete, steel, CLT | FR-5 |
-| `estimate[1..6]` | Whole weeks ≥ 1 for each main part | FR-8 |
+| `estimate[1..6]` | Whole weeks ≥ 12 for the permit (S20, the statutory processing time; revision 15) and ≥ 1 for each of the other five main parts | FR-8 |
 | `response[risk]` | accept, reduce, transfer or avoid, for each known risk | FR-11 |
 | `reserveWeeks` | Whole weeks ≥ 0 | FR-12 |
 | `reserveCost` | MNOK ≥ 0 | FR-12 |
@@ -504,13 +506,15 @@ The targets are a frame, not an exact answer. The final cost and the final week 
 
 With the current targets the slightly-over limits are 171 × 1.05 = **179.550 MNOK** and 67 × 1.05 = 70.35 → **week 71**. The debrief shows the band, not a pass or fail on the exact figure. [ASSUMPTION: the 5 % band is a first proposal for the group to approve.]
 
+The bands judge the result against the targets, so a run can be on target while far behind the student's own plan. The debrief's conclusion therefore also states the approved plan's finish week (incl. the reserve weeks, as the result section shows it) against the week the building was finished, e.g. *"Planen din sa ferdig uke 17, bygget ble ferdig uke 67."* (revision 15).
+
 **R30. Decision impact ranking** (FR-38, FR-14)
 
 - **Decisions measured against the result.** For floors, structural system, each risk response, the reserve and each stage 2 event, the impact is the change in final cost and final week if that one decision is replaced by the reference plan's choice (stage 1) or by the AI's recommendation (stage 2), with everything else unchanged.
 - **What a stage 1 decision is compared with.** Floors and system are compared with the reference plan (7 floors, steel). Each risk response and the reserve are compared with the suggestion for the student's own concept (R12); for 7 floors and steel that is the reference plan.
 - **A floors or system swap** keeps the student's estimates and reserve and carries the responses over. A known risk the swapped concept has that the student gave no response to gets its R12 suggestion. An event in the student's playthrough survives the swap only if the same event fires at the same part. Any other event is decided by the AI. Kept choices are made again as in R27.
 - **The reserve row is always 0.** Unused reserve is not spent (R13), so swapping it never changes the result. The row stays, labelled small, and shows that the reserve did not change the result; how much of it was used is the reserve line of the bridge (R26). [Decided by Oskar 2026-12-11, revision 14.]
-- **Estimates measured against the plan.** Actual durations do not depend on the estimates (R16), so swapping an estimate would barely move the final cost. An estimate's impact is instead what it hid from the plan: `0.300 × (actual − estimate)` MNOK and `actual − estimate` weeks for parts 2 to 6, and 0 MNOK with `actual − estimate` weeks for the permit (it has no site overhead). The estimate rows sum exactly to bridge cause 2 (R26), so the ranking and the bridge always agree.
+- **Estimates measured against the plan.** Actual durations do not depend on the estimates (R16), so swapping an estimate would barely move the final cost. An estimate's impact is instead what it hid from the plan: `0.300 × (actual − estimate)` MNOK and `actual − estimate` weeks for parts 2 to 6, and 0 MNOK with `actual − estimate` weeks for the permit (it has no site overhead). The estimate rows sum exactly to bridge cause 2 (R26), so the ranking and the bridge always agree. The permit estimate is at least 12 weeks (§1.1, revision 15) and the permit always takes 12 (R16), so its row never hides weeks: it is 0, or it says the plan was too cautious.
 - **Wording.** Estimate rows say what the plan hid, not what the decision cost, because the money would have been spent anyway: *"Planen skjulte 6 uker og 1,8 MNOK"* for an estimate that was too low, and *"Planen var 2 uker for forsiktig (0,6 MNOK)"* for one that was too high. Other rows say how the result changed.
 - **Ranking.** The debrief lists all decisions from the largest to the smallest absolute cost impact, with the week impact beside it, and shows the top three. Ties go to the earlier part, then to the earlier decision. A response sorts with its risk's part, and floors, system and the reserve have no part, so they come first. The order of decisions is floors, system, estimates, responses, reserve, events. A decision is labelled "liten betydning" (small) only when its cost impact is under S43 (0.900 MNOK) **and** its week impact is under 3 weeks, so a cheap decision that costs many weeks is never called small.
 - **Closeness in stage 1.** When two options for a choice differ by less than S42 (2 % of the target cost, 3.420) and fall in the same week band (R29), the adviser says so ("both work; the difference is about X MNOK") instead of recommending one firmly. In Konsept the two options are the best and the second-best structural system at the student's floors, ranked by their suggested plans (R12) (revision 13). With S42 = 2 %, Konsept says "both work" at every allowed height from 3 to 7 floors; that is accepted.

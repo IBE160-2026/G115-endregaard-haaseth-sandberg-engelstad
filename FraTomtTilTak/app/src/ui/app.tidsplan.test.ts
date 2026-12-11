@@ -14,7 +14,7 @@ vi.mock('../engine/playthrough', async importOriginal => {
 import { referenceDurations } from '../engine/concept';
 import { warn } from '../engine/adviser/warn';
 import { RISK } from '../content/risk';
-import { shortReason } from '../content/durations';
+import { estimateFloor, shortReason } from '../content/durations';
 import { GANTT, MILESTONE_NAME, MILESTONES, PART_NAME, USE_SUGGESTION } from '../content/schedule';
 import { BAND_NAME, warningCount, STEPS } from '../content/frame';
 import { derive } from '../engine/derive';
@@ -113,9 +113,9 @@ describe('Tidsplan step', () => {
     const root = tidsplan();
     const el = field(root, 'permit');
     el.focus();
-    el.value = '9';
+    el.value = '14';
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    expect(current().draft.estimates.permit).toBe(9);
+    expect(current().draft.estimates.permit).toBe(14);
     expect(document.activeElement).toBe(el);
   });
 
@@ -123,11 +123,138 @@ describe('Tidsplan step', () => {
     const root = tidsplan();
     const el = field(root, 'permit');
     el.focus();
-    el.value = '9';
+    el.value = '14';
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     const after = current();
     el.dispatchEvent(new Event('change', { bubbles: true }));
     expect(current()).toBe(after);
+  });
+
+  describe('R1 F1: the permit phase takes at least 12 weeks (S20, pbl § 21-7)', () => {
+    const floorNote = (root: HTMLElement) => q(root, `[data-region="duration-floor-permit"]`);
+
+    /** Types a value and presses Enter, as the acceptance criterion does. */
+    function enter(root: HTMLElement, part: string, value: string) {
+      const el = field(root, part);
+      el.focus();
+      el.value = value;
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    }
+
+    it('the permit row has an empty live note that describes the field; the other rows have none', () => {
+      const root = tidsplan();
+      const note = floorNote(root);
+      expect(note.textContent).toBe('');
+      expect(note.getAttribute('aria-live')).toBe('polite');
+      expect(field(root, 'permit').getAttribute('aria-describedby')?.split(' ')).toContain(note.id);
+      expect(field(root, 'permit').hasAttribute('aria-invalid')).toBe(false);
+      expect(root.querySelectorAll('.duration-floor')).toHaveLength(1);
+      for (const part of ORDER.slice(1))
+        expect(field(root, part).getAttribute('aria-describedby')).not.toContain('duration-floor');
+    });
+
+    it('8 and Enter: no command, the estimate is unchanged, the message shows and the field is invalid', () => {
+      const root = tidsplan();
+      commit(root, 'permit', '14');
+      const before = current();
+      enter(root, 'permit', '8');
+      expect(current()).toBe(before);
+      expect(field(root, 'permit').value).toBe('14');
+      expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
+      expect(floorNote(root).textContent).toBe(
+        'Prosjektering og tillatelse tar minst 12 uker: kommunen har 12 uker til å behandle søknaden om rammetillatelse (plan- og bygningsloven § 21-7).',
+      );
+      expect(field(root, 'permit').getAttribute('aria-invalid')).toBe('true');
+      // The browser's change after Enter commits the kept value again: nothing happens, the message stays.
+      field(root, 'permit').dispatchEvent(new Event('change', { bubbles: true }));
+      expect(current()).toBe(before);
+      expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
+    });
+
+    it.each(['0', '1', '11'])('"%s" on an empty permit field is refused and leaves it empty', typed => {
+      const root = tidsplan();
+      commit(root, 'permit', typed);
+      expect(current().draft.estimates.permit).toBeNull();
+      expect(field(root, 'permit').value).toBe('');
+      expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
+    });
+
+    it('a valid commit (12) dispatches and clears the message and aria-invalid', () => {
+      const root = tidsplan();
+      enter(root, 'permit', '8');
+      enter(root, 'permit', '12');
+      expect(current().draft.estimates.permit).toBe(12);
+      expect(floorNote(root).textContent).toBe('');
+      expect(field(root, 'permit').hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    it.each(['', 'abc'])('"%s" clears the message as before (empty clears the estimate, text is refused)', typed => {
+      const root = tidsplan();
+      commit(root, 'permit', '14');
+      enter(root, 'permit', '8');
+      commit(root, 'permit', typed);
+      expect(current().draft.estimates.permit).toBe(typed === '' ? null : 14);
+      expect(floorNote(root).textContent).toBe('');
+      expect(field(root, 'permit').hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    it.each(['permit', 'all'])('"Bruk forslaget" (%s) clears the message', which => {
+      const root = tidsplan();
+      enter(root, 'permit', '8');
+      const button =
+        which === 'all'
+          ? q(root, '[data-action="useSuggestion"][data-part="all"]')
+          : q(root, '[data-action="useSuggestion"][data-part="permit"]');
+      button.click();
+      expect(current().draft.estimates.permit).toBe(referenceDurations(current().draft.concept).permit);
+      expect(floorNote(root).textContent).toBe('');
+      expect(field(root, 'permit').hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    /** Types a value as a student does: an input event first, then Enter. */
+    function retype(root: HTMLElement, part: string, value: string) {
+      const el = field(root, part);
+      el.focus();
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    }
+
+    it('a refusal, then retyping the kept value (12): the note and aria-invalid go away', () => {
+      const root = tidsplan();
+      commit(root, 'permit', '12');
+      retype(root, 'permit', '8');
+      expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
+      const before = current();
+      retype(root, 'permit', '12');
+      expect(current()).toBe(before);
+      expect(current().draft.estimates.permit).toBe(12);
+      expect(floorNote(root).textContent).toBe('');
+      expect(field(root, 'permit').hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    it('a second refusal empties the note while typing and fills it again, so it is announced again', () => {
+      const root = tidsplan();
+      commit(root, 'permit', '14');
+      retype(root, 'permit', '8');
+      const el = field(root, 'permit');
+      el.value = '10';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(floorNote(root).textContent).toBe('');
+      expect(el.hasAttribute('aria-invalid')).toBe(false);
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(current().draft.estimates.permit).toBe(14);
+      expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
+      expect(el.getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('the other parts accept 1 as before, with no message', () => {
+      const root = tidsplan();
+      for (const part of ORDER.slice(1)) commit(root, part, '1');
+      for (const part of ORDER.slice(1)) expect(current().draft.estimates[part]).toBe(1);
+      expect(floorNote(root).textContent).toBe('');
+      for (const part of ORDER) expect(field(root, part).hasAttribute('aria-invalid')).toBe(false);
+    });
   });
 
   it('typing alone commits nothing', () => {

@@ -245,12 +245,13 @@ describe('Legg frem step', () => {
   });
 
   it('F1 (test round 1): a schedule far below the references says so on Legg frem and first in the dialog, and still approves', () => {
-    const ONE = { permit: 1, ground: 1, frame: 1, envelope: 1, interior: 1, handover: 1 };
-    const root = leggFrem(ONE);
-    // The figures are the R6 sums, computed here apart from the surface: 6 weeks against the 5-floor cast references.
+    // The shortest plan the fields accept: the permit phase at its floor of 12 weeks (S20), the rest at 1.
+    const SHORTEST = { permit: 12, ground: 1, frame: 1, envelope: 1, interior: 1, handover: 1 };
+    const root = leggFrem(SHORTEST);
+    // The figures are the R6 sums, computed here apart from the surface: 17 weeks against the 5-floor cast references.
     const reference = totalWeeks(referenceDurations(current().draft.concept));
-    expect(unrealisticSchedule(current())).toEqual({ estimate: 6, reference });
-    const line = `${UNREALISTIC.lead} ${UNREALISTIC.text(6, reference)}`;
+    expect(unrealisticSchedule(current())).toEqual({ estimate: 17, reference });
+    const line = `${UNREALISTIC.lead} ${UNREALISTIC.text(17, reference)}`;
     expect(q(root, '[data-region="present-alert"] .infobar-warning p').textContent).toBe(line);
     approve(root).click();
     const dialog = q(root, '[role="dialog"]');

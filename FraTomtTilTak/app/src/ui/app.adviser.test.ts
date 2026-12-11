@@ -482,7 +482,9 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     stepButton(root, 'konsept').click();
     stepButton(root, 'tidsplan').click();
     const bar = q(root, '[data-region="schedule-alert"] .infobar-warning');
-    fire(q<HTMLInputElement>(root, '#duration-permit'), '11');
+    // 13: above the permit floor (12) and within 20 % of its reference, so the input really changes the plan.
+    fire(q<HTMLInputElement>(root, '#duration-permit'), '13');
+    expect(current().draft.estimates.permit).toBe(13);
     expect(keys()).toEqual(['R9:frame']);
     expect(q(root, '[data-region="schedule-alert"] .infobar-warning')).toBe(bar);
   });

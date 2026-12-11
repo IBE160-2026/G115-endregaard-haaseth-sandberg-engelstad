@@ -149,6 +149,14 @@ export function referenceDurations(concept: Concept): Durations {
   };
 }
 
+/**
+ * The shortest estimate a part accepts (simulation rules §1.1, Oskar 2026-12-11): the permit phase cannot be shorter
+ * than the statutory processing time (S20, pbl § 21-7); every other part takes whole weeks from 1.
+ */
+export function minEstimate(part: Part): number {
+  return part === 'permit' ? toWholeWeeks(params.S20.value) : 1;
+}
+
 /** R6: construction weeks, parts 2 to 6 (the permit phase is not construction). */
 export function constructionWeeks(durations: Durations): number {
   checkDurations(durations);

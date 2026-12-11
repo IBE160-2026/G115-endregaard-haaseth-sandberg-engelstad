@@ -17,7 +17,7 @@ import {
   USE_SUGGESTION,
 } from '../../content/schedule';
 import { warn } from '../../engine/adviser/warn';
-import { PARTS, referenceDurations } from '../../engine/concept';
+import { minEstimate, PARTS, referenceDurations } from '../../engine/concept';
 import type { Part } from '../../engine/data/params';
 import { derive, type MilestoneFigures } from '../../engine/derive';
 import { MILESTONE_LIMITS as LIMITS, type Playthrough } from '../../engine/playthrough';
@@ -29,6 +29,7 @@ export const SCHEDULE_IDS = {
   reason: 'schedule-reason',
   field: (part: string) => `duration-${part}`,
   basis: (part: string) => `duration-basis-${part}`,
+  floor: (part: string) => `duration-floor-${part}`,
   milestoneName: (part: string) => `milestone-name-${part}`,
   milestoneWeek: (part: string) => `milestone-week-${part}`,
   milestoneState: (part: string) => `milestone-state-${part}`,
@@ -76,13 +77,16 @@ const fieldHtml = (state: Playthrough) => (part: (typeof PARTS)[number]) => {
   const id = SCHEDULE_IDS.field(part);
   const basis = SCHEDULE_IDS.basis(part);
   const suggested = referenceDurations(state.draft.concept)[part];
+  // Only a part with a floor above one week (the permit phase, S20) gets the note that says why a value was refused;
+  // it starts empty, is live so the refusal is announced, and describes the field.
+  const floor = minEstimate(part) > 1 ? SCHEDULE_IDS.floor(part) : '';
   return `
     <div class="duration-row">
       <label class="duration-label" for="${id}">${PART_NAME[part]}</label>
-      <input type="text" class="number-field duration-field" id="${id}" data-input="duration" data-part="${part}" inputmode="numeric" autocomplete="off" aria-describedby="${id}-unit ${basis}" value="${value ?? ''}">
+      <input type="text" class="number-field duration-field" id="${id}" data-input="duration" data-part="${part}" inputmode="numeric" autocomplete="off" aria-describedby="${id}-unit ${basis}${floor ? ` ${floor}` : ''}" value="${value ?? ''}">
       <span class="duration-unit" id="${id}-unit">${SCHEDULE.weeksUnit}</span>
       <button type="button" class="button button-secondary use-suggestion" data-action="useSuggestion" data-part="${part}" aria-label="${USE_SUGGESTION.oneLabel(part, suggested)}">${USE_SUGGESTION.one}</button>
-      <p class="duration-basis" id="${basis}" data-region="${basis}">${basisNote(state, part)}</p>
+      <p class="duration-basis" id="${basis}" data-region="${basis}">${basisNote(state, part)}</p>${floor ? `\n      <p class="duration-floor" id="${floor}" data-region="${floor}" aria-live="polite"></p>` : ''}
     </div>`;
 };
 

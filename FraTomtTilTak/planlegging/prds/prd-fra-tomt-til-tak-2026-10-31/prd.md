@@ -2,7 +2,7 @@
 title: "PRD: Fra tomt til tak"
 status: final
 created: 2026-10-31
-updated: 2026-11-25
+updated: 2026-12-11
 ---
 
 # PRD: Fra tomt til tak
@@ -196,6 +196,7 @@ The student can set a duration in weeks for each main part. Realizes UJ-1.
 **Consequences (testable):**
 - The Gantt chart shows the main parts with the critical path marked, and updates after every change.
 - The completion week is compared with the target week.
+- The design and permit phase takes at least 12 weeks, the municipality's statutory processing time (pbl § 21-7, simulation rules §1.1). A lower value is refused, and a message under the field says why. The other five parts accept any whole number of weeks from 1, so an optimistic estimate stays possible (decided by Oskar 2026-12-11, test round 1 F1).
 
 #### FR-9: Reference shares from the adviser
 
@@ -431,7 +432,7 @@ The student sees their final result next to the AI path through the same events.
 
 #### FR-27: Conclusion and next-time advice
 
-The debrief ends in a conclusion of 2–3 sentences that names the learning goals the student's choices touched, with one piece of next-time advice for each goal the student missed. Realizes UJ-1.
+The debrief ends in a conclusion of 3–4 sentences that states the approved plan's finish week against the actual one (R1 F9, simulation rules note under R29) and names the learning goals the student's choices touched, with one piece of next-time advice for each goal the student missed. Realizes UJ-1.
 
 **Consequences (testable):**
 - A learning goal counts as missed by the condition in §4.10; the conclusion names exactly the missed goals.

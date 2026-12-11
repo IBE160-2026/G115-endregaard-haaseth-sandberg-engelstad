@@ -5,6 +5,7 @@ import { references, scheduleSource } from '../engine/data/references';
 import { formatInt } from './format';
 import {
   durationReasons,
+  estimateFloor,
   monthsOf,
   PERMIT_LAW,
   projectLine,
@@ -51,6 +52,15 @@ describe('duration reasons (story 3.10)', () => {
     for (const s of SYSTEMS)
       for (const f of FLOORS)
         for (const text of Object.values(reasons(f, s))) expect(text.length, text).toBeLessThanOrEqual(200);
+  });
+
+  it('R1 F1: the permit floor says why a value below 12 weeks is refused; the other parts have no floor note', () => {
+    expect(estimateFloor('permit')).toBe(
+      'Prosjektering og tillatelse tar minst 12 uker: kommunen har 12 uker til å behandle søknaden om rammetillatelse (plan- og bygningsloven § 21-7).',
+    );
+    for (const part of PARTS.filter(p => p !== 'permit')) expect(estimateFloor(part)).toBe('');
+    // Keep Trond's F1 voice (EXPERIENCE.md): facts, no "urealistisk", no exclamation marks.
+    expect(estimateFloor('permit')).not.toMatch(/urealistisk|!/i);
   });
 
   it('a short reason for every part, without a rule id', () => {

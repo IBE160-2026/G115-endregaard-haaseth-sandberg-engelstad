@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PARTS, referenceDurations, totalWeeks } from '../concept';
+import { minEstimate, PARTS, referenceDurations, totalWeeks } from '../concept';
 import { type Part, params, type Response, type Risk, type System } from '../data/params';
 import { derive } from '../derive';
 import { type Playthrough, reduce, start } from '../playthrough';
@@ -271,12 +271,12 @@ describe('unrealisticSchedule: the whole schedule far below the references (R1 F
   const concept = { floors: 7, system: 'steel' } as const;
   const reference = totalWeeks(referenceDurations(concept));
 
-  /** The suggested draft with the estimates cut by `cut` weeks in all, from the permit on, each part at least 1. */
+  /** The suggested draft with the estimates cut by `cut` weeks in all, from the permit on, each part at its shortest. */
   function cutBy(cut: number): Playthrough {
     const durations: Record<Part, number> = { ...referenceDurations(concept) };
     let left = cut;
     for (const part of PARTS) {
-      const take = Math.min(left, durations[part] - 1);
+      const take = Math.min(left, durations[part] - minEstimate(part));
       durations[part] -= take;
       left -= take;
     }
@@ -284,11 +284,12 @@ describe('unrealisticSchedule: the whole schedule far below the references (R1 F
     return suggestedDraft(concept.floors, concept.system, { durations });
   }
 
-  it('F1 one week per part gives both sums, frozen, with R9 warnings open', () => {
+  it('F1 the shortest estimate per part gives both sums, frozen, with R9 warnings open', () => {
     let s = at(concept.floors, concept.system);
-    for (const part of PARTS) s = estimate(s, part, 1);
+    for (const part of PARTS) s = estimate(s, part, minEstimate(part));
     const r = unrealisticSchedule(s);
-    expect(r).toEqual({ estimate: 6, reference });
+    // Simulation rules §1.1: the permit phase takes at least 12 weeks (S20), each of the five other parts at least 1.
+    expect(r).toEqual({ estimate: 12 + 5, reference });
     expect(Object.isFrozen(r)).toBe(true);
     expect(byRule(s, 'R9').length).toBeGreaterThan(0);
   });
