@@ -12,7 +12,7 @@ import type { DebriefView, ImpactRow } from '../../engine/debrief/types';
 import { costBand, weekBand } from '../../engine/targets';
 import { mountApp } from '../app';
 import { debriefFiguresHtml, debriefRailHtml } from '../frame';
-import { bridgeBars, debriefHtml } from './debrief';
+import { bridgeBars, debriefHtml, shownCauseTenths } from './debrief';
 import { debriefCloseHtml } from './debriefClose';
 import { DEBRIEF_FIXTURE } from './debrief.fixture';
 
@@ -279,8 +279,8 @@ describe('Det som betydde mest (example (k))', () => {
     const items = root.querySelectorAll('[data-section="viktigst"] li');
     expect(items).toHaveLength(3);
     const wording = texts(root, '[data-section="viktigst"] .impact-wording');
-    expect(wording[0]).toBe('Planen skjulte 6 uker og 1,8 MNOK');
-    expect(wording[1]).toBe('Planen skjulte 5 uker og 1,5 MNOK');
+    expect(wording[0]).toBe('Planen skjulte 6 uker og 1,8 MNOK (faktisk varighet mot anslaget)');
+    expect(wording[1]).toBe('Planen skjulte 5 uker og 1,5 MNOK (faktisk varighet mot anslaget)');
     expect(wording[2]).toBe('Med Redusere i stedet: 1,0 MNOK og 2 uker mindre');
     expect(texts(root, '.impact-name')).toEqual([
       'Grunnarbeid, anslag',
@@ -377,8 +377,10 @@ describe('waterfall running totals (example (d))', () => {
   });
 
   it('a cause that rounds to 0,0 MNOK is neutral, neither up nor down', () => {
+    // R26: the final cost is the target plus the causes, so the shown steps can add up to it.
     const view: DebriefView = {
       ...DEBRIEF_FIXTURE,
+      final: { ...DEBRIEF_FIXTURE.final, cost: DEBRIEF_FIXTURE.targets.cost - 7_646_000 + 4_800_000 + 40_000 },
       bridge: {
         ...DEBRIEF_FIXTURE.bridge,
         causes: [
@@ -413,5 +415,43 @@ describe('Det som betydde mest: empty and small', () => {
     for (const r of DEBRIEF_FIXTURE.impact) {
       expect(r.small).toBe(Math.abs(r.nok) < costLimit && Math.abs(r.weeks) * 10 < delay);
     }
+  });
+});
+
+describe('Budsjettbroen: shown steps add up (playtest of 97cc61f)', () => {
+  it('rounds the causes by largest remainder so Mål + steps = Resultat as shown', () => {
+    // Exact steps −4,94 + 1,83 + 5,45 + 0 = 2,34 MNOK: rounded one by one they read −4,9 + 1,8 + 5,5 + 0,0 = 2,4,
+    // but Resultat reads 173,3. Largest remainder takes the tenth from the step with the smallest remainder.
+    const view: DebriefView = {
+      ...DEBRIEF_FIXTURE,
+      targets: { ...DEBRIEF_FIXTURE.targets, cost: 171_000_000 },
+      final: { ...DEBRIEF_FIXTURE.final, cost: 173_340_000 },
+      bridge: {
+        ...DEBRIEF_FIXTURE.bridge,
+        causes: [
+          { cause: 'plan', nok: -4_940_000 },
+          { cause: 'estimate', nok: 1_830_000 },
+          { cause: 'events', nok: 5_450_000 },
+          { cause: 'decisions', nok: 0 },
+        ],
+      },
+    };
+    const bars = bridgeBars(view);
+    expect(bars.map(b => nbsp(b.value))).toEqual([
+      '171,0 MNOK',
+      '−4,9 MNOK',
+      '+1,8 MNOK',
+      '+5,4 MNOK',
+      '0,0 MNOK',
+      '173,3 MNOK',
+    ]);
+    // Display only: the bars still run on the engine's exact NOK.
+    expect(bars.find(b => b.id === 'events')?.nok).toBe(5_450_000);
+  });
+
+  it('gives missing tenths to the largest remainders and takes extra ones from the smallest', () => {
+    expect(shownCauseTenths([-4_940_000, 1_830_000, 5_450_000, 0], 23)).toEqual([-49, 18, 54, 0]);
+    expect(shownCauseTenths([140_000, 140_000, 140_000, 0], 5)).toEqual([2, 2, 1, 0]);
+    expect(shownCauseTenths([1_000_000, -500_000, 0, 0], 5)).toEqual([10, -5, 0, 0]);
   });
 });

@@ -33,7 +33,7 @@ export const PLAN_ACTUAL = {
   late: (weeks: number) => `${formatWeeks(weeks)} for sent`,
   milestonesTitle: 'Milepæler',
   milestoneLine: (name: string, week: number, finish: number) =>
-    `${name}: ${formatWeek(week)}, ferdig ${formatWeek(finish)}`,
+    `${name}: planlagt ${formatWeek(week)}, faktisk ${formatWeek(finish)}`,
   milestonesHead: ['Milepæl', 'Uke', 'Faktisk ferdig', 'Status'] as const,
   warningsTitle: 'Varsler du godkjente planen med',
   noWarnings: 'Ingen varsler stod åpne da du godkjente planen.',

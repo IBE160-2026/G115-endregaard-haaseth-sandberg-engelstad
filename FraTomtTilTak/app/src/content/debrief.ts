@@ -233,8 +233,11 @@ function estimateWording(row: ImpactRow): string {
     const weeks = `Planen var ${formatWeeks(-row.weeks)} for forsiktig`;
     return costIsZero(row.nok) ? weeks : `${weeks} (${formatNokAsMnok(-row.nok)})`;
   }
-  if (costIsZero(row.nok)) return `Planen skjulte ${formatWeeks(row.weeks)}`;
-  return `Planen skjulte ${formatWeeks(row.weeks)} og ${formatNokAsMnok(row.nok)}`;
+  // Playtest of 97cc61f: R30 counts the part's actual duration against the estimate, while Plan mot faktisk
+  // counts the finish week (with event delays), so the row says what it measures.
+  const basis = ' (faktisk varighet mot anslaget)';
+  if (costIsZero(row.nok)) return `Planen skjulte ${formatWeeks(row.weeks)}${basis}`;
+  return `Planen skjulte ${formatWeeks(row.weeks)} og ${formatNokAsMnok(row.nok)}${basis}`;
 }
 
 /** R30: what a ranked row says; a small row reads "liten betydning" instead of figures. */

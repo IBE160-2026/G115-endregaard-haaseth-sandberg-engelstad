@@ -144,7 +144,11 @@ export function conclusionSentences(
   // Inside a sentence the band names are lowercase; the badges keep their capital.
   // Round 3 (exp): "på mål på tid" read clumsily, so the on-target band reads "innenfor målet" here.
   const band = (b: Band) => (b === 'on' ? 'innenfor målet' : BAND_NAME[b].toLowerCase());
-  const result = `Du endte ${band(bands.cost)} på kostnad og ${band(bands.week)} på tid.`;
+  // Playtest of 97cc61f: the same band on both is said once.
+  const result =
+    bands.cost === bands.week
+      ? `Du endte ${band(bands.cost)} både på kostnad og tid.`
+      : `Du endte ${band(bands.cost)} på kostnad og ${band(bands.week)} på tid.`;
   const plan = planAgainstActual(weeks.plan, weeks.final, weeks.reserveWeeks ?? 0);
   const goalLine = missed.length
     ? `Du bommet på ${COUNT_WORD[missed.length]} læringsmål: ${list(missed.map(g => GOAL_TEXT[g.id].inline))}.`

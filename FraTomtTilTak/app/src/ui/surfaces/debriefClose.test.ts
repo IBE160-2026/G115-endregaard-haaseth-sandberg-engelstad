@@ -253,7 +253,7 @@ describe('Konklusjon (FR-27)', () => {
   it('no missed goals: «Du bommet ikke på noen læringsmål.»; only the plan advice when the plan gap is large', () => {
     const root = render({ ...DEBRIEF_FIXTURE, goals: goals([]) });
     expect(conclusion(root)).toBe(
-      `${PLAN_LINE} Du endte litt over på kostnad og litt over på tid. Du bommet ikke på noen læringsmål.`,
+      `${PLAN_LINE} Du endte litt over både på kostnad og tid. Du bommet ikke på noen læringsmål.`,
     );
     expect(nextLines(root)).toEqual([`Anslag. Neste gang: ${PLAN_NEXT}`]);
     expect(q(root, '.debrief-next li').dataset.next).toBe('plan');
@@ -283,10 +283,17 @@ describe('Konklusjon (FR-27)', () => {
     const s = conclusionSentences({ cost: 'on', week: 'on' }, goals([]), { plan: 17, final: 67 });
     expect(s).toEqual([
       'Planen din sa ferdig uke 17, bygget ble ferdig uke 67.',
-      'Du endte innenfor målet på kostnad og innenfor målet på tid.',
+      'Du endte innenfor målet både på kostnad og tid.',
       CONCLUSION.none,
     ]);
     expect(planAgainstActual(17, 67)).toBe(s[0]);
+    // Playtest of 97cc61f: the same band on both is said once; different bands keep both.
+    expect(conclusionSentences({ cost: 'clearly', week: 'clearly' }, goals([]), { plan: 65, final: 67 })[0]).toBe(
+      'Du endte klart over både på kostnad og tid.',
+    );
+    expect(conclusionSentences({ cost: 'clearly', week: 'on' }, goals([]), { plan: 65, final: 67 })[0]).toBe(
+      'Du endte klart over på kostnad og innenfor målet på tid.',
+    );
     // A gap under 3 weeks stays after the band sentence.
     expect(conclusionSentences({ cost: 'on', week: 'on' }, goals([]), { plan: 65, final: 67 })[1]).toBe(
       'Planen din sa ferdig uke 65, bygget ble ferdig uke 67.',
@@ -304,7 +311,7 @@ describe('Konklusjon (FR-27)', () => {
     const s = conclusionSentences(DEBRIEF_FIXTURE.bands, DEBRIEF_FIXTURE.goals, WEEKS);
     expect(s).toEqual([
       PLAN_LINE,
-      'Du endte litt over på kostnad og litt over på tid.',
+      'Du endte litt over både på kostnad og tid.',
       'Du bommet på tre læringsmål: tid koster penger, risiko kan styres og AI-råd bør veies.',
       'Reserven tok slutt før bygget var ferdig.',
     ]);

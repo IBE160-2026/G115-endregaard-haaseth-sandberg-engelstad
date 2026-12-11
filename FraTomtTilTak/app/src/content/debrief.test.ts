@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ImpactRow } from '../engine/debrief/types';
 import { DEBRIEF_FIXTURE } from '../ui/surfaces/debrief.fixture';
+import { PLAN_ACTUAL } from './debriefPlan';
 import {
   BRIDGE,
   BRIDGE_LABEL,
@@ -43,7 +44,7 @@ describe('debrief formats', () => {
 describe('impact wording (example (k))', () => {
   it('an estimate that was too low says what the plan hid', () => {
     const r = row({ decision: { kind: 'estimate', part: 'ground' }, basis: 'estimate', nok: 1_800_000, weeks: 6 });
-    expect(nbsp(impactWording(r))).toBe('Planen skjulte 6 uker og 1,8 MNOK');
+    expect(nbsp(impactWording(r))).toBe('Planen skjulte 6 uker og 1,8 MNOK (faktisk varighet mot anslaget)');
     expect(decisionName(r.decision)).toBe('Grunnarbeid, anslag');
   });
 
@@ -97,7 +98,7 @@ describe('a cost that rounds to 0,0 MNOK is left out', () => {
   it('an estimate row with no cost (the permit) reads only the weeks', () => {
     // On purpose a row the UI cannot reach (a permit estimate under 12, §1.1): the wording handles any row it is given.
     const hid = row({ decision: { kind: 'estimate', part: 'permit' }, basis: 'estimate', weeks: 4 });
-    expect(impactWording(hid)).toBe('Planen skjulte 4 uker');
+    expect(impactWording(hid)).toBe('Planen skjulte 4 uker (faktisk varighet mot anslaget)');
     const cautious = row({
       decision: { kind: 'estimate', part: 'permit' },
       basis: 'estimate',
@@ -162,5 +163,12 @@ describe('Epic 4 names (story 5.4 on real data)', () => {
     expect(impactWording(o1)).toContain(`Med ${OPTION_NAME.decline} i stedet`);
     const heavy: ImpactRow = { ...o1, decision: { kind: 'event', event: 'E1', alternative: 'heavyOvertime' } };
     expect(impactWording(heavy)).toContain(`Med ${OPTION_NAME.heavyOvertime} i stedet`);
+  });
+});
+
+describe('milestone line (playtest of 97cc61f)', () => {
+  it('names the planned and the actual week without repeating «ferdig»', () => {
+    const line = PLAN_ACTUAL.milestoneLine('Råbygg ferdig', 33, 37).replaceAll(' ', ' ');
+    expect(line).toBe('Råbygg ferdig: planlagt uke 33, faktisk uke 37');
   });
 });

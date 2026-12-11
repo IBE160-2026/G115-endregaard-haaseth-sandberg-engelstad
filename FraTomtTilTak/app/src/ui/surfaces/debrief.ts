@@ -44,10 +44,31 @@ export interface BridgeBar {
   readonly value: string;
 }
 
-/** A cause's colour follows its label: rounded to tenths of an MNOK, so 0,0 is neither up nor down. */
-function causeKind(nok: number): BridgeBar['kind'] {
-  const tenths = roundDiv(nok, NOK_PER_MNOK / 10);
+/** A cause's colour follows its label: its shown tenths of an MNOK, so 0,0 is neither up nor down. */
+function causeKind(tenths: number): BridgeBar['kind'] {
   return tenths > 0 ? 'up' : tenths < 0 ? 'down' : 'zero';
+}
+
+const TENTH = NOK_PER_MNOK / 10;
+const tenthsOf = (nok: number) => roundDiv(nok, TENTH);
+
+/**
+ * Playtest of 97cc61f (display only): the causes' shown tenths of an MNOK, rounded with the largest-remainder
+ * method so they add up exactly to the shown Resultat − Mål. Each cause is floored, then the tenths still
+ * missing go to the largest remainders (or, if too many, come off the smallest). Engine figures are unchanged.
+ */
+export function shownCauseTenths(causes: readonly number[], totalTenths: number): number[] {
+  const floors = causes.map(nok => Math.floor(nok / TENTH));
+  const order = causes
+    .map((nok, i) => ({ i, rest: nok - floors[i] * TENTH }))
+    .sort((a, b) => b.rest - a.rest || a.i - b.i);
+  let missing = totalTenths - floors.reduce((a, b) => a + b, 0);
+  const shown = [...floors];
+  for (let k = 0; missing > 0; k = (k + 1) % order.length, missing--) shown[order[k].i] += 1;
+  for (let k = order.length - 1; missing < 0; k = (k - 1 + order.length) % order.length, missing++) {
+    shown[order[k].i] -= 1;
+  }
+  return shown;
 }
 
 /** The bars in order: target, the four causes (R26 order), final. */
@@ -62,19 +83,23 @@ export function bridgeBars(view: DebriefView): BridgeBar[] {
     value: bridgeValue(nok, true),
   });
   const bars: BridgeBar[] = [total('target', view.targets.cost)];
+  const shown = shownCauseTenths(
+    view.bridge.causes.map(c => c.nok),
+    tenthsOf(view.final.cost) - tenthsOf(view.targets.cost),
+  );
   let running = view.targets.cost;
-  for (const { cause, nok } of view.bridge.causes) {
+  view.bridge.causes.forEach(({ cause, nok }, i) => {
     bars.push({
       id: cause,
-      kind: causeKind(nok),
+      kind: causeKind(shown[i]),
       from: running,
       to: running + nok,
       nok,
       label: BRIDGE_LABEL[cause],
-      value: bridgeValue(nok, false),
+      value: bridgeValue(shown[i] * TENTH, false),
     });
     running += nok;
-  }
+  });
   bars.push(total('final', view.final.cost));
   return bars;
 }
