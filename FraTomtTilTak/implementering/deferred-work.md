@@ -1,6 +1,7 @@
 # Deferred work
 
 - source_spec: `FraTomtTilTak/implementering/spec-1-1-rule-gap-milestones.md`
+  status: resolved 2026-12-11 by PR #169 (retro A1): FR-32 points at R31 as written, and Ikke nådd stays when the part finishes later
   summary: Update PRD FR-32 to point at R31 as written (not "proposed in epics story 1.1") and add the "part finishes later" case to its Ikke nådd consequence.
   evidence: prd.md line 208 still says "Rule R31 (proposed in epics story 1.1)"; the PRD is a spec, so the edit belongs in a PRD pull request (CLAUDE.md, refleksjon-prd.md routing).
   owner: Trond (retro A1)
@@ -22,6 +23,7 @@
   evidence: R25 ranks at h = 12 and the stepper changes h (R21, EXPERIENCE crew stepper row); neither the rules nor UX say what the card shows. Needed by stories 4.3 and 4.7.
   status: resolved 2026-12-07 (rules revision 11: the card follows the stepper's h, the AI ranks at 12; retro A8)
 - source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
+  status: resolved 2026-12-11 by PR #169 (retro A1): FR-33 points at R32 as written; epics.md line 28 says the ids do not exist "until the Epic 1 rule-gap stories are merged", and they are merged, so that line stays
   summary: PRD FR-33 still says R32 and S36 are "proposed in epics story 1.2", and epics.md says the new ids do not exist in the rules yet.
   evidence: prd.md FR-33 and epics.md line 28; the wording is out of date once this PR merges. Kept out of story 1.2's scope; PRD edits go through their own PR.
   owner: Trond (retro A1)

@@ -207,12 +207,12 @@ The adviser can suggest a duration for each main part as a share of the total, b
 
 #### FR-32: Milestones
 
-In the schedule step, the student keeps two or three milestones, each the finish of a different main part with a target week. Stage 2 shows whether each is met, and the debrief reports them. Realizes UJ-1. *Covers "milestones" in the assignment's data in.* Rule R31 (proposed in epics story 1.1).
+In the schedule step, the student keeps two or three milestones, each the finish of a different main part with a target week. Stage 2 shows whether each is met, and the debrief reports them. Realizes UJ-1. *Covers "milestones" in the assignment's data in.* Specified by rule R31 in the simulation rules (revision 5, confirmed 2026-11-18).
 
 **Consequences (testable):**
 - Milestones come from a fixed list with one per main part. Two are pre-filled with the plan's finish weeks, so the step never blocks on them.
 - Fewer than two milestones, or two on the same main part, cannot be approved.
-- During stage 2 each milestone has one status: *Planlagt* while the forecast (FR-34) meets its week, *I fare* when it does not, *Nådd* when the main part finishes on or before the week, and *Ikke nådd* when the week passes first.
+- During stage 2 each milestone has one status: *Planlagt* while the forecast (FR-34) meets its week, *I fare* when it does not, *Nådd* when the main part finishes on or before the week, and *Ikke nådd* as soon as the week passes with the main part unfinished. A milestone that is *Ikke nådd* stays so when the main part finishes later; it never becomes *Nådd*.
 - The debrief lists each milestone with its target week, actual week and status.
 - Milestones change no cost or time, and are not decisions in FR-38.
 
@@ -367,7 +367,7 @@ After every decision, the student sees their own outcome next to the AI path, bo
 
 #### FR-33: Site capacity
 
-The central site has a maximum number of workers at once. Hiring beyond it is not possible, and the adviser explains why. Realizes UJ-1. *Covers "resource capacity" in the assignment's data in, and strengthens the resources goal.* Rule R32 (proposed in epics story 1.2).
+The central site has a maximum number of workers at once. Hiring beyond it is not possible, and the adviser explains why. Realizes UJ-1. *Covers "resource capacity" in the assignment's data in, and strengthens the resources goal.* Specified by rule R32 in the simulation rules (revision 6, confirmed 2026-11-18).
 
 **Consequences (testable):**
 - The site capacity is a parameter in the simulation rules (S36, proposed 40 workers [ESTIMATE]). The planned crew plus hired workers can never exceed it.
@@ -377,17 +377,17 @@ The central site has a maximum number of workers at once. Hiring beyond it is no
 
 #### FR-34: Cost forecast during execution
 
-During stage 2 the student always sees the forecast final cost and completion week against the targets, updated every week and after every decision. Realizes UJ-1. *Covers "cost forecasts" in the assignment's data out.* Rule R34 (proposed in epics story 1.4).
+During stage 2 the student always sees the forecast final cost and completion week against the targets, updated every week and after every decision. Realizes UJ-1. *Covers "cost forecasts" in the assignment's data out.* Specified by rule R34 in the simulation rules (revision 8, confirmed 2026-11-18).
 
 **Consequences (testable):**
-- At week 0 the forecast equals the approved plan's cost and completion week, so the forecast does not reveal an overrun the student has not yet discovered.
+- At week 0 the forecast equals the approved plan's cost and completion week without the reserve, so the forecast does not reveal an overrun the student has not yet discovered. The reserve is shown separately as *Reserve igjen* (R13). In simulation rules example (h) the week-0 forecast is 163.354 MNOK in week 49.
 - A main part not yet started counts at the student's estimate; a started or finished part counts at its actual duration. Decided events apply; undecided events do not.
 - The forecast changes when a main part starts and after every decision, and is shown with its result band (*På mål*, *Litt over*, *Klart over*).
 - The AI's ranking of options is the same whether it uses this forecast or the full one, so FR-22 is unaffected. A test checks this over many seeds.
 
 #### FR-35: Opportunities
 
-The event pool includes positive events, at most one per playthrough, so that not every event is bad news. Realizes UJ-1. *Restores what the brief promised.* Rule R33 (proposed in epics story 1.3).
+The event pool includes positive events, at most one per playthrough, so that not every event is bad news. Realizes UJ-1. *Restores what the brief promised.* Specified by rule R33 in the simulation rules (revision 7, confirmed 2026-11-18).
 
 **Consequences (testable):**
 - A playthrough has at most one opportunity.
