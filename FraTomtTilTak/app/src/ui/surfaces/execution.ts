@@ -165,7 +165,10 @@ export function eventsSoFar(state: Playthrough): EventSoFar[] {
     .reverse();
 }
 
-/** The card under the progress panel: the events so far, or a line saying there are none yet. */
+/**
+ * The card under the progress panel: the events so far, or a line saying there are none yet. A plain block, not a
+ * section: the card around it is already the region named "Hendelser så langt" (axe `landmark-unique`).
+ */
 export function eventsSoFarHtml(rows: readonly EventSoFar[]): string {
   const items = rows
     .map(
@@ -178,7 +181,7 @@ export function eventsSoFarHtml(rows: readonly EventSoFar[]): string {
     )
     .join('');
   return `
-<section class="events-so-far" aria-labelledby="events-so-far-title">
+<div class="events-so-far">
   <h2 class="events-so-far-heading" id="events-so-far-title">${EVENTS_SO_FAR.title}</h2>
   ${
     rows.length
@@ -186,7 +189,7 @@ export function eventsSoFarHtml(rows: readonly EventSoFar[]): string {
   </ol>`
       : `<p class="events-so-far-none">${EVENTS_SO_FAR.none}</p>`
   }
-</section>`;
+</div>`;
 }
 
 /** Stage 3 (story 5.7): "Last ned beslutningsloggen" at the end of the debrief page. */

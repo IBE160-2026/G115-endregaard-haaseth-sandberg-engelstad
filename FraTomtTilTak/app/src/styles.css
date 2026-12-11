@@ -509,6 +509,14 @@ body:has(.app-frame) {
   color: var(--ink-secondary);
 }
 
+/* FR-17: why a live question got a prepared answer, one line under it; plain, never styled as an error. */
+.app-frame .adviser-message .adviser-message-why {
+  margin-top: var(--space-1);
+  font: var(--type-caption);
+  font-style: italic;
+  color: var(--ink-secondary);
+}
+
 .app-frame .adviser-message .adviser-message-basis {
   margin-top: var(--space-1);
   font: var(--type-caption);

@@ -1,6 +1,6 @@
 // The start screen (story 2.3): title, premise, difficulty and the start button. It sits outside the
 // frame (EXPERIENCE: every surface after the start screen shares one frame). Pure HTML; text from content.
-import { DESKTOP_NOTICE } from '../../content/frame';
+import { DESKTOP_NOTICE, DESKTOP_NOTICE_LABEL } from '../../content/frame';
 import { DEFAULT_DIFFICULTY, DIFFICULTIES, START } from '../../content/start';
 import type { Difficulty } from '../../engine/playthrough';
 
@@ -16,9 +16,9 @@ const optionHtml = (id: Difficulty) => `
 export function startHtml(): string {
   const options = (Object.keys(DIFFICULTIES) as Difficulty[]).map(optionHtml).join('');
   return `
-<div class="desktop-notice" data-region="desktop-notice">
+<section class="desktop-notice" data-region="desktop-notice" aria-label="${DESKTOP_NOTICE_LABEL}">
   <p>${DESKTOP_NOTICE}</p>
-</div>
+</section>
 <main class="start-screen" data-region="start">
   <div class="start-card">
     <h1 class="start-title">${START.title}</h1>
