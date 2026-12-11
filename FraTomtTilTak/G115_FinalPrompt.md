@@ -162,7 +162,7 @@ All eleven examples (a)–(k) in the simulation rules run as tests, and a covera
 4. **Tidsplan.** The student sets weeks for each of the six main parts in a Gantt chart. Rådgiver argues for each reference duration, and warns when an estimate is more than 20 % off, with the reference value and a real comparable project. *Bruk forslaget* fills in the suggestion. The student keeps 2–3 milestones; *Råbygg ferdig* and *Tett bygg* are pre-filled.
 5. **Risiko og reserve.** The student chooses *Akseptere*, *Redusere*, *Overføre* or *Unngå* for each known risk, and sets a reserve in weeks and MNOK. The risk exposure updates with each choice.
 6. **Legg frem.** The whole plan against the targets, with the warnings not yet acted on shown again. A plan that breaks the zoning limits cannot be approved. A plan that misses the targets can be, and the warning goes into the decision log. Approval locks the plan.
-7. **Gjennomføring.** *Start byggingen*: the project runs week by week, and the 3D site shows the work in progress: the pit, the frame floor by floor, cranes, trucks and workers. The run can be paused, resumed, or skipped to the next event. In the 3D card the student can also walk around the site (story 4.12, in review).
+7. **Gjennomføring.** *Start byggingen*: the project runs week by week, and the 3D site shows the work in progress: the pit, the frame floor by floor, cranes, trucks and workers. The run can be paused, resumed, or skipped to the next event. In the 3D card the student can also walk around the site (story 4.12).
 8. **An event.** The run stops. The person on the site calls it out, and the event card opens with 2–4 options, each showing its effect on the forecast cost and finish week. For hiring, the crew stepper sets how many to hire. Rådgiver's recommendation is shown with its reason.
 9. **After the choice.** *Valget ditt mot Rådgivers*: the student's path (*Din vei*) next to the AI's path (*AI-veien*) from the same state, both against the targets. *Fortsett byggingen* runs on to the next event. Meanwhile the top bar shows *Prognose sluttkostnad*, *Prognose ferdig* and *Reserve igjen*, and the milestones show their status.
 10. **Evaluering (the debrief).** In this order:
@@ -188,7 +188,7 @@ All eleven examples (a)–(k) in the simulation rules run as tests, and a covera
   - **Calculation.** The model may calculate only through a `calculate` tool over those facts. The client computes each result again.
   - **Figure check.** Before a reply is shown, every number in it is checked against the facts and the checked calculations. If one figure does not match, the client asks once more, naming the figures that were not allowed (at most about 15 seconds in all). If the second reply fails too, the student gets the nearest prepared answer.
 - **Fallback.** A call that fails, times out (8 seconds) or passes the limit of 20 calls per playthrough gives a prepared answer, marked *Forberedt svar*. No error message is shown.
-- **Without a key** (`npm run dev`, previews, the examiner's clone), the whole game works with prepared answers and never waits on the network.
+- **Without a key** (`npm run dev`, `vercel dev`, the examiner's clone), the whole game works with prepared answers and never waits on the network.
 - **Quality.** A quality test (`npm run eval:adviser`) runs a fixed set of questions against the live model and records the answers for the group to judge (SM-5: at least 16 of 20 good). The rounds are kept in `implementering/adviser-eval/` and `implementering/b7-sm5-live-round-2026-12-07.md`.
 
 ---
@@ -238,7 +238,7 @@ All eleven examples (a)–(k) in the simulation rules run as tests, and a covera
   - `src/ui/`: the frame, the surfaces for each step and the debrief, the Gantt chart, the adviser window, and the 3D site (`scene/`, `walk/`).
   - `api/`: the one server function on Vercel. It holds the key in `FTTT_API_KEY` and calls Claude. Requests are limited to 32 KB, and calls are limited per playthrough and per IP address. The hard cap on cost is the prepaid credit on the Claude account, with auto-reload off.
 - **Key protection:** the key is never in the repository or the browser. `npm run check:bundle` fails the build if `dist/` contains the key name, the SDK or `process.env`.
-- **Tests:** 1663 Vitest tests in 96 files (as of 2026-12-11). They cover:
+- **Tests:** 1704 Vitest tests in 97 files (as of 2026-12-11). They cover:
   - the worked examples as expected answers, with rule coverage for R1–R34;
   - seeded tables and purity checks;
   - the adviser rules and the figure check;
@@ -253,7 +253,7 @@ All eleven examples (a)–(k) in the simulation rules run as tests, and a covera
   - `?spill` opens the game directly instead of the landing page;
   - `?seed=115` fixes the seed;
   - `/byggeplass.html` is the walking prototype.
-- **Published:** <https://g115-endregaard-haaseth-sandberg-en.vercel.app>. The live adviser runs in Production; previews run on prepared answers.
+- **Published:** <https://g115-endregaard-haaseth-sandberg-en.vercel.app>. The live adviser runs in Production and in pull-request previews (F-3, decided 2026-12-11).
 
 ---
 
@@ -280,10 +280,5 @@ All eleven examples (a)–(k) in the simulation rules run as tests, and a covera
 
 - **Stories:**
   - 6.3, the manual test plan and first round;
-  - 6.6, the README and hand-over;
-  - 4.12 and 6.5, which are in review.
-- **Group decisions:**
-  - which pair of options the R30 closeness check compares (A8/B2);
-  - whether the key stays in Production or moves to Preview (F-3);
-  - the PRD wording for FR-32 to FR-35 (A1).
+  - 6.6, the README and hand-over.
 - **The reflection:** the reflection report and the members' approval of the reflection answers.

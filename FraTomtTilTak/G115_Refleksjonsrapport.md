@@ -82,7 +82,7 @@ mal: 01. Admin/reflection-report-template.md
 - **30. nov:** retro etter epic 1. **7. des:** retro etter epic 3, og første live-runde med rådgiveren i produksjon (SM-5).
 - **8. des:** kvalitetstest av rådgiveren mot produksjon: 32 spørsmål, 0 svar forkastet av tallkontrollen, median 3,8 s (`implementering/adviser-eval/2026-12-08-1705.md`).
 - **11. des:** nettlesersjekk av de manuelle testradene med Playwright. To feil ble funnet og rettet (PR #163).
-- **Status 11. des:** epic 1, 2, 3 og 5 er `done`. I epic 4 venter 4.12 på review, og i epic 6 gjenstår 6.3 og 6.6 (draft-PR #136 og #146), og 6.5 venter på review. ✍️ Sluttdato for byggingen.
+- **Status 11. des:** epic 0–5 er `done`. I epic 6 gjenstår 6.3 og 6.6 (draft-PR #136 og #146). ✍️ Sluttdato for byggingen.
 
 **Fase 1: Planlegging**
 - *Fakta:* BMAD-flyten brief → research → PRD → UX → arkitektur → epics og stories. Simuleringsreglene (R1–R34) med regneeksempler ble skrevet før koden etter Bårds tilbakemelding om at simuleringsmodellen manglet.
