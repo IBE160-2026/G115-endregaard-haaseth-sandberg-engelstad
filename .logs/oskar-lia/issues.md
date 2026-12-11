@@ -167,7 +167,7 @@
 - [ ] 2026-12-11 [kodepunkter](972-2026-12-11-19-42-26-kodepunkter.md) — 3D-kortet: kjør rad 2 for 2.12 i testplanen på nytt med ekte GPU etter PR #187
 - [x] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — F2 fra runde 1 (6.3): mellomrom pauser ikke byggingen i stadium 2, selv med #168 i bygget (løst 2026-12-11: rettet i Tronds 26fbd1a; e2e-test i PR #212)
 - [x] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — F7 og F9 fra runde 1 (6.3): avgjør hva AI-ens sti starter fra og hva resultatet måles mot (avgjort 2026-12-11: F7 = AI-motstanderen får egen plan, F9 = B + minstetid planfase; se 971-testfunn-f2-f7-f9)
-- [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — F9: gå gjennom `feat/f9-plan-gap-permit-floor` (utkast-PR) når agenten er ferdig
-- [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — F7: gå gjennom `feat/f7-ai-own-plan`; behold bare hvis brief/PRD/epics/regler er sporbart oppdatert, ellers slett og før «behold dagens AI-vei» inn i `G115_Dilemmas.md`
+- [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — F9: gå gjennom utkast-PR #214 (`feat/f9-plan-gap-permit-floor`), særlig ordlyden om § 21-7 (en maksimal frist brukt som minstetid)
+- [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — F7: gå gjennom utkast-PR #216 (`feat/f7-ai-own-plan`) sammen med Trond, siden den erstatter hans #195; behold bare hvis brief/PRD/epics/regler er sporbart oppdatert, ellers slett og før «behold #195» inn i `G115_Dilemmas.md`
 - [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — hvis både F7 og F9 merges: bytt nummer på én av de to «revisjon 15» og løs konflikten i `content/debriefClose.ts`
 - [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — F2: test steg 7 på nytt i testrunde 2
