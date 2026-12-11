@@ -131,7 +131,7 @@ action_items:
     action: "A1: One PRD pull request so FR-32 to FR-35 point at R31 to R34 as written
       (plus the Ikke naadd later-finish case and week 0 without reserve in FR-34)"
     owner: "Hedda"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-1-retro-item-2-a2-in-story-2-7-update-experience-md-mil"
     epic: 1
