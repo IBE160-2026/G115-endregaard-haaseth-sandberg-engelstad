@@ -1,4 +1,5 @@
-// The AI's recommendation in stage 2 and the AI path (simulation rules R25, R34, FR-1, FR-22). The AI ranks
+// Rådgiver's recommendation in stage 2 (simulation rules R25, R34, FR-1, FR-22); since revision 16 (F7) the
+// path comparison's AI-veien is the opponent's own run (`ownPlan.ts`), not this record. The AI ranks
 // the same options the student sees, by the full forecast (R24), and the difficulty decides how often it
 // picks the best: one reliability draw per event (R15). Data only (AD-10): one record per event, no text.
 
@@ -25,8 +26,8 @@ export function rankOptions(forecasts: readonly ForecastOption[], view: 'full' |
 /**
  * R25: the AI's recommendation for event `index`, from the student's state (the decisions before it).
  * Options are ranked by the full forecast (R24). The AI picks the best when the event's reliability draw
- * is below S35 for the difficulty, otherwise the second-best. The record carries the AI path (FR-22): the
- * full and the visible (R34) forecast of the AI's option, from the same state.
+ * is below S35 for the difficulty, otherwise the second-best. The record carries the full and the visible
+ * (R34) forecast of the recommended option, from the same state.
  *
  * `options` must be built without the student's `h` (`eventOptions(event, ctx)` with no `h`), so hiring is
  * ranked at 12 (R21, revision 11). The card builds its own list with the stepper's `h`. `visibleAt` is

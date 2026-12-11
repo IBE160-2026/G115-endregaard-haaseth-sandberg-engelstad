@@ -2,6 +2,12 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## AI-veien plays its own plan (manual test round 1, F7) – 2026-12-11
+
+1. **Whose plan AI-veien plays (FR-22, FR-26).** Prompt: the manual test found AI-veien equal to Din vei when the student followed the recommendation, because both started from the student's plan. Trond held that the AI should not start from an unrealistic plan, and PR #195 added a third line, *Rådgivers egen plan* (the student's concept, the student's difficulty). The AI offered options for which plan AI-veien plays and how it chooses.
+   Reply: «Trond har rett, ai-en som spiller mot eleven skal velge beste vei, ikke følge eleven. Rådgiveren derimot skal følge eleven og hjelpe den i beslutninger den har tatt og fremtidige beslutninger den skal ta.» Chosen option: «AI-veien bruker referanseplanen og velger alltid best, både i spillet og i debriefen».
+   Result: rules revision 16 and example (l). AI-veien plays the reference plan (R14) on the same draws and always takes the best option; Rådgiver's recommendation moves to Din vei; the bridge (run 3) is unchanged; #195's third line is replaced (`spec-f7-ai-own-plan.md`). Oskar decided this. The agent (Claude Code) chose the rest, for review: the same-week rule (only as many of AI-veien's events in the student's decision week count as the student has met), the student texts, and example (l)'s layout.
+
 ## Plan gap and permit floor (test round 1, F1 and F9) – 2026-12-11
 
 1. **A minimum time per part, or a visible gap.** Prompt: in manual test round 1 a plan of about 5 weeks against week 67 could be approved, and the debrief read as good because the building finished within week 67. Oskar asked: "burde det ikke legges inn at hver del skal ta x antall uker, feks tar plan 12 uker pga behandlingstid?" The AI offered A, a minimum duration for each part, and B, free estimates with the gap between plan and result made visible; the A floor could also be kept for the permit phase alone.

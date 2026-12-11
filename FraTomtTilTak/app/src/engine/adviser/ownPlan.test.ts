@@ -1,31 +1,59 @@
-// Rådgivers egen plan (manual test round 1, F7; spec-r1-ai-own-plan.md): the adviser's stage 1 plan for the
-// student's concept, through its own events from the same seed, with the AI's choices.
+// AI-veien, the AI opponent's own run (manual test round 1, F7; rules revision 16 and example (l);
+// spec-f7-ai-own-plan.md): the reference plan through its own events from the same draws, always the best option.
 import { describe, expect, it } from 'vitest';
 import { drawTable } from '../../../test/draws';
 import { type Concept, PARTS } from '../concept';
-import type { Part, Response, Risk } from '../data/params';
+import { params, type Part, type Response, type Risk } from '../data/params';
 import { deriveCard, deriveDebrief, derivePaths } from '../derive';
-import { drawAll } from '../draws';
+import { type Draws, drawAll } from '../draws';
 import { selectEvents } from '../events';
 import type { OptionId } from '../options';
-import { type Command, type Playthrough, pendingEvent, reduce, start } from '../playthrough';
-import { costBand, suggestedPlan, targets, weekBand } from '../targets';
-import { adviserAt, adviserFinal, adviserRun } from './ownPlan';
+import {
+  type Command,
+  type Difficulty,
+  decisionsOf,
+  type Playthrough,
+  pendingEvent,
+  reduce,
+  start,
+} from '../playthrough';
+import { type Effect, replay } from '../replay';
+import { aiOwnPlan, costBand, suggestedPlan, targets, weekBand } from '../targets';
+import { aiOwnAt, aiOwnFinal, aiOwnRun } from './ownPlan';
 
 const steel7: Concept = { floors: 7, system: 'steel' };
 const mnok = (text: string) => Math.round(Number(text) * 1_000_000);
+/** Example (d)'s draws (as worked-examples.test.ts builds them): deviations of (c), only E5 occurs, no opportunity. */
+const drawsD = (): Draws => drawTable({ deviations: [20, 10, 0, 30, -10], risk: [0.9, 0.1, 0.9, 0.9] });
 
-/** A playthrough of 7 floors in steel with the given estimates and responses, run to the end following Rådgiver. */
-function followed(
-  seed: number,
-  estimates: Record<Part, number>,
-  choices: Partial<Record<Risk['id'], Response>>,
-  reserve: { weeks: number; cost: number },
-): { state: Playthrough; indices: number[] } {
+interface Setup {
+  seed?: number;
+  concept?: Concept;
+  difficulty?: Difficulty;
+  estimates: Record<Part, number>;
+  choices: Partial<Record<Risk['id'], Response>>;
+  reserve: { weeks: number; cost: number };
+  /** Take the first option at every event instead of following Rådgiver. */
+  firstOption?: boolean;
+}
+
+/** A playthrough run to the end following Rådgiver at every event. */
+function followed({
+  seed = 115,
+  concept = steel7,
+  difficulty = 'easy',
+  estimates,
+  choices,
+  reserve,
+  firstOption = false,
+}: Setup): {
+  state: Playthrough;
+  indices: number[];
+} {
   const at = 0;
   const commands: Command[] = [
-    { type: 'setFloors', at, floors: steel7.floors },
-    { type: 'setSystem', at, system: steel7.system },
+    { type: 'setFloors', at, floors: concept.floors },
+    { type: 'setSystem', at, system: concept.system },
     ...PARTS.map((part): Command => ({ type: 'setDuration', at, part, weeks: estimates[part] })),
     ...Object.entries(choices).map(
       ([risk, response]): Command => ({ type: 'setResponse', at, risk: risk as Risk['id'], response: response! }),
@@ -35,10 +63,12 @@ function followed(
     { type: 'approvePlan', at },
     { type: 'startRun', at: 1 },
   ];
-  let state = commands.reduce(reduce, start({ seed, difficulty: 'easy' }));
+  let state = commands.reduce(reduce, start({ seed, difficulty }));
+  expect(state.approved, 'the plan was approved').not.toBeNull();
   const indices: number[] = [];
   for (let p = pendingEvent(state); p; p = pendingEvent(state)) {
-    const option = String(deriveCard(state, 12)!.recommendation.values.option) as OptionId;
+    const card = deriveCard(state, 12)!;
+    const option = (firstOption ? card.rows[0].option.id : String(card.recommendation.values.option)) as OptionId;
     const next = reduce(state, { type: 'decideEvent', at: 5, index: p.index, option, h: 12 });
     if (next === state) throw new Error(`decideEvent ${p.index} (${option}) was refused`);
     state = next;
@@ -47,111 +77,149 @@ function followed(
   return { state, indices };
 }
 
-const reference = suggestedPlan(steel7);
+const reference = aiOwnPlan();
 /** R1 F7's case: a plan far too short (estimates sum to 51 weeks against target week 67), every risk accepted, no reserve. */
-const unrealistic = () =>
-  followed(
-    115,
-    { permit: 12, ground: 11, frame: 7, envelope: 8, interior: 9, handover: 4 },
-    { E4: 'accept', E5: 'accept', E2: 'accept', E3: 'accept' },
-    { weeks: 0, cost: 0 },
-  );
+const unrealistic: Setup = {
+  estimates: { permit: 12, ground: 11, frame: 7, envelope: 8, interior: 9, handover: 4 },
+  choices: { E4: 'accept', E5: 'accept', E2: 'accept', E3: 'accept' },
+  reserve: { weeks: 0, cost: 0 },
+};
 
-describe('Rådgivers egen plan (F7)', () => {
-  it('worked check, seed 115 on 7 floors in steel (example (i)): events E5, E1 +3 at the envelope, E8; week 64 and 172.452', () => {
-    // The adviser's plan is the reference plan (R12, R14): estimates 12, 13, 8, 10, 10, 5; E5 and E2 reduced.
-    const draws = drawAll(115);
-    const ai = adviserRun(steel7, draws, 'easy');
+describe('aiOwnPlan (F7)', () => {
+  it('is the R14 reference plan, the one the targets come from', () => {
+    expect(reference).toEqual(suggestedPlan(steel7));
+    expect(targets()).toEqual(targets(reference));
+    expect([reference.week, reference.cost]).toEqual([67, mnok('170.229')]);
+  });
+
+  it("always takes the best option: S35's easy reliability is 100 %, so every pick over 200 seeds ranks best", () => {
+    expect(params.S35.value.easy).toBe(100);
+    for (let seed = 0; seed < 200; seed++) {
+      for (const r of aiOwnRun(drawAll(seed)).records) expect(r.values.rank, `seed ${seed}`).toBe('best');
+    }
+  });
+});
+
+describe("example (l): AI-veien on example (d)'s draws", () => {
+  it('events E1 (groundworks, 3 weeks), E5 and E8; picks overtime, heavy overtime, now; week 65 and 172.830', () => {
+    const draws = drawsD();
     expect(selectEvents(reference, draws).events).toEqual([
+      { id: 'E1', part: 'ground', size: 3 },
       { id: 'E5', part: 'ground' },
-      { id: 'E1', part: 'envelope', size: 3 },
       { id: 'E8', part: 'interior' },
     ]);
-    expect(ai.run.events.map(e => e.week)).toEqual([12, 35, 46]);
-    expect(ai.records.map(r => r.values.option)).toEqual(['overtime', 'overtime', 'now']);
-    // Actual 12, 13, 10, 13, 10, 6 (example (i)). Ground 11 work on overtime + 2 idle (E5 reduced), envelope
-    // 13 → 11 on overtime, interior 10 + 2 idle (E8 now): 12 + 13 + 10 + 11 + 12 + 6 = 64.
-    // Cost: the plan's base 166.054 for 46 construction weeks, + 6 weeks × 0.300, + upfront 0.740,
-    // + overtime 1.429 and 0.429, + E8 2.000 = 172.452.
-    expect(adviserFinal(steel7, draws, 'easy')).toEqual({ cost: mnok('172.452'), week: 64 });
-    expect(reference.costExclReserve - reference.upfront).toBe(mnok('166.054'));
-    const t = targets();
-    expect([weekBand(64, t), costBand(mnok('172.452'), t)]).toEqual(['on', 'slightly']);
+    const own = aiOwnRun(draws);
+    expect(own.run.events.map(e => e.week)).toEqual([12, 12, 45]);
+    expect(own.records.map(r => r.values.option)).toEqual(['overtime', 'heavyOvertime', 'now']);
+    expect(own.records.map(r => r.values.cost)).toEqual([mnok('168.840'), mnok('170.230'), mnok('172.830')]);
+    expect(own.effects.map(e => e.cost)).toEqual([mnok('0.546'), mnok('1.390'), mnok('2.000')]);
+    expect(aiOwnFinal(draws)).toEqual({ cost: mnok('172.830'), week: 65 });
+    expect([weekBand(65, targets()), costBand(mnok('172.830'), targets())]).toEqual(['on', 'slightly']);
   });
 
-  it('visible at week 12 only E5 is decided; later parts count at the adviser estimates (R34)', () => {
-    // 12 + (11 + 2) + 8 + 10 + 10 + 5 = 58; 166.054 + 0.740 + 1.429 = 168.223.
-    expect(adviserAt(steel7, drawAll(115), 'easy', 12)).toEqual({ cost: mnok('168.223'), week: 58 });
-    // At each of its own event weeks it equals the AI's visible record there (one event per week in seed 115).
-    const ai = adviserRun(steel7, drawAll(115), 'easy');
-    ai.run.events.forEach((e, i) => {
-      const { visibleCost, visibleWeek } = ai.records[i].values;
-      expect(adviserAt(steel7, drawAll(115), 'easy', e.week)).toEqual({ cost: visibleCost, week: visibleWeek });
-    });
-    // After the last part has started it equals the final run.
-    expect(adviserAt(steel7, drawAll(115), 'easy', 1_000)).toEqual(adviserFinal(steel7, drawAll(115), 'easy'));
+  it("the card at the student's decisions in (d): 167.640 / 59 at E1, 169.030 / 59 at E5, 172.830 / 65 at E8", () => {
+    const draws = drawsD();
+    // E1 and E5 at week 12 with permit and groundworks started; E8 at week 51 with five parts started.
+    expect(aiOwnAt(draws, 12, 2, 1)).toEqual({ cost: mnok('167.640'), week: 59 });
+    expect(aiOwnAt(draws, 12, 2, 2)).toEqual({ cost: mnok('169.030'), week: 59 });
+    expect(aiOwnAt(draws, 51, 5, 1)).toEqual({ cost: mnok('172.830'), week: 65 });
+    // At E1 it equals the opponent's own visible record there (R25 carries R34's figures).
+    const { visibleCost, visibleWeek } = aiOwnRun(draws).records[0].values;
+    expect(aiOwnAt(draws, 12, 2, 1)).toEqual({ cost: visibleCost, week: visibleWeek });
   });
+});
 
-  it('between its events (week 30) the frame counts at its actual 10, unless the student has not reached the frame', () => {
-    // Week 30: E5 decided, the frame started at week 25 at its actual 10 (estimate 8), E1 and E8 not yet:
-    // 12 + 13 + 10 + 10 + 10 + 5 = 60; 168.223 + 2 weeks × 0.300 = 168.823.
-    expect(adviserAt(steel7, drawAll(115), 'easy', 30)).toEqual({ cost: mnok('168.823'), week: 60 });
-    // A student who has started only the permit and groundworks by then does not see the frame's actual
-    // duration through the adviser line: the frame counts at the adviser's estimate, as at week 12.
-    expect(adviserAt(steel7, drawAll(115), 'easy', 30, 2)).toEqual({ cost: mnok('168.223'), week: 58 });
-  });
-
-  it('R1 F7: with an unrealistic plan and Rådgiver followed, Din vei = AI-veien but Rådgivers egen plan differs', () => {
-    const { state, indices } = unrealistic();
-    expect(indices.length).toBeGreaterThan(0);
-    const differs = indices.map(i => {
-      const p = derivePaths(state, i);
-      expect(p.student).toEqual(p.ai);
-      return p.adviser.cost !== p.ai.cost || p.adviser.week !== p.ai.week;
-    });
-    expect(differs.some(Boolean)).toBe(true);
-    const v = deriveDebrief(state);
-    expect(v.final).toEqual(v.ai);
-    // The adviser's plan does not depend on the student's estimates, responses or reserve: same seed, same
-    // concept, so the same worked figures as seed 115 above.
-    expect(v.adviser).toEqual({ cost: mnok('172.452'), week: 64 });
-    expect(v.adviser).not.toEqual(v.ai);
-    expect(v.adviserBands).toEqual({
-      cost: costBand(v.adviser.cost, v.targets),
-      week: weekBand(v.adviser.week, v.targets),
-    });
-  });
-
-  it("with the adviser's own plan and Rådgiver followed, the adviser line equals the AI path at every decision", () => {
-    const { state, indices } = followed(115, reference.durations, reference.choices, reference.reserve);
-    expect(indices.length).toBeGreaterThan(0);
-    for (const i of indices) expect(derivePaths(state, i).adviser).toEqual(derivePaths(state, i).ai);
-    expect(deriveDebrief(state).adviser).toEqual(deriveDebrief(state).ai);
-  });
-
-  it("example (d)'s draws: E1 and E5 both at groundworks in week 12, E8 later; week 65 and 172.830 (the debrief fixture)", () => {
-    const draws = drawTable({ deviations: [20, 10, 0, 30, -10], risk: [0.9, 0.1, 0.9, 0.9] });
-    const ai = adviserRun(steel7, draws, 'easy');
-    expect(ai.run.events.map(e => [e.event.id, e.week])).toEqual([
-      ['E1', 12],
+describe('aiOwnAt, seed 115 (example (i))', () => {
+  it('events E5, E1 +3 at the envelope, E8; week 64 and 172.452', () => {
+    const own = aiOwnRun(drawAll(115));
+    expect(own.run.events.map(e => [e.event.id, e.week])).toEqual([
       ['E5', 12],
-      ['E8', 45],
+      ['E1', 35],
+      ['E8', 46],
     ]);
-    expect(adviserFinal(steel7, draws, 'easy')).toEqual({ cost: mnok('172.830'), week: 65 });
-    // Visible at week 12 both groundworks events are decided, so it equals the record of the second one.
-    const { visibleCost, visibleWeek } = ai.records[1].values;
-    expect(adviserAt(steel7, draws, 'easy', 12)).toEqual({ cost: visibleCost, week: visibleWeek });
+    expect(own.records.map(r => r.values.option)).toEqual(['overtime', 'overtime', 'now']);
+    expect(aiOwnFinal(drawAll(115))).toEqual({ cost: mnok('172.452'), week: 64 });
   });
 
-  it('is deterministic: the same seed, plan and difficulty give the same figures', () => {
-    for (const seed of [0, 7, 115, 4242]) {
-      const draws = drawAll(seed);
-      expect(adviserFinal(steel7, draws, 'hard')).toEqual(adviserFinal(steel7, drawAll(seed), 'hard'));
-      expect(adviserAt(steel7, draws, 'medium', 30)).toEqual(adviserAt(steel7, drawAll(seed), 'medium', 30));
+  it('visible at week 12 only E5 is decided; at week 30 the frame counts at its actual 10 unless the student has not reached it', () => {
+    expect(aiOwnAt(drawAll(115), 12)).toEqual({ cost: mnok('168.223'), week: 58 });
+    expect(aiOwnAt(drawAll(115), 30)).toEqual({ cost: mnok('168.823'), week: 60 });
+    expect(aiOwnAt(drawAll(115), 30, 2)).toEqual({ cost: mnok('168.223'), week: 58 });
+    expect(aiOwnAt(drawAll(115), 1_000)).toEqual(aiOwnFinal(drawAll(115)));
+  });
+
+  it('with no event met yet at that week, its events there stay undecided', () => {
+    // Week 12, groundworks started, E5 not met: groundworks at its actual 13 with no event, the rest at estimates.
+    expect(aiOwnAt(drawAll(115), 12, 2, 0)).toEqual({ cost: mnok('166.794'), week: 58 });
+  });
+});
+
+describe('derivePaths and deriveDebrief use AI-veien (F7)', () => {
+  it('R1 F7: an unrealistic plan with Rådgiver followed: Din vei differs from AI-veien, which is the opponent’s own', () => {
+    const { state, indices } = followed(unrealistic);
+    expect(indices.length).toBeGreaterThan(0);
+    expect(
+      indices.some(i => JSON.stringify(derivePaths(state, i).student) !== JSON.stringify(derivePaths(state, i).ai)),
+    ).toBe(true);
+    const v = deriveDebrief(state);
+    expect(v.ai).toEqual({ cost: mnok('172.452'), week: 64 });
+    expect(v.final).not.toEqual(v.ai);
+    expect(v.aiBands).toEqual({ cost: costBand(v.ai.cost, v.targets), week: weekBand(v.ai.week, v.targets) });
+  });
+
+  it('does not depend on the student’s concept, plan or difficulty: the same seed gives the same AI-veien', () => {
+    const other = followed({
+      ...unrealistic,
+      concept: { floors: 7, system: 'clt' },
+      difficulty: 'hard',
+      estimates: { permit: 12, ground: 12, frame: 9, envelope: 10, interior: 10, handover: 5 },
+      choices: { E4: 'accept', E5: 'avoid', E2: 'accept', E10: 'accept' },
+      reserve: { weeks: 4, cost: 2_000_000 },
+    });
+    expect(deriveDebrief(other.state).ai).toEqual(deriveDebrief(followed(unrealistic).state).ai);
+  });
+
+  it('a slow student never sees AI-veien parts they have not reached: derivePaths passes the started-part cut', () => {
+    // A slow plan, the first option at every event. Find decisions where the opponent is ahead of the student.
+    const slow = { permit: 12, ground: 16, frame: 12, envelope: 14, interior: 14, handover: 6 };
+    let binding = 0;
+    for (let seed = 0; seed < 60; seed++) {
+      const { state, indices } = followed({
+        seed,
+        estimates: slow,
+        choices: unrealistic.choices,
+        reserve: unrealistic.reserve,
+        firstOption: true,
+      });
+      // The student's run: event i fires at its part's start, so the student has started parts 1 to that part.
+      const decided = decisionsOf(state) as Effect[];
+      const run = replay(state.approved!, state.draws, (_e, j) => decided[j]);
+      for (const i of indices) {
+        const { week, event } = run.events[i];
+        const met = run.events.slice(0, i + 1).filter(e => e.week === week).length;
+        const cut = aiOwnAt(state.draws, week, PARTS.indexOf(event.part) + 1, met);
+        const uncut = aiOwnAt(state.draws, week, PARTS.length, met);
+        const { cost, week: finish } = derivePaths(state, i).ai;
+        expect({ cost, week: finish }, `seed ${seed} event ${i}`).toEqual(cut);
+        if (cut.cost !== uncut.cost || cut.week !== uncut.week) binding += 1;
+      }
     }
-    const a = unrealistic().state;
-    const b = unrealistic().state;
-    expect(derivePaths(a, 0).adviser).toEqual(derivePaths(b, 0).adviser);
-    expect(deriveDebrief(a).adviser).toEqual(deriveDebrief(b).adviser);
+    // The cut changes the figure at some of these decisions, so the check above is not vacuous.
+    expect(binding).toBeGreaterThan(0);
+  });
+
+  it('on the reference plan on easy, following Rådgiver, Din vei equals AI-veien at every decision and at the end', () => {
+    for (const seed of [115, 0, 7, 4242]) {
+      const { state, indices } = followed({
+        seed,
+        estimates: reference.durations,
+        choices: reference.choices,
+        reserve: reference.reserve,
+      });
+      expect(indices.length).toBeGreaterThan(0);
+      for (const i of indices)
+        expect(derivePaths(state, i).ai, `seed ${seed} event ${i}`).toEqual(derivePaths(state, i).student);
+      expect(deriveDebrief(state).ai).toEqual(deriveDebrief(state).final);
+    }
   });
 });

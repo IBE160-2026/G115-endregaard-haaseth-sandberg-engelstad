@@ -2,7 +2,13 @@
 // Norwegian, "du", numbers first, no exclamation marks. Wording from EXPERIENCE.md (Persistent frame,
 // State Patterns, Keyboard).
 
+import { fixed } from '../engine/data/params';
 import { formatNokAsMnok, formatWeek, formatWeeks } from './format';
+import { SYSTEM_WORD } from './scene';
+
+const reference = fixed.referenceConcept.value;
+/** F7: what AI-veien plays, the R14 reference plan the targets come from; shared by stage 2 and the debrief. */
+export const AI_OWN_PLAN = `AI-en bygger referanseplanen, ${reference.floors} etasjer ${SYSTEM_WORD[reference.system].inSentence}, som målene er regnet fra. Den spiller på samme tomt og samme trekning som deg, og velger det beste ved hver hendelse. Hendelsene følger av planen, så de kan være andre enn dine.`;
 
 export const STAGE_LABELS = {
   run: 'Stadium 2 av 3: Gjennomføring',
@@ -55,18 +61,19 @@ export const MILESTONES_RUN = {
   state: { planned: 'Planlagt', atRisk: 'I fare', reached: 'Nådd', missed: 'Ikke nådd' },
 } as const;
 
-/** Story 4.8: the path comparison after each decision (UX-DR16, FR-22). */
+/**
+ * Story 4.8: the path comparison after each decision (UX-DR16, FR-22). F7 (revision 16): AI-veien is the AI
+ * opponent's own plan, not the student's; what Rådgiver recommended is told on Din vei.
+ */
 export const PATHS = {
-  title: 'Valget ditt mot Rådgivers',
-  intro: 'Prognosen med valget ditt, og med det Rådgiver anbefalte, regnet fra samme tidspunkt.',
+  title: 'Din vei mot AI-veien',
+  intro: 'Prognosen for planen din med valget ditt, og prognosen for AI-ens egen plan, sett fra samme uke i byggingen.',
   mine: 'Din vei',
   ai: 'AI-veien',
-  aiChose: (option: string) => `Rådgiver anbefalte «${option}».`,
+  adviserChose: (option: string) => `Rådgiver anbefalte «${option}».`,
   youChose: (option: string) => `Du valgte «${option}».`,
-  same: 'Du valgte det samme som Rådgiver.',
-  /** F7: Rådgivers egen plan, one line under the two cards; week and cost each "value / target (band)". */
-  adviser: (week: string, cost: string) =>
-    `<strong>Rådgivers egen plan</strong>: ferdig ${week}, sluttkostnad ${cost}. Det er Rådgivers forslag til tidsplan, tiltak og reserve for det samme konseptet, regnet fra samme tidspunkt, med de samme faktiske varighetene og Rådgivers valg. Hendelsene følger av planen, så de kan være andre enn dine.`,
+  same: (option: string) => `Du valgte «${option}», det samme som Rådgiver anbefalte.`,
+  aiNote: AI_OWN_PLAN,
   week: 'Ferdig',
   cost: 'Sluttkostnad',
   continue: 'Fortsett byggingen',

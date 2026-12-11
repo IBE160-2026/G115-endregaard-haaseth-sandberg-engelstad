@@ -44,13 +44,21 @@ Simplicity beats precision (PRD SM-C3). Every value is either sourced or marked 
 **Revision 13 (R30 pair, decided by Oskar 2026-12-08, retro actions A8 and B2):** R30 now names the two options it compares in Konsept: the best and the second-best structural system at the student's floors, by suggested plan (option A, as `engine/adviser/suggest.ts` already builds it). S42 stays 2 %, so "both work" at every allowed height is accepted. No figure or example changes.
 
 **Revision 14 (the debrief readings, decided by Oskar 2026-12-11, epic 5):** the rules now say what stories 5.1–5.3 already build.
-- **R26:** run 3 decides each event from the AI's own run. In example (d) that is heavy overtime at E5, so run 3 is 173.690, not 173.800. Examples (d) and (g) are recomputed; causes 1, 2 and the total do not change.
+- **R26:** run 3 decides each event from its own run, as Rådgiver would recommend it there (revision 16: run 3 is Rådgiver's run on the student's plan, not AI-veien). In example (d) that is heavy overtime at E5, so run 3 is 173.690, not 173.800. Examples (d) and (g) are recomputed; causes 1, 2 and the total do not change.
 - **R27:** a later choice the swapped state no longer offers falls back to the event's first option.
 - **R30:** the reserve row stays and is always 0. Ties and the stage 1 comparisons are written out.
 
 No parameter changes.
 
 **Revision 15 (a floor on the permit estimate, and plan against actual in the debrief, decided by Oskar 2026-12-11, manual test round 1 F1 and F9):** the permit estimate is now at least 12 weeks (§1.1), because the municipality has 12 weeks to process the application (S20, pbl § 21-7). A lower value is refused with a message that says why. The other five parts keep their floor of 1 week, so underestimating them stays possible; that is the lesson. The debrief's conclusion now says the approved plan's finish week against the week the building was finished (R29). R29's bands, the parameters and the worked examples do not change; every example already has a permit estimate of 12.
+
+**Revision 16 (AI-veien plays its own plan, decided by Oskar 2026-12-11, manual test round 1 F7):** the AI path the student is compared with (FR-22, FR-26), *AI-veien*, is now the AI opponent's own run, not the student's plan with the AI's choices. Oskar: «Trond har rett, ai-en som spiller mot eleven skal velge beste vei, ikke følge eleven. Rådgiveren derimot skal følge eleven og hjelpe den i beslutninger den har tatt og fremtidige beslutninger den skal ta.»
+- **AI-veien (R25):** the reference plan from R14 on the same plot and the same draws, with its own events (R17–R19, R33), each decided by R25 with the best option (reliability 1.0, as on easy). It does not depend on the student's concept, plan, choices or difficulty. After each decision it is shown in R34 at the same week; in the debrief by R24. New example (l).
+- **Rådgiver stays with the student:** R25's recommendation, bridge run 3 (R26), R27, R28 and R30 still use the student's plan. Run 3 is Rådgiver's run, no longer called the AI path. No figure in examples (a)–(k) changes; example (d) now names 173.690 as run 3.
+- The line *Rådgivers egen plan* (PR #195: the suggested plan for the student's concept, at the student's difficulty, added earlier the same day) is replaced by AI-veien. Oskar chose the option «AI-veien bruker referanseplanen og velger alltid best, både i spillet og i debriefen».
+- Chosen by the agent (Claude Code), not by Oskar: the same-week rule in R25 (of the opponent's events in the student's decision week, only as many count as the student has met there) and the wording of example (l).
+
+No parameter changes.
 
 Sources:
 
@@ -400,7 +408,7 @@ One pseudo-random stream gives numbers u in [0, 1); the architecture picks the g
 - Extra cost = the unproductive half of the hired hours: `h × 37.5 × 650 × 0.5 = h × 12,187.5 NOK` per week, times D (rounded at the end).
 - **With `h = 12`** (the default) the effective crew is 30, output ×1.25, `D = round(W × 0.8)`, and the extra cost is `146,250 NOK` = **0.14625 MNOK per week**. This is the rule before revision 6, so example (c) does not change. Example (f) shows every `h`.
 - Overtime costs about 6 × 0.039 = 0.234 MNOK per week saved, less than the site overhead of 0.300, so it usually pays off. Hiring costs about 0.585 MNOK per week saved at any `h` before rounding (at 12: 4 × 0.14625): it is faster, but rarely pays off. More hired workers save more weeks at about the same price per week; rounding decides the rest (example (f)).
-- **Which `h` each rule uses.** The AI (R25) ranks the hire option at the default `h = 12`, because it compares listed options. R27, R28 and R30 use the `h` the student chose. The event card's hire option shows the forecast and the delta for the `h` on the stepper, and they update when it moves (epics story 4.7). Only the AI's ranking stays at 12. [Confirmed by Oskar 2026-12-07.]
+- **Which `h` each rule uses.** Rådgiver (R25) ranks the hire option at the default `h = 12`, because it compares listed options. R27, R28 and R30 use the `h` the student chose. The event card's hire option shows the forecast and the delta for the `h` on the stepper, and they update when it moves (epics story 4.7). Only Rådgiver's ranking stays at 12. [Confirmed by Oskar 2026-12-07.]
 - **Why hiring costs what it does.** The extra cost stays as above, with no premium added [decided by Oskar 2026-12-07]. Besides the crowding, the figure also stands for what a hired crew brings with it: hotels and lodging, travel, tools and equipment. Hiring is already the dearest way to save a week (about 0.585 MNOK per week saved against 0.300 of site overhead). A higher figure would make it an option nobody should take, and the trade-off would be lost: hiring is the fastest option, and it can save the target week.
 
 **R32. Site capacity** (FR-33)
@@ -438,7 +446,7 @@ Both opportunities come from v0.5 and keep its trade-off: money saved at the cos
 - **Which one.** `floor(u × 2)` with slot 16: 0 gives O1, 1 gives O2.
 - **Options.** *Take it*: the saving and +1 idle week on the part it fires at (S39 or S40). *Decline*: no change. Taking it costs one week of site overhead (S14, 0.300), so O1 saves 0.900 net and O2 0.500.
 - **Timing.** It fires at the start of its part, after any other event at that part (R19).
-- **Otherwise an event like any other.** All other rules treat it as an event: the forecast (R24), the AI's recommendation and reliability draw (R25), the bridge (R26, in run 3 the AI's choice), "right" recommendations (R27), the learning goals (R28) and the ranking (R30). The bridge, R25 and R27 need no change.
+- **Otherwise an event like any other.** All other rules treat it as an event: the forecast (R24), Rådgiver's recommendation and reliability draw (R25) and AI-veien, the bridge (R26, in run 3 Rådgiver's choice), "right" recommendations (R27), the learning goals (R28) and the ranking (R30). The bridge, R25 and R27 need no change.
 - **R28 "Time costs money".** The options' extra costs are compared with each other: declining costs 1.200 (O1) or 0.800 (O2) more than taking for one week saved, which is more than S14 × 1 week (0.300). Taking an opportunity therefore never misses "time costs money".
 - **A consequence accepted** [confirmed by the group 2026-11-18]. A student who avoids every risk and has no overrun gets two events in total (the change request and the opportunity), one short of FR-19's 3–4. Allowing more than one opportunity would conflict with FR-35, so this edge case stays.
 
@@ -451,16 +459,19 @@ The forecast has two views of one replay. R24 is the **full forecast** and knows
 - **Definition.** As R24, but a part that has not started counts at the student's estimate, while a started or finished part counts at its actual duration. A part has started from its start week on, before its events are decided. Decided events apply, and undecided events do not. The estimate overrun (R18) is part of the actual duration, so it shows when its part starts, also before the student has decided what to do about it.
 - **Where each view is used.**
   - R34 drives everything shown in stage 2: the top-bar cards, *Reserve igjen* (R13), the option deltas, the path comparison after each decision (FR-22) and the milestone status (FR-32).
-  - R24 is used only for R25, R26, R27, R30 and the final AI path (FR-26). What they use is R24's actual durations: R26, R27, R30 and the final AI path still include the events their own rules name. In R25 the engine uses R24 to rank the options; the AI path shown after each decision is the same replay, shown in R34.
+  - R24 is used only for R25, R26, R27, R30 and AI-veien's final result (FR-26). What they use is R24's actual durations: R26, R27, R30 and AI-veien still include the events their own rules name. In R25 the engine uses R24 to rank the options. AI-veien after each decision is the opponent's own run (R25) at the same week, shown in R34 (revision 16).
 - **Start and end.** With a permit estimate of 12, R34 at week 0 equals the plan without its reserve: `planCostExclReserve` (R8) and the sum of the estimates. The permit has already started, so it counts at 12 weeks; with another permit estimate, the week differs from the plan, and with it the time reserve used (R13) when the estimate is under 12. The cost does not differ, because the permit has no site overhead (R7). When all parts have finished, R34 = R24 = the final cost and week. [ASSUMPTION, as in epics story 4.2: the upfront response costs (R11) are part of the cost so far in both views.]
 - **When it moves.** At each part start, when that part's actual duration becomes known, and after each decision. Recomputing it in the weeks between gives the same figures.
 - **Why the ranking does not change.** No option changes a part that has not started, so R24 − R34 is the same for every option: `0.300 × Σ (actual − estimate)` MNOK and `Σ (actual − estimate)` weeks over those parts. The ranking of the options and the difference between them are therefore the same in both views. A test asserts this over many seeds.
 
-**R25. AI recommendation and difficulty** (FR-1, FR-22)
+**R25. Rådgiver's recommendation, difficulty and AI-veien** (FR-1, FR-22, FR-26)
 
 - The **best option** has the lowest forecast final cost. On a tie, the earlier forecast completion week wins; if still tied, the option listed first.
-- The AI recommends the best option if `u < reliability` (easy 1.0, medium 0.8, hard 0.6). Otherwise it recommends the option with the second-lowest forecast final cost.
-- The **AI path** after each decision (FR-22) is the forecast with the AI's option, from the same state.
+- Rådgiver recommends the best option if `u < reliability` (easy 1.0, medium 0.8, hard 0.6). Otherwise it recommends the option with the second-lowest forecast final cost.
+- The recommendation is Rådgiver's: it is ranked from the student's state and shown with the student's path (*Din vei*).
+- **AI-veien** (FR-22, FR-26) is the AI opponent's own run [decided by Oskar 2026-12-11, revision 16]. It plays the reference plan from R14 on the same plot and the same draws. Its events follow from that plan by R17–R19 and R33, so they can differ from the student's. At each of them it picks the best option by this rule in its own run, always (reliability 1.0, as on easy).
+  - **After each decision** it is shown in R34 at the event's week. An opponent part counts as started only if it has started by that week and the student has started that part too. Of the opponent's events in that very week, only as many count as the student has met there. So the card never shows an actual duration or event before the student has met it. A student on the reference plan who follows Rådgiver on easy sees the same figures on both cards.
+  - **In the debrief** it is the opponent's final result by R24. Example (l) works it on example (d)'s draws.
 
 ### Stage 3: debrief
 
@@ -470,18 +481,19 @@ The forecast has two views of one replay. R24 is the **full forecast** and knows
 |---|---|---|
 | 1 The plan | — | `planCostExclReserve − target cost` |
 | 2 The schedule estimate | Plan with actual durations, no events | `run2 − planCostExclReserve` |
-| 3 Events | Run 2 + all events, each handled as the AI recommended in that run | `run3 − run2` |
+| 3 Events | Run 2 + all events, each handled as Rådgiver recommends it in that run | `run3 − run2` |
 | 4 The student's decisions | The real playthrough | `final cost − run3` |
 
 - The four causes add up exactly to `final cost − target cost`.
-- **Run 3 is the AI's own run.** Each event is decided by R25 from the state of run 3, not from the student's state. The options can therefore differ from the student's. In example (d), groundworks is already on overtime in run 3 at E5, so overtime there is heavy overtime (R20), and the AI takes it. [Decided by Oskar 2026-12-11, revision 14.]
+- **Run 3 decides from its own state.** Each event is decided by R25 (Rådgiver's recommendation) from the state of run 3, not from the student's state. The options can therefore differ from the student's. In example (d), groundworks is already on overtime in run 3 at E5, so overtime there is heavy overtime (R20), and Rådgiver's recommendation in run 3 takes it. [Decided by Oskar 2026-12-11, revision 14.]
+- **Run 3 is Rådgiver's run on the student's plan, not AI-veien.** It keeps the student's plan and actual durations, so the four causes still sum to the student's result. AI-veien (R25) plays its own plan and is not part of the bridge. [Revision 16.]
 - The reserve is a separate line showing how much of it was used (R13), not a cause.
 
 **R27. "Right" recommendations** (FR-28)
 
 - **Stage 2:** a recommendation is right when the final cost with it is **equal to or lower than** with the student's option. Only that one decision is swapped; the student's other decisions and all future events stay the same.
 - **Later choices after the swap.** Each of the student's later decisions is made again in the swapped state, by option and `h`. Overtime and heavy overtime count as one choice. If the swapped state no longer offers that option, for example overtime on a part the AI's option hired for, the event's first option is used (the delay or the impact). [Decided by Oskar 2026-12-11, revision 14.]
-- **Hiring with another `h`.** When the AI recommends hiring, a student who hires has followed it, whatever `h` they chose: the recommendation is the option, and `h` is the student's fine-tuning within site capacity (R32). The "right" test swaps in the AI's option at `h = 12`, as R25 ranks it. [Decided by Oskar 2026-12-07.]
+- **Hiring with another `h`.** When Rådgiver recommends hiring, a student who hires has followed it, whatever `h` they chose: the recommendation is the option, and `h` is the student's fine-tuning within site capacity (R32). The "right" test swaps in Rådgiver's option at `h = 12`, as R25 ranks it. [Decided by Oskar 2026-12-07.]
 - **Stage 1:** a duration suggestion is right when `|actual − suggestion| ≤ 0.20 × suggestion`. It counts as followed when the estimate equals the suggestion.
 - The debrief shows: the number of recommendations, the number followed, the number right, and the number of right ones not followed.
 
@@ -673,7 +685,7 @@ Steel. Compare 4 floors with 7, then try 8.
 
 **Answer:**
 
-- **The AI recommends overtime** (168.100, the lowest). It saves 2 weeks, worth 0.600 in site overhead, for 0.546.
+- **Rådgiver recommends overtime** (168.100, the lowest). It saves 2 weeks, worth 0.600 in site overhead, for 0.546.
 - Hiring is fastest (week 62) but costs 1.001 more than taking the delay.
 - Overtime is 6.25 h a week, within the caps → no warning.
 - If the student takes the delay, "time costs money" is missed: 0.546 < 0.300 × 2.
@@ -688,7 +700,7 @@ Steel. Compare 4 floors with 7, then try 8.
 
 Difficulty: easy.
 
-| Decision | Student chose | AI recommended (forecast from the student's state) |
+| Decision | Student chose | Rådgiver recommended (forecast from the student's state) |
 |---|---|---|
 | E1 overrun | Take the delay (16 weeks) | Overtime: 168.100 vs 168.154 |
 | E5 occurs | Take the impact: +4 weeks, +2.000 | Alternative: ⌊4 ÷ 2⌋ = 2 weeks, 2.000 + 0.500 = 2.500. Forecast 171.254 (week 67) vs 171.354 (week 69) |
@@ -700,10 +712,10 @@ Difficulty: easy.
 |---|---|---|---|---|---|
 | Plan excl. reserve | 37 (estimates) | 11.100 | 0 | **163.354** | 49 |
 | Run 2: actual durations, no events | 16 + 9 + 10 + 13 + 5 = 53 | 15.900 | 0 | **168.154** | 65 |
-| Run 3: events, AI choices | (12 + 4) + 9 + 10 + (13 + 2) + 5 = 55 | 16.500 | 0.546 + 2.390 + 2.000 = 4.936 | **173.690** | 67 |
+| Run 3: events, Rådgiver's choices | (12 + 4) + 9 + 10 + (13 + 2) + 5 = 55 | 16.500 | 0.546 + 2.390 + 2.000 = 4.936 | **173.690** | 67 |
 | Run 4: student's choices | (16 + 4) + 9 + 10 + 13 + 5 = 57 | 17.100 | 2.000 + 3.000 = 5.000 | **174.354** | 69 |
 
-**E5 in run 3 (R26).** The table above ranks E5 from the student's state, where groundworks has no overtime. In run 3 the AI has already put groundworks on overtime at E1 (14 work weeks), so E5's third option (R22) is heavy overtime (R20):
+**E5 in run 3 (R26).** The table above ranks E5 from the student's state, where groundworks has no overtime. In run 3 Rådgiver's choice at E1 has already put groundworks on overtime (14 work weeks), so E5's third option (R22) is heavy overtime (R20):
 - Work: round(16 × 3 ÷ 4) = 12 weeks.
 - Premium: 0.078 × 12 = 0.936, less the 0.546 already paid = 0.390.
 - With the impact (+4 idle weeks, +2.000), the effect is 4 idle weeks and 2.390.
@@ -714,7 +726,7 @@ Difficulty: easy.
 | Alternative | 14 + 2 + 37 = 53 | 152.254 + 15.900 + 0.546 + 2.500 = 171.200 | 65 |
 | Heavy overtime | 12 + 4 + 37 = 53 | 152.254 + 15.900 + 0.546 + 2.390 = **171.090** | **65** |
 
-The AI takes heavy overtime (lowest forecast final cost, R25). At E8 it approves now, as above.
+Run 3 takes heavy overtime (lowest forecast final cost, R25). At E8 it approves now, as above.
 
 **The bridge (target cost 171.000):**
 
@@ -733,7 +745,7 @@ The AI takes heavy overtime (lowest forecast final cost, R25). At E8 it approves
 - Time: 69 − 49 = 20 weeks > 4 weeks of reserve.
 - The reserve ran out.
 
-**Final result:** week 69 against target 67, and 174.354 against target 171. Both are slightly over (R29). The AI path (FR-26) ends at week 67 and 173.690: on target for the week, slightly over on cost.
+**Final result:** week 69 against target 67, and 174.354 against target 171. Both are slightly over (R29). Run 3, Rådgiver's run on this plan, ends at week 67 and 173.690: on target for the week, slightly over on cost. AI-veien (FR-26) plays its own plan on these draws: example (l).
 
 **AI trust (R27):**
 
@@ -805,7 +817,7 @@ The event is the groundworks overrun in example (c): W = 16 work weeks. Fixed co
 - The `h = 12` row is the "Hire 12" row of example (c), unchanged.
 - `h = 20` is not possible: 24 + 20 = 44 > 40 (R32). At `h = 16` the plus is disabled.
 - Overtime still gives D = round(16 × 6 ÷ 7) = 14 for 0.546. Hiring 4 (15 weeks, 0.731) or 8 (14 weeks, 1.365) saves no more weeks for a higher cost, so either misses "resources have limits" (R28). Hiring 12 or 16 saves more weeks than overtime, so it does not.
-- The AI ranks the hire option at `h = 12` (R25), so its recommendation is overtime, as in example (c), whatever `h` the student picks.
+- Rådgiver ranks the hire option at `h = 12` (R25), so its recommendation is overtime, as in example (c), whatever `h` the student picks.
 
 ### Example (g): R33, an opportunity in the playthrough of example (d)
 
@@ -822,14 +834,14 @@ The playthrough is example (d), but slot 15 = 0.20 and slot 16 = 0.20. (Example 
 | Take it | 16 + 4 + 1 = 21 | 2.000 − 1.200 = 0.800 | 21 + 37 = 58 | 17.400 | 152.254 + 17.400 + 0.800 = **170.454** | **70** |
 | Decline | 20 | 2.000 | 57 | 17.100 | 152.254 + 17.100 + 2.000 = **171.354** | **69** |
 
-The AI recommends taking it (lowest forecast final cost, R25; difficulty easy).
+Rådgiver recommends taking it (lowest forecast final cost, R25; difficulty easy).
 
 **The playthrough.** The student takes O1 and later handles E8 as in example (d) (later, +3.000):
 
 - **Take it:** 174.354 − 1.200 + 0.300 = **173.454**, week 69 + 1 = **70**.
 - **Decline** (for comparison): **174.354**, week **69**, exactly example (d).
 
-**Run 3 (R26).** The AI takes O1 too, so run 3 is 173.690 − 1.200 + 0.300 = **172.790**, week 67 + 1 = **68**.
+**Run 3 (R26).** Rådgiver recommends O1 in run 3 too, so run 3 is 173.690 − 1.200 + 0.300 = **172.790**, week 67 + 1 = **68**.
 
 **The bridge for the student who takes it (target cost 171.000):**
 
@@ -918,6 +930,43 @@ Final 174.354, week 69. Estimate rows are measured against the plan, the other r
 | 4 | Precast 217.518 (week 65) and steel 218.517 (week 64) | 0.999 | both on target | Both work, "about 1 MNOK" |
 | 5 | Precast 195.339 (week 67) and CLT 198.794 (week 63) | 3.455 ≥ 3.420 | both on target | Recommends precast firmly |
 | 6 | Precast 178.921 (week 68) and steel 181.443 (week 66) | 2.522 | slightly over and on target | Recommends firmly: the week bands differ |
+
+### Example (l): R25, AI-veien on the draws of example (d)
+
+*Added in revision 16.* The student and the draws are those of example (d). AI-veien plays the reference plan (R14, example (a)): estimates 12, 13, 8, 10, 10, 5 (46 construction weeks), E5 and E2 reduced (upfront 0.740), reserve 9 weeks and 3.435. Fixed costs are 152.254 as in (d), so every cost below is 152.254 + 0.300 × construction weeks + 0.740 + event costs.
+
+**Actual durations (R16)** are those of (c): 12, 16, 9, 10, 13, 5. They do not depend on the plan.
+
+**Events (R17–R19, R33):**
+
+- **E5** occurs as in (d). It was reduced, so the impact is 2 idle weeks and 1.000.
+- **E1:** the gaps against the reference estimates are groundworks 16 − 13 = 3, frame 1, envelope 0, technical and interior 3, handover 0. The tie at 3 goes to the earlier part, so E1 hits groundworks with 3 weeks, not 6 as for the student.
+- **E8** at the start of technical and interior. With n = 3 and slot 15 ≥ 0.30 there is no opportunity.
+
+**The opponent's choices (R25, the best each time).** The later parts take 9 + 10 + 13 + 5 = 37 weeks.
+
+| Event (week) | Option | Construction weeks | Forecast final cost | Week |
+|---|---|---|---|---|
+| E1 (12) | Take the delay | 16 + 37 = 53 | 152.254 + 15.900 + 0.740 = 168.894 | 65 |
+| | **Overtime**: 14 weeks, 0.546 | 51 | 152.254 + 15.300 + 0.740 + 0.546 = **168.840** | **63** |
+| | Hire 12: 13 weeks, 1.901 | 50 | 152.254 + 15.000 + 0.740 + 1.901 = 169.895 | 62 |
+| E5 (12) | Take the impact | 14 + 2 + 37 = 53 | 152.254 + 15.900 + 0.740 + 0.546 + 1.000 = 170.440 | 65 |
+| | Alternative: ⌊2 ÷ 2⌋ = 1 week, 1.000 + 0.500 | 14 + 1 + 37 = 52 | 152.254 + 15.600 + 0.740 + 0.546 + 1.500 = 170.640 | 64 |
+| | **Heavy overtime**: 12 weeks, 0.390, with the impact | 12 + 2 + 37 = 51 | 152.254 + 15.300 + 0.740 + 0.546 + 1.390 = **170.230** | **63** |
+| E8 (45) | **Approve now** | 14 + 9 + 10 + 15 + 5 = 53 | 152.254 + 15.900 + 0.740 + 0.546 + 1.390 + 2.000 = **172.830** | **65** |
+| | Approve later | 51 | 152.254 + 15.300 + 0.740 + 0.546 + 1.390 + 3.000 = 173.230 | 63 |
+
+Heavy overtime at E5 is worked as in example (d): round(16 × 3 ÷ 4) = 12 work weeks, 0.078 × 12 = 0.936 less the 0.546 already paid = 0.390, plus the impact's 1.000 and 2 idle weeks. E8 fires at week 12 + 14 + 9 + 10 = 45.
+
+**Final result (R24):** week 65 and 172.830: on target for the week, slightly over on cost (R29).
+
+**After each of the student's decisions (R34).** The student of (d) meets E1 and E5 at week 12, with the permit and groundworks started, and E8 at week 51, with five parts started.
+
+- **After E1:** one event met at week 12, so the opponent's E1 counts and its E5 does not yet. Groundworks is 14 weeks and the later parts count at the reference estimates 8 + 10 + 10 + 5 = 33: 152.254 + 14.100 + 0.740 + 0.546 = **167.640**, week 12 + 47 = **59**.
+- **After E5:** both count. Groundworks is still 14 weeks (12 + 2 idle): 167.640 + 1.390 = **169.030**, week **59**.
+- **After E8:** the opponent's technical and interior started at week 45, and its E8 is decided. Handover starts at week 60, so it counts at its estimate 5, which is also its actual duration: **172.830**, week **65**.
+
+**Compared:** Din vei ends at week 69 and 174.354, and Rådgiver's run 3 at week 67 and 173.690 (the bridge in (d) does not change). AI-veien ends 1.524 lower and 4 weeks earlier than the student: its estimates hid less, so E1 is 3 weeks instead of 6, and E5 was reduced in stage 1.
 
 ---
 

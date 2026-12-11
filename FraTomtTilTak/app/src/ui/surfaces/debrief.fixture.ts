@@ -79,13 +79,10 @@ export const DEBRIEF_FIXTURE: DebriefView = {
     reserve: { budget: 3_000_000, used: 3_000_000 },
   },
   impact,
-  // Story 5.6, example (d) as the engine computes it (derive.debrief.test.ts checks the same figures): the AI
-  // path is run 3 of the bridge, 173.690 at week 67.
-  ai: { cost: 173_690_000, week: 67 },
+  // Story 5.6 with F7, example (l) as the engine computes it (derive.debrief.test.ts checks the same figures):
+  // AI-veien is the opponent's own reference plan on (d)'s draws, 172.830 at week 65 (not bridge run 3).
+  ai: { cost: 172_830_000, week: 65 },
   aiBands: { cost: 'slightly', week: 'on' },
-  // F7: Rådgivers egen plan for example (d)'s draws (ownPlan.test.ts checks the same figures): 172.830 at week 65.
-  adviser: { cost: 172_830_000, week: 65 },
-  adviserBands: { cost: 'slightly', week: 'on' },
   trust: {
     recommendations: 9,
     followed: 1,

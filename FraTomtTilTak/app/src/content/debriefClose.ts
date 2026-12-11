@@ -7,6 +7,7 @@ import type { Goal, GoalId } from '../engine/debrief/goals';
 import type { EventRow } from '../engine/debrief/types';
 import type { Band } from '../engine/targets';
 import { LOG_TEXT } from './decisionLog';
+import { AI_OWN_PLAN } from './execution';
 import { OPTION_NAME } from './events';
 import { formatNokAsMnok, formatWeek } from './format';
 import { LEARNING_GOALS } from './goals';
@@ -29,13 +30,9 @@ export const eventChoice = (row: Pick<EventRow, 'option' | 'h'>) =>
     ? `${OPTION_NAME.hire} ${LOG_TEXT.hired(row.h)}`
     : OPTION_NAME[row.option];
 
-/** Din vei mot AI-veien (FR-26): the two final results side by side. */
+/** Din vei mot AI-veien (FR-26): the two final results side by side; AI-veien is the opponent's own plan (F7). */
 export const AI_PATH = {
-  intro:
-    'Begge veiene bygger på den samme planen og de samme hendelsene. AI-veien tar Rådgivers anbefaling ved hver hendelse.',
-  /** F7: Rådgivers egen plan, one line under the two cards; week and cost each "value (band, target)". */
-  adviser: (week: string, cost: string) =>
-    `<strong>Rådgivers egen plan</strong> endte ${week} og ${cost}. Det er Rådgivers forslag til tidsplan, tiltak og reserve for det samme konseptet, med de samme faktiske varighetene og Rådgivers valg. Hendelsene følger av planen, så de kan være andre enn dine.`,
+  intro: `Din vei er planen din med valgene dine. ${AI_OWN_PLAN}`,
 } as const;
 
 /** AI-tillit (FR-28, R27): the four counts. */
