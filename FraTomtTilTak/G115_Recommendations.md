@@ -2,6 +2,51 @@
 
 An assessment of how well the simulator meets its goals, measured against the instructor's feedback (`01. Admin/tilbakemelding-product-brief.md`, the part 1 criteria of the grading guide) and the brief's success criteria, with recommended next steps. One section per simulator version (newest first). Each entry has at most four lines.
 
+## Fra tomt til tak – 2026-12-11
+
+**Overall:** the app is built. Epics 1 to 5 are done, epic 6 (quality and hand-over) is under way, and all three stages can be played from start to debrief, with or without a key.
+
+**Evidence:**
+- **Tests and CI:** 1663 tests pass, every worked example runs as a test, and CI on `main` is green.
+- **Process:** every story has a spec, a branch, a pull request and a review.
+
+**The gap** has moved from building to proving and handing over. The user tests have not been run, the reflection is a skeleton, and the README still says the app is not built.
+
+1. **Run the user tests (top priority).** Neither round in `app/docs/performance-and-timing.md` has been run: round 1 is the frame rate on a student laptop (NFR-4), and round 2 is five testers outside the group (SM-1, SM-2). The manual test plan (story 6.3, draft PR #136) has many rows no one has checked by hand.
+   Run both rounds and fill in the results sheet. These rounds are the only evidence for the 20-minute session and the learning goals.
+   Affects criterion 3, Quality assurance (15 %), and criterion 4, Design and user experience (10 %).
+2. **Write the reflection.**
+   - `G115_Refleksjonsrapport.md` is a skeleton (3000–5000 words), and no section has an owner.
+   - In `refleksjon-prd.md`, three of four members have not approved the final answers.
+
+   Divide the sections at the next meeting, and let each member write their own 7.4. Affects criterion 1, Process and AI governance (30 %).
+3. **Finish the README and the hand-over (story 6.6, draft PR #146).** The README's status still says *"the new app is not built yet"*. An examiner who reads that first gets the wrong picture before running anything.
+   Also note the known gaps: zoom at 200 % (WCAG 1.4.4/1.4.10), and the walking view still in review (story 4.12).
+   Affects criterion 6, README and runnability (10 %).
+4. **Take the open group decisions, or record why they stay open.**
+   - **A8/B2:** the R30 closeness pair. Stories 3.2, 4.2 and 4.3 shipped without it; the epic 3 retro says so.
+   - **F-3:** the key in Production or in Preview.
+   - **A1:** the PRD wording for FR-32 to FR-35.
+
+   An honest *"decided by Oskar, not yet confirmed"* in `G115_Dilemmas.md` is better than a silent gap. Affects criterion 1 (30 %).
+5. **Measure the live adviser (SM-5, NFR-10).** The 20 answers in `implementering/b7-sm5-live-round-2026-12-07.md` still need two members to judge them independently. Cost per playthrough and response time have not been recorded either.
+   Judge them, and run round B now that stories 3.11 to 3.17 have changed the adviser.
+   Affects criterion 2, Functionality (20 %), and the AI part of criterion 1.
+6. **Tidy the tracking files.**
+   - **Sprint status:** epics 2 and 3 are still `in-progress` with every story done, story 3.10 is missing from `sprint-status.yaml`, and 4.12 and 6.5 are in `review`.
+   - **Branches:** many merged branches remain on GitHub.
+
+   Fix the sprint status in one pull request, delete the merged branches, and turn on «Automatically delete head branches». Affects criterion 7, Repo tidiness (5 %).
+7. **Spread the work visibly.** The commit history is uneven across the members. In the reflection, describe who did what, including review, testing and decisions that do not show as commits.
+   Affects criterion 1, Process (30 %).
+8. **What is going well, and should be kept.**
+   - **The engine:** pure, deterministic and separate from the view and the AI layer.
+   - **The rules:** every rule has a worked example with an answer that runs as a test.
+   - **Rådgiver:** rule-based, with a figure check on every model reply, and it works without a key.
+   - **Traceability:** specs, retros, `deferred-work.md` and the session logs.
+
+   `G115_FinalPrompt.md` now describes the app as built (PR #152).
+
 ## Fra tomt til tak – 2026-11-05
 
 **Overall:** the planning chain from brief to architecture now exists and describes the app the group intends to deliver. The gap has moved from planning to building: no code for the new app exists yet.
