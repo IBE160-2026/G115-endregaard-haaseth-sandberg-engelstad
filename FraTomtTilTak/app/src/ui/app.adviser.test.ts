@@ -358,6 +358,17 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     expectCountFollowsWarn(root);
   });
 
+  it('an R9 Varsel keeps the concept it was raised on: 4 floors later it still says 329 m² (B1)', () => {
+    const root = tidsplan(7, 'steel');
+    fillSchedule(root, { ...WEEKS, frame: 3 });
+    stepButton(root, 'konsept').click();
+    slide(root, 4);
+    expect(keys()).toContain('R9:frame');
+    expect(varselTexts(root)).toHaveLength(1);
+    expect(varselTexts(root)[0]).toContain('329 m²');
+    expect(varselTexts(root)[0]).not.toContain('575 m²');
+  });
+
   it('a zero reserve: a yellow InfoBar and a Varsel, the count rises, Neste stays enabled', () => {
     const root = risiko(7, 'steel');
     for (const input of root.querySelectorAll<HTMLInputElement>('input[data-input="response"][value="accept"]'))
@@ -447,7 +458,7 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     const listed = [...root.querySelectorAll('.dialog-warnings li')].map(li => li.textContent);
     const [r9, fr13] = warn(current());
     expect(listed).toEqual([warningText(r9), warningText(fr13)]);
-    expect(listed[0]).toBe('Råbygg er langt fra referansen: 12 uker mot 8 uker.');
+    expect(listed[0]).toBe('Råbygg er langt fra referansen: 12 uker mot 8 uker (Elvebredden, Byggeindustrien 2025).');
     expect(listed[1]).toMatch(/^Ferdigstillelsen er etter målet: uke \d+ mot uke \d+\.$/);
     q(root, '[data-action="confirmApprove"]').click();
     const entry = current().log.at(-1);

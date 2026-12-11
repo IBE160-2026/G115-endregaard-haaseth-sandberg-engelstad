@@ -81,19 +81,20 @@ describe('adviser window texts (story 3.3)', () => {
     expect(t?.text).toBe(
       'Jeg foreslår disse varighetene: Prosjektering og tillatelse 12 uker, Grunnarbeid 13 uker, Råbygg 14 uker, Tett bygg 10 uker, Teknikk og innredning 10 uker og Overlevering 5 uker. ' +
         'Prosjektering og tillatelse tar 12 uker: det er kommunens lovfestede frist for å behandle en søknad om rammetillatelse (plan- og bygningsloven § 21-7). ' +
-        'Råbygg tar 7 etasjer × 2,0 uker = 14 uker: plasstøpt betong må forskales og støpes etasje for etasje; tallet er et anslag fra referanseprosjekter. ' +
+        'Råbygg tar 7 etasjer × 2,0 uker = 14 uker: plasstøpte betongrammer tar typisk om lag dobbelt så lang tid som massivtre (TU 2015); tallet er et anslag. ' +
         'Grunnarbeid 13 uker (25 %), tett bygg 10 uker (20 %), teknikk og innredning 10 uker (20 %) og overlevering 5 uker (10 %) er andeler av en referansebyggetid på 52 uker. ' +
         'Fordelingen er fra ett prosjekt, Elvebredden i Kongsvinger, så den er et anslag.',
     );
   });
 
-  it('names the system and its rate in the frame reason, and Valle Wood for CLT (story 3.10)', () => {
+  it('names the rate and its source in the frame reason: Elvebredden, Valle Wood for CLT, TU 2015 for cast (story 3.10, B1)', () => {
     const frame = (system: System) => {
       const records = suggest(at(5, system), 'tidsplan');
       return forslagText('tidsplan', records)?.text ?? '';
     };
-    expect(frame('steel')).toContain('5 etasjer × 1,2 uker = 6 uker: stål med hulldekker');
-    expect(frame('precast')).toContain('× 1,5 uker');
+    expect(frame('steel')).toContain('5 etasjer × 1,2 uker = 6 uker: Elvebredden i Kongsvinger, stål og hulldekker');
+    expect(frame('precast')).toContain('× 1,5 uker = 8 uker: Elvebredden i Kongsvinger');
+    expect(frame('cast')).toContain('(TU 2015)');
     expect(frame('clt')).toContain('Valle Wood i Oslo');
     for (const s of ['cast', 'precast', 'steel', 'clt'] as const) expect(frame(s)).toMatch(/anslag/);
   });
@@ -159,7 +160,7 @@ describe('adviser window texts (story 3.3)', () => {
     const t = varselText(record, STEEL_7);
     expectHouseRules(t);
     expect(t.text).toBe(
-      `Råbygg er langt fra referansen: du har 3 uker, referansen er 8 uker. Elvebredden i Kongsvinger brukte om lag 3 uker per etasje på om lag 1${NBSP}400 m² (rapportert, Byggeindustrien 2025); dine etasjer er på 329 m². Sjekk estimatet; du kan likevel gå videre.`,
+      `Råbygg er langt fra referansen: du har 3 uker, referansen er 8 uker. Referansen er 7 etasjer × 1,2 uker, et anslag. Til sammenligning brukte Elvebredden i Kongsvinger, stål og hulldekker, om lag 3 uker per etasje på om lag 1${NBSP}400 m² (rapportert, Byggeindustrien 2025); dine etasjer er på 329 m². Sjekk estimatet; du kan likevel gå videre.`,
     );
     expect(t.basis).toBe('Grunnlag: referansevarighetene for kontorbygg i simuleringsreglene.');
   });
@@ -255,33 +256,33 @@ describe('B1: the R9 Varsel cites its source', () => {
 
   it('steel frame 5 against 8: Elvebredden, 3 weeks per ~1,400 m² floor, reported, Byggeindustrien 2025, beside 329 m²', () => {
     expect(r9Varsel('steel', 'frame', 5)).toBe(
-      `Råbygg er langt fra referansen: du har 5 uker, referansen er 8 uker. Elvebredden i Kongsvinger brukte om lag 3 uker per etasje på om lag 1${NBSP}400 m² (rapportert, Byggeindustrien 2025); dine etasjer er på 329 m². Sjekk estimatet; du kan likevel gå videre.`,
+      `Råbygg er langt fra referansen: du har 5 uker, referansen er 8 uker. Referansen er 7 etasjer × 1,2 uker, et anslag. Til sammenligning brukte Elvebredden i Kongsvinger, stål og hulldekker, om lag 3 uker per etasje på om lag 1${NBSP}400 m² (rapportert, Byggeindustrien 2025); dine etasjer er på 329 m². Sjekk estimatet; du kan likevel gå videre.`,
     );
   });
 
   it('precast frame: the same as steel, Elvebredden', () => {
     expect(r9Varsel('precast', 'frame', 1)).toContain(
-      `Elvebredden i Kongsvinger brukte om lag 3 uker per etasje på om lag 1${NBSP}400 m² (rapportert, Byggeindustrien 2025); dine etasjer er på 329 m².`,
+      `Til sammenligning brukte Elvebredden i Kongsvinger, stål og hulldekker, om lag 3 uker per etasje på om lag 1${NBSP}400 m² (rapportert, Byggeindustrien 2025); dine etasjer er på 329 m².`,
     );
   });
 
   it('CLT frame: Valle Wood planned 2.5 weeks per ~960 m² floor and took longer (TU 2018)', () => {
     expect(r9Varsel('clt', 'frame', 1)).toContain(
-      'Valle Wood i Oslo planla 2,5 uker per etasje på om lag 960 m² og brukte lenger tid (planlagt, TU 2018); dine etasjer er på 329 m².',
+      'Til sammenligning planla Valle Wood i Oslo, massivtre, om lag 2,5 uker per etasje på om lag 960 m² og brukte lenger tid (planlagt, TU 2018); dine etasjer er på 329 m².',
     );
   });
 
-  it('cast frame: a generic reference with TU, 2015, and no project name', () => {
+  it('cast frame: the game rate as an estimate, then a generic comparison with TU 2015 and no project name', () => {
     const text = r9Varsel('cast', 'frame', 1);
     expect(text).toContain(
-      'Referansen er generell, siden ingen navngitte kontorbygg i plasstøpt betong har oppgitt byggetid: plasstøpte betongrammer tar typisk om lag dobbelt så lang tid som massivtre (TU, 2015).',
+      'Referansen er 7 etasjer × 2,0 uker, et anslag. Ingen navngitte kontorbygg i plasstøpt betong har oppgitt byggetid, så sammenligningen er generell: plasstøpte betongrammer tar typisk om lag dobbelt så lang tid som massivtre (TU 2015).',
     );
     for (const r of references) expect(text).not.toContain(r.name);
   });
 
-  it('a share part (ground 10 against 13): an estimate from Elvebredden (Byggeindustrien 2025)', () => {
+  it('a share part (ground 10 against 13): 25 % of 52 weeks, a split estimated from Elvebredden (Byggeindustrien 2025)', () => {
     expect(r9Varsel('cast', 'ground', 10)).toBe(
-      'Grunnarbeid er langt fra referansen: du har 10 uker, referansen er 13 uker. Andelen av byggetiden er et anslag fra ett prosjekt, Elvebredden i Kongsvinger (Byggeindustrien 2025). Sjekk estimatet; du kan likevel gå videre.',
+      'Grunnarbeid er langt fra referansen: du har 10 uker, referansen er 13 uker. Referansen er 25 % av en referansebyggetid på 52 uker; fordelingen er et anslag fra ett prosjekt, Elvebredden i Kongsvinger (Byggeindustrien 2025). Sjekk estimatet; du kan likevel gå videre.',
     );
   });
 

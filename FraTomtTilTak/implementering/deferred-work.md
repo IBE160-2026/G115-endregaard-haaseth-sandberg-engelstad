@@ -58,7 +58,7 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: `references.ts` lacks citation metadata the adviser needs: the floor size behind Elvebredden's 3 weeks per floor (~1,400 m²), and whether `areaM2` is BRA or gross.
   evidence: Research [R2] §D rule 3 says per-floor figures must be scaled when sizes differ; settle it in the adviser citation story.
-  status: resolved 2026-12-11: `areaM2` says BRA for Statens hus and gross for the rest, and Elvebredden's `frame` figure has its ~1,400 m² floor (`spec-b1-r9-warning-cites-its-source.md`).
+  status: resolved 2026-12-11: `areaM2` says BRA for Statens hus and gross for the rest, and Elvebredden's `frame` figure has its ~1,400 m² floor. The B1 Varsel now cites Elvebredden's frame time beside the student's floor size, so the target is met (`spec-b1-r9-warning-cites-its-source.md`).
   owner: Oskar (retro A9)
   target: the first story whose adviser text cites Elvebredden's frame time; none does today
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
@@ -90,7 +90,7 @@
   evidence: `app/src/engine/adviser/warn.ts` returns R9 records with `estimate` and `reference` only, no citation field. The two epic AC "steel or CLT cites a project" and "cast-in-place: generic reference with its source" are not met until this follow-up adds a `citation` to the shared record in `adviser/record.ts`.
   owner: the group (decide which project each part cites), Hedda (build)
   target: before story 5.5 resurfaces past warnings in the debrief (epic 3 retro B1)
-  status: resolved 2026-12-11 (`spec-b1-r9-warning-cites-its-source.md`, Oskar's option A: the same sources as story 3.10). R9 records carry `values.source`; the Varsel, the Tidsplan InfoBar and Plan mot faktisk name it.
+  status: resolved 2026-12-11 (`spec-b1-r9-warning-cites-its-source.md`, Oskar's option A: the same sources as story 3.10). Instead of a `citation` field in `adviser/record.ts`, `warn.ts` puts a source id in the R9 record's `values.source`; the Varsel, the Tidsplan InfoBar, the Legg frem dialog and Plan mot faktisk name it.
 - source_spec: `FraTomtTilTak/implementering/spec-2-4-3d-card-with-a-parametric-building.md`
   summary: Clean up and un-park the v0.5 scene files `src/ui/scene/world.ts`, `props.ts` and `cast.ts` (remove imports from removed v0.5 modules) as their own story, before 2.3 (meeting people) and 4.10 (site props) need them.
   evidence: Split from story 2.4 on 2026-11-30 (Oskar chose to split; the spec was about 2,800 tokens against the 1,600 limit). 2.4 builds its own plot and ground and imports none of them.

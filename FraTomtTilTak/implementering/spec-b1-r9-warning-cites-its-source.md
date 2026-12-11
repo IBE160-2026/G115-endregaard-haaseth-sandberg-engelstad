@@ -2,7 +2,7 @@
 title: 'B1: the R9 schedule warning cites its source'
 type: 'feature'
 created: '2026-12-11'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '19e9ae0d91b33db1193d21f19ab9ea068d4cd1dc'
 review_loop_iteration: 0
@@ -80,6 +80,26 @@ context: []
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|---|---|---|---|---|
+| 1 | blind | Frame sentence ("3 uker per etasje") reads as contradicting "referansen er 8 uker"; game rate never said | medium | `scheduleSourceText` frame branch gives only the project figure and the floor sizes | patch |
+| 2 | blind | Game's frame figure (S23, estimate) not called "anslag" | medium | same branch; only the project's kind is shown | patch (with 1) |
+| 3 | blind | Precast cites Elvebredden without saying it is steel + hollow-core | low | text has no system; one-word correction | patch (with 1) |
+| 4 | blind, edge | Share-part sentence has no figure (share, period) | medium | spec Always: name, figure, kind, source, year | patch |
+| 5 | blind | 3.10 Forslag frame reasons name other sources than the Varsel | medium | `frameSource()` still says "bransjetall"/"referanseprosjekter" | patch |
+| 6 | blind, edge, verif. | Legg frem `warningText` and AI `openWarning` facts word R9 without a source | medium | `present.ts:51`; feeds `ai/facts.ts` | patch |
+| 7 | verif. | No test proves a Varsel keeps the concept it was raised on | medium | app tests compare against the live concept only | patch |
+| 8 | blind | Citation format "(TU, 2015)" differs from "Publisher Year" | low | direct correction | patch |
+| 9 | blind | deferred-work resolved entries keep stale target/evidence | low | "none does today"; "citation field in record.ts" | patch |
+| 10 | edge | Open R9 key keeps the old Varsel after a system change | false | by design: a Varsel is history; its record (estimate, reference) is frozen too, and the concept now matches it | reject |
+| 11 | blind, edge | Record without `values.source` crashes render | false | `warn()` always sets it; no reachable path builds an R9 record without it | reject |
+| 12 | edge | Source/part mismatch gives unrelated text | false | ids come only from `scheduleSource(part, system)` | reject |
+| 13 | edge | Import cycle `schedule.ts` ↔ `durations.ts` | low | works today (no load-time use); fix is a module move | reject |
+| 14 | blind | Store a floor-area number in the record instead of the concept | low | design alternative, no named harm | reject |
+| 15 | blind | Tracking says done while spec in review | false | the PR that merges B1 sets it done (retro B6) | reject |
+| 16 | edge | AC1/AC2 read literally: share/permit parts and cast non-frame parts | false | ACs concern the frame figure per system; frozen table sets the other parts | reject |
+| 17 | blind | Debrief DOM not tested for the source | low | `pastWarningText` is tested and the DOM renders it | reject |
 
 ## Verification
 

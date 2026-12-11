@@ -31,16 +31,49 @@ const project = (id: string): Reference => {
 /** Weeks per floor for a system (S23), e.g. "1,2 uker". */
 export const perFloor = (system: System) => formatWeeksTenths(params.S23.value[system]);
 
-/** Where each system's rate per floor comes from, said as the rules rate it (all are estimates). */
+/** What a listed project's frame was built with, as the sources describe it. */
+const BUILT_WITH: Record<System, string> = {
+  cast: 'plasstøpt betong',
+  precast: 'prefab betong',
+  steel: 'stål og hulldekker',
+  clt: 'massivtre',
+};
+
+/** Tenths of a week, whole weeks without a decimal: 30 → "3 uker", 25 → "2,5 uker". */
+const tenthsAsWeeks = (tenths: number) => (tenths % 10 === 0 ? formatWeeks(tenths / 10) : formatWeeksTenths(tenths));
+
+/** A listed project's frame time per floor, e.g. "om lag 3 uker per etasje på om lag 1 400 m²". */
+function framePerFloor(r: Reference): string {
+  if (!r.frame) throw new Error(`${r.name} has no frame figure`);
+  return `om lag ${tenthsAsWeeks(r.frame.weeksPerFloor)} per etasje på om lag ${formatInt(r.frame.floorAreaM2)} m²`;
+}
+
+/** Publisher and year, from the frame figure's own source where there is one (Valle Wood: TU 2018, not NCC 2019). */
+function publishedBy(r: Reference): string {
+  const { source, year } = r.frame ?? r;
+  return `${source} ${year}`;
+}
+
+/** The generic cast-in-place comparison (TU 2015), e.g. "… om lag dobbelt så lang tid som massivtre (TU 2015)". */
+function castComparison(): string {
+  const tu = genericSources['tu-2015'];
+  const times = tu.castToTimber === 2 ? 'dobbelt så lang tid' : `${formatInt(tu.castToTimber)} ganger så lang tid`;
+  return `plasstøpte betongrammer tar typisk om lag ${times} som massivtre (${tu.source} ${tu.year})`;
+}
+
+/**
+ * Where each system's rate per floor comes from (all are estimates): the same sources the R9 warning
+ * cites (B1), Elvebredden for steel and precast, Valle Wood for CLT and TU 2015 for cast-in-place.
+ */
 function frameSource(system: System): string {
   const valle = project('valle-wood');
+  const elvebredden = project('elvebredden');
   switch (system) {
     case 'cast':
-      return 'plasstøpt betong må forskales og støpes etasje for etasje; tallet er et anslag fra referanseprosjekter';
+      return `${castComparison()}; tallet er et anslag`;
     case 'precast':
-      return 'prefab betong ligger mellom plasstøpt og stål; tallet er et anslag';
     case 'steel':
-      return 'stål med hulldekker monteres raskt; tallet er et anslag fra bransjetall';
+      return `${elvebredden.name} i ${elvebredden.place}, ${BUILT_WITH.steel}, brukte ${framePerFloor(elvebredden)} (${publishedBy(elvebredden)}); tallet er et anslag`;
     case 'clt':
       return `massivtre kan gå raskt, men ${valle.name} i ${valle.place}, et kontorbygg i massivtre, brukte lenger tid enn planlagt; tallet er et anslag`;
   }
@@ -82,35 +115,31 @@ export function shortReason(part: Part, system: System): string {
 
 const KIND_WORD: Record<FigureKind, string> = { reported: 'rapportert', planned: 'planlagt' };
 
-/** Tenths of a week, whole weeks without a decimal: 30 → "3 uker", 25 → "2,5 uker". */
-const tenthsAsWeeks = (tenths: number) => (tenths % 10 === 0 ? formatWeeks(tenths / 10) : formatWeeksTenths(tenths));
-
-/** How many times as long, in words where it reads better: 2 → "dobbelt så lang tid". */
-const timesAsLong = (n: number) => (n === 2 ? 'dobbelt så lang tid' : `${formatInt(n)} ganger så lang tid`);
-
 /**
- * What an R9 warning's reference rests on, as one sentence for the Varsel (B1, research §D): name, figure,
- * kind, source and year. A frame figure per floor stands beside the student's floor size (§D.3);
- * cast-in-place is generic, since no named project exists (§D.4).
+ * What an R9 warning's reference rests on, for the Varsel (B1, research §D). A frame first says the game's
+ * rate as an estimate, then compares it with a project (name, figure, kind, source and year) beside the
+ * student's floor size (§D.3), or, for cast-in-place, with the generic TU figure (§D.4). A share part says
+ * its share of the reference period and where the split comes from.
  */
 export function scheduleSourceText(source: ScheduleSourceId, part: Part, concept: Concept): string {
   if (source === 'pbl-21-7') {
     const law = genericSources[source];
     return `Referansen er kommunens lovfestede frist for å behandle en søknad om rammetillatelse (${PERMIT_LAW}, ${law.source}).`;
   }
-  if (source === 'tu-2015') {
-    const tu = genericSources[source];
-    return `Referansen er generell, siden ingen navngitte kontorbygg i plasstøpt betong har oppgitt byggetid: plasstøpte betongrammer tar typisk om lag ${timesAsLong(tu.castToTimber)} som massivtre (${tu.source}, ${tu.year}).`;
-  }
+  const rate = `Referansen er ${formatInt(concept.floors)} etasjer × ${perFloor(concept.system)}, et anslag.`;
+  if (source === 'tu-2015')
+    return `${rate} Ingen navngitte kontorbygg i plasstøpt betong har oppgitt byggetid, så sammenligningen er generell: ${castComparison()}.`;
   const r = project(source);
-  if (part !== 'frame')
-    return `Andelen av byggetiden er et anslag fra ett prosjekt, ${r.name} i ${r.place} (${r.source} ${r.year}).`;
+  if (part !== 'frame') {
+    const shareOf = `${share(part as (typeof SHARE_PARTS)[number])} av en referansebyggetid på ${referencePeriod()}`;
+    return `Referansen er ${shareOf}; fordelingen er et anslag fra ett prosjekt, ${r.name} i ${r.place} (${r.source} ${r.year}).`;
+  }
   const f = r.frame;
   if (!f) throw new Error(`${r.name} has no frame figure`);
-  const per = `${tenthsAsWeeks(f.weeksPerFloor)} per etasje på om lag ${formatInt(f.floorAreaM2)} m²`;
-  // Valle Wood's frame took longer than planned (TU, 2018); that is the point of citing it.
-  const did = source === 'valle-wood' ? `planla ${per} og brukte lenger tid` : `brukte om lag ${per}`;
-  return `${r.name} i ${r.place} ${did} (${KIND_WORD[f.kind]}, ${f.source} ${f.year}); dine etasjer er på ${formatInt(footprint(concept))} m².`;
+  const built = BUILT_WITH[r.system ?? concept.system];
+  // Valle Wood's frame took longer than planned (TU 2018); that is the point of citing it.
+  const [verb, after] = source === 'valle-wood' ? ['planla', ' og brukte lenger tid'] : ['brukte', ''];
+  return `${rate} Til sammenligning ${verb} ${r.name} i ${r.place}, ${built}, ${framePerFloor(r)}${after} (${KIND_WORD[f.kind]}, ${f.source} ${f.year}); dine etasjer er på ${formatInt(footprint(concept))} m².`;
 }
 
 /** The same source in a few words, for the Tidsplan InfoBar and the debrief, e.g. "Elvebredden, Byggeindustrien 2025". */
@@ -118,9 +147,7 @@ export function scheduleSourceShort(source: ScheduleSourceId): string {
   if (source === 'pbl-21-7') return PERMIT_LAW;
   if (source === 'tu-2015') return `${genericSources[source].source} ${genericSources[source].year}`;
   const r = project(source);
-  // The frame figure's own source where there is one (Valle Wood: TU 2018, not NCC 2019).
-  const { source: by, year } = r.frame ?? r;
-  return `${r.name}, ${by} ${year}`;
+  return `${r.name}, ${publishedBy(r)}`;
 }
 
 /** About how many months `weeks` of construction is (a week is 7 of a month's 30.44 days), e.g. 46 → 11. */

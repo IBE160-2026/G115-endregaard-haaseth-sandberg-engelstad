@@ -13,6 +13,7 @@ import {
   shortReason,
 } from './durations';
 
+const NBSP = String.fromCharCode(0xa0);
 const SYSTEMS: readonly System[] = ['cast', 'precast', 'steel', 'clt'];
 const FLOORS = [3, 4, 5, 6, 7, 8];
 const reasons = (floors: number, system: System) =>
@@ -25,11 +26,16 @@ describe('duration reasons (story 3.10)', () => {
     );
   });
 
-  it('frame: floors × weeks per floor for the system, said to be an estimate', () => {
-    expect(reasons(7, 'steel').frame).toMatch(
-      /^Råbygg tar 7 etasjer × 1,2 uker = 8 uker: stål med hulldekker .*anslag/,
+  it('frame: floors × weeks per floor for the system, an estimate, with the source the R9 warning cites (B1)', () => {
+    expect(reasons(7, 'steel').frame).toBe(
+      `Råbygg tar 7 etasjer × 1,2 uker = 8 uker: Elvebredden i Kongsvinger, stål og hulldekker, brukte om lag 3 uker per etasje på om lag 1${NBSP}400 m² (Byggeindustrien 2025); tallet er et anslag.`,
     );
-    expect(reasons(5, 'cast').frame).toMatch(/5 etasjer × 2,0 uker = 10 uker: plasstøpt betong/);
+    expect(reasons(7, 'precast').frame).toMatch(
+      /: Elvebredden i Kongsvinger, .*\(Byggeindustrien 2025\); tallet er et anslag\.$/,
+    );
+    expect(reasons(5, 'cast').frame).toBe(
+      'Råbygg tar 5 etasjer × 2,0 uker = 10 uker: plasstøpte betongrammer tar typisk om lag dobbelt så lang tid som massivtre (TU 2015); tallet er et anslag.',
+    );
     expect(reasons(4, 'clt').frame).toMatch(/Valle Wood i Oslo.*lenger tid enn planlagt.*anslag/);
   });
 
@@ -84,7 +90,7 @@ describe('B1 the R9 warning names its source', () => {
       /\(rapportert, Byggeindustrien 2025\); dine etasjer er på 575 m²\.$/,
     );
     expect(scheduleSourceText('valle-wood', 'frame', { floors: 7, system: 'clt' })).toMatch(
-      /^Valle Wood i Oslo planla 2,5 uker per etasje på om lag 960 m² og brukte lenger tid \(planlagt, TU 2018\)/,
+      /^Referansen er 7 etasjer × 1,0 uker, et anslag\. Til sammenligning planla Valle Wood i Oslo, massivtre, om lag 2,5 uker per etasje på om lag 960 m² og brukte lenger tid \(planlagt, TU 2018\)/,
     );
   });
 
