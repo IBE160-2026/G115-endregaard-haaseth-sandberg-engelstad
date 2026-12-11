@@ -120,4 +120,4 @@
 - [x] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — få PR #168 (dra og fokus mens man går) gjennomgått og flettet (løst 2026-12-11: PR #168 flettet)
 - [x] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — resten av funnene fra gjennomgangen av 4.12 er ikke rettet: fokus ved stadium 3, test av gåingen i view3d, e2e for hendelseskortet mens man går, Legg frem → Risiko, pause og fart skjult (løst 2026-12-11: commit `72c8645` på `fix/4-12-review-rest`)
 - [x] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — statusen for 4.12 spriker (spec `done`, sprint-status `review`, epics.md utdatert) (løst før 2026-12-11 kveld: spec og sprint-status sier begge `done`)
-- [ ] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — pushe `fix/4-12-review-rest`, åpne PR og se at e2e-testen for gåing holder tiden i CI
+- [x] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — pushe `fix/4-12-review-rest`, åpne PR og se at e2e-testen for gåing holder tiden i CI (løst 2026-12-11: PR #211, CI grønn, e2e 2,3 min)
