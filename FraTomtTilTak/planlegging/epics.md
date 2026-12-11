@@ -1865,9 +1865,9 @@ Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og s
 
 **Acceptance Criteria:**
 
-**Given** the 3D card in stage 2
+**Given** the 3D card in stage 2, once the site is open (from the groundworks), with the 3D view live and not on the low quality step
 **When** the student chooses "Gå rundt på plassen"
-**Then** the camera moves to eye height at the site gate, and the student walks with the arrow keys or WASD and looks around with the mouse or touch; "Tilbake til oversikt" returns to the overview camera
+**Then** the card expands over the form column, the camera moves to eye height at the hut door, and the student walks with the arrow keys or WASD, turns with Q/E, runs with Shift and looks around by dragging with the mouse or touch; "Tilbake til oversikt" or Esc returns to the overview camera and gives the space back (Oskar, 2026-12-09: "Utvid kortet")
 
 **Given** walking mode
 **When** an event stops the run
@@ -1879,21 +1879,17 @@ Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og s
 
 **Given** a slower machine
 **When** walking mode runs
-**Then** it stays at 30 fps or more on the quality steps from story 2.12, or the button is hidden on the lowest step
+**Then** it stays at 30 fps or more on the quality steps from story 2.12; on the lowest step the button is hidden, and a drop to it ends walking
 
-The site hut and the stairs (Oskar, 2026-12-07: «man står ved arbeidsplassen, det er en arbeidsbrakke der hvor møter blir holdt, hvor man kommer gående ut til prosjektet fra, og hvor man avslutter. Jeg tenker at det hadde vært kult å kunne gå i trappa opp i etasjene, hvis det lar seg gjøre og har hensikt.»). A prototype of all of this is on its own page, `/byggeplass.html`, from branch `proto/4-12-walk-around-the-site`:
+The site hut and the stairs (Oskar, 2026-12-07: «man står ved arbeidsplassen, det er en arbeidsbrakke der hvor møter blir holdt, hvor man kommer gående ut til prosjektet fra, og hvor man avslutter. Jeg tenker at det hadde vært kult å kunne gå i trappa opp i etasjene, hvis det lar seg gjøre og har hensikt.»). The meetings in the hut came into the game as well (Oskar, 2026-12-09: "Også møtene i brakka"). The prototype on `/byggeplass.html` (PR #101) keeps what the game left out: the start meeting with the site manager, the clock starting at the door, and the walk back to the hut at handover.
 
-**Given** the start of stage 2 in walking mode
-**When** the run begins
-**Then** the student stands in the site hut (brakka) at a start meeting with the site manager and the schedule on the wall, and the clock starts when the student walks out of the door
-
-**Given** handover
-**When** the building is handed over
-**Then** the student is asked to walk back to the hut, and the closing meeting there shows the handover week against the plan, the decisions taken and their extra cost
+**Given** the meetings in Oppdrag (the start meeting), Legg frem (the plan presented in the site office) and stage 3 (the closing meeting)
+**When** the surface is shown
+**Then** the 3D card shows the hut's meeting room from inside, with the client and Rådgiver at the table; the meeting, Legg frem and debrief texts and flows are unchanged
 
 **Given** the frame part has slabs
 **When** the student walks into the stair core
-**Then** the stairs go up floor by floor as far as the skeleton stands, the slab edges have rails until the facade closes them, and the status line says which floor the student is on; from the top the student sees the whole site and the crew at work
+**Then** the stairs go up floor by floor as far as the skeleton stands, and the slab edges have rails until the facade closes them; from the top the student sees the whole site and the crew at work
 
 ## Epic 5: Understand the result
 
