@@ -12,9 +12,11 @@
 - source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
   summary: R27 and R28 do not say whether the student "followed" an AI hire recommendation when they hire with a different h than the AI's h = 12.
   evidence: R25 ranks hiring at h = 12 while R27/R28/R30 use the student's h (simulation-rules R21, revision 6); the follow rule needs a group decision before Epic 4/5 implement R27.
+  status: resolved 2026-12-07 (rules revision 11: any hire counts as following an AI hire recommendation; retro A8)
 - source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
   summary: Decide whether the forecast shown for the hire option on the event card (R24) follows the crew stepper's h or always shows h = 12.
   evidence: R25 ranks at h = 12 and the stepper changes h (R21, EXPERIENCE crew stepper row); neither the rules nor UX say what the card shows. Needed by stories 4.3 and 4.7.
+  status: resolved 2026-12-07 (rules revision 11: the card follows the stepper's h, the AI ranks at 12; retro A8)
 - source_spec: `FraTomtTilTak/implementering/spec-1-2-rule-gap-site-capacity-and-the-crew-stepper.md`
   summary: PRD FR-33 still says R32 and S36 are "proposed in epics story 1.2", and epics.md says the new ids do not exist in the rules yet.
   evidence: prd.md FR-33 and epics.md line 28; the wording is out of date once this PR merges. Kept out of story 1.2's scope; PRD edits go through their own PR.
@@ -61,6 +63,7 @@
   evidence: `app/src/engine/adviser/suggest.ts` ranks the four systems by week band, plan cost, plan week and R10 order, and compares the first two. The code comment marks it as a proposal; `simulation-rules.md` and example (k) are unchanged.
   owner: the group (decide, retro A8)
   target: the next group meeting; the Konsept advice in stage 1 shows option A until then (epic 3 retro B2)
+  status: resolved 2026-12-08 (Oskar: the current choice stands, option A is kept; retro A8 and B2)
 - source_spec: `FraTomtTilTak/implementering/spec-3-1-suggestion-rules.md`
   summary: The AC in `epics.md` story 3.1, "7 floors, steel and CLT → recommends one firmly", contradicts example (k) (0.981 → both work).
   evidence: The rules win (epic 1 context); `suggest.test.ts` and `worked-examples.test.ts` follow example (k). The AC needs an edit in `epics.md` through its own change.
@@ -70,6 +73,7 @@
   evidence: Option A gives 3 floors cast vs precast 2.228, 4 cast vs precast 1.928, 5 precast vs steel 2.534, 6 steel vs CLT 0.981, 7 steel vs CLT 0.981, all in the same week band (`suggest.test.ts`). Figures before revision 12 (height premium, story 2.13); after it they are 2.135, 1.856, 2.510, 0.962 and 0.981, still all close. Lower S42, a different pair, or accepting "both work" everywhere are the group's options.
   owner: the group (decide with A8 above)
   target: the same decision as A8
+  status: resolved 2026-12-08 (Oskar: S42 = 2 % stands, and "both work" at every allowed height is accepted; retro A8 and B2)
 - source_spec: `FraTomtTilTak/implementering/spec-3-2-warning-rules.md`
   summary: Citations for the R9 schedule warning are split out of story 3.2 (Hedda, 2026-12-01). The group must decide which project and figure each main part cites per system, including precast (not named in the rules), add TU 2015 to `references.ts` as the generic cast-in-place source, and give Elvebredden its floor size (~1,400 m²) and whether `areaM2` is BRA or gross.
   evidence: `app/src/engine/adviser/warn.ts` returns R9 records with `estimate` and `reference` only, no citation field. The two epic AC "steel or CLT cites a project" and "cast-in-place: generic reference with its source" are not met until this follow-up adds a `citation` to the shared record in `adviser/record.ts`.
