@@ -246,6 +246,33 @@ describe('story 4.12 walking on the site and the meetings in the hut', () => {
     expect(view.key).toHaveBeenLastCalledWith('KeyW', false);
   });
 
+  it('the large button on the view also starts walking, and hides while walking; the bar button stays', async () => {
+    const el = framed();
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    const cta = part(el, 'walk-cta');
+    expect(cta.hidden).toBe(false);
+    expect(cta.textContent).toContain('Gå rundt på byggeplassen');
+    expect(part(el, 'walk-toggle').hidden).toBe(false);
+    cta.click();
+    expect(view.walk).toHaveBeenLastCalledWith(true);
+    expect(cta.hidden).toBe(true);
+    expect(part(el, 'walk-toggle').getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(el.querySelector('.view-stage'));
+    keydown(el.querySelector<HTMLElement>('.view-stage')!, 'Escape');
+    expect(cta.hidden).toBe(false);
+  });
+
+  it('the large button is gone where walking cannot start', async () => {
+    const el = framed();
+    const view = walkingView();
+    view.canWalk.mockReturnValue(false);
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    expect(part(el, 'walk-cta').hidden).toBe(true);
+  });
+
   it('Esc returns to the overview and focus goes back to the button', async () => {
     const el = framed();
     const view = walkingView();

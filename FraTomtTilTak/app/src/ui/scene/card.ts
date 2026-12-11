@@ -133,6 +133,13 @@ export function labelFor(kind: PickKind, s: SceneState): { name: string; does: s
   });
 }
 
+/** A walking figure for the large walk button; decorative, the button's text names it. */
+const WALK_ICON =
+  '<svg class="view-walk-cta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+  '<circle cx="13" cy="4" r="2.2" fill="currentColor"/>' +
+  '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ' +
+  'd="M12 7.5 9 10l-2.5 3.5M12 7.5l1 6 3 2.5 1.5 4.5M13 13.5l-2.5 3L8 21M12 7.5l3.5 2 2.5.5"/></svg>';
+
 /** Story 4.12: the class on the frame while the student walks, which gives the card the main area. */
 export const WALKING_CLASS = 'is-walking';
 
@@ -144,6 +151,7 @@ export function viewCardHtml(s: SceneState, mode: Mode): string {
     <div class="view-host" data-region="view3d-host"></div>
     <div class="view-overlay" data-part="overlay">${overlayHtml(s, mode)}</div>
     <div class="view-caption" data-part="caption" aria-hidden="true"${captionHtml(s) ? '' : ' hidden'}>${captionHtml(s)}</div>
+    <button type="button" class="view-walk-cta" data-part="walk-cta" hidden>${WALK_ICON}<span>${WALK.cta}</span></button>
   </div>
   <div class="view-walk" data-part="walk" hidden>
     <button type="button" class="button button-secondary" data-part="walk-toggle" aria-pressed="false">${WALK.start}</button>
@@ -212,6 +220,9 @@ export function mountViewCard(
     if (walk) walk.hidden = !(mode === '3d' && (canWalk || orbiting));
     const walkToggle = toggle();
     if (walkToggle) walkToggle.hidden = !canWalk;
+    // The large button on the view: only while walking can start, and gone while walking (the bar's button ends it).
+    const cta = part('walk-cta');
+    if (cta) cta.hidden = !(mode === '3d' && !walking && canWalk);
     for (const name of ['view-reset', 'view-help']) {
       const el = part(name);
       if (el) el.hidden = !orbiting;
@@ -349,6 +360,10 @@ export function mountViewCard(
       if (status) status.textContent = VIEW.wasReset;
       return;
     }
+    if (target?.closest?.('[data-part="walk-cta"]')) {
+      startWalking();
+      return;
+    }
     if (!target?.closest?.('[data-part="walk-toggle"]')) return;
     if (walking) stopWalking(true);
     else startWalking();
@@ -430,6 +445,8 @@ export function mountViewCard(
 
   stage?.addEventListener('pointerdown', e => {
     if (!orbiting() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    // A press on a button on the stage (the walk button) is a click on it, not a drag of the view.
+    if ((e.target as Element | null)?.closest?.('button')) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     stage.setPointerCapture?.(e.pointerId);
     // A second finger turns the drag into a pinch, which is never a click.

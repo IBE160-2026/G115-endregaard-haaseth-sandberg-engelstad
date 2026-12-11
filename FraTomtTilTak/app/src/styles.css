@@ -2666,6 +2666,58 @@ body:has(.start-screen) {
   color: var(--ink-secondary);
 }
 
+/* The large walk button on the view itself, top right, so a student sees that walking is possible. */
+.view-card .view-walk-cta {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px 8px 12px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 600 15px / 20px var(--font-text);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 45%);
+  cursor: pointer;
+}
+
+.view-card .view-walk-cta:hover {
+  filter: brightness(1.08);
+}
+
+.view-card .view-walk-cta:focus-visible {
+  outline: var(--focus-ring-width) solid var(--ink-frame);
+  outline-offset: 2px;
+}
+
+.view-card .view-walk-cta[hidden] {
+  display: none;
+}
+
+.view-walk-cta-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .view-card .view-walk-cta:not([hidden]) {
+    animation: walk-cta-in 0.4s ease-out;
+  }
+}
+
+@keyframes walk-cta-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
 /* R1 follow-up F4: the overview in stage 2 also takes the drag and the pinch, not the browser. */
 .view-card[data-walking] .view-stage,
 .view-card[data-orbit] .view-stage {
