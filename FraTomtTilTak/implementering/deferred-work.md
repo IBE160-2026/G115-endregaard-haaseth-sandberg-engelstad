@@ -284,3 +284,4 @@
   evidence: Found in the review of the debrief chips (2026-12-11); the server accepts the step and the facts are complete, so answers work, only the framing is missing.
   owner: Oskar
   target: an own small PR before hand-over (6.6)
+  status: resolved 2026-12-11: `prompt.js` describes stage three, the "debrief" step, its facts and what to steer towards (branch fix/prompt-debrief-step).
