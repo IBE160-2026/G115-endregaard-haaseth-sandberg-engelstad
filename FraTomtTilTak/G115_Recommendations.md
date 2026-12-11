@@ -24,7 +24,7 @@ An assessment of how well the simulator meets its goals, measured against the in
    Also note the known gaps: zoom at 200 % (WCAG 1.4.4/1.4.10), and the walking view still in review (story 4.12).
    Affects criterion 6, README and runnability (10 %).
 4. **Take the open group decisions, or record why they stay open.**
-   - **A8/B2:** the R30 closeness pair. Closed 2026-12-11 (PR #166): option A and S42 = 2 % stand, decided by Oskar on 2026-12-08 and recorded in `G115_Dilemmas.md`. R30 in `simulation-rules.md` does not name the pair yet.
+   - **A8/B2:** the R30 closeness pair. Closed 2026-12-11 (PR #166): option A and S42 = 2 % stand, decided by Oskar on 2026-12-08 and recorded in `G115_Dilemmas.md`. R30 in `simulation-rules.md` names the pair since revision 13.
    - **F-3:** the key in Production or in Preview.
    - **A1:** the PRD wording for FR-32 to FR-35.
 
