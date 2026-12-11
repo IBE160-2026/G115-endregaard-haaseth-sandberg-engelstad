@@ -604,7 +604,8 @@ body:has(.app-frame) {
     display: none;
   }
 
-  .dialog-layer {
+  /* :not([hidden]) lifts this over the later `.dialog-layer { display: grid }`, which would win on order */
+  .dialog-layer:not([hidden]) {
     display: none;
   }
 

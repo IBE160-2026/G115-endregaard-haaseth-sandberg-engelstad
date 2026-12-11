@@ -112,6 +112,9 @@ describe('styles.css tokens (DESIGN.md)', () => {
     const narrow = css.split('@media (width < 1024px)')[1] ?? '';
     expect(narrow).toMatch(/\.app-frame\s*\{\s*display:\s*none;/);
     expect(narrow).toMatch(/\.desktop-notice\s*\{\s*display:\s*flex;/);
+    // The open approval dialog hides too. The base `.dialog-layer { display: grid }` comes later in the file,
+    // so a plain `.dialog-layer` here would lose on order (browser check 2026-12-11, story 2.9 row 12).
+    expect(narrow.split('}\n}')[0]).toMatch(/\.dialog-layer:not\(\[hidden\]\)\s*\{\s*display:\s*none;/);
     expect(rootValue('frame-min-width')).toBe('1024px');
     expect(rootValue('frame-min-height')).toBe('600px');
   });

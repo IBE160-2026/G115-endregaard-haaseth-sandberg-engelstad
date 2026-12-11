@@ -14,7 +14,7 @@ vi.mock('../engine/playthrough', async importOriginal => {
 import { MEETING } from '../content/meeting';
 import { TERM_IDS, TERMS } from '../content/terms';
 import { mountApp } from './app';
-import { TERM_SKIP, termPattern } from './terms';
+import { LEAVE_DELAY, TERM_SKIP, termPattern } from './terms';
 import {
   current,
   flowDeps,
@@ -197,10 +197,13 @@ describe('term explanations', () => {
     startPlaythrough(root);
     skipButton(root).click();
     const mnok = q(root, '[data-region="key-figures"] .term[data-term="mnok"]');
+    vi.useFakeTimers();
     mnok.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     expect(popover(root).hidden).toBe(false);
     expect(popover(root).textContent).toBe(TERMS.mnok.explanation);
     mnok.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: root }));
+    vi.advanceTimersByTime(LEAVE_DELAY);
+    vi.useRealTimers();
     expect(popover(root).hidden).toBe(true);
     mnok.focus();
     expect(popover(root).hidden).toBe(false);

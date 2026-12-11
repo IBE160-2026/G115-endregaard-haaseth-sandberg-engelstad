@@ -224,6 +224,8 @@ export interface TermPopover {
 
 const GAP = 6;
 const EDGE = 8;
+/** How long the box waits after the pointer leaves its mark or itself, so the pointer can cross the gap. */
+export const LEAVE_DELAY = 300;
 
 export function termPopover(root: HTMLElement): TermPopover {
   let anchor: HTMLElement | null = null;
@@ -294,8 +296,18 @@ export function wireTerms(root: HTMLElement): TermPopover {
     else popover.hide();
   };
 
+  // The box sits GAP px from its mark, so a pointer on its way to the box first leaves for whatever is in the
+  // gap. Settling waits LEAVE_DELAY ms, and reaching the mark or the box in that time keeps it open (WCAG 1.4.13).
+  let leaving: ReturnType<typeof setTimeout> | undefined;
+  const stay = () => {
+    clearTimeout(leaving);
+    leaving = undefined;
+  };
+
   root.addEventListener('mouseover', e => {
-    const mark = (e.target as Element | null)?.closest?.<HTMLElement>('.term[data-term]');
+    const target = e.target as Element | null;
+    const mark = target?.closest?.<HTMLElement>('.term[data-term]');
+    if (mark || inside(target, pop())) stay();
     if (mark && popover.shownFor !== mark) popover.show(mark);
   });
   root.addEventListener('mouseout', e => {
@@ -303,7 +315,11 @@ export function wireTerms(root: HTMLElement): TermPopover {
     const to = e.relatedTarget as Node | null;
     if (!from?.closest?.('.term[data-term]') && !inside(from, pop())) return;
     if (inside(to, popover.shownFor) || inside(to, pop())) return;
-    settle();
+    stay();
+    leaving = setTimeout(() => {
+      leaving = undefined;
+      if (root.isConnected) settle();
+    }, LEAVE_DELAY);
   });
   // Reading a term in a label never changes the choice the label belongs to.
   root.addEventListener('click', e => {
@@ -311,6 +327,7 @@ export function wireTerms(root: HTMLElement): TermPopover {
     if (mark?.closest('label')) e.preventDefault();
   });
   root.addEventListener('focusin', e => {
+    stay();
     const mark = markFor(e.target);
     if (mark) popover.show(mark);
     else popover.hide();
@@ -325,12 +342,15 @@ export function wireTerms(root: HTMLElement): TermPopover {
       if (e.key !== 'Escape' || !popover.shownFor || !root.isConnected) return;
       e.stopPropagation();
       e.preventDefault();
+      stay();
       popover.hide();
     },
     true,
   );
   const closeOnMove = () => {
-    if (popover.shownFor && root.isConnected) popover.hide();
+    if (!popover.shownFor || !root.isConnected) return;
+    stay();
+    popover.hide();
   };
   globalThis.addEventListener?.('scroll', closeOnMove, true);
   globalThis.addEventListener?.('resize', closeOnMove);
