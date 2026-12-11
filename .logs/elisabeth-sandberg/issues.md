@@ -114,3 +114,6 @@
 - [ ] 2026-12-11 [live-radgiver-test](957-2026-12-11-19-14-43-live-radgiver-test.md) — føre live-resultatene inn i testplanen (rad 7–10 via PR #136, 3.10 rad 5)
 - [ ] 2026-12-11 [live-radgiver-test](957-2026-12-11-19-14-43-live-radgiver-test.md) — 3.14: elevens egne varigheter fra Tidsplan er ikke i faktaene, så Rådgiver svarer med referansen («10 uker i planen din» når eleven har 8); ta opp med gruppa
 - [ ] 2026-12-11 [live-radgiver-test](957-2026-12-11-19-14-43-live-radgiver-test.md) — 3.15: utregningsspørsmål («Hvor mye under kostnadsmålet er jeg?» etter hele planen) gir 504 i produksjon; tidsbudsjettet på 7 s for hele verktøyløkka ser ut til å være for knapt
+- [x] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — få PR #168 (dra og fokus mens man går) gjennomgått og flettet (løst 2026-12-11: PR #168 flettet)
+- [ ] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — resten av funnene fra gjennomgangen av 4.12 er ikke rettet: fokus ved stadium 3, test av gåingen i view3d, e2e for hendelseskortet mens man går, Legg frem → Risiko, pause og fart skjult
+- [ ] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — statusen for 4.12 spriker (spec `done`, sprint-status `review`, epics.md utdatert)
