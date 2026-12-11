@@ -270,6 +270,82 @@ describe('story 4.12 walking on the site and the meetings in the hut', () => {
     expect(view.look).toHaveBeenLastCalledWith(30, 0);
   });
 
+  describe('a drag never gets stuck', () => {
+    async function walkingStage() {
+      const el = framed();
+      const view = walkingView();
+      mountViewCard(el, steel7, () => Promise.resolve(view), true);
+      await flush();
+      part(el, 'walk-toggle').click();
+      const stage = el.querySelector<HTMLElement>('.view-stage')!;
+      const pointer = (type: string, x: number, init: MouseEventInit = {}, pointerType?: string) => {
+        const e = new MouseEvent(type, { clientX: x, clientY: 10, bubbles: true, ...init });
+        if (pointerType) Object.defineProperty(e, 'pointerType', { value: pointerType });
+        stage.dispatchEvent(e);
+      };
+      return { view, stage, pointer };
+    }
+
+    it('a right click does not start looking around', async () => {
+      const { view, pointer } = await walkingStage();
+      pointer('pointerdown', 100, { button: 2 });
+      pointer('pointermove', 130);
+      expect(view.look).not.toHaveBeenCalled();
+    });
+
+    it('a lost pointer capture ends the drag', async () => {
+      const { view, stage, pointer } = await walkingStage();
+      pointer('pointerdown', 100);
+      stage.dispatchEvent(new Event('lostpointercapture'));
+      pointer('pointermove', 130);
+      expect(view.look).not.toHaveBeenCalled();
+    });
+
+    it('a mouse moving with no button held ends the drag', async () => {
+      const { view, pointer } = await walkingStage();
+      pointer('pointerdown', 100);
+      pointer('pointermove', 130, { buttons: 0 }, 'mouse');
+      pointer('pointermove', 160, { buttons: 1 }, 'mouse');
+      expect(view.look).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('focus that falls to body while walking', () => {
+    /** The app's layout: a form column with a decision button, and the card. */
+    async function walkingInApp() {
+      document.body.innerHTML =
+        '<div class="app-frame"><section data-region="form"><button type="button">Velg</button></section><section data-region="view3d"></section></div>';
+      const el = document.querySelector<HTMLElement>('[data-region="view3d"]')!;
+      const card = mountViewCard(el, steel7, () => Promise.resolve(walkingView()), true);
+      await flush();
+      part(el, 'walk-toggle').click();
+      const stage = el.querySelector<HTMLElement>('.view-stage')!;
+      const form = document.querySelector<HTMLElement>('[data-region="form"]')!;
+      return { card, stage, form, decide: form.querySelector('button')! };
+    }
+
+    it('goes back to the stage when the app replaces the form after updating the card', async () => {
+      const { card, stage, form, decide } = await walkingInApp();
+      decide.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      decide.focus();
+      // The app's order: the card first, then the form (whose new title sits in the hidden column).
+      card.update(cast8);
+      form.innerHTML = '';
+      expect(document.activeElement).toBe(document.body);
+      await flush();
+      expect(document.activeElement).toBe(stage);
+    });
+
+    it('stays where the student put it after a click on an empty spot', async () => {
+      const { card, stage } = await walkingInApp();
+      document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      stage.blur();
+      card.update(cast8);
+      await flush();
+      expect(document.activeElement).toBe(document.body);
+    });
+  });
+
   it('in the meetings the text alternative says the card shows the hut', () => {
     const el = framed();
     mountViewCard(el, inHut(steel7), undefined, false);

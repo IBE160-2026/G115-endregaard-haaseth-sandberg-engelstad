@@ -160,7 +160,7 @@ export function mountViewCard(
     const status = part('callout');
     if (status && status.textContent !== callOutStatus(latest)) status.textContent = callOutStatus(latest);
     stage?.setAttribute('data-mode', mode);
-    if (walking && stage && document.activeElement === document.body) stage.focus();
+    if (walking) refocusSoon();
     // Story 4.12: the walking button only where walking can start, or while walking.
     const walk = part('walk');
     if (walk) walk.hidden = !(mode === '3d' && (walking || view?.canWalk?.()));
@@ -171,10 +171,24 @@ export function mountViewCard(
   let drag: { x: number; y: number; id: number } | null = null;
   const frame = () => region.closest<HTMLElement>('.app-frame');
   const toggle = () => part('walk-toggle');
+  // The student clicked an empty spot of the page while walking: focus on body is then their choice, not a loss.
+  let left = false;
+
+  /**
+   * A focus that fell to body while walking goes back to the stage, so the movement keys keep working. It waits for
+   * the end of the current task: the app replaces the form after it updates the card, and a step title in the hidden
+   * form column cannot take focus.
+   */
+  function refocusSoon(): void {
+    queueMicrotask(() => {
+      if (walking && !left && !disposed && stage && document.activeElement === document.body) stage.focus();
+    });
+  }
 
   function setWalking(on: boolean, ended = false): void {
-    if (!on && drag) stage?.releasePointerCapture?.(drag.id);
+    if (!on && drag && stage?.hasPointerCapture?.(drag.id)) stage.releasePointerCapture(drag.id);
     walking = on;
+    left = false;
     frame()?.classList.toggle(WALKING_CLASS, on);
     region.toggleAttribute('data-walking', on);
     const button = toggle();
@@ -253,21 +267,38 @@ export function mountViewCard(
     if (walking) view?.key?.(e.code, false);
   });
   stage?.addEventListener('blur', releaseKeys);
+  stage?.addEventListener('focus', () => {
+    left = false;
+  });
+  // Only the main button (or a touch) looks around: a right click opens the context menu, which can swallow the
+  // pointerup and leave the drag on.
   stage?.addEventListener('pointerdown', e => {
-    if (!walking) return;
+    if (!walking || e.button !== 0) return;
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
     stage.setPointerCapture?.(e.pointerId);
-  });
-  stage?.addEventListener('pointermove', e => {
-    if (!walking || !drag || e.pointerId !== drag.id) return;
-    view?.look?.(e.clientX - drag.x, e.clientY - drag.y);
-    drag = { ...drag, x: e.clientX, y: e.clientY };
   });
   const endDrag = () => {
     drag = null;
   };
+  stage?.addEventListener('pointermove', e => {
+    if (!walking || !drag || e.pointerId !== drag.id) return;
+    // A mouse with no button held has been released somewhere the stage never heard of.
+    if (e.pointerType === 'mouse' && e.buttons === 0) return endDrag();
+    view?.look?.(e.clientX - drag.x, e.clientY - drag.y);
+    drag = { ...drag, x: e.clientX, y: e.clientY };
+  });
   stage?.addEventListener('pointerup', endDrag);
   stage?.addEventListener('pointercancel', endDrag);
+  stage?.addEventListener('lostpointercapture', endDrag);
+  // A press on the page outside the stage: on an empty spot the student leaves on purpose; on a control
+  // (a decision on the event card) focus is only passing through, and comes back to the stage.
+  const doc = region.ownerDocument;
+  const onPagePointer = (e: Event) => {
+    if (!walking) return;
+    const target = e.target instanceof Element ? e.target : null;
+    left = !stage?.contains(target) && !target?.closest('button, a[href], input, select, textarea, [tabindex]');
+  };
+  doc.addEventListener('pointerdown', onPagePointer, true);
   // The view ended walking by itself (low quality, or the site went at stage 3).
   host?.addEventListener(WALK_END, () => {
     if (walking) stopWalking(false);
@@ -310,6 +341,7 @@ export function mountViewCard(
     /** Frees the 3D view (render loop, observers, WebGL context); call it before the region goes. */
     dispose(): void {
       disposed = true;
+      doc.removeEventListener('pointerdown', onPagePointer, true);
       if (walking) {
         releaseKeys();
         setWalking(false);
