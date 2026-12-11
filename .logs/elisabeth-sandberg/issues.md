@@ -111,3 +111,6 @@
 - [ ] 2026-12-11 [gjennomga-b2](959-2026-12-11-18-02-00-gjennomga-b2.md) — føre alternativ A (beste mot nest beste system ved elevens etasjer) inn i R30 i `simulation-rules.md`, gjennom en egen PR
 - [x] 2026-12-11 [gjennomga-b2](959-2026-12-11-18-02-00-gjennomga-b2.md) — oppdatere punkt 4 i `G115_Recommendations.md` når PR #166 er flettet (A8/B2 er lukket) (løst 2026-12-11: punkt 4 oppdatert i [a9-issues](958-2026-12-11-18-40-00-a9-issues.md))
 - [ ] 2026-12-11 [a9-issues](958-2026-12-11-18-40-00-a9-issues.md) — sette A9 til `done` i sprint-status når Hedda og Trond har ryddet sine lister og PR #167 er flettet
+- [ ] 2026-12-11 [readme-status-og-nokkel](957-2026-12-11-19-14-37-readme-status-og-nokkel.md) — rette utdatert tekst i `G115_FinalPrompt.md` (165, 284, 287), `G115_Recommendations.md` (punkt 3, 4, 6, «1663 tests») og `G115_Refleksjonsrapport.md:85`
+- [ ] 2026-12-11 [readme-status-og-nokkel](957-2026-12-11-19-14-37-readme-status-og-nokkel.md) — lese og godkjenne de endelige svarene i `refleksjon-prd.md`
+- [ ] 2026-12-11 [readme-status-og-nokkel](957-2026-12-11-19-14-37-readme-status-og-nokkel.md) — skrive egen 7.4 i `G115_Refleksjonsrapport.md`
