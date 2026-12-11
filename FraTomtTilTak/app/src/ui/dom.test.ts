@@ -74,6 +74,22 @@ describe('onAction', () => {
     click(fakeTarget({ dataset: { action: '' } }));
     expect(start).not.toHaveBeenCalled();
   });
+
+  it('does nothing for an aria-disabled control, and acts again once it is enabled', () => {
+    const { root, click } = fakeRoot();
+    const start = vi.fn();
+    onAction(root, { start });
+    let disabled: string | null = 'true';
+    const holder = {
+      dataset: { action: 'start' },
+      getAttribute: (name: string) => (name === 'aria-disabled' ? disabled : null),
+    };
+    click(fakeTarget(holder));
+    expect(start).not.toHaveBeenCalled();
+    disabled = null;
+    click(fakeTarget(holder));
+    expect(start).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('onInput', () => {

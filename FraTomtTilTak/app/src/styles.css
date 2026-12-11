@@ -1232,6 +1232,46 @@ body:has(.start-screen) {
   background: var(--surface-sunken);
 }
 
+/* The four learning goals (R1 follow-up F11): under the meeting's buttons, and in the top bar's dialog */
+.app-frame .meeting-goals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.app-frame .meeting-goals-title {
+  margin: 0;
+  font: var(--type-card-title);
+  color: var(--accent-strong);
+}
+
+.app-frame .meeting-goals p {
+  margin: 0;
+}
+
+.app-frame .goals-list,
+.dialog-layer .goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.dialog-layer .dialog-goals {
+  max-height: calc(100vh - 2 * var(--space-6));
+  overflow: auto;
+}
+
+.app-frame .goals-later {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
 .app-frame .step-title {
   margin: 0;
   font: var(--type-title);
@@ -1298,7 +1338,9 @@ body:has(.start-screen) {
   display: none;
 }
 
-.app-frame .infobar {
+/* The approval dialog sits in .dialog-layer, outside the frame; it leads with an InfoBar too (R1 F1). */
+.app-frame .infobar,
+.dialog-layer .infobar {
   display: flex;
   gap: var(--space-2);
   align-items: flex-start;
@@ -1306,7 +1348,8 @@ body:has(.start-screen) {
   border-radius: var(--radius-sm);
 }
 
-.app-frame .infobar p {
+.app-frame .infobar p,
+.dialog-layer .infobar p {
   margin: 0;
 }
 
@@ -1315,12 +1358,14 @@ body:has(.start-screen) {
   border: 1px solid var(--bad-border);
 }
 
-.app-frame .infobar-warning {
+.app-frame .infobar-warning,
+.dialog-layer .infobar-warning {
   background: var(--warning-subtle);
   border: 1px solid var(--warning);
 }
 
-.app-frame .infobar-icon {
+.app-frame .infobar-icon,
+.dialog-layer .infobar-icon {
   flex: none;
   display: grid;
   place-items: center;
@@ -1333,7 +1378,8 @@ body:has(.start-screen) {
   font: 700 11px / 1 var(--font-text);
 }
 
-.app-frame .infobar-warning .infobar-icon {
+.app-frame .infobar-warning .infobar-icon,
+.dialog-layer .infobar-warning .infobar-icon {
   background: var(--warning);
 }
 
@@ -2149,6 +2195,17 @@ body:has(.start-screen) {
 
 .app-frame .option-delta[data-tone="good"] {
   color: var(--good);
+}
+
+/* R1 follow-ups F5 and F8: what the event means, and what each option leads to. */
+.app-frame .event-detail {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.app-frame .option-consequence {
+  margin: 0;
+  color: var(--ink-secondary);
 }
 
 .app-frame .hire-stepper {

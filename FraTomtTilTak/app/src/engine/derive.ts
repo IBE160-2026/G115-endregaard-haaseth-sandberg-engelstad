@@ -26,6 +26,7 @@ import { trust } from './debrief/trust';
 import { selectEvents } from './events';
 import { type ImpactRow as EngineImpactRow, impact } from './debrief/impact';
 import type { BridgeCause, DebriefView, Decision, ImpactRow as DebriefImpactRow, EventId } from './debrief/types';
+import { adviserAt, adviserFinal } from './adviser/ownPlan';
 import { type Recommendation, recommend } from './adviser/recommend';
 import {
   type CapacityRecord,
@@ -38,7 +39,7 @@ import {
   type OptionId,
 } from './options';
 import { decisionsOf, type PendingEvent, type Playthrough, pendingEvent } from './playthrough';
-import { type Effect, type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
+import { type Effect, type ReplayPlan, type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
 import { type Exposure, exposure, knownRisks } from './risks';
 import { type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
 
@@ -120,8 +121,23 @@ export interface Derived {
 
 const BREACH_WARNING: Record<Breach['limit'], WarningCode> = { height: 'heightLimit', footprint: 'footprintLimit' };
 
+/**
+ * One derive per state (deferred from review of story 2.6): a render asks many helpers, and each calls
+ * derive. A state is never changed in place (AD-7, `reduce` returns a new one), so its figures can be kept.
+ */
+const derived = new WeakMap<Playthrough, Derived>();
+
 /** Computes the figures, bands and warnings of a playthrough's draft plan. */
 export function derive(state: Playthrough): Derived {
+  let out = derived.get(state);
+  if (!out) {
+    out = computeDerived(state);
+    derived.set(state, out);
+  }
+  return out;
+}
+
+function computeDerived(state: Playthrough): Derived {
   const { concept, estimates, choices, reserve, milestones } = state.draft;
   const target = targets();
   const breaches = zoningBreaches(concept);
@@ -266,6 +282,18 @@ export interface CardRow {
   readonly later: { readonly cost: number; readonly week: number };
   /** Later minus the forecast shown before the decision. */
   readonly delta: { readonly cost: number; readonly weeks: number };
+  /** R29 with this option: the bands of the later forecast against the targets (R1 follow-up F8). */
+  readonly bands: { readonly cost: Band; readonly week: Band };
+  /** R13 with this option: the plan reserve minus what its visible forecast uses (F8), as the top bar would show it. */
+  readonly reserveLeft: { readonly cost: number; readonly weeks: number };
+  /** R31 with this option: the approved milestones that are "I fare" or "Ikke nådd" at the event's week (F8). */
+  readonly milestonesInDanger: readonly MilestoneStatus[];
+}
+
+/** R13: the reserve left after a visible forecast. */
+function reserveLeftWith(plan: ReplayPlan, visible: { readonly cost: number; readonly week: number }) {
+  const used = reserveUse(plan, visible);
+  return { cost: plan.reserve.cost - used.cost, weeks: plan.reserve.weeks - used.weeks };
 }
 
 export interface CardFigures {
@@ -286,7 +314,8 @@ export function deriveCard(state: Playthrough, h: number): CardFigures | null {
   const options = eventOptions(pending.event, { ...ctx, h });
   const forecasts = forecastOptions(plan, state.draws, pending.decisions, pending.index, options, pending.week);
   const before = deriveRun(state, pending.week).visible;
-  const rows = forecasts.map(({ option, visible }) => ({
+  const goal = targets();
+  const rows = forecasts.map(({ option, visible, visibleFinish }) => ({
     option,
     // The part as decided so far (an earlier overtime or hire, earlier idle weeks), then this option on top.
     now: {
@@ -295,6 +324,11 @@ export function deriveCard(state: Playthrough, h: number): CardFigures | null {
     },
     later: visible,
     delta: { cost: visible.cost - before.cost, weeks: visible.week - before.week },
+    bands: { cost: costBand(visible.cost, goal), week: weekBand(visible.week, goal) },
+    reserveLeft: reserveLeftWith(plan, visible),
+    milestonesInDanger: plan.milestones
+      .map(m => ({ ...m, state: milestoneState(m.week, visibleFinish[m.part], pending.week) }))
+      .filter(m => m.state === 'atRisk' || m.state === 'missed'),
   }));
   const { record } = recommend(
     plan,
@@ -322,6 +356,8 @@ export interface PathsFigures {
   readonly ai: PathFigures;
   /** The AI's option id (R25), for the AI card's wording. */
   readonly aiOption: string;
+  /** Rådgivers egen plan (F7): the adviser's plan through its own events, visible at the same week (R34). */
+  readonly adviser: PathFigures;
   readonly targets: Targets;
 }
 
@@ -348,10 +384,13 @@ export function derivePaths(state: Playthrough, index: number): PathsFigures {
     weekBand: weekBand(week, target),
   });
   const { values } = entry.recommendation;
+  const started = PARTS.filter(p => mine.parts[p].start <= visibleAt).length;
+  const adviser = adviserAt(plan.concept, state.draws, state.difficulty, visibleAt, started);
   return {
     student: path(mine.cost, mine.week),
     ai: path(Number(values.visibleCost), Number(values.visibleWeek)),
     aiOption: String(values.option),
+    adviser: path(adviser.cost, adviser.week),
     targets: target,
   };
 }
@@ -409,6 +448,7 @@ export function deriveDebrief(state: Playthrough): DebriefView {
   });
   const { final, ai } = b.runs;
   const fired = new Set<string>(selectEvents(plan, state.draws).events.map(e => e.id));
+  const adviser = adviserFinal(plan.concept, state.draws, state.difficulty);
   return deepFreeze({
     targets: target,
     final: { cost: final.cost, week: final.week },
@@ -421,6 +461,9 @@ export function deriveDebrief(state: Playthrough): DebriefView {
     // Story 5.6: the AI path is the bridge's run 3; trust and goals take the same choices as the impact.
     ai: { cost: ai.cost, week: ai.week },
     aiBands: bands(ai),
+    // F7: Rådgivers egen plan, its own run from the same seed (spec-r1-ai-own-plan.md).
+    adviser,
+    adviserBands: bands(adviser),
     trust: trust(plan, state.draws, state.difficulty, decided),
     goals: goals(plan, state.draws, state.difficulty, decided),
     risks: knownRisks(plan.concept).map(({ risk }) => ({

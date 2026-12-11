@@ -14,7 +14,7 @@ import {
   reserveLeftText,
 } from '../../content/execution';
 import { LOG_TEXT } from '../../content/decisionLog';
-import { CARD, eventText, OPTION_NAME } from '../../content/events';
+import { CARD, consequenceText, EVENT_DETAIL, eventText, OPTION_NAME } from '../../content/events';
 import { MILESTONE_NAME, PART_NAME } from '../../content/schedule';
 import { PARTS } from '../../engine/concept';
 import { params } from '../../engine/data/params';
@@ -209,15 +209,20 @@ export const CARD_IDS = {
   capacityNote: 'card-capacity',
 } as const;
 
+/** The cells of an option row that change with the hire stepper. */
+export const CARD_CELLS = ['now', 'later', 'delta', 'consequence'] as const;
+export type CardCell = (typeof CARD_CELLS)[number];
+
 const nowText = (card: CardFigures, row: CardRow) =>
   CARD.nowValue(card.pending.event.part, row.now.weeks, row.now.cost);
 
-/** A row's three figures, as the card shows them; also used to update them in place. */
-export function rowCells(card: CardFigures, row: CardRow): Record<'now' | 'later' | 'delta', string> {
+/** A row's three figures and what the option leads to (F8), as the card shows them; also used to update them in place. */
+export function rowCells(card: CardFigures, row: CardRow): Record<CardCell, string> {
   return {
     now: nowText(card, row),
     later: CARD.laterValue(row.later.week, row.later.cost),
     delta: CARD.delta(row.delta.weeks, row.delta.cost),
+    consequence: consequenceText(row),
   };
 }
 
@@ -256,7 +261,8 @@ function rowHtml(card: CardFigures, row: CardRow, h: number, chosen: OptionId | 
         <dt>${CARD.now}</dt><dd data-cell="now">${cells.now}</dd>
         <dt>${CARD.later}</dt><dd data-cell="later">${cells.later}</dd>
         <dt class="visually-hidden">${CARD.deltaLabel}</dt><dd class="option-delta" data-cell="delta" data-tone="${deltaTone(row)}">${cells.delta}</dd>
-      </dl>${id === 'hire' ? stepperHtml(h) : ''}${warning}
+      </dl>
+      <p class="option-consequence" data-cell="consequence">${cells.consequence}</p>${id === 'hire' ? stepperHtml(h) : ''}${warning}
     </div>`;
 }
 
@@ -268,6 +274,7 @@ export function eventCardHtml(card: CardFigures, estimate: number, h: number, ch
 <div class="event-card" data-event="${card.pending.event.id}">
   <h2 class="step-title event-title" tabindex="-1">${title}</h2>
   <p class="event-text">${text}</p>
+  <p class="event-detail">${EVENT_DETAIL[card.pending.event.id]}</p>
   <fieldset class="event-options">
     <legend>${CARD.legend}</legend>${card.rows.map(row => rowHtml(card, row, h, chosen)).join('')}
   </fieldset>
@@ -304,6 +311,7 @@ export function pathsHtml(paths: PathsFigures, chosen: OptionId): string {
   <p>${PATHS.intro}</p>
   <div class="path-cards">${pathCardHtml('mine', paths.student, paths.targets, mineNote)}${pathCardHtml('ai', paths.ai, paths.targets, PATHS.aiChose(aiName))}
   </div>
+  <p class="path-note" data-path="adviser">${PATHS.adviser(`<span data-cell="week">${withTarget(formatWeek(paths.adviser.week), formatWeek(paths.targets.week))} (${BAND_NAME[paths.adviser.weekBand]})</span>`, `<span data-cell="cost">${withTarget(formatNokAsMnok(paths.adviser.cost), formatNokAsMnok(paths.targets.cost))} (${BAND_NAME[paths.adviser.costBand]})</span>`)}</p>
   <div class="action-row">
     <button type="button" class="button button-primary" data-action="continueRun">${PATHS.continue}</button>
   </div>

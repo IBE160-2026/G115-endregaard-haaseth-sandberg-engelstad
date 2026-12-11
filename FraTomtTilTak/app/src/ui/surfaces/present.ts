@@ -5,14 +5,14 @@ import { SYSTEM_LABEL } from '../../content/concept';
 import { STEPS } from '../../content/frame';
 import { formatNokAsMnok, formatWeek } from '../../content/format';
 import { RUN } from '../../content/execution';
-import { APPROVAL, PRESENT, warningText } from '../../content/present';
+import { APPROVAL, PRESENT, UNREALISTIC, warningText } from '../../content/present';
 import { exposureText } from '../../content/risk';
 import { GANTT, MILESTONE_NAME } from '../../content/schedule';
-import { warn } from '../../engine/adviser/warn';
+import { unrealisticSchedule, warn } from '../../engine/adviser/warn';
 import { derive } from '../../engine/derive';
 import type { Playthrough } from '../../engine/playthrough';
 import { ganttSvgHtml } from '../gantt';
-import { bandBadge, conceptReason } from './concept';
+import { bandBadge, conceptReason, warningInfobarHtml } from './concept';
 import { ganttView } from './schedule';
 
 /** Ids the step and the dialog use for labels and descriptions. */
@@ -20,6 +20,7 @@ export const PRESENT_IDS = {
   reason: 'present-reason',
   dialogTitle: 'approval-title',
   dialogLock: 'approval-lock',
+  dialogUnrealistic: 'approval-unrealistic',
 } as const;
 
 /**
@@ -29,6 +30,16 @@ export const PRESENT_IDS = {
 export function approvalBlockedReason(state: Playthrough): string {
   if (derive(state).canApprove) return '';
   return conceptReason(state) || PRESENT.incomplete;
+}
+
+/**
+ * F1: one yellow InfoBar when the schedule as a whole is too far below the references, or ''. The
+ * figures are the engine's (`unrealisticSchedule`); the plan can still be approved (FR-13).
+ */
+export function unrealisticHtml(state: Playthrough): string {
+  const totals = unrealisticSchedule(state);
+  if (!totals) return '';
+  return warningInfobarHtml({ lead: UNREALISTIC.lead, text: UNREALISTIC.text(totals.estimate, totals.reference) });
 }
 
 const row = (id: string, label: string, value: string) =>
@@ -90,7 +101,8 @@ export function presentHtml(state: Playthrough): string {
 <div class="meeting present">
   <h2 class="step-title" tabindex="-1">${STEPS.leggFrem}</h2>
   <p class="meeting-speaker">${PRESENT.setting}</p>
-  <p class="meeting-line">${PRESENT.clientLine}</p>${summaryHtml(state)}${actionHtml(state)}
+  <p class="meeting-line">${PRESENT.clientLine}</p>
+  <div class="step-alert" data-region="present-alert" aria-live="polite">${state.approved ? '' : unrealisticHtml(state)}</div>${summaryHtml(state)}${actionHtml(state)}
 </div>`;
 }
 
@@ -98,13 +110,16 @@ export function presentHtml(state: Playthrough): string {
 export function approvalDialogHtml(state: Playthrough): string {
   // One line per open warn() record, in warn() order (story 3.3 part 2).
   const warnings = warn(state);
+  // F1: the headline comes first and is read out with the lock sentence when the dialog opens.
+  const headline = unrealisticHtml(state);
+  const describedBy = headline ? `${PRESENT_IDS.dialogUnrealistic} ${PRESENT_IDS.dialogLock}` : PRESENT_IDS.dialogLock;
   const list = warnings.length
     ? `<ul class="dialog-warnings">${warnings.map(w => `<li>${warningText(w)}</li>`).join('')}</ul>`
     : `<p class="dialog-none">${APPROVAL.noWarnings}</p>`;
   return `
 <div class="scrim"></div>
-<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="${PRESENT_IDS.dialogTitle}" aria-describedby="${PRESENT_IDS.dialogLock}">
-  <h2 class="dialog-title" id="${PRESENT_IDS.dialogTitle}">${APPROVAL.title}</h2>
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="${PRESENT_IDS.dialogTitle}" aria-describedby="${describedBy}">
+  <h2 class="dialog-title" id="${PRESENT_IDS.dialogTitle}">${APPROVAL.title}</h2>${headline ? `<div id="${PRESENT_IDS.dialogUnrealistic}">${headline}</div>` : ''}
   <p id="${PRESENT_IDS.dialogLock}">${APPROVAL.lock}</p>
   <h3 class="field-label">${APPROVAL.warnings}</h3>${list}
   <div class="action-row">

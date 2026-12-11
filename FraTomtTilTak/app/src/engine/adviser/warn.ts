@@ -3,7 +3,7 @@
 // (story 3.3). The schedule warning carries the id of the source its reference rests on (B1). Pure: the
 // same playthrough always gives the same, deeply frozen records. Unfilled fields (null) never warn.
 
-import { type Concept, estimateWarning, PARTS, referenceDurations } from '../concept';
+import { type Concept, type Durations, estimateWarning, PARTS, referenceDurations, totalWeeks } from '../concept';
 import { scheduleSource } from '../data/references';
 import { derive } from '../derive';
 import type { Playthrough } from '../playthrough';
@@ -33,6 +33,22 @@ function R9(concept: Concept, estimates: Playthrough['draft']['estimates']): War
     const source = scheduleSource(part, concept.system);
     return [{ kind: 'warning', ruleId: 'R9', subject: part, values: { estimate, reference: reference[part], source } }];
   });
+}
+
+/**
+ * F1 (manual test round 1): the schedule as a whole, when it is too far below the references. The sum
+ * of the six estimates (R6) against the sum of the reference durations (R6 on R5), by the same R9 test
+ * (S25). Null until every estimate is filled, and when the sum is within S25 % or above the references.
+ * A headline, not a warning record: if every part is within S25 % of its reference, so is the sum, so
+ * it only shows with at least one open R9 warning, and those are already logged (FR-15).
+ */
+export function unrealisticSchedule(state: Playthrough): Readonly<{ estimate: number; reference: number }> | null {
+  const { concept, estimates } = state.draft;
+  if (PARTS.some(part => estimates[part] === null)) return null;
+  const estimate = totalWeeks(estimates as Durations);
+  const reference = totalWeeks(referenceDurations(concept));
+  if (estimate >= reference || !estimateWarning(estimate, reference)) return null;
+  return deepFreeze({ estimate, reference });
 }
 
 /** FR-36: a filled reserve with zero weeks or zero cost. */

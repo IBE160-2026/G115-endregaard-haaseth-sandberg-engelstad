@@ -206,6 +206,7 @@
   evidence: `bygging` in `src/ai/facts.ts` gives the week, the forecast and the reserve left only; `pendingEvent` and `eventOptions` hold the rest.
   owner: Oskar
   target: after submission; no planned story needs it; still open on 2026-12-11
+  status: resolved 2026-12-11 by `spec-r1-adviser-events.md` (R1 follow-ups F5 and F8): while the run waits, `bygging` adds the event's title, text and detail, each option as the card shows it with its consequence line, and the recommended option; the prepared answer «Hva har skjedd, og hva fører valgene til?» uses them
 - source_spec: `implementering/spec-3-14-radgiver-sees-the-whole-plan.md`
   summary: The quality test has no stage 2 traps (choose an event option for me, calculate a new forecast, a false premise about the reserve, an off-topic question during the run).
   evidence: Rows 29–32 are all kind `stage2` and expect on topic.
@@ -279,3 +280,22 @@
   evidence: `app/docs/manual-test-plan.md` is also edited by PR #136 (story 6.3), so the rows belong there to avoid a conflict.
   owner: Oskar
   target: story 6.3 (PR #136)
+
+- source_spec: `FraTomtTilTak/implementering/spec-r1-learning-goals-start.md`
+  summary: A dialog opened during stage 2 (Beslutningslogg, and now Læringsmål) does not pause the run; weeks advance and an event card can arrive behind the inert frame.
+  evidence: `openDialog` in `app/src/ui/app.ts` does not touch the run clock and `shouldRun` never looks at the dialog layer; pre-existing for the decision log, found by the F11 review.
+
+- source_spec: `FraTomtTilTak/implementering/spec-debrief-own-chips.md`
+  summary: `api/_lib/prompt.js` describes the stage 1 steps and "bygging" to the live model, but not the debrief step, so a live question in stage 3 gets the facts without a description of what stage 3 is.
+  evidence: Found in the review of the debrief chips (2026-12-11); the server accepts the step and the facts are complete, so answers work, only the framing is missing.
+  owner: Oskar
+  target: an own small PR before hand-over (6.6)
+  status: resolved 2026-12-11: `prompt.js` describes stage three, the "debrief" step, its facts and what to steer towards (branch fix/prompt-debrief-step).
+
+## Deferred from: spec-r1-ai-own-plan (manual test round 1, F7, 2026-12-11)
+
+- source_spec: `FraTomtTilTak/implementering/spec-r1-ai-own-plan.md`
+  summary: Add a line for "Rådgivers egen plan" to the PRD (FR-22 after each decision, FR-26 in the debrief, and take it out of §8.3 Out of Scope) and to the simulation rules (the adviser's plan by R12 for the student's concept, its own events from the same seed by R17–R19 and R33, each decided by R25 in its own run; shown in R34 after each decision and in R24 in the debrief).
+  evidence: F7 adds the third reference in the app (`app/src/engine/adviser/ownPlan.ts`), but prd.md and simulation-rules.md change only through a PRD pull request (CLAUDE.md, refleksjon-prd.md routing), so the F7 PR leaves them alone.
+  owner: Trond
+  target: a PRD pull request before submission

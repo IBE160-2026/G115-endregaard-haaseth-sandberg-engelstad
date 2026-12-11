@@ -7,6 +7,8 @@ import { selectEvents } from './events';
 import { type Command, decisionsOf, type Playthrough, pendingEvent, reduce, start } from './playthrough';
 import { eventOptions } from './options';
 import { knownRisks } from './risks';
+import { replay, reserveUse } from './replay';
+import { costBand, targets, weekBand } from './targets';
 
 const estimatesC: Record<Part, number> = { permit: 12, ground: 10, frame: 7, envelope: 8, interior: 8, handover: 4 };
 
@@ -199,6 +201,49 @@ describe('R34 fixes after the stage 2 screenshots', () => {
       return;
     }
     throw new Error('no seed with two events at one part');
+  });
+});
+
+describe('R1 follow-up F8: what each option leads to', () => {
+  const runningC = (seed: number) => reduce(approvedC(seed), { type: 'startRun', at: 1 });
+
+  it('each row has the later bands (R29), the reserve left (R13) and the milestones in danger (R31) of its own forecast', () => {
+    let inDanger = 0;
+    let usedUp = 0;
+    for (let seed = 0; seed < 40; seed++) {
+      let state = runningC(seed);
+      for (let p = pendingEvent(state); p; p = pendingEvent(state)) {
+        const plan = state.approved!;
+        const card = deriveCard(state, 12)!;
+        for (const row of card.rows) {
+          const policy = (_e: unknown, i: number) =>
+            i < p.index ? p.decisions[i] : i === p.index ? row.option.effect : null;
+          const shown = replay(plan, state.draws, policy, { visibleAt: p.week });
+          expect({ cost: shown.cost, week: shown.week }).toEqual(row.later);
+          expect(row.bands).toEqual({ cost: costBand(shown.cost, targets()), week: weekBand(shown.week, targets()) });
+          const used = reserveUse(plan, shown);
+          expect(row.reserveLeft).toEqual({
+            cost: plan.reserve.cost - used.cost,
+            weeks: plan.reserve.weeks - used.weeks,
+          });
+          const expected = plan.milestones
+            .map(m => ({ ...m, state: milestoneState(m.week, shown.parts[m.part].finish, p.week) }))
+            .filter(m => m.state === 'atRisk' || m.state === 'missed');
+          expect(row.milestonesInDanger).toEqual(expected);
+          inDanger += expected.length;
+          usedUp += row.reserveLeft.cost === 0 || row.reserveLeft.weeks === 0 ? 1 : 0;
+        }
+        state = reduce(state, { type: 'decideEvent', at: 2, index: p.index, option: card.rows[0].option.id });
+      }
+    }
+    // The seeds cover both clauses of the line, not only the quiet case.
+    expect(inDanger).toBeGreaterThan(0);
+    expect(usedUp).toBeGreaterThan(0);
+  });
+
+  it('the same state and stepper give the same rows', () => {
+    const state = runningC(115);
+    expect(deriveCard(state, 12)).toEqual(deriveCard(state, 12));
   });
 });
 

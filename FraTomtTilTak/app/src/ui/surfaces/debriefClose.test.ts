@@ -145,6 +145,13 @@ describe('Din vei mot AI-veien (FR-26)', () => {
     expect(q(ai, '[data-cell="week"] .badge').dataset.band).toBe('on');
     expect(q(ai, '[data-cell="cost"] .badge').dataset.band).toBe('slightly');
   });
+
+  it("F7: one line shows Rådgivers egen plan's final week and cost with bands and targets (example (d))", () => {
+    const line = q(render(DEBRIEF_FIXTURE), '[data-path="adviser"]');
+    expect(nbsp(line.textContent)).toContain('Rådgivers egen plan endte');
+    expect(nbsp(q(line, '[data-cell="week"]').textContent)).toBe('uke 65 (På mål, mål uke 67)');
+    expect(nbsp(q(line, '[data-cell="cost"]').textContent)).toBe('172,8 MNOK (Litt over, mål 171,0 MNOK)');
+  });
 });
 
 describe('AI-tillit (FR-28)', () => {
