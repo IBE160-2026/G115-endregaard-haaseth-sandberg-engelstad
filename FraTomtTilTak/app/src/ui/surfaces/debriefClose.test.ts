@@ -2,7 +2,14 @@
 // Story 5.6: the debrief's sections 5–8 over example (d), one test per row of the I/O matrix.
 import { describe, expect, it } from 'vitest';
 import { DEBRIEF_SECTIONS, EVENT_NAME } from '../../content/debrief';
-import { CONCLUSION, conclusionSentences, GOAL_TEXT, RISKS, TRUST } from '../../content/debriefClose';
+import {
+  CONCLUSION,
+  conclusionSentences,
+  GOAL_TEXT,
+  planAgainstActual,
+  RISKS,
+  TRUST,
+} from '../../content/debriefClose';
 import { OPTION_NAME } from '../../content/events';
 import { BAND_NAME } from '../../content/frame';
 import { RESPONSE_NAME, RISK_NAME } from '../../content/risk';
@@ -187,6 +194,9 @@ describe('AI-tillit (FR-28)', () => {
 describe('Konklusjon (FR-27)', () => {
   const conclusion = (root: HTMLElement) => nbsp(q(root, '.debrief-conclusion').textContent);
   const nextLines = (root: HTMLElement) => texts(root, '.debrief-next li');
+  // The fixture's approved plan says week 53 (incl. reserve), the building was finished in week 69.
+  const WEEKS = { plan: DEBRIEF_FIXTURE.planResult.plan.week, final: DEBRIEF_FIXTURE.final.week };
+  const PLAN_LINE = 'Planen din sa ferdig uke 53, bygget ble ferdig uke 69.';
 
   it('two of four goals missed: one sentence names exactly those two; one «Neste gang:» line each, in order', () => {
     const view = {
@@ -196,7 +206,7 @@ describe('Konklusjon (FR-27)', () => {
     } as const;
     const root = render(view);
     expect(conclusion(root)).toBe(
-      'Du endte Litt over på kostnad og På mål på tid. Du bommet på to læringsmål: tid koster penger og risiko kan styres.',
+      `Du endte Litt over på kostnad og På mål på tid. ${PLAN_LINE} Du bommet på to læringsmål: tid koster penger og risiko kan styres.`,
     );
     expect(nextLines(root)).toEqual([
       'Tid koster penger. Neste gang: En uke forsinkelse koster 0,3 MNOK i rigg og drift. Sammenlign det med prisen for å hente den inn.',
@@ -208,11 +218,11 @@ describe('Konklusjon (FR-27)', () => {
     ]);
   });
 
-  it('the reserve ran out: the conclusion says so, as its third sentence', () => {
+  it('the reserve ran out: the conclusion says so, as its fourth sentence', () => {
     const root = render({ ...DEBRIEF_FIXTURE, goals: goals(['risk'], true) });
-    const s = conclusionSentences(DEBRIEF_FIXTURE.bands, goals(['risk'], true));
-    expect(s).toHaveLength(3);
-    expect(s[2]).toBe('Reserven tok slutt før bygget var ferdig.');
+    const s = conclusionSentences(DEBRIEF_FIXTURE.bands, goals(['risk'], true), WEEKS);
+    expect(s).toHaveLength(4);
+    expect(s[3]).toBe('Reserven tok slutt før bygget var ferdig.');
     expect(conclusion(root)).toContain('Reserven tok slutt før bygget var ferdig.');
     expect(conclusion(root)).toContain('Du bommet på ett læringsmål: risiko kan styres.');
   });
@@ -220,20 +230,40 @@ describe('Konklusjon (FR-27)', () => {
   it('no missed goals: «Du bommet ikke på noen læringsmål.» and no «Neste gang»', () => {
     const root = render({ ...DEBRIEF_FIXTURE, goals: goals([]) });
     expect(conclusion(root)).toBe(
-      'Du endte Litt over på kostnad og Litt over på tid. Du bommet ikke på noen læringsmål.',
+      `Du endte Litt over på kostnad og Litt over på tid. ${PLAN_LINE} Du bommet ikke på noen læringsmål.`,
     );
     expect(root.querySelector('.debrief-next')).toBeNull();
     expect(root.textContent).not.toContain(CONCLUSION.next);
   });
 
-  it('example (d): 3 sentences naming time, risk and AI advice; three «Neste gang» lines in §4.10 order', () => {
+  it('R1 F9: the plan week against the finish week, right after the band sentence', () => {
+    // Test round 1: a plan of about 5 weeks finished within week 67 and read as good. 17 weeks is the shortest plan the
+    // fields now accept (permit 12, the rest 1); finished in week 67 it is on target, so this sentence carries the gap.
+    const s = conclusionSentences({ cost: 'on', week: 'on' }, goals([]), { plan: 17, final: 67 });
+    expect(s).toEqual([
+      'Du endte På mål på kostnad og På mål på tid.',
+      'Planen din sa ferdig uke 17, bygget ble ferdig uke 67.',
+      CONCLUSION.none,
+    ]);
+    expect(planAgainstActual(17, 67)).toBe(s[1]);
+    // Finished in the week the plan said, and earlier than planned.
+    expect(planAgainstActual(53, 53)).toBe('Bygget ble ferdig uke 53, som planen din sa.');
+    expect(planAgainstActual(60, 55)).toBe('Planen din sa ferdig uke 60, bygget ble ferdig uke 55.');
+    // The rendered conclusion reads its weeks from the view: the approved plan (Resultat's "planlagt") and the final week.
+    const root = render({ ...DEBRIEF_FIXTURE, final: { ...DEBRIEF_FIXTURE.final, week: 53 }, goals: goals([]) });
+    expect(conclusion(root)).toContain('Bygget ble ferdig uke 53, som planen din sa.');
+  });
+
+  it('example (d): 4 sentences naming plan against actual, time, risk and AI advice; three «Neste gang» lines in §4.10 order', () => {
     const root = render(DEBRIEF_FIXTURE);
-    const s = conclusionSentences(DEBRIEF_FIXTURE.bands, DEBRIEF_FIXTURE.goals);
+    const s = conclusionSentences(DEBRIEF_FIXTURE.bands, DEBRIEF_FIXTURE.goals, WEEKS);
     expect(s).toEqual([
       'Du endte Litt over på kostnad og Litt over på tid.',
+      PLAN_LINE,
       'Du bommet på tre læringsmål: tid koster penger, risiko kan styres og AI-råd bør veies.',
       'Reserven tok slutt før bygget var ferdig.',
     ]);
+    expect(conclusion(root)).toBe(s.join(' '));
     expect(nextLines(root).map(l => l.split('.')[0])).toEqual([
       'Tid koster penger',
       'Risiko kan styres',
@@ -242,10 +272,10 @@ describe('Konklusjon (FR-27)', () => {
   });
 
   it('every goal has a name, an inline name and advice; all four missed names all four', () => {
-    const s = conclusionSentences(DEBRIEF_FIXTURE.bands, goals(['time', 'resources', 'risk', 'ai']));
-    expect(s[1]).toBe(
+    const s = conclusionSentences(DEBRIEF_FIXTURE.bands, goals(['time', 'resources', 'risk', 'ai']), WEEKS);
+    expect(s[2]).toBe(
       `Du bommet på fire læringsmål: ${GOAL_TEXT.time.inline}, ${GOAL_TEXT.resources.inline}, ${GOAL_TEXT.risk.inline} og ${GOAL_TEXT.ai.inline}.`,
     );
-    expect(s).toHaveLength(2);
+    expect(s).toHaveLength(3);
   });
 });

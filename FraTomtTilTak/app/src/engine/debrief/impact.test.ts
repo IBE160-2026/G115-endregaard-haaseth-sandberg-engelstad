@@ -109,6 +109,8 @@ describe('R30 decision impact', () => {
   });
 
   it('R30 small needs both: a cheap estimate that hid 4 weeks (the permit) is not small', () => {
+    // An approved plan built here, not through the reducer: Tidsplan now refuses a permit below 12 weeks (R1 F1,
+    // simulation rules §1.1), but R30 ranks whatever plan it is given, and 8 is the case that hides weeks at no cost.
     const plan = { ...planC, durations: { ...estimatesC, permit: 8 } };
     const permit = bySubject(impact(plan, tableCD(), 'easy', studentD), 'estimate', 'permit');
     expect(permit).toMatchObject({ cost: 0, weeks: 4, small: false });

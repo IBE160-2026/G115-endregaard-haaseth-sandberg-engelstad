@@ -100,8 +100,9 @@ function trustHtml(view: DebriefView): string {
   );
 }
 
-/** Konklusjon: 2–3 sentences, then one "Neste gang" per missed goal in §4.10 order. */
+/** Konklusjon: 3–4 sentences, then one "Neste gang" per missed goal in §4.10 order. */
 function conclusionHtml(view: DebriefView): string {
+  const weeks = { plan: view.planResult.plan.week, final: view.final.week };
   const next = view.goals
     .filter(g => g.missed)
     .map(
@@ -112,7 +113,7 @@ function conclusionHtml(view: DebriefView): string {
   return section(
     'konklusjon',
     `
-  <p class="debrief-conclusion">${conclusionSentences(view.bands, view.goals).join(' ')}</p>${next ? `<ul class="debrief-next">${next}</ul>` : ''}`,
+  <p class="debrief-conclusion">${conclusionSentences(view.bands, view.goals, weeks).join(' ')}</p>${next ? `<ul class="debrief-next">${next}</ul>` : ''}`,
   );
 }
 
