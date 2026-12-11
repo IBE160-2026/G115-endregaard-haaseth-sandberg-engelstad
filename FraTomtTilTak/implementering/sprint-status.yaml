@@ -220,15 +220,16 @@ action_items:
   - id: "epic-3-retro-item-13-b5-claim-a-story-before-building-it-push"
     epic: 3
     action: "B5: Claim a story before building it (push sprint status in-progress
-      or open a draft PR)"
+      or open a draft PR). Closed 2026-12-11 as adopted: the group works this way (Elisabeth)"
     owner: "each member"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-14-b6-set-a-story-to-done-in-sprint-status"
     epic: 3
-    action: "B6: Set a story to done in sprint status in the PR that merges it"
+    action: "B6: Set a story to done in sprint status in the PR that merges it.
+      Closed 2026-12-11 as adopted: the group works this way (Elisabeth)"
     owner: "whoever merges"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-15-b7-run-and-record-the-sm-5-live-round-an"
     epic: 3

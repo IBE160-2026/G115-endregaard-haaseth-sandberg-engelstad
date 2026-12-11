@@ -38,7 +38,7 @@ Oskar worked alone this day and decided these himself. On 2026-12-08 he set them
 
 1. **Which two options R30 compares in Konsept, and S42.** Prompt: R30 says "two options for a choice" but not which two in stage 1. The AI offered option A: at the student's floors, the best system by suggested plan against the second best. It also showed that S42 = 2 % makes Konsept say "both work" at every floor count from 3 to 7.
    Reply: Hedda chose option A: "rådgiveren tilpasser da anbefalingene til studentens valg" (her rationale as logged; the exact prompt reply was not kept). The group decision (retro A8 and B2) came from Oskar on 2026-12-08: "trenger ingen presentasjon, vårt valg er gjeldene og sett det som et utgangspunkt".
-   Result: `suggest.ts` builds option A, and S42 stays 2 %, so "both work" at every allowed height is accepted. R30 in `simulation-rules.md` does not name the pair yet. Oskar decided alone, not at a group meeting.
+   Result: `suggest.ts` builds option A, and S42 stays 2 %, so "both work" at every allowed height is accepted. R30 in `simulation-rules.md` names the pair since revision 13 (2026-12-11). Oskar decided alone, not at a group meeting.
 
 ## R34 visible forecast, story 1.4 – 2026-11-24
 
