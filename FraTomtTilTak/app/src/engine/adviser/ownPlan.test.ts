@@ -2,7 +2,7 @@
 // spec-f7-ai-own-plan.md): the reference plan through its own events from the same draws, always the best option.
 import { describe, expect, it } from 'vitest';
 import { drawTable } from '../../../test/draws';
-import { type Concept, PARTS } from '../concept';
+import { type Concept, PARTS, referenceDurations } from '../concept';
 import { params, type Part, type Response, type Risk } from '../data/params';
 import { deriveCard, deriveDebrief, derivePaths } from '../derive';
 import { type Draws, drawAll } from '../draws';
@@ -220,6 +220,55 @@ describe('derivePaths and deriveDebrief use AI-veien (F7)', () => {
       for (const i of indices)
         expect(derivePaths(state, i).ai, `seed ${seed} event ${i}`).toEqual(derivePaths(state, i).student);
       expect(deriveDebrief(state).ai).toEqual(deriveDebrief(state).final);
+    }
+  });
+});
+
+describe('derivePaths says when Din vei counts unstarted parts below the references (playtest 2026-12-11)', () => {
+  /** The playtest's plan on seed 115: permit 12, every other part 1–2 weeks. */
+  const playtest: Setup = {
+    ...unrealistic,
+    estimates: { permit: 12, ground: 2, frame: 1, envelope: 2, interior: 2, handover: 1 },
+  };
+
+  it('an unrealistic plan: remaining sums the unstarted parts both ways, optimistic is set, first only once', () => {
+    const { state, indices } = followed(playtest);
+    expect(indices.length).toBeGreaterThan(1);
+    const plan = state.approved!;
+    const ref = referenceDurations(plan.concept);
+    const decided = decisionsOf(state) as Effect[];
+    let shown = 0;
+    for (const [n, i] of indices.entries()) {
+      const p = derivePaths(state, i);
+      expect(p.first, `event ${i}`).toBe(n === 0);
+      // Din vei at event i: the decisions up to i, no later events; parts not started by the event's week.
+      const policy = (_e: unknown, j: number) => (j <= i ? decided[j] : null);
+      const week = replay(plan, state.draws, policy).events[i].week;
+      const run = replay(plan, state.draws, policy, { visibleAt: week });
+      const waiting = PARTS.filter(part => run.parts[part].start > week);
+      const estimate = waiting.reduce((s, part) => s + plan.durations[part], 0);
+      const reference = waiting.reduce((s, part) => s + ref[part], 0);
+      if (estimate < reference) {
+        expect(p.remaining, `event ${i}`).toEqual({ estimate, reference });
+        expect(p.optimistic).toBe(true);
+        shown += 1;
+      } else {
+        expect(p.remaining).toBeNull();
+        expect(p.optimistic).toBe(false);
+      }
+    }
+    expect(shown).toBeGreaterThan(0);
+  });
+
+  it('the reference plan: no remaining line and no optimistic flag at any decision', () => {
+    const { state, indices } = followed({
+      estimates: reference.durations,
+      choices: reference.choices,
+      reserve: reference.reserve,
+    });
+    for (const i of indices) {
+      expect(derivePaths(state, i).remaining).toBeNull();
+      expect(derivePaths(state, i).optimistic).toBe(false);
     }
   });
 });

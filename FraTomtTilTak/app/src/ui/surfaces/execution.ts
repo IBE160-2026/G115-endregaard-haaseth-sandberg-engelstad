@@ -287,14 +287,25 @@ export function eventCardHtml(card: CardFigures, estimate: number, h: number, ch
 
 // Story 4.8: the path comparison (UX-DR16).
 
-function pathCardHtml(id: 'mine' | 'ai', path: PathFigures, targets: PathsFigures['targets'], note: string): string {
+function pathCardHtml(
+  id: 'mine' | 'ai',
+  path: PathFigures,
+  targets: PathsFigures['targets'],
+  note: string,
+  optimistic = false,
+): string {
   const badge = (band: PathFigures['costBand']) =>
     ` <span class="badge ${BAND_CLASS[band]}" data-band="${band}">${BAND_NAME[band]}</span>`;
+  // Playtest 2026-12-11: no green "På mål" for a finish week that rests on an unrealistic schedule.
+  const weekBadge =
+    optimistic && path.weekBand === 'on'
+      ? ` <span class="badge badge-neutral" data-band="below-reference">${PATHS.belowReference}</span>`
+      : badge(path.weekBand);
   return `
     <section class="path-card" data-path="${id}">
       <h3 class="path-title">${PATHS[id]}</h3>
       <dl class="path-figures">
-        <dt>${PATHS.week}</dt><dd data-cell="week">${withTarget(formatWeek(path.week), formatWeek(targets.week))}${badge(path.weekBand)}</dd>
+        <dt>${PATHS.week}</dt><dd data-cell="week">${withTarget(formatWeek(path.week), formatWeek(targets.week))}${weekBadge}</dd>
         <dt>${PATHS.cost}</dt><dd data-cell="cost">${withTarget(formatNokAsMnok(path.cost), formatNokAsMnok(targets.cost))}${badge(path.costBand)}</dd>
       </dl>
       <p class="path-note">${note}</p>
@@ -307,12 +318,17 @@ export function pathsHtml(paths: PathsFigures, chosen: OptionId): string {
     chosen === paths.recommended
       ? PATHS.same(OPTION_NAME[chosen])
       : `${PATHS.youChose(OPTION_NAME[chosen])} ${PATHS.adviserChose(OPTION_NAME[paths.recommended])}`;
+  const aiNote = paths.first ? PATHS.aiNote : PATHS.aiNoteShort;
+  const remaining = paths.remaining
+    ? `
+  <p class="paths-remaining" data-region="paths-remaining">${PATHS.remaining(paths.remaining.estimate, paths.remaining.reference)}</p>`
+    : '';
   return `
 <div class="paths-panel">
   <h2 class="step-title" tabindex="-1">${PATHS.title}</h2>
   <p>${PATHS.intro}</p>
-  <div class="path-cards">${pathCardHtml('mine', paths.student, paths.targets, mineNote)}${pathCardHtml('ai', paths.ai, paths.targets, PATHS.aiNote)}
-  </div>
+  <div class="path-cards">${pathCardHtml('mine', paths.student, paths.targets, mineNote, paths.optimistic)}${pathCardHtml('ai', paths.ai, paths.targets, aiNote)}
+  </div>${remaining}
   <div class="action-row">
     <button type="button" class="button button-primary" data-action="continueRun">${PATHS.continue}</button>
   </div>

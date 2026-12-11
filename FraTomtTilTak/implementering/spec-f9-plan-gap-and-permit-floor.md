@@ -96,6 +96,7 @@ context: []
 - #8: the permit field's unit reads "hele uker, minst 12" (already in its `aria-describedby`), so the minimum shows before a refusal; the refusal note stays. The input is `type="text"`, so no `min` attribute.
 - #9: R18 and R34 now describe the floor (no positive permit gap; a permit estimate above 12 makes the week-0 forecast earlier).
 - #10: `impact.test.ts` "small needs both" uses a reachable permit estimate of 16 (0 MNOK, −4 weeks, not small); the unreachable permit row in `content/debrief.test.ts` stays on purpose, with a comment.
+- Playtest 2026-12-11 (exp branch): the refusal note starts by quoting the typed value ("Du skrev 5. Prosjektering og tillatelse må ha minst 12 uker …", `estimateFloor(part, typed)`), and a refused field gets a red `--bad` border and 2px outline.
 
 ## Verification
 

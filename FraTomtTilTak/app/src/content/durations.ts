@@ -24,10 +24,12 @@ export const PERMIT_LAW = 'plan- og bygningsloven § 21-7';
  * without one: only the permit phase has a floor above one week. Pbl § 21-7 sets the municipality's maximum
  * processing time (S20), not a minimum, so the text says a plan must allow for the whole period.
  */
-export function estimateFloor(part: Part): string {
+export function estimateFloor(part: Part, typed?: number): string {
   const weeks = minEstimate(part);
   if (weeks <= 1) return '';
-  return `${PART_NAME[part]} må ha minst ${formatWeeks(weeks)} i planen: kommunen har inntil ${formatWeeks(weeks)} til å behandle søknaden om rammetillatelse (${PERMIT_LAW}), og planen må regne med at hele fristen kan bli brukt.`;
+  // Playtest 2026-12-11: the refused value leaves the field, so the note says what was typed.
+  const quoted = typed === undefined ? '' : `Du skrev ${formatInt(typed)}. `;
+  return `${quoted}${PART_NAME[part]} må ha minst ${formatWeeks(weeks)} i planen: kommunen har inntil ${formatWeeks(weeks)} til å behandle søknaden om rammetillatelse (${PERMIT_LAW}), og planen må regne med at hele fristen kan bli brukt.`;
 }
 
 /** The parts that are shares of the reference period (S22), in R6 order. */

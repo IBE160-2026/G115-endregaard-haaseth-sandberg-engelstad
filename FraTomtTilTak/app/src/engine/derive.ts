@@ -7,6 +7,8 @@ import {
   baseCost,
   buildingCost,
   constructionWeeks,
+  type Durations,
+  estimateWarning,
   footprint,
   PARTS,
   planCost,
@@ -359,6 +361,19 @@ export interface PathsFigures {
   /** Rådgiver's recommended option id at this event (R25, from the student's state), for Din vei's wording. */
   readonly recommended: OptionId;
   readonly targets: Targets;
+  /**
+   * Playtest 2026-12-11: the parts not started at the comparison week, summed as Din vei counts them (the
+   * student's estimates) and by their R12 references for the plan's concept, when the estimates are the lower;
+   * null otherwise. Din vei's forecast is only as good as those estimates; AI-veien counts at the references.
+   */
+  readonly remaining: Readonly<{ estimate: number; reference: number }> | null;
+  /**
+   * `remaining` is set and the approved schedule as a whole fails the F1 test (`unrealisticSchedule`, S25):
+   * Din vei's week band then rests on estimates that hardly hold, so the UI shows no green band for it.
+   */
+  readonly optimistic: boolean;
+  /** No decision before this one in the run: the first comparison, where the AI-veien note is shown in full. */
+  readonly first: boolean;
 }
 
 /**
@@ -388,11 +403,21 @@ export function derivePaths(state: Playthrough, index: number): PathsFigures {
   const started = PARTS.filter(p => mine.parts[p].start <= visibleAt).length;
   const decidedAtWeek = earlier.events.slice(0, index + 1).filter(e => e.week === visibleAt).length;
   const ai = aiOwnAt(state.draws, visibleAt, started, decidedAtWeek);
+  const reference = referenceDurations(plan.concept);
+  const waiting = PARTS.filter(p => mine.parts[p].start > visibleAt);
+  const sum = (d: Durations) => waiting.reduce((total, p) => total + d[p], 0);
+  const remaining =
+    sum(plan.durations) < sum(reference) ? { estimate: sum(plan.durations), reference: sum(reference) } : null;
+  const total = totalWeeks(plan.durations);
+  const all = totalWeeks(reference);
   return {
     student: path(mine.cost, mine.week),
     ai: path(ai.cost, ai.week),
     recommended: entry.recommendation.values.option as OptionId,
     targets: target,
+    remaining,
+    optimistic: remaining !== null && total < all && estimateWarning(total, all),
+    first: !state.log.some(e => e.kind === 'eventDecided' && e.index < index),
   };
 }
 

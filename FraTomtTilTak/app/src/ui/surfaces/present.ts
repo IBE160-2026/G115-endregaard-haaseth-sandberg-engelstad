@@ -4,7 +4,7 @@
 import { SYSTEM_LABEL } from '../../content/concept';
 import { STEPS } from '../../content/frame';
 import { formatNokAsMnok, formatWeek } from '../../content/format';
-import { RUN } from '../../content/execution';
+import { PATHS, RUN } from '../../content/execution';
 import { APPROVAL, PRESENT, UNREALISTIC, warningText } from '../../content/present';
 import { exposureText } from '../../content/risk';
 import { GANTT, MILESTONE_NAME } from '../../content/schedule';
@@ -50,6 +50,11 @@ function summaryHtml(state: Playthrough): string {
   const { concept } = state.draft;
   const { plan, bands, targets, exposure } = d;
   const vsTarget = (planValue: string | null, target: string) => `${planValue ?? '–'} / ${target}`;
+  // Playtest 2026-12-11: under "Tidsplanen holder neppe" the week gets no green "På mål" (F1).
+  const weekBadge =
+    bands?.week === 'on' && unrealisticSchedule(state)
+      ? ` <span class="badge badge-neutral" data-band="below-reference">${PATHS.belowReference}</span>`
+      : bandBadge(bands?.week);
   const milestones = d.milestones.map(m => PRESENT.milestoneValue(MILESTONE_NAME[m.part], m.week)).join('<br>');
   return `
   <table class="consequence-table present-summary">
@@ -57,7 +62,7 @@ function summaryHtml(state: Playthrough): string {
     <tbody>
       ${row('concept', PRESENT.concept, PRESENT.conceptValue(concept.floors, SYSTEM_LABEL[concept.system]))}
       ${row('cost', PRESENT.cost, vsTarget(plan ? formatNokAsMnok(plan.cost) : null, formatNokAsMnok(targets.cost)) + bandBadge(bands?.cost))}
-      ${row('week', PRESENT.week, vsTarget(plan ? formatWeek(plan.week) : null, formatWeek(targets.week)) + bandBadge(bands?.week))}
+      ${row('week', PRESENT.week, vsTarget(plan ? formatWeek(plan.week) : null, formatWeek(targets.week)) + weekBadge)}
       ${row('exposure', PRESENT.exposure, exposureText(exposure.expectedTotal, exposure.expectedDelayTenths))}
       ${row('reserve', PRESENT.reserve, plan ? PRESENT.reserveValue(plan.reserve.weeks, plan.reserve.cost) : '–')}
       ${row('milestones', PRESENT.milestones, milestones)}

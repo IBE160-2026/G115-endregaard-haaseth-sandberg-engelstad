@@ -63,6 +63,11 @@ describe('duration reasons (story 3.10)', () => {
     expect(estimateFloor('permit')).not.toMatch(/urealistisk|!/i);
   });
 
+  it('playtest 2026-12-11: the refused value is quoted first, since the field shows the kept one again', () => {
+    expect(estimateFloor('permit', 5)).toBe(`Du skrev 5. ${estimateFloor('permit')}`);
+    expect(estimateFloor('ground', 5)).toBe('');
+  });
+
   it('a short reason for every part, without a rule id', () => {
     expect(shortReason('permit', 'steel')).toBe(`kommunens frist for rammetillatelse, ${PERMIT_LAW}`);
     expect(shortReason('frame', 'clt')).toBe('1,0 uker per etasje, anslag');

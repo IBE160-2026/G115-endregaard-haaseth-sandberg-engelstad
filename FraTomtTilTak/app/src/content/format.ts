@@ -62,6 +62,19 @@ export function formatNokAsMnokFine(nok: number): string {
   return `${nbFine.format(roundDiv(nok, 1_000) / 1_000)}\u00a0MNOK`;
 }
 
+const nb3 = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+/**
+ * Two amounts compared in one sentence, with the same decimals: 1 as elsewhere, or 3 (exact for whole
+ * thousands) when 1 would show two different amounts as equal. 172 714 000 and 171 000 000 \u2192 "172,7 MNOK"
+ * and "171,0 MNOK"; 171 040 000 and 171 000 000 \u2192 "171,040 MNOK" and "171,000 MNOK".
+ */
+export function formatNokPairAsMnok(a: number, b: number): readonly [string, string] {
+  if (a === b || formatNokAsMnok(a) !== formatNokAsMnok(b)) return [formatNokAsMnok(a), formatNokAsMnok(b)];
+  const fine = (nok: number) => `${nb3.format(roundDiv(nok, 1_000) / 1_000)}\u00a0MNOK`;
+  return [fine(a), fine(b)];
+}
+
 const weeks1 = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** Tenths of a week as the student reads them, e.g. 8 → "0,8 uker". */

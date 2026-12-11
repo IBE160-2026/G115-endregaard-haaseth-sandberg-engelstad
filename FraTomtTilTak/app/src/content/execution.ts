@@ -7,8 +7,14 @@ import { formatNokAsMnok, formatWeek, formatWeeks } from './format';
 import { SYSTEM_WORD } from './scene';
 
 const reference = fixed.referenceConcept.value;
-/** F7: what AI-veien plays, the R14 reference plan the targets come from; shared by stage 2 and the debrief. */
-export const AI_OWN_PLAN = `AI-en bygger referanseplanen, ${reference.floors} etasjer ${SYSTEM_WORD[reference.system].inSentence}, som målene er regnet fra. Den spiller på samme tomt og samme trekning som deg, og velger det beste ved hver hendelse. Hendelsene følger av planen, så de kan være andre enn dine.`;
+/**
+ * F7: what AI-veien plays, the R14 reference plan the targets come from; shared by stage 2 and the debrief.
+ * Shortened after the 2026-12-11 playtest, where the long note pushed "Fortsett byggingen" below the fold.
+ */
+export const AI_OWN_PLAN = `AI-en bygger referanseplanen (${reference.floors} etasjer ${SYSTEM_WORD[reference.system].inSentence}) på samme tomt og samme trekning som deg, og velger det beste ved hver hendelse. Den kan møte andre hendelser enn deg.`;
+
+/** The AI-veien note after the first comparison in a run, when the full `AI_OWN_PLAN` has been shown once. */
+export const AI_OWN_PLAN_SHORT = 'AI-en bygger referanseplanen på samme tomt og samme trekning som deg.';
 
 export const STAGE_LABELS = {
   run: 'Stadium 2 av 3: Gjennomføring',
@@ -74,6 +80,12 @@ export const PATHS = {
   youChose: (option: string) => `Du valgte «${option}».`,
   same: (option: string) => `Du valgte «${option}», det samme som Rådgiver anbefalte.`,
   aiNote: AI_OWN_PLAN,
+  aiNoteShort: AI_OWN_PLAN_SHORT,
+  /** Playtest 2026-12-11: why Din vei can look far ahead of AI-veien mid-run (engine `remaining`). */
+  remaining: (estimate: number, reference: number) =>
+    `Din vei regner delene som ikke er startet, med anslagene dine: ${formatWeeks(estimate)}. Referansen for de samme delene er ${formatWeeks(reference)}, og AI-veien regner med referansen.`,
+  /** The week badge on Din vei instead of a green "På mål" when the forecast rests on an unrealistic schedule. */
+  belowReference: 'Under referansen',
   week: 'Ferdig',
   cost: 'Sluttkostnad',
   continue: 'Fortsett byggingen',

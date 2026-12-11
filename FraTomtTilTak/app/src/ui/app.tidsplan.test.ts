@@ -168,15 +168,15 @@ describe('Tidsplan step', () => {
       enter(root, 'permit', '8');
       expect(current()).toBe(before);
       expect(field(root, 'permit').value).toBe('14');
-      expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
+      expect(floorNote(root).textContent).toBe(estimateFloor('permit', 8));
       expect(floorNote(root).textContent).toBe(
-        'Prosjektering og tillatelse må ha minst 12 uker i planen: kommunen har inntil 12 uker til å behandle søknaden om rammetillatelse (plan- og bygningsloven § 21-7), og planen må regne med at hele fristen kan bli brukt.',
+        'Du skrev 8. Prosjektering og tillatelse må ha minst 12 uker i planen: kommunen har inntil 12 uker til å behandle søknaden om rammetillatelse (plan- og bygningsloven § 21-7), og planen må regne med at hele fristen kan bli brukt.',
       );
       expect(field(root, 'permit').getAttribute('aria-invalid')).toBe('true');
       // The browser's change after Enter commits the kept value again: nothing happens, the message stays.
       field(root, 'permit').dispatchEvent(new Event('change', { bubbles: true }));
       expect(current()).toBe(before);
-      expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
+      expect(floorNote(root).textContent).toBe(estimateFloor('permit', 8));
     });
 
     it.each(['0', '1', '11'])('"%s" on an empty permit field is refused and leaves it empty', typed => {
@@ -184,7 +184,7 @@ describe('Tidsplan step', () => {
       commit(root, 'permit', typed);
       expect(current().draft.estimates.permit).toBeNull();
       expect(field(root, 'permit').value).toBe('');
-      expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
+      expect(floorNote(root).textContent).toBe(estimateFloor('permit', Number(typed)));
     });
 
     it('a valid commit (12) dispatches and clears the message and aria-invalid', () => {
@@ -232,7 +232,7 @@ describe('Tidsplan step', () => {
       const root = tidsplan();
       commit(root, 'permit', '12');
       retype(root, 'permit', '8');
-      expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
+      expect(floorNote(root).textContent).toBe(estimateFloor('permit', 8));
       const before = current();
       retype(root, 'permit', '12');
       expect(current()).toBe(before);
@@ -252,7 +252,7 @@ describe('Tidsplan step', () => {
       expect(el.hasAttribute('aria-invalid')).toBe(false);
       el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       expect(current().draft.estimates.permit).toBe(14);
-      expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
+      expect(floorNote(root).textContent).toBe(estimateFloor('permit', 10));
       expect(el.getAttribute('aria-invalid')).toBe('true');
     });
 

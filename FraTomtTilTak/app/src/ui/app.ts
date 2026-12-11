@@ -838,18 +838,21 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       store.dispatch({ type: 'setDuration', at: deps.now(), part, weeks });
     }
     // The kept value committed again (the change after Enter, or after a refusal) leaves the note as it is.
-    if (belowFloor || parsed !== before) showFloor(part, belowFloor);
+    if (belowFloor || parsed !== before) showFloor(part, belowFloor ? parsed : null);
     const kept = store.get().draft.estimates[part];
     el.value = kept === null ? '' : String(kept);
   }
 
-  /** Shows or clears a duration field's floor note and its aria-invalid; parts without a floor have no note. */
-  function showFloor(part: Part, refused: boolean): void {
+  /**
+   * Shows or clears a duration field's floor note and its aria-invalid; parts without a floor have no note.
+   * `refused` is the value typed below the floor, which the note quotes, or null to clear.
+   */
+  function showFloor(part: Part, refused: number | null): void {
     const note = region(SCHEDULE_IDS.floor(part));
     const field = input(SCHEDULE_IDS.field(part));
     if (!note || !field) return;
-    setText(note, refused ? estimateFloor(part) : '');
-    if (refused) field.setAttribute('aria-invalid', 'true');
+    setText(note, refused === null ? '' : estimateFloor(part, refused));
+    if (refused !== null) field.setAttribute('aria-invalid', 'true');
     else field.removeAttribute('aria-invalid');
   }
 
@@ -1093,7 +1096,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         const weeks = store.get().draft.estimates[p];
         if (field) field.value = weeks === null ? '' : String(weeks);
         // The suggestion is never below the floor, so a refusal note on the row goes away.
-        showFloor(p, false);
+        showFloor(p, null);
       }
     },
     addMilestone: () => {
@@ -1201,7 +1204,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       // note, so the next refusal fills an empty note and is announced again.
       duration: (el, e) => {
         if (e.type === 'change') commitDuration(el);
-        else if (e.type === 'input' && el.dataset.part) showFloor(el.dataset.part as Part, false);
+        else if (e.type === 'input' && el.dataset.part) showFloor(el.dataset.part as Part, null);
       },
       // Radios: arrow keys move the selection and fire change; exposure follows at once.
       response: (el, e) => {

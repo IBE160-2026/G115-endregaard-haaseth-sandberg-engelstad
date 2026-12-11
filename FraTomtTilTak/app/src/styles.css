@@ -2982,3 +2982,20 @@ body:has(.start-screen) {
 .app-frame .gantt .g-status-ok {
   fill: var(--good);
 }
+
+/* ---- Playtest 2026-12-11 fixes (exp/f7-f9-videre); kept as one block to ease merging ---- */
+
+/* A refused estimate (below the permit floor) marks its field: a --bad border and a 2px --bad outline
+   (no layout shift), about 5.6:1 against --surface-sunken and the cream card (WCAG 1.4.11 asks 3:1);
+   the note under the field says why in words. */
+.app-frame .duration-field[aria-invalid="true"] {
+  border-color: var(--bad);
+  outline: 2px solid var(--bad);
+  outline-offset: 0;
+}
+
+/* Why Din vei can look ahead of AI-veien mid-run: one line under the two path cards. */
+.app-frame .paths-remaining {
+  font: var(--type-caption);
+  color: var(--ink-body-muted);
+}

@@ -107,6 +107,8 @@ Review pass 1 (Blind Hunter, Edge Case Hunter, Verification Gap; 2026-12-11).
 
 After the patches: vitest 102 files / 1853 tests pass; `biome check --error-on-warnings` and `tsc --noEmit` clean; Playwright (`CI=1`, 2 workers, its own dev server) 20 passed, 12 skipped (the mobile project skips the game by design). Nothing deferred.
 
+Playtest 2026-12-11 (exp branch): `AI_OWN_PLAN` is shorter and shown in full only at the first comparison of a run (`AI_OWN_PLAN_SHORT` after); `derivePaths` adds `remaining` (unstarted parts at the student's estimates and at reference), `optimistic` and `first`, so Din vei explains a mid-run lead built on low estimates and shows "Under referansen" instead of a green week band when the plan was unrealistic (F1).
+
 ## Verification
 
 **Commands:**
