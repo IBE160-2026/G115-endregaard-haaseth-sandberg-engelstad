@@ -100,3 +100,9 @@
 - [x] 2026-12-11 [f-3-nokkel](962-2026-12-11-14-37-36-f-3-nokkel.md) — få PR #159 (F-3: nøkkelen i Production og Preview) gjennomgått og flettet; si fra til Oskar at README-en må si begge i 6.6 (delvis 2026-12-11: PR #159 flettet; beskjeden til Oskar om README i 6.6 gjenstår, se ny linje)
 - [ ] 2026-12-11 [final-prompt-og-recommendations](964-2026-12-11-13-37-38-final-prompt-og-recommendations.md) — gruppa ser over punkt 7 om arbeidsfordeling i `G115_Recommendations.md`
 - [ ] 2026-12-11 [f-3-nokkel](962-2026-12-11-14-37-36-f-3-nokkel.md) — si fra til Oskar at README-en i 6.6 (PR #146) må si at nøkkelen ligger i både Production og Preview
+
+- [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — rette at godkjenningsdialogen vises over skrivebordsvarselet under 1024 px (`.dialog-layer` i `styles.css:1682` overstyrer media-regelen på linje 607)
+- [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — rette at begrepsboksen lukkes i mellomrommet på 6 px mellom begrep og boks (WCAG 1.4.13, `ui/terms.ts`)
+- [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — føre nettlesersjekk runde 1 og de utdaterte forventningene (2.9 rad 4, 3.8 rad 5, 6.4 rad 2) i `manual-test-plan.md` (PR #136)
+- [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — sjekke for hånd: skjermleser, ekte GPU og 3D, Windows-skalering og målstørrelse (6.4 rad 11)
+- [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — vurdere forberedte svar på Oppdrag («Hva betyr målet for kostnad?» ga MNOK-forklaringen)
