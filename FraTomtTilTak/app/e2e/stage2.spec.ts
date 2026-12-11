@@ -67,6 +67,12 @@ test('a full run ends on the debrief with the eight sections, the rail links and
     if (await debrief.isVisible()) break;
     await option.check();
     await page.locator('[data-action="confirmChoice"]').click();
+    // F7: AI-veien is the AI's own plan; Rådgiver's recommendation is told on Din vei; no third line.
+    await expect(page.locator('.paths-panel [data-path="ai"] .path-note')).toContainText(
+      'samme tomt og samme trekning',
+    );
+    await expect(page.locator('.paths-panel [data-path="mine"] .path-note')).toContainText('Rådgiver anbefalte');
+    await expect(page.locator('.paths-panel [data-path="adviser"]')).toHaveCount(0);
     await page.locator('[data-action="continueRun"]').click();
     await debrief.or(toggle).first().waitFor();
     if (await debrief.isVisible()) break;

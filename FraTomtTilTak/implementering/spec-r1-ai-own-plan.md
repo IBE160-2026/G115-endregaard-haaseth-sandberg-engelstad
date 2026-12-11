@@ -66,6 +66,8 @@ Decisions (approved in advance by Trond, 2026-12-11; the recommended option each
 
 ## Implementation Notes
 
+- **Superseded 2026-12-11 by `spec-f7-ai-own-plan.md`.** Oskar decided AI-veien itself plays the AI's own plan (the R14 reference plan, always the best option), so the third line *Rådgivers egen plan* is removed and `ownPlan.ts` now serves AI-veien.
+
 - Checkpoint 1 (spec approval): approved in advance by Trond, 2026-12-11 (Approve and continue).
 - Implemented directly in this session (already a delegated agent with the full context), not through a further implementation subagent.
 - `adviserAt` decides the adviser's events by `run.events[i].week <= week`: an event fires at its part's start, so these are exactly the events of parts started by `week` (R34), and none is left undecided in a started part.

@@ -2,7 +2,7 @@
 // Story 5.6: the debrief's sections 5–8 over example (d), one test per row of the I/O matrix.
 import { describe, expect, it } from 'vitest';
 import { DEBRIEF_SECTIONS, EVENT_NAME } from '../../content/debrief';
-import { CONCLUSION, conclusionSentences, GOAL_TEXT, RISKS, TRUST } from '../../content/debriefClose';
+import { AI_PATH, CONCLUSION, conclusionSentences, GOAL_TEXT, RISKS, TRUST } from '../../content/debriefClose';
 import { OPTION_NAME } from '../../content/events';
 import { BAND_NAME } from '../../content/frame';
 import { RESPONSE_NAME, RISK_NAME } from '../../content/risk';
@@ -132,7 +132,7 @@ describe('Risikoer (FR-25)', () => {
 });
 
 describe('Din vei mot AI-veien (FR-26)', () => {
-  it('both paths show final week and cost with their bands against the targets (example (d))', () => {
+  it('both paths show final week and cost with their bands against the targets (examples (d) and (l))', () => {
     const root = render(DEBRIEF_FIXTURE);
     const mine = q(root, '[data-path="mine"]');
     const ai = q(root, '[data-path="ai"]');
@@ -140,17 +140,18 @@ describe('Din vei mot AI-veien (FR-26)', () => {
     expect(nbsp(q(ai, '.path-title').textContent)).toBe('AI-veien');
     expect(nbsp(q(mine, '[data-cell="week"]').textContent)).toBe('uke 69 Litt over mål uke 67');
     expect(nbsp(q(mine, '[data-cell="cost"]').textContent)).toBe('174,4 MNOK Litt over mål 171,0 MNOK');
-    expect(nbsp(q(ai, '[data-cell="week"]').textContent)).toBe('uke 67 På mål mål uke 67');
-    expect(nbsp(q(ai, '[data-cell="cost"]').textContent)).toBe('173,7 MNOK Litt over mål 171,0 MNOK');
+    expect(nbsp(q(ai, '[data-cell="week"]').textContent)).toBe('uke 65 På mål mål uke 67');
+    expect(nbsp(q(ai, '[data-cell="cost"]').textContent)).toBe('172,8 MNOK Litt over mål 171,0 MNOK');
     expect(q(ai, '[data-cell="week"] .badge').dataset.band).toBe('on');
     expect(q(ai, '[data-cell="cost"] .badge').dataset.band).toBe('slightly');
   });
 
-  it("F7: one line shows Rådgivers egen plan's final week and cost with bands and targets (example (d))", () => {
-    const line = q(render(DEBRIEF_FIXTURE), '[data-path="adviser"]');
-    expect(nbsp(line.textContent)).toContain('Rådgivers egen plan endte');
-    expect(nbsp(q(line, '[data-cell="week"]').textContent)).toBe('uke 65 (På mål, mål uke 67)');
-    expect(nbsp(q(line, '[data-cell="cost"]').textContent)).toBe('172,8 MNOK (Litt over, mål 171,0 MNOK)');
+  it('F7: the intro says AI-veien is the AI’s own plan on the same plot and draws; no Rådgivers egen plan line', () => {
+    const root = render(DEBRIEF_FIXTURE);
+    expect(root.textContent).toContain(AI_PATH.intro);
+    expect(AI_PATH.intro).toContain('samme tomt og samme trekning');
+    expect(AI_PATH.intro).not.toContain('samme planen');
+    expect(root.querySelector('[data-path="adviser"]')).toBeNull();
   });
 });
 

@@ -2,6 +2,12 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## AI-veien plays its own plan (manual test round 1, F7) – 2026-12-11
+
+1. **Whose plan AI-veien plays (FR-22, FR-26).** Prompt: the manual test found AI-veien equal to Din vei when the student followed the recommendation, because both started from the student's plan. Trond held that the AI should not start from an unrealistic plan, and PR #195 added a third line, *Rådgivers egen plan* (the student's concept, the student's difficulty). The AI offered options for which plan AI-veien plays and how it chooses.
+   Reply: «Trond har rett, ai-en som spiller mot eleven skal velge beste vei, ikke følge eleven. Rådgiveren derimot skal følge eleven og hjelpe den i beslutninger den har tatt og fremtidige beslutninger den skal ta.» Chosen option: «AI-veien bruker referanseplanen og velger alltid best, både i spillet og i debriefen».
+   Result: rules revision 15 and example (l). AI-veien plays the reference plan (R14) on the same draws and always takes the best option; Rådgiver's recommendation moves to Din vei; the bridge (run 3) is unchanged; #195's third line is replaced (`spec-f7-ai-own-plan.md`). Oskar decided this. The agent (Claude Code) chose the rest, for review: the same-week rule (only as many of AI-veien's events in the student's decision week count as the student has met), the student texts, and example (l)'s layout.
+
 ## R9 warning citations (epic 3 retro B1) – 2026-12-11
 
 1. **What the schedule warning cites (R9).** Prompt: the warning said only "referansen er N uker", so two story 3.2 criteria were unmet. The AI asked which source each main part cites per system and offered A (recommended): the same sources as Rådgiver's duration reasons in story 3.10, with precast citing Elvebredden (steel + hollow-core); B: one whole-project comparable per system (Statens hus for steel and precast, Lumber 5 for CLT, TU 2015 for cast-in-place); or C: as A, but precast cites no project.
