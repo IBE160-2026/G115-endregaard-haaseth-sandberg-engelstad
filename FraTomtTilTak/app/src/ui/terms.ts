@@ -224,6 +224,8 @@ export interface TermPopover {
 
 const GAP = 6;
 const EDGE = 8;
+/** How long the box waits after the pointer leaves its mark or itself, so the pointer can cross the gap. */
+export const LEAVE_DELAY = 300;
 
 export function termPopover(root: HTMLElement): TermPopover {
   let anchor: HTMLElement | null = null;
@@ -249,6 +251,8 @@ export function termPopover(root: HTMLElement): TermPopover {
       // Below if it fits, else above; if neither fits, below: it may run off the screen, never over the term.
       const top = below + height <= viewH || above < 0 ? below : above;
       pop.style.top = `${top}px`;
+      // Which side the mark is on, so the box's bridge (styles.css) covers the gap toward it.
+      pop.dataset.side = top === below ? 'below' : 'above';
       pop.style.left = `${Math.max(EDGE, Math.min(rect.left, viewW - width - EDGE))}px`;
     },
     hide() {
@@ -294,8 +298,19 @@ export function wireTerms(root: HTMLElement): TermPopover {
     else popover.hide();
   };
 
+  // The box sits GAP px from its mark. A transparent bridge on the box (styles.css) covers that gap, so a pointer on
+  // its way to the box stays on the mark or the box. Settling also waits LEAVE_DELAY ms, and reaching the mark or the
+  // box in that time keeps it open, for a pointer that slips past the bridge's ends (WCAG 1.4.13).
+  let leaving: ReturnType<typeof setTimeout> | undefined;
+  const stay = () => {
+    clearTimeout(leaving);
+    leaving = undefined;
+  };
+
   root.addEventListener('mouseover', e => {
-    const mark = (e.target as Element | null)?.closest?.<HTMLElement>('.term[data-term]');
+    const target = e.target as Element | null;
+    const mark = target?.closest?.<HTMLElement>('.term[data-term]');
+    if (mark || inside(target, pop())) stay();
     if (mark && popover.shownFor !== mark) popover.show(mark);
   });
   root.addEventListener('mouseout', e => {
@@ -303,7 +318,11 @@ export function wireTerms(root: HTMLElement): TermPopover {
     const to = e.relatedTarget as Node | null;
     if (!from?.closest?.('.term[data-term]') && !inside(from, pop())) return;
     if (inside(to, popover.shownFor) || inside(to, pop())) return;
-    settle();
+    stay();
+    leaving = setTimeout(() => {
+      leaving = undefined;
+      if (root.isConnected) settle();
+    }, LEAVE_DELAY);
   });
   // Reading a term in a label never changes the choice the label belongs to.
   root.addEventListener('click', e => {
@@ -311,6 +330,7 @@ export function wireTerms(root: HTMLElement): TermPopover {
     if (mark?.closest('label')) e.preventDefault();
   });
   root.addEventListener('focusin', e => {
+    stay();
     const mark = markFor(e.target);
     if (mark) popover.show(mark);
     else popover.hide();
@@ -325,12 +345,15 @@ export function wireTerms(root: HTMLElement): TermPopover {
       if (e.key !== 'Escape' || !popover.shownFor || !root.isConnected) return;
       e.stopPropagation();
       e.preventDefault();
+      stay();
       popover.hide();
     },
     true,
   );
   const closeOnMove = () => {
-    if (popover.shownFor && root.isConnected) popover.hide();
+    if (!popover.shownFor || !root.isConnected) return;
+    stay();
+    popover.hide();
   };
   globalThis.addEventListener?.('scroll', closeOnMove, true);
   globalThis.addEventListener?.('resize', closeOnMove);
