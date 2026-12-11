@@ -41,9 +41,9 @@ function byConceptRank(target: Targets) {
 }
 
 /**
- * Konsept (R12 plans, R30 closeness). PROPOSAL (Hedda, 2026-12-01, option A), not yet confirmed by
- * the group (epic 1 retro action A8): at the student's floors, the four systems are ranked by their
- * suggested plan; the first is suggested and R30 compares it with the second.
+ * Konsept (R12 plans, R30 closeness). Option A (Hedda, 2026-12-01), confirmed with S42 = 2 % by
+ * Oskar on 2026-12-08 (retro actions A8 and B2): at the student's floors, the four systems are ranked
+ * by their suggested plan; the first is suggested and R30 compares it with the second.
  */
 function konsept(concept: Concept): Suggestion[] {
   const target = targets();

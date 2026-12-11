@@ -182,9 +182,11 @@ action_items:
   - id: "epic-1-retro-item-8-a8-group-decision-on-r30-closeness-pair"
     epic: 1
     action: "A8: Group decision on R30 closeness pair, R27 with h not 12, R13 reserve
-      timing and the R21 revision before stories 3.2, 4.2 and 4.3"
+      timing and the R21 revision before stories 3.2, 4.2 and 4.3. Resolved: R13 in
+      rules revision 10, R27 and R21 in revision 11, the R30 pair stays option A
+      (Oskar, 2026-12-08: the current choices stand)"
     owner: "group"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-1-retro-item-9-a9-give-every-own-pr-deferral-an-owner-a"
     epic: 1
@@ -203,9 +205,10 @@ action_items:
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-11-b2-decide-the-r30-closeness-pair-a8-and"
     epic: 3
-    action: "B2: Decide the R30 closeness pair (A8) and S42 at the next group meeting"
+    action: "B2: Decide the R30 closeness pair (A8) and S42 at the next group meeting.
+      Resolved with A8: option A and S42 = 2 % stand (Oskar, 2026-12-08)"
     owner: "group"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-12-b3-split-ui-app-test-ts-by-surface-and-m"
     epic: 3
