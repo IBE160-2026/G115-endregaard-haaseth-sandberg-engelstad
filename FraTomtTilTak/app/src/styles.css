@@ -2983,7 +2983,6 @@ body:has(.start-screen) {
   fill: var(--good);
 }
 
-<<<<<<< HEAD
 /* ---- Playtest 2026-12-11 fixes (exp/f7-f9-videre); kept as one block to ease merging ---- */
 
 /* A refused estimate (below the permit floor) marks its field: a --bad border and a 2px --bad outline
@@ -2999,7 +2998,8 @@ body:has(.start-screen) {
 .app-frame .paths-remaining {
   font: var(--type-caption);
   color: var(--ink-body-muted);
-=======
+}
+
 /* ==========================================================================
    Debrief round 2 (exp/f7-f9-debrief): the time reserve in Plan mot faktisk, result figures that fit at
    1024 px, and AI-veien's decisions. Kept as its own block so parallel work on other surfaces does not collide.
@@ -3055,5 +3055,4 @@ body:has(.start-screen) {
   .app-frame .debrief-compare {
     grid-template-columns: minmax(0, 1fr);
   }
->>>>>>> origin/exp/f7-f9-debrief
 }
