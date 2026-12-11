@@ -1,21 +1,16 @@
 // Student-facing text for the Tidsplan step and its Gantt chart (AD-16, story 2.6). Norwegian, "du",
-// numbers first, no exclamation marks. Part names as on the landing page; wording from EXPERIENCE.md.
+// numbers first, no exclamation marks. Part names from parts.ts, shared with the landing page; wording
+// from EXPERIENCE.md.
 
 import type { Warning } from '../engine/adviser/warn';
 import type { Part } from '../engine/data/params';
 import type { ScheduleSourceId } from '../engine/data/references';
 import { scheduleSourceShort } from './durations';
 import { formatNokAsMnok, formatWeek, formatWeeks } from './format';
+import { PART_NAME } from './parts';
 
-/** The six main parts as the student reads them, in R6 order. */
-export const PART_NAME: Record<Part, string> = {
-  permit: 'Prosjektering og tillatelse',
-  ground: 'Grunnarbeid',
-  frame: 'Råbygg',
-  envelope: 'Tett bygg',
-  interior: 'Teknikk og innredning',
-  handover: 'Overlevering',
-};
+/** The six main part names live in parts.ts; re-exported so existing imports keep working. */
+export { PART_NAME };
 
 /** The milestone for each part, the fixed list in R31. */
 export const MILESTONE_NAME: Record<Part, string> = {

@@ -5,6 +5,7 @@ import { suggest } from '../engine/adviser/suggest';
 import { warn } from '../engine/adviser/warn';
 import type { Part, Response, Risk } from '../engine/data/params';
 import { type Command, reduce, STEP_ORDER, start } from '../engine/playthrough';
+import { finished } from '../../test/finish';
 import { chipsFor, factValue, PREPARED, preparedById } from './prepared';
 import { TERMS } from './terms';
 
@@ -51,6 +52,15 @@ describe('prepared answers (story 3.5)', () => {
       'Hva er kritisk linje?',
     ]);
     expect(preparedById('term-kritiskLinje-bygging')?.render([])).toBe(TERMS.kritiskLinje.explanation);
+  });
+
+  it('stage 3 has its own three chips, and none of stage 2’s', () => {
+    expect(chipsFor('debrief').map(c => c.question)).toEqual([
+      'Hvorfor endte jeg der jeg endte?',
+      'Hva betydde mest?',
+      'Hvor godt fulgte jeg rådene dine?',
+    ]);
+    for (const c of chipsFor('bygging')) expect(chipsFor('debrief')).not.toContain(c);
   });
 
   it.each(STEP_ORDER)('%s has the approved 3–5 chips', step => {
@@ -133,17 +143,26 @@ describe('every non-term answer teaches (story 3.11)', () => {
             });
     return reduce(state, { type: 'approvePlan', at: 0 });
   })();
+  // Stage 3's answers read the debrief, so they need a finished run. Its branches a real run rarely reaches (no
+  // advice followed, no advice at all, no ranked decision) are rendered from its facts with one value swapped.
+  const done = factsFor(finished(approved), 'debrief');
+  const swapped = (id: string) => done.map(f => (f.id === id ? { ...f, value: 'nei' } : f));
+  const debriefFacts = [done, swapped('trust.anyFollowed'), swapped('trust.any'), swapped('impact.any')];
   /** Each answer as the student reads it, on a fresh plan and on one with open warnings. */
   const texts = taught.flatMap(a =>
     [
       ...new Set(
-        (a.step === 'bygging' ? [approved] : [fresh, warned, atLimit]).map(state => a.render(factsFor(state, a.step))),
+        a.step === 'debrief'
+          ? debriefFacts.map(facts => a.render(facts))
+          : (a.step === 'bygging' ? [approved] : [fresh, warned, atLimit]).map(state =>
+              a.render(factsFor(state, a.step)),
+            ),
       ),
     ].map(t => [a.id, t] as const),
   );
 
   it('covers the twelve answers that konsept-lonner set the pattern for, and konsept-lonner itself', () => {
-    expect(taught).toHaveLength(17);
+    expect(taught).toHaveLength(20);
     expect(warn(warned).length).toBeGreaterThan(1);
   });
 

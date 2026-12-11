@@ -7,7 +7,7 @@ An assessment of how well the simulator meets its goals, measured against the in
 **Overall:** the app is built. Epics 1 to 5 are done, epic 6 (quality and hand-over) is under way, and all three stages can be played from start to debrief, with or without a key.
 
 **Evidence:**
-- **Tests and CI:** 1663 tests pass, every worked example runs as a test, and CI on `main` is green.
+- **Tests and CI:** 1663 tests pass (1734 on 2026-12-11), every worked example runs as a test, and CI on `main` is green.
 - **Process:** every story has a spec, a branch, a pull request and a review.
 
 **The gap** has moved from building to proving and handing over. The user tests have not been run, the reflection is a skeleton, and the README still says the app is not built.
@@ -21,19 +21,20 @@ An assessment of how well the simulator meets its goals, measured against the in
 
    Divide the sections at the next meeting, and let each member write their own 7.4. Affects criterion 1, Process and AI governance (30 %).
 3. **Finish the README and the hand-over (story 6.6, draft PR #146).** The README's status still says *"the new app is not built yet"*. An examiner who reads that first gets the wrong picture before running anything.
-   Also note the known gaps: zoom at 200 % (WCAG 1.4.4/1.4.10), and the walking view still in review (story 4.12).
+   Also note the known gaps: zoom at 200 % (WCAG 1.4.4/1.4.10), and the walking view still in review (story 4.12). *Update 2026-12-11:* 4.12 is done.
    Affects criterion 6, README and runnability (10 %).
 4. **Take the open group decisions, or record why they stay open.**
    - **A8/B2:** the R30 closeness pair. Closed 2026-12-11 (PR #166): option A and S42 = 2 % stand, decided by Oskar on 2026-12-08 and recorded in `G115_Dilemmas.md`. R30 in `simulation-rules.md` names the pair since revision 13.
-   - **F-3:** the key in Production or in Preview.
-   - **A1:** the PRD wording for FR-32 to FR-35.
+   - **F-3:** the key in Production or in Preview. Decided 2026-12-11: both, recorded in `G115_Dilemmas.md`.
+   - **A1:** the PRD wording for FR-32 to FR-35. Done: `prd.md` points FR-32 to FR-35 at R31 to R34 (commit `c223ec3`).
 
    An honest *"decided by Oskar, not yet confirmed"* in `G115_Dilemmas.md` is better than a silent gap. Affects criterion 1 (30 %).
 5. **Measure the live adviser (SM-5, NFR-10).** The 20 answers in `implementering/b7-sm5-live-round-2026-12-07.md` still need two members to judge them independently. Cost per playthrough and response time have not been recorded either.
    Judge them, and run round B now that stories 3.11 to 3.17 have changed the adviser.
+   *Update 2026-12-11:* Trond and Elisabeth judged round B. The cost (0,0017 USD for 20 questions) and the response times are recorded in the same file.
    Affects criterion 2, Functionality (20 %), and the AI part of criterion 1.
 6. **Tidy the tracking files.**
-   - **Sprint status:** epics 2 and 3 are still `in-progress` with every story done, story 3.10 is missing from `sprint-status.yaml`, and 4.12 and 6.5 are in `review`.
+   - **Sprint status:** epics 2 and 3 are still `in-progress` with every story done, story 3.10 is missing from `sprint-status.yaml`, and 4.12 and 6.5 are in `review`. *Update 2026-12-11:* fixed; epics 0 to 5 are `done`, 3.10 is in, and 4.12 and 6.5 are `done`.
    - **Branches:** many merged branches remain on GitHub.
 
    Fix the sprint status in one pull request, delete the merged branches, and turn on «Automatically delete head branches». Affects criterion 7, Repo tidiness (5 %).

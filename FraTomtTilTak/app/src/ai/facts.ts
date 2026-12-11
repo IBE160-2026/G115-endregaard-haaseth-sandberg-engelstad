@@ -1,4 +1,4 @@
-// The approved facts of each step (story 3.5, AD-12), stage 1's steps and stage 2's run: the figures
+// The approved facts of each step (story 3.5, AD-12), stage 1's steps, stage 2's run and stage 3's debrief: the figures
 // that step's prepared answers need, read from the engine (derive, suggest, warn, targets, params) and
 // formatted by content. They fill the prepared answers and the chips. Story 3.14: the model gets the whole plan instead
 // (`contextFactsFor`), and its reply is guarded with exactly those facts. Pure: the same playthrough and
@@ -6,6 +6,8 @@
 
 import { openWarningsPhrase, PLAN_STATUS } from '../content/adviser';
 import { SYSTEM_LABEL } from '../content/concept';
+import { BRIDGE_LABEL, bridgeValue, decisionName, impactWording } from '../content/debrief';
+import { BAND_NAME } from '../content/frame';
 import {
   formatInt,
   formatNokAsMnok,
@@ -33,7 +35,8 @@ import {
   zoningBreaches,
 } from '../engine/concept';
 import { fixed, params, type System } from '../engine/data/params';
-import { derive, deriveCard, deriveRun } from '../engine/derive';
+import type { DebriefView } from '../engine/debrief/types';
+import { derive, deriveCard, deriveDebrief, deriveRun } from '../engine/derive';
 import type { OptionId } from '../engine/options';
 import { type Playthrough, STEP_ORDER } from '../engine/playthrough';
 import { reserveSharePercent } from '../engine/risks';
@@ -151,6 +154,12 @@ function tidsplan(state: Playthrough): Fact[] {
     ...PARTS.map(part =>
       fact(`reference.${part}`, `Referansevarighet, ${PART_NAME[part]}`, formatWeeks(reference[part])),
     ),
+    // 2026-12-11 (live test, 3.14): the student's own estimates, so the adviser does not answer with the reference.
+    ...PARTS.flatMap(part => {
+      const weeks = state.draft.estimates[part];
+      return weeks === null ? [] : [fact(`estimate.${part}`, `Ditt anslag, ${PART_NAME[part]}`, formatWeeks(weeks))];
+    }),
+    ...estimatedFinish(state),
     // Story 3.10: why each duration is what it is, and two listed projects to compare the total with.
     ...Object.entries(durationReasons(concept.floors, concept.system, reference)).map(([id, text]) =>
       fact(`reason.${id}`, 'Begrunnelse for referansevarigheten', text),
@@ -170,6 +179,42 @@ function tidsplan(state: Playthrough): Fact[] {
       'overheadPerWeek',
       'Rigg og drift per byggeuke',
       formatNokAsMnokFine(derive(state).concept.siteOverheadPerWeek),
+    ),
+  ];
+}
+
+/**
+ * The week the student's estimates finish, without reserve; nothing until every part has an estimate.
+ * Stage 1 only, as planFacts: stage 2 and 3 have their own forecast and result, and the 100-fact limit.
+ */
+function estimatedFinish(state: Playthrough): Fact[] {
+  if (state.stage !== 'plan') return [];
+  const week = derive(state).schedule.estimatedWeek;
+  return week === null ? [] : [fact('estimatedWeek', 'Ferdig etter anslagene dine, uten reserve', formatWeek(week))];
+}
+
+/**
+ * 2026-12-11 (live test, 3.15): the complete plan and how far it is from each target, ready made. A question
+ * like «Hvor mye under kostnadsmålet er jeg?» then needs no calculate round, which took the reply past 7 s.
+ */
+function planFacts(state: Playthrough): Fact[] {
+  const { plan, targets } = derive(state);
+  if (!plan || state.stage !== 'plan') return [];
+  const costGap = plan.cost - targets.cost;
+  const weekGap = plan.week - targets.week;
+  const side = (gap: number, over: string, under: string) => (gap > 0 ? over : gap < 0 ? under : 'akkurat på');
+  return [
+    fact('planCost', 'Planens kostnad med reserve', formatNokAsMnokFine(plan.cost)),
+    fact('planWeek', 'Planen ferdig med reserve', formatWeek(plan.week)),
+    fact(
+      'planCostGap',
+      `Planen ${side(costGap, 'over', 'under')} målet for budsjett med`,
+      formatNokAsMnokFine(Math.abs(costGap)),
+    ),
+    fact(
+      'planWeekGap',
+      `Planen ${side(weekGap, 'etter', 'før')} målet for ferdigstillelse med`,
+      formatWeeks(Math.abs(weekGap)),
     ),
   ];
 }
@@ -199,6 +244,7 @@ function leggFrem(state: Playthrough): Fact[] {
   const limits = bandLimits(targets);
   const open = warn(state);
   return [
+    ...planFacts(state),
     fact('costLimit', 'Grensen for Litt over, budsjett', formatNokAsMnokFine(limits.cost)),
     fact('weekLimit', 'Grensen for Litt over, ferdigstillelse', formatWeek(limits.week)),
     fact('openWarnings', 'Åpne varsler', openWarningsPhrase(open.length)),
@@ -259,8 +305,62 @@ function waitingEvent(state: Playthrough, f: ReturnType<typeof deriveRun>, hire:
 }
 
 /**
- * The approved facts for a stage 1 step, or for stage 2 at playback week `week`: the topic's own, then the
- * targets, then the game's term explanations (story 3.16).
+ * The debrief of a finished playthrough, once per state: it replays the run many times (story 5.4). The debrief
+ * page reads the same view (ui/app.ts), so a chip's figures and the page's are one computation.
+ */
+const debriefs = new WeakMap<Playthrough, DebriefView>();
+export function debriefOf(state: Playthrough): DebriefView {
+  let view = debriefs.get(state);
+  if (!view) {
+    view = deriveDebrief(state);
+    debriefs.set(state, view);
+  }
+  return view;
+}
+
+/**
+ * Stage 3: the finished run as the debrief page shows it (`deriveDebrief`, the same view the page renders):
+ * the result and its bands, the two largest bridge causes (R26) and the reserve, the decision that mattered
+ * most (R30), and the trust count (R27). Every value is formatted as the page formats it.
+ */
+function debrief(state: Playthrough): Fact[] {
+  const view = debriefOf(state);
+  // Largest absolute change first; a tie keeps the bridge's order.
+  const [first, second] = [...view.bridge.causes].sort((a, b) => Math.abs(b.nok) - Math.abs(a.nok));
+  const top = view.impact.at(0);
+  const t = view.trust;
+  const yesNo = (x: boolean) => (x ? 'ja' : 'nei');
+  return [
+    fact('finalCost', 'Sluttkostnad', formatNokAsMnok(view.final.cost)),
+    fact('finalWeek', 'Ferdigstillelse', formatWeek(view.final.week)),
+    fact('costBand', 'Bånd for sluttkostnaden', BAND_NAME[view.bands.cost]),
+    fact('weekBand', 'Bånd for ferdigstillelsen', BAND_NAME[view.bands.week]),
+    fact('cause.first.name', 'Årsaken i budsjettbroen med størst utslag', BRIDGE_LABEL[first.cause]),
+    fact('cause.first.value', 'Utslaget for den største årsaken', bridgeValue(first.nok, false)),
+    fact('cause.second.name', 'Årsaken i budsjettbroen med nest størst utslag', BRIDGE_LABEL[second.cause]),
+    fact('cause.second.value', 'Utslaget for den nest største årsaken', bridgeValue(second.nok, false)),
+    fact('reserveBudget', 'Reserve i planen, penger', formatNokAsMnok(view.bridge.reserve.budget)),
+    fact('reserveUsed', 'Reserve brukt, penger', formatNokAsMnok(view.bridge.reserve.used)),
+    fact('impact.any', 'Flyttet en beslutning resultatet', yesNo(top !== undefined)),
+    ...(top
+      ? [
+          fact('impact.name', 'Beslutningen som betydde mest', decisionName(top.decision)),
+          fact('impact.wording', 'Hva beslutningen som betydde mest gjorde', impactWording(top)),
+        ]
+      : []),
+    fact('trust.any', 'Ga Rådgiver forslag eller anbefalinger', yesNo(t.recommendations > 0)),
+    fact('trust.anyFollowed', 'Fulgte du noen av dem', yesNo(t.followed > 0)),
+    fact('trust.recommendations', 'Anbefalinger', formatInt(t.recommendations)),
+    fact('trust.followed', 'Fulgt', formatInt(t.followed)),
+    fact('trust.right', 'Riktige', formatInt(t.right)),
+    fact('trust.rightNotFollowed', 'Riktige, men ikke fulgt', formatInt(t.rightNotFollowed)),
+    fact('trust.deviation', 'Avvik fra forslaget til varighet som fortsatt er riktig', percent(params.S25.value)),
+  ];
+}
+
+/**
+ * The approved facts for a stage 1 step, for stage 2 at playback week `week`, or for the debrief: the topic's
+ * own, then the targets, then the game's term explanations (story 3.16).
  */
 export function factsFor(state: Playthrough, step: AdviserTopic, week = 0, hire = params.S32.value.start): Fact[] {
   return [...stepFacts(state, step, week, hire), ...targetFacts(state), ...termFacts()];
@@ -269,7 +369,8 @@ export function factsFor(state: Playthrough, step: AdviserTopic, week = 0, hire 
 /**
  * Story 3.14 (decision 2a): the facts the model gets and its reply is guarded with, the whole plan. In stage
  * 1 the topic's own facts first, then every other stage 1 step's in step order, then the targets; in stage 2
- * the run's facts at playback week `week`, then the approved plan's steps, then the targets. Story 3.16 adds the
+ * the run's facts at playback week `week`, then the approved plan's steps, then the targets; in stage 3 the same
+ * with the debrief's facts in place of the run's. Story 3.16 adds the
  * term explanations last. Each id once, where it first comes. Prepared answers and chips keep `factsFor`.
  */
 export function contextFactsFor(
@@ -297,6 +398,8 @@ function stepFacts(state: Playthrough, step: AdviserTopic, week: number, hire: n
   switch (step) {
     case 'bygging':
       return bygging(state, week, hire);
+    case 'debrief':
+      return debrief(state);
     case 'oppdrag':
       return oppdrag();
     case 'konsept':

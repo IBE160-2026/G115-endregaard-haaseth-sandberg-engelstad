@@ -640,8 +640,11 @@ describe('chips and prepared answers (story 3.5)', () => {
     pressAll('risiko');
     q(root, '[data-action="riskNext"]').click();
     pressAll('leggFrem');
-    // Stage 2's chips ("bygging") show only once the run starts (app.run.test.ts).
-    expect(svars(root)).toHaveLength(PREPARED.filter(a => a.chip !== false && a.step !== 'bygging').length);
+    // Stage 2's chips ("bygging") show only once the run starts, stage 3's ("debrief") once it is finished
+    // (app.run.test.ts).
+    expect(svars(root)).toHaveLength(
+      PREPARED.filter(a => a.chip !== false && a.step !== 'bygging' && a.step !== 'debrief').length,
+    );
   });
 
   it('an old answer never changes: ask, change floors, ask again', () => {
@@ -1240,6 +1243,45 @@ describe('live adviser client (story 3.9)', () => {
     expect(body.step).toBe('bygging');
     expect(body.facts).toEqual(contextFactsFor(current(), 'bygging', W));
     expect(body.facts.find(f => (f as { id: string }).id === 'runWeek')).toMatchObject({ value: formatWeek(W) });
+  });
+
+  it('stage 3: a live question sends the whole plan for "debrief", with the debrief\'s facts first', async () => {
+    const post = vi.fn<Post>(() => Promise.resolve(json({ error: 'x' }, 503)));
+    const clock = { every: () => () => undefined };
+    const { root } = await startedLive(fakeFetch(true, post), {}, clock);
+    const set = (el: HTMLInputElement, value?: string) => {
+      if (value !== undefined) el.value = value;
+      else el.checked = true;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    const weeks = { permit: 12, ground: 13, frame: 8, envelope: 10, interior: 10, handover: 5 };
+    for (const [part, w] of Object.entries(weeks)) set(q<HTMLInputElement>(root, `#duration-${part}`), String(w));
+    q(root, '[data-action="scheduleNext"]').click();
+    for (const input of root.querySelectorAll<HTMLInputElement>('input[data-input="response"][value="accept"]'))
+      set(input);
+    set(q<HTMLInputElement>(root, '#reserve-weeks'), '2');
+    set(q<HTMLInputElement>(root, '#reserve-cost'), '4,5');
+    q(root, '[data-action="riskNext"]').click();
+    q(root, '[data-action="approve"]').click();
+    q(root, '[data-action="confirmApprove"]').click();
+    q(root, '[data-action="startRun"]').click();
+    // Every event decided by its first option, through to stage 3.
+    for (let i = 0; i < 50 && current().stage === 'run'; i++) {
+      if (!root.querySelector('.event-card')) root.querySelector<HTMLElement>('[data-action="skipToEvent"]')?.click();
+      if (current().stage !== 'run') break;
+      set(q<HTMLInputElement>(root, 'input[data-input="eventOption"]'));
+      q(root, '[data-action="confirmChoice"]').click();
+      root.querySelector<HTMLElement>('[data-action="continueRun"]')?.click();
+    }
+    expect(current().stage).toBe('debrief');
+    ask(root, 'Hvorfor endte jeg over budsjett?');
+    await settle();
+    const body = post.mock.calls[0][0];
+    expect(body.step).toBe('debrief');
+    expect(body.facts).toEqual(contextFactsFor(current(), 'debrief'));
+    expect(body.facts[0]).toEqual(factsFor(current(), 'debrief')[0]);
   });
 
   it('a step change while waiting: the answer uses the step it was asked on and is appended to the log', async () => {

@@ -15,7 +15,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { BUILDING, buildScene, createSurroundings, disposeScene, siteSize } from './building';
-import { cameraAt, cityLayout, framing, swayAngle } from './city';
+import { cameraAt, cityLayout, frameTop, framing, OVERVIEW_FOV, swayAngle } from './city';
 import { createCity, loadCityAssets } from './cityScene';
 import { FACADE, Materials } from './materials';
 import { type SceneState, type View3d, WALK_END, walkable, wipes } from './sceneState';
@@ -45,10 +45,9 @@ import {
  */
 const QUALITY = { sampleAfterMs: 3_000, sampleForMs: 4_000, minFps: 32 };
 
-/** Story 4.12: the field of view from eye height (the overview's is 32°), and the near plane there. */
+/** Story 4.12: the field of view from eye height (the overview's is OVERVIEW_FOV in city.ts), and the near plane there. */
 const EYE_FOV = 65;
 const EYE_NEAR = 0.1;
-const OVERVIEW_FOV = 32;
 const OVERVIEW_NEAR = 0.5;
 
 /** Story 2.14: a change of look wipes up the building in this many seconds (at most 0.5 s). */
@@ -96,7 +95,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
   let ao: GTAOPass;
   let sun: THREE.DirectionalLight;
   let surroundings: THREE.Group;
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 2_000);
+  const camera = new THREE.PerspectiveCamera(OVERVIEW_FOV, 1, 0.5, 2_000);
   try {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.9;
@@ -593,7 +592,8 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
         showWalkBuilding();
         turnToSpeaker(state);
       } else stopWalk(true);
-      frame = framing(height, state.plotWidthM, state.plotDepthM);
+      const top = frameTop(state.kind === 'building' ? state.heightM : null, state.heightLimitM);
+      frame = framing(height, state.plotWidthM, state.plotDepthM, top);
       target = new THREE.Vector3(0, frame.targetY, 0);
       placeCamera();
       renderIfStill();

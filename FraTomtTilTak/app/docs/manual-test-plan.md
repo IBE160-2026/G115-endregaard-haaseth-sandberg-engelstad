@@ -48,6 +48,10 @@ outline at 8 the whole building and the line are in frame. No neighbour or tree 
 watching for a minute, the lit rooms (row 4: the lit windows are hard to tell from the facade at `lav`), and the
 automatic step down (row 7), which needs a real GPU to mean anything.
 
+**Fixed, 2026-12-11** (`FraTomtTilTak/implementering/spec-fix-3d-card-frame-8-floors.md`): the camera now frames the
+roof (2 m over the top floor) or the limit line, whichever is higher, and backs off until it is inside the top edge
+with a margin; `city.test.ts` checks this through the 32° lens for 3–8 floors and every sway angle. Rerun row 2.
+
 ## Building step by step (story 2.14)
 
 Open `?ramme`, Start, "Hopp over". Konsept opens with 5 floors cast-in-place preselected.
@@ -129,6 +133,10 @@ Row 2: "7 etasjer × 1,0 uker = 7 uker" and Valle Wood in Oslo. Row 3: the note 
 forslag (referanse 7 uker): 1,0 uker per etasje, anslag". Row 4: the answer has the six weeks, the three reasons,
 "45 uker, rundt 10 måneder", and Statens hus and Youngs gate. No page errors. **Open:** row 5 needs a key; Elisabeth
 has the keys and runs it.
+
+Row 5: 2026-12-11, Claude for Elisabeth, Production (`/?ramme`, live key), headless Chromium through Playwright, seed 1,
+5 floors cast-in-place. **Pass** (6,5 s): «Hvorfor 12 uker for prosjektering?» gives the statutory processing time for a
+building permit, and no figure outside the facts. Log: `.logs/elisabeth-sandberg/957-2026-12-11-19-14-43-live-radgiver-test.md`.
 
 ## Tidsplan milestones (story 2.7)
 

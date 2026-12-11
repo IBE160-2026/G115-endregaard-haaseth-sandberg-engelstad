@@ -8,6 +8,7 @@ import { contextFactsFor, factsFor } from '../ai/facts';
 import { isOffTopic } from '../ai/prepared';
 import type { FallbackReason } from '../content/adviser';
 import { type AdviserTopic, PREPARED, preparedById } from '../content/prepared';
+import type { Stage, Step } from '../engine/playthrough';
 import {
   ADVISER_CHIPS,
   ADVISER_MESSAGES,
@@ -35,6 +36,10 @@ export interface AdviserControl {
   start(): void;
 }
 
+/** What Rådgiver answers about: the open planning step, "bygging" in stage 2 and "debrief" in stage 3. */
+export const adviserTopic = (stage: Stage, step: Step): AdviserTopic =>
+  stage === 'plan' ? step : stage === 'run' ? 'bygging' : 'debrief';
+
 /** Wires the adviser window in `root` to the store; `session` is the live adviser, or null (story 3.9). */
 export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSession | null): AdviserControl {
   const region = (name: string) => root.querySelector<HTMLElement>(`[data-region="${name}"]`);
@@ -56,8 +61,7 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
     list.scrollTop = list.scrollHeight;
   }
 
-  /** What Rådgiver answers about: the open planning step, or "bygging" from stage 2 on. */
-  const topic = (): AdviserTopic => (store.get().stage === 'plan' ? store.getUi().step : 'bygging');
+  const topic = (): AdviserTopic => adviserTopic(store.get().stage, store.getUi().step);
 
   /**
    * Free text without a server (story 3.6, FR-17): the question and, in the same update, the nearest
