@@ -50,7 +50,7 @@ Simplicity beats precision (PRD SM-C3). Every value is either sourced or marked 
 
 No parameter changes.
 
-**Revision 15 (a floor on the permit estimate, and plan against actual in the debrief, decided by Oskar 2026-12-11, manual test round 1 F1 and F9):** the permit estimate is now at least 12 weeks (§1.1), because the municipality has 12 weeks to process the application (S20, pbl § 21-7). A lower value is refused with a message that says why. The other five parts keep their floor of 1 week, so underestimating them stays possible; that is the lesson. The debrief's conclusion now says the approved plan's finish week against the week the building was finished (R29). R29's bands, the parameters and the worked examples do not change; every example already has a permit estimate of 12.
+**Revision 15 (a floor on the permit estimate, and plan against actual in the debrief, decided by Oskar 2026-12-11, manual test round 1 F1 and F9):** the permit estimate is now at least 12 weeks (§1.1): the municipality has up to 12 weeks to process the application (S20; pbl § 21-7 sets a maximum, not a minimum), and a plan must allow for the whole period being used. The field shows the minimum before any refusal, and a lower value is refused with a message that says why. The other five parts keep their floor of 1 week, so underestimating them stays possible; that is the lesson. The debrief's conclusion now says the approved plan's finish week against the week the building was finished (R29). R29's bands, the parameters and the worked examples do not change; every example already has a permit estimate of 12.
 
 **Revision 16 (AI-veien plays its own plan, decided by Oskar 2026-12-11, manual test round 1 F7):** the AI path the student is compared with (FR-22, FR-26), *AI-veien*, is now the AI opponent's own run, not the student's plan with the AI's choices. Oskar: «Trond har rett, ai-en som spiller mot eleven skal velge beste vei, ikke følge eleven. Rådgiveren derimot skal følge eleven og hjelpe den i beslutninger den har tatt og fremtidige beslutninger den skal ta.»
 - **AI-veien (R25):** the reference plan from R14 on the same plot and the same draws, with its own events (R17–R19, R33), each decided by R25 with the best option (reliability 1.0, as on easy). It does not depend on the student's concept, plan, choices or difficulty. After each decision it is shown in R34 at the same week; in the debrief by R24. New example (l).
@@ -95,7 +95,7 @@ Flags: **[SOURCED]** means the value comes directly from a source. **[ESTIMATE]*
 |---|---|---|
 | `floors` | 3, 4, 5, 6, 7 or 8 (8 is offered but breaks the height limit, R4) | FR-4 |
 | `system` | cast-in-place concrete, precast concrete, steel, CLT | FR-5 |
-| `estimate[1..6]` | Whole weeks ≥ 12 for the permit (S20, the statutory processing time; revision 15) and ≥ 1 for each of the other five main parts | FR-8 |
+| `estimate[1..6]` | Whole weeks ≥ 12 for the permit (S20: a plan must allow for the municipality's whole statutory processing time, at most 12 weeks; revision 15) and ≥ 1 for each of the other five main parts | FR-8 |
 | `response[risk]` | accept, reduce, transfer or avoid, for each known risk | FR-11 |
 | `reserveWeeks` | Whole weeks ≥ 0 | FR-12 |
 | `reserveCost` | MNOK ≥ 0 | FR-12 |
@@ -371,7 +371,7 @@ One pseudo-random stream gives numbers u in [0, 1); the architecture picks the g
 **R16. Actual durations** (FR-19)
 
 - For parts 2 to 6: `actual[i] = round(reference[i] × (1 + deviation[i]))`, with `deviation[i] = list[floor(u × 5)]` from S24.
-- The permit (part 1) always takes 12 weeks (statutory processing time).
+- The permit (part 1) always takes 12 weeks: the model assumes the municipality uses its whole statutory processing time (S20, at most 12 weeks).
 - Actual durations do not depend on the estimates. The estimates only set the plan and decide which part overruns.
 
 **R17. External risk events** (FR-19, FR-21)
@@ -382,7 +382,7 @@ One pseudo-random stream gives numbers u in [0, 1); the architecture picks the g
 
 **R18. Estimate overrun (E1)** (FR-19)
 
-- `gap[i] = actual[i] − estimate[i]` for parts 2 to 6. Part 1 is left out because a permit cannot be sped up; an underestimated permit still shows in bridge step 2.
+- `gap[i] = actual[i] − estimate[i]` for parts 2 to 6. Part 1 is left out because a permit cannot be sped up. Its estimate is at least 12 (§1.1, revision 15) and it always takes 12 (R16), so its gap is never positive; a too cautious permit estimate shows in bridge step 2.
 - The event hits the part with the largest positive gap; on a tie, the earlier part. Its size is the gap in weeks.
 - If no gap is positive, one more external risk takes its place (the eligible risk with the next-lowest `u ÷ p`). If there is none, no event takes its place here; R33 then decides whether an opportunity occurs.
 
@@ -460,7 +460,7 @@ The forecast has two views of one replay. R24 is the **full forecast** and knows
 - **Where each view is used.**
   - R34 drives everything shown in stage 2: the top-bar cards, *Reserve igjen* (R13), the option deltas, the path comparison after each decision (FR-22) and the milestone status (FR-32).
   - R24 is used only for R25, R26, R27, R30 and AI-veien's final result (FR-26). What they use is R24's actual durations: R26, R27, R30 and AI-veien still include the events their own rules name. In R25 the engine uses R24 to rank the options. AI-veien after each decision is the opponent's own run (R25) at the same week, shown in R34 (revision 16).
-- **Start and end.** With a permit estimate of 12, R34 at week 0 equals the plan without its reserve: `planCostExclReserve` (R8) and the sum of the estimates. The permit has already started, so it counts at 12 weeks; with another permit estimate, the week differs from the plan, and with it the time reserve used (R13) when the estimate is under 12. The cost does not differ, because the permit has no site overhead (R7). When all parts have finished, R34 = R24 = the final cost and week. [ASSUMPTION, as in epics story 4.2: the upfront response costs (R11) are part of the cost so far in both views.]
+- **Start and end.** With a permit estimate of 12, R34 at week 0 equals the plan without its reserve: `planCostExclReserve` (R8) and the sum of the estimates. The permit has already started, so it counts at its actual 12 weeks; with a permit estimate above 12 (it cannot be lower, §1.1), the week is earlier than the plan by the difference, and no time reserve is used (R13). The cost does not differ, because the permit has no site overhead (R7). When all parts have finished, R34 = R24 = the final cost and week. [ASSUMPTION, as in epics story 4.2: the upfront response costs (R11) are part of the cost so far in both views.]
 - **When it moves.** At each part start, when that part's actual duration becomes known, and after each decision. Recomputing it in the weeks between gives the same figures.
 - **Why the ranking does not change.** No option changes a part that has not started, so R24 − R34 is the same for every option: `0.300 × Σ (actual − estimate)` MNOK and `Σ (actual − estimate)` weeks over those parts. The ranking of the options and the difference between them are therefore the same in both views. A test asserts this over many seeds.
 

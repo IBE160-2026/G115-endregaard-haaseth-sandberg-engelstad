@@ -130,7 +130,7 @@ describe('Tidsplan step', () => {
     expect(current()).toBe(after);
   });
 
-  describe('R1 F1: the permit phase takes at least 12 weeks (S20, pbl § 21-7)', () => {
+  describe('R1 F1: the permit estimate is at least 12 weeks (S20, pbl § 21-7)', () => {
     const floorNote = (root: HTMLElement) => q(root, `[data-region="duration-floor-permit"]`);
 
     /** Types a value and presses Enter, as the acceptance criterion does. */
@@ -153,6 +153,14 @@ describe('Tidsplan step', () => {
         expect(field(root, part).getAttribute('aria-describedby')).not.toContain('duration-floor');
     });
 
+    it('the permit unit states the minimum before any refusal, and it describes the field; the other units do not', () => {
+      const root = tidsplan();
+      const unit = q(root, '#duration-permit-unit');
+      expect(unit.textContent).toBe('hele uker, minst 12');
+      expect(field(root, 'permit').getAttribute('aria-describedby')?.split(' ')).toContain(unit.id);
+      for (const part of ORDER.slice(1)) expect(q(root, `#duration-${part}-unit`).textContent).toBe('hele uker');
+    });
+
     it('8 and Enter: no command, the estimate is unchanged, the message shows and the field is invalid', () => {
       const root = tidsplan();
       commit(root, 'permit', '14');
@@ -162,7 +170,7 @@ describe('Tidsplan step', () => {
       expect(field(root, 'permit').value).toBe('14');
       expect(floorNote(root).textContent).toBe(estimateFloor('permit'));
       expect(floorNote(root).textContent).toBe(
-        'Prosjektering og tillatelse tar minst 12 uker: kommunen har 12 uker til å behandle søknaden om rammetillatelse (plan- og bygningsloven § 21-7).',
+        'Prosjektering og tillatelse må ha minst 12 uker i planen: kommunen har inntil 12 uker til å behandle søknaden om rammetillatelse (plan- og bygningsloven § 21-7), og planen må regne med at hele fristen kan bli brukt.',
       );
       expect(field(root, 'permit').getAttribute('aria-invalid')).toBe('true');
       // The browser's change after Enter commits the kept value again: nothing happens, the message stays.

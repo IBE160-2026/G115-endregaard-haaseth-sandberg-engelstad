@@ -95,6 +95,7 @@ describe('impact wording (example (k))', () => {
 
 describe('a cost that rounds to 0,0 MNOK is left out', () => {
   it('an estimate row with no cost (the permit) reads only the weeks', () => {
+    // On purpose a row the UI cannot reach (a permit estimate under 12, §1.1): the wording handles any row it is given.
     const hid = row({ decision: { kind: 'estimate', part: 'permit' }, basis: 'estimate', weeks: 4 });
     expect(impactWording(hid)).toBe('Planen skjulte 4 uker');
     const cautious = row({

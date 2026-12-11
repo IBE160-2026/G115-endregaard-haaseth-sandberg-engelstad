@@ -91,6 +91,12 @@ context: []
 | 13 | blind | `playthrough.test.ts` hard-codes `S20 / 10` | low | rejected: cosmetic |
 | 14 | blind | The spec's bookkeeping was incomplete (verification results, triage log) | false | Filled in here; fixes that edit the spec are not review patches |
 
+**Round 1 (exp branch `exp/f7-f9-videre`, 2026-12-11):** rejected findings 7–10 are now fixed on the experimental branch only; the frozen intent above keeps its original message text.
+- #7: the message no longer says the permit "tar minst 12 uker". It now reads "Prosjektering og tillatelse må ha minst 12 uker i planen: kommunen har inntil 12 uker til å behandle søknaden om rammetillatelse (plan- og bygningsloven § 21-7), og planen må regne med at hele fristen kan bli brukt." Rules revision 15, §1.1 and R16, PRD FR-8, the addendum, EXPERIENCE.md and G115_Dilemmas.md now say pbl § 21-7 is a maximum, and the plan assumes all 12 weeks.
+- #8: the permit field's unit reads "hele uker, minst 12" (already in its `aria-describedby`), so the minimum shows before a refusal; the refusal note stays. The input is `type="text"`, so no `min` attribute.
+- #9: R18 and R34 now describe the floor (no positive permit gap; a permit estimate above 12 makes the week-0 forecast earlier).
+- #10: `impact.test.ts` "small needs both" uses a reachable permit estimate of 16 (0 MNOK, −4 weeks, not small); the unreachable permit row in `content/debrief.test.ts` stays on purpose, with a comment.
+
 ## Verification
 
 **Commands:**

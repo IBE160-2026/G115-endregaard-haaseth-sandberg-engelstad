@@ -196,7 +196,7 @@ The student can set a duration in weeks for each main part. Realizes UJ-1.
 **Consequences (testable):**
 - The Gantt chart shows the main parts with the critical path marked, and updates after every change.
 - The completion week is compared with the target week.
-- The design and permit phase takes at least 12 weeks, the municipality's statutory processing time (pbl § 21-7, simulation rules §1.1). A lower value is refused, and a message under the field says why. The other five parts accept any whole number of weeks from 1, so an optimistic estimate stays possible (decided by Oskar 2026-12-11, test round 1 F1).
+- The design and permit estimate is at least 12 weeks: the municipality has up to 12 weeks to process the application (pbl § 21-7 sets a maximum), and a plan must allow for the whole period being used (simulation rules §1.1). The field shows the minimum beside it; a lower value is refused, and a message under the field says why. The other five parts accept any whole number of weeks from 1, so an optimistic estimate stays possible (decided by Oskar 2026-12-11, test round 1 F1).
 
 #### FR-9: Reference shares from the adviser
 

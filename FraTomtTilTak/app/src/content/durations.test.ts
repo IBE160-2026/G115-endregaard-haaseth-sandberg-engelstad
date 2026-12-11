@@ -56,7 +56,7 @@ describe('duration reasons (story 3.10)', () => {
 
   it('R1 F1: the permit floor says why a value below 12 weeks is refused; the other parts have no floor note', () => {
     expect(estimateFloor('permit')).toBe(
-      'Prosjektering og tillatelse tar minst 12 uker: kommunen har 12 uker til å behandle søknaden om rammetillatelse (plan- og bygningsloven § 21-7).',
+      'Prosjektering og tillatelse må ha minst 12 uker i planen: kommunen har inntil 12 uker til å behandle søknaden om rammetillatelse (plan- og bygningsloven § 21-7), og planen må regne med at hele fristen kan bli brukt.',
     );
     for (const part of PARTS.filter(p => p !== 'permit')) expect(estimateFloor(part)).toBe('');
     // Keep Trond's F1 voice (EXPERIENCE.md): facts, no "urealistisk", no exclamation marks.

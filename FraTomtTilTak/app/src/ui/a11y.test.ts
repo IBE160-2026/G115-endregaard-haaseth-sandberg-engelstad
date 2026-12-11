@@ -84,7 +84,7 @@ describe('story 6.4 axe on every surface', () => {
     change(q<HTMLInputElement>(root, 'input[data-input="system"][value="steel"]'));
     q(root, '[data-action="conceptNext"]').click();
 
-    // The permit phase takes at least 12 weeks (simulation rules §1.1); 8 for the rest.
+    // The permit estimate is at least 12 weeks (simulation rules §1.1); 8 for the rest.
     for (const part of PARTS) change(q<HTMLInputElement>(root, `#duration-${part}`), part === 'permit' ? '12' : '8');
     await scan(root, 'tidsplan');
     q(root, '[data-action="scheduleNext"]').click();

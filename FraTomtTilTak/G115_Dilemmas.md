@@ -12,7 +12,7 @@ The choices the AI (Claude Code) put to the group, with the group's reply word f
 
 1. **A minimum time per part, or a visible gap.** Prompt: in manual test round 1 a plan of about 5 weeks against week 67 could be approved, and the debrief read as good because the building finished within week 67. Oskar asked: "burde det ikke legges inn at hver del skal ta x antall uker, feks tar plan 12 uker pga behandlingstid?" The AI offered A, a minimum duration for each part, and B, free estimates with the gap between plan and result made visible; the A floor could also be kept for the permit phase alone.
    Reply: «B + minstetid planfase»
-   Result: rules revision 15. The permit estimate is at least 12 weeks (S20, pbl § 21-7), with a message under the field; parts 2–6 keep a floor of 1 week, since underestimating is the lesson. Konklusjon says "Planen din sa ferdig uke X, bygget ble ferdig uke Y." (`spec-f9-plan-gap-and-permit-floor.md`). Oskar decided.
+   Result: rules revision 15. The permit estimate is at least 12 weeks (S20: pbl § 21-7 gives the municipality up to 12 weeks, and a plan must allow for all of them), with a message under the field; parts 2–6 keep a floor of 1 week, since underestimating is the lesson. Konklusjon says "Planen din sa ferdig uke X, bygget ble ferdig uke Y." (`spec-f9-plan-gap-and-permit-floor.md`). Oskar decided.
 
 ## R9 warning citations (epic 3 retro B1) – 2026-12-11
 

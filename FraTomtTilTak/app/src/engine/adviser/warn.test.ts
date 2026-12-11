@@ -288,7 +288,7 @@ describe('unrealisticSchedule: the whole schedule far below the references (R1 F
     let s = at(concept.floors, concept.system);
     for (const part of PARTS) s = estimate(s, part, minEstimate(part));
     const r = unrealisticSchedule(s);
-    // Simulation rules §1.1: the permit phase takes at least 12 weeks (S20), each of the five other parts at least 1.
+    // Simulation rules §1.1: the permit estimate is at least 12 weeks (S20), each of the five other parts at least 1.
     expect(r).toEqual({ estimate: 12 + 5, reference });
     expect(Object.isFrozen(r)).toBe(true);
     expect(byRule(s, 'R9').length).toBeGreaterThan(0);
