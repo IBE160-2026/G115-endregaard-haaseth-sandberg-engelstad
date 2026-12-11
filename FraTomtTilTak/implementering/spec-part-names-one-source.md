@@ -2,7 +2,7 @@
 title: 'The six part names come from one source'
 type: 'refactor'
 created: '2026-12-11'
-status: 'in-progress'
+status: 'done'
 baseline_commit: 'fee40a4f72442952c9aef2614ead633e13f8a921'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -54,6 +54,11 @@ context: []
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|---|---|---|---|---|
+| 1 | inline (main session) | Two orders of the six parts: `STEPS[].part` and `PARTS` | low | accepted by the spec so the landing page bundles no engine code; `landing.test.ts` fails if they drift | reject |
+| 2 | inline (main session) | Landing HTML changes | false | the implementer compared the full jsdom HTML before and after: byte-identical | reject |
 
 ## Verification
 
