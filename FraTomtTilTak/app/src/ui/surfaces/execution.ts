@@ -304,6 +304,7 @@ export function pathsHtml(paths: PathsFigures, chosen: OptionId): string {
   <p>${PATHS.intro}</p>
   <div class="path-cards">${pathCardHtml('mine', paths.student, paths.targets, mineNote)}${pathCardHtml('ai', paths.ai, paths.targets, PATHS.aiChose(aiName))}
   </div>
+  <p class="path-note" data-path="adviser">${PATHS.adviser(`<span data-cell="week">${withTarget(formatWeek(paths.adviser.week), formatWeek(paths.targets.week))} (${BAND_NAME[paths.adviser.weekBand]})</span>`, `<span data-cell="cost">${withTarget(formatNokAsMnok(paths.adviser.cost), formatNokAsMnok(paths.targets.cost))} (${BAND_NAME[paths.adviser.costBand]})</span>`)}</p>
   <div class="action-row">
     <button type="button" class="button button-primary" data-action="continueRun">${PATHS.continue}</button>
   </div>
