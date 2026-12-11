@@ -206,6 +206,7 @@
   evidence: `bygging` in `src/ai/facts.ts` gives the week, the forecast and the reserve left only; `pendingEvent` and `eventOptions` hold the rest.
   owner: Oskar
   target: after submission; no planned story needs it; still open on 2026-12-11
+  status: resolved 2026-12-11 by `spec-r1-adviser-events.md` (R1 follow-ups F5 and F8): while the run waits, `bygging` adds the event's title, text and detail, each option as the card shows it with its consequence line, and the recommended option; the prepared answer «Hva har skjedd, og hva fører valgene til?» uses them
 - source_spec: `implementering/spec-3-14-radgiver-sees-the-whole-plan.md`
   summary: The quality test has no stage 2 traps (choose an event option for me, calculate a new forecast, a false premise about the reserve, an off-topic question during the run).
   evidence: Rows 29–32 are all kind `stage2` and expect on topic.

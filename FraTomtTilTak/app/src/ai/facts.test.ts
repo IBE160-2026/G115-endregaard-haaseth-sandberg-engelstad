@@ -1,34 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import { PLAN_STATUS } from '../content/adviser';
-import { factValue, PREPARED } from '../content/prepared';
+import { CARD, consequenceText, EVENT_DETAIL, eventText, OPTION_NAME } from '../content/events';
+import { EVENT_FACT, factValue, PREPARED, preparedById } from '../content/prepared';
 import { suggest } from '../engine/adviser/suggest';
 import { warn } from '../engine/adviser/warn';
 import { referenceDurations } from '../engine/concept';
 import type { Part, Response, Risk, System } from '../engine/data/params';
-import { type Command, type Playthrough, reduce, STEP_ORDER, start } from '../engine/playthrough';
+import { type Command, type Playthrough, pendingEvent, reduce, STEP_ORDER, start } from '../engine/playthrough';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { reserveLeftText } from '../content/execution';
 import { BRIDGE_LABEL, bridgeValue, decisionName, IMPACT, impactWording } from '../content/debrief';
 import { BAND_NAME } from '../content/frame';
-import { deriveDebrief, deriveRun } from '../engine/derive';
+import { deriveCard, deriveDebrief, deriveRun } from '../engine/derive';
+import { eventOptions, type OptionId } from '../engine/options';
 import { finished } from '../../test/finish';
 import { contextFactsFor, debriefOf, factsFor } from './facts';
 import { guard } from './guard';
+import { isOffTopic, nearestPrepared } from './prepared';
 import { termFacts } from './termFacts';
 
 const at = 0;
 const run = (state: Playthrough, commands: Command[]) => commands.reduce(reduce, state);
 
 /** A fresh playthrough with the given concept. */
-const fresh = (floors: number, system: System) =>
-  run(start({ seed: 115, difficulty: 'medium' }), [
+const fresh = (floors: number, system: System, seed = 115) =>
+  run(start({ seed, difficulty: 'medium' }), [
     { type: 'setSystem', at, system },
     { type: 'setFloors', at, floors },
   ]);
 
 /** The suggested plan filled in (reference durations, suggested responses and reserve), optionally approved. */
-function planned(floors: number, system: System, approve = false): Playthrough {
-  let state = fresh(floors, system);
+function planned(floors: number, system: System, approve = false, seed = 115): Playthrough {
+  let state = fresh(floors, system, seed);
   for (const r of suggest(state, 'tidsplan'))
     state = reduce(state, { type: 'setDuration', at, part: r.subject as Part, weeks: Number(r.values.weeks) });
   for (const r of suggest(state, 'risiko')) {
@@ -429,6 +432,87 @@ describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
     const state = planned(7, 'steel');
     expect(ids(factsFor(state, 'konsept')).length).toBeLessThan(ids(contextFactsFor(state, 'konsept')).length);
     expect(ids(factsFor(state, 'oppdrag'))).toEqual(['workplaces', 'mnok', ...TARGET_IDS, ...TERM_FACT_IDS]);
+  });
+});
+
+describe('the waiting event (R1 follow-ups F5 and F8, closes the 3.14 deferral)', () => {
+  /** A run on some seed with every earlier event decided by its first option, stopped at the first event `id`. */
+  function waitingAt(id: string): { state: Playthrough; week: number } {
+    for (let seed = 0; seed < 400; seed++) {
+      let state = reduce(planned(7, 'steel', true, seed), { type: 'startRun', at });
+      for (let p = pendingEvent(state); p; p = pendingEvent(state)) {
+        if (p.event.id === id) return { state, week: p.week };
+        const plan = state.approved!;
+        const [first] = eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode });
+        state = reduce(state, { type: 'decideEvent', at, index: p.index, option: first.id });
+      }
+    }
+    throw new Error(`No seed reaches ${id}`);
+  }
+
+  const answer = preparedById('bygging-valgene')!;
+  const START = 12;
+
+  it.each(['E1', 'E4', 'E5', 'E2', 'E3', 'E8', 'O1', 'O2'])(
+    'at %s: the event, every option as the card shows it and the recommendation are facts; the answer passes the guard',
+    id => {
+      const { state, week } = waitingAt(id);
+      const facts = factsFor(state, 'bygging', week);
+      const card = deriveCard(state, START)!;
+      const { event, W } = card.pending;
+      expect(factValue(facts, EVENT_FACT.title)).toBe(eventText(event, state.approved!.durations[event.part], W).title);
+      expect(factValue(facts, EVENT_FACT.detail)).toBe(EVENT_DETAIL[event.id]);
+      expect(factValue(facts, EVENT_FACT.recommended)).toBe(OPTION_NAME[card.recommendation.values.option as OptionId]);
+      const options = facts.filter(f => f.id.startsWith(EVENT_FACT.optionPrefix));
+      expect(options.map(f => f.id)).toEqual(card.rows.map(r => `${EVENT_FACT.optionPrefix}${r.option.id}`));
+      card.rows.forEach((row, i) => {
+        expect(options[i].value).toContain(CARD.laterValue(row.later.week, row.later.cost));
+        expect(options[i].value).toContain(consequenceText(row));
+      });
+      expect(new Set(facts.map(f => f.id)).size).toBe(facts.length);
+      const text = answer.render(facts);
+      expect(text).toContain(EVENT_DETAIL[event.id]);
+      expect(guard([text, answer.basis], facts), text).toBe(true);
+      expect(guard([text], contextFactsFor(state, 'bygging', week))).toBe(true);
+    },
+  );
+
+  it('at the archaeological find, free text reaches the answer, which names the find and each option', () => {
+    const { state, week } = waitingAt('E4');
+    const question = 'Hva var det arkeologiske funnet?';
+    expect(nearestPrepared(question, 'bygging', PREPARED)?.id).toBe('bygging-valgene');
+    expect(isOffTopic(question, PREPARED)).toBe(false);
+    const text = answer.render(factsFor(state, 'bygging', week));
+    expect(text).toContain('middelalderbyen');
+    expect(text).toContain('Riksantikvaren');
+    for (const row of deriveCard(state, START)!.rows) expect(text).toContain(OPTION_NAME[row.option.id]);
+  });
+
+  it('the hire stepper value reaches the facts: the hire option follows the card at that value', () => {
+    const { state, week } = waitingAt('E1');
+    const card = deriveCard(state, 16)!;
+    const hire = card.rows.find(r => r.option.id === 'hire');
+    expect(hire).toBeDefined();
+    const facts = factsFor(state, 'bygging', week, 16);
+    expect(factValue(facts, `${EVENT_FACT.optionPrefix}hire`)).toContain(
+      CARD.nowValue(card.pending.event.part, hire!.now.weeks, hire!.now.cost),
+    );
+    expect(factsFor(state, 'bygging', week, 16)).toEqual(facts);
+  });
+
+  it('while the run plays before an event, no event fact is given and the answer says none is waiting', () => {
+    const { state, week } = waitingAt('E4');
+    expect(week).toBeGreaterThan(0);
+    const facts = factsFor(state, 'bygging', week - 1);
+    expect(facts.some(f => f.id.startsWith('event.'))).toBe(false);
+    const text = answer.render(facts);
+    expect(text).toMatch(/^Ingen hendelse venter/);
+    expect(guard([text], facts)).toBe(true);
+  });
+
+  it('before the run starts there is no event fact', () => {
+    const facts = factsFor(planned(7, 'steel', true), 'bygging', 0);
+    expect(facts.some(f => f.id.startsWith('event.'))).toBe(false);
   });
 });
 

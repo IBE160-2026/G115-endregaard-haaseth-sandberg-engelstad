@@ -2038,6 +2038,17 @@ body:has(.start-screen) {
   color: var(--good);
 }
 
+/* R1 follow-ups F5 and F8: what the event means, and what each option leads to. */
+.app-frame .event-detail {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.app-frame .option-consequence {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
 .app-frame .hire-stepper {
   display: flex;
   align-items: center;

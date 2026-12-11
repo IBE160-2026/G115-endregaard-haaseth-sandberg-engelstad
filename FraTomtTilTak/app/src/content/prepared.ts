@@ -59,6 +59,18 @@ const list = (items: readonly string[]) =>
 /** The fact id for an open warning's text; Legg frem has one per open warning, in warn() order. */
 export const WARNING_FACT_PREFIX = 'warning.';
 
+/**
+ * R1 follow-up F5: the fact ids for the event the run waits at (ai/facts.ts builds them from the event card's
+ * figures). Present only while the run waits; one `optionPrefix` fact per option, in the card's order.
+ */
+export const EVENT_FACT = {
+  title: 'event.title',
+  text: 'event.text',
+  detail: 'event.detail',
+  optionPrefix: 'event.option.',
+  recommended: 'event.recommended',
+} as const;
+
 /** A term chip: the answer is the term's popover text, word for word. */
 function term(id: TermId, step: AdviserTopic, question: string): PreparedAnswer {
   return {
@@ -347,6 +359,64 @@ export const PREPARED: readonly PreparedAnswer[] = [
         'Det er ditt valg; jeg anbefaler bare. En uke spart kan være verdt mer enn den koster, fordi rigg og drift løper hver uke.',
         'Det du bør veie: hva koster valget nå, og hva sparer det senere?',
       ].join(' '),
+    basis: BASIS.options,
+  },
+  // R1 follow-up F5 and F8: the event the run waits at, and what each option leads to, from the card's figures.
+  {
+    id: 'bygging-valgene',
+    step: 'bygging',
+    question: 'Hva har skjedd, og hva fører valgene til?',
+    keywords: [
+      'skjedd',
+      'skjer',
+      'hendelsen',
+      'valgene',
+      'alternativene',
+      'fører',
+      'konsekvens',
+      'konsekvensene',
+      'funn',
+      'funnet',
+      'arkeologisk',
+      'arkeologiske',
+      'arkeologer',
+      'kulturminne',
+      'middelalder',
+      'forurenset',
+      'vind',
+      'kran',
+      'frost',
+      'kulde',
+      'streik',
+      'fukt',
+      'massivtre',
+      'endringsønske',
+      'endringen',
+      'steinmasser',
+      'rabatt',
+      'fasade',
+      'overskridelse',
+    ],
+    render: f => {
+      const title = f.find(x => x.id === EVENT_FACT.title);
+      if (!title) {
+        return [
+          'Ingen hendelse venter på valget ditt akkurat nå.',
+          'Når byggingen stopper ved en hendelse, forteller jeg hva som har skjedd, hva det betyr på byggeplassen, og hva hvert valg fører til for ferdig uke, kostnad, reserve og milepæler, fordi et valg bare kan vurderes mot det det koster nå og sparer senere. Det samme står under hvert valg på kortet.',
+          `Nå viser prognosen ${factValue(f, 'forecastCost')} og ferdig ${factValue(f, 'forecastWeek')}, og reserven har ${factValue(f, 'reserveLeftCost')} og ${factValue(f, 'reserveLeftWeeks')} igjen.`,
+          'Det du bør veie før neste hendelse, er hvor mye av reserven du har råd til å bruke.',
+        ].join(' ');
+      }
+      const options = f.filter(x => x.id.startsWith(EVENT_FACT.optionPrefix)).map(x => x.value);
+      return [
+        `${title.value}. ${factValue(f, EVENT_FACT.text)} ${factValue(f, EVENT_FACT.detail)}`,
+        'Slik slår valgene ut i prognosen, regnet etter simuleringsreglene:',
+        ...options,
+        `Nå er det igjen ${factValue(f, 'reserveLeftCost')} og ${factValue(f, 'reserveLeftWeeks')} av reserven. Jeg anbefaler «${factValue(f, EVENT_FACT.recommended)}», men valget er ditt.`,
+        'Prinsippet er det samme ved hver hendelse: reserven tar støyten før målene gjør det, og en forsinkelse koster mer enn den ser ut til, fordi hver uke på byggeplassen koster rigg og drift.',
+        'Det du bør veie: hva koster valget nå, hva sparer det senere, og trenger du reserven til det som kan komme?',
+      ].join(' ');
+    },
     basis: BASIS.options,
   },
   { ...term('kritiskLinje', 'bygging', 'Hva er kritisk linje?'), id: 'term-kritiskLinje-bygging' },

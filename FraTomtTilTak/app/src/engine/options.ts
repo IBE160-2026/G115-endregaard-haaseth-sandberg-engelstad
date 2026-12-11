@@ -241,6 +241,8 @@ export interface ForecastOption {
   readonly option: Option;
   readonly full: { readonly cost: number; readonly week: number };
   readonly visible: { readonly cost: number; readonly week: number };
+  /** Each part's finish week in the visible forecast (R34), for the milestones' R31 state (R1 follow-up F8). */
+  readonly visibleFinish: Readonly<Record<Part, number>>;
 }
 
 /**
@@ -265,6 +267,9 @@ export function forecastOptions(
         option,
         full: { cost: full.cost, week: full.week },
         visible: { cost: visible.cost, week: visible.week },
+        visibleFinish: Object.fromEntries(
+          Object.entries(visible.parts).map(([part, run]) => [part, run.finish]),
+        ) as Record<Part, number>,
       };
     }),
   );

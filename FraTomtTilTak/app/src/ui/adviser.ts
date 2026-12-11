@@ -74,9 +74,9 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
     if (!field) return;
     const question = field.value.trim().slice(0, CLIENT_LIMITS.questionChars);
     if (!question) return;
-    const { messages, week } = store.getUi();
+    const { messages, week, hire } = store.getUi();
     const step = topic();
-    const facts = factsFor(store.get(), step, week);
+    const facts = factsFor(store.get(), step, week, hire);
     field.value = '';
     field.focus();
     // Story 3.9: with the model live and calls left, the question goes to the server; otherwise (no key,
@@ -84,7 +84,7 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
     if (session && live && !session.atLimit()) {
       store.setUi({ messages: [...messages, { kind: 'question', text: question }] });
       // Story 3.14: the model gets the whole plan; a fallback keeps the step's own facts.
-      void askModel(session, question, step, facts, contextFactsFor(store.get(), step, week));
+      void askModel(session, question, step, facts, contextFactsFor(store.get(), step, week, hire));
       return;
     }
     // FR-17: with the model live but its calls used, the reply says so in one line; with no key it says nothing.
@@ -175,7 +175,7 @@ export function wireAdviser(root: HTMLElement, store: Store, session: AdviserSes
     chip(el) {
       const answer = preparedById(el.dataset.answer ?? '');
       if (!answer) return;
-      const facts = factsFor(store.get(), answer.step, store.getUi().week);
+      const facts = factsFor(store.get(), answer.step, store.getUi().week, store.getUi().hire);
       store.setUi({
         messages: [
           ...store.getUi().messages,

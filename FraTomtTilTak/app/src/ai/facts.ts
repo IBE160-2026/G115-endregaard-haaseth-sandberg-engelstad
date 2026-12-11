@@ -16,7 +16,8 @@ import {
   formatWeeks,
   formatWeeksTenths,
 } from '../content/format';
-import { type AdviserTopic, WARNING_FACT_PREFIX } from '../content/prepared';
+import { type AdviserTopic, EVENT_FACT, WARNING_FACT_PREFIX } from '../content/prepared';
+import { CARD, consequenceText, EVENT_DETAIL, eventText, OPTION_NAME } from '../content/events';
 import { warningText } from '../content/present';
 import { durationReasons, monthsOf, projectLine } from '../content/durations';
 import { PART_NAME } from '../content/schedule';
@@ -35,7 +36,8 @@ import {
 } from '../engine/concept';
 import { fixed, params, type System } from '../engine/data/params';
 import type { DebriefView } from '../engine/debrief/types';
-import { derive, deriveDebrief, deriveRun } from '../engine/derive';
+import { derive, deriveCard, deriveDebrief, deriveRun } from '../engine/derive';
+import type { OptionId } from '../engine/options';
 import { type Playthrough, STEP_ORDER } from '../engine/playthrough';
 import { reserveSharePercent } from '../engine/risks';
 import { bandLimits } from '../engine/targets';
@@ -255,7 +257,7 @@ function leggFrem(state: Playthrough): Fact[] {
  * Stage 2 polish (2026-12-08): the run at playback week `week` as stage 2's chips need it: the visible
  * forecast (R34) and the reserve left (R13), the same figures as the top bar.
  */
-function bygging(state: Playthrough, week: number): Fact[] {
+function bygging(state: Playthrough, week: number, hire: number): Fact[] {
   const f = deriveRun(state, week);
   return [
     fact('runWeek', 'Uke i byggingen', formatWeek(week)),
@@ -263,6 +265,42 @@ function bygging(state: Playthrough, week: number): Fact[] {
     fact('forecastWeek', 'Prognose ferdig', formatWeek(f.visible.week)),
     fact('reserveLeftCost', 'Reserve igjen, penger', formatNokAsMnok(f.reserveLeft.cost)),
     fact('reserveLeftWeeks', 'Reserve igjen, tid', formatWeeks(f.reserveLeft.weeks)),
+    ...waitingEvent(state, f, hire),
+  ];
+}
+
+/**
+ * R1 follow-up F5 (closes the 3.14 deferral): the event the run waits at, as its card shows it with the hire
+ * stepper at `hire`: what happened, what it means, each option's figures (FR-20) and what it leads to (F8), and
+ * the option Rådgiver recommends (R25). None while the run plays, so an event is never told before it fires.
+ */
+function waitingEvent(state: Playthrough, f: ReturnType<typeof deriveRun>, hire: number): Fact[] {
+  const { waitingFor, week } = f.timeline;
+  if (state.stage !== 'run' || waitingFor === null || f.run.events[waitingFor].week !== week) return [];
+  const card = deriveCard(state, hire);
+  if (!card) return [];
+  const { event, W } = card.pending;
+  const { title, text } = eventText(event, state.approved?.durations[event.part] ?? 0, W);
+  return [
+    fact(EVENT_FACT.title, 'Hendelsen som venter på valget ditt', title),
+    fact(EVENT_FACT.text, 'Hva som har skjedd', text),
+    fact(EVENT_FACT.detail, 'Hva hendelsen betyr', EVENT_DETAIL[event.id]),
+    ...card.rows.map(row => {
+      const name = OPTION_NAME[row.option.id];
+      const now = CARD.nowValue(event.part, row.now.weeks, row.now.cost);
+      const later = CARD.laterValue(row.later.week, row.later.cost);
+      const delta = CARD.delta(row.delta.weeks, row.delta.cost);
+      return fact(
+        `${EVENT_FACT.optionPrefix}${row.option.id}`,
+        `Valg ved hendelsen: ${name}`,
+        `${name}. ${CARD.now}: ${now}. ${CARD.later}: ${later}. ${CARD.deltaLabel}: ${delta}. ${consequenceText(row)}`,
+      );
+    }),
+    fact(
+      EVENT_FACT.recommended,
+      'Valget Rådgiver anbefaler',
+      OPTION_NAME[card.recommendation.values.option as OptionId],
+    ),
   ];
 }
 
@@ -324,8 +362,8 @@ function debrief(state: Playthrough): Fact[] {
  * The approved facts for a stage 1 step, for stage 2 at playback week `week`, or for the debrief: the topic's
  * own, then the targets, then the game's term explanations (story 3.16).
  */
-export function factsFor(state: Playthrough, step: AdviserTopic, week = 0): Fact[] {
-  return [...stepFacts(state, step, week), ...targetFacts(state), ...termFacts()];
+export function factsFor(state: Playthrough, step: AdviserTopic, week = 0, hire = params.S32.value.start): Fact[] {
+  return [...stepFacts(state, step, week, hire), ...targetFacts(state), ...termFacts()];
 }
 
 /**
@@ -335,11 +373,16 @@ export function factsFor(state: Playthrough, step: AdviserTopic, week = 0): Fact
  * with the debrief's facts in place of the run's. Story 3.16 adds the
  * term explanations last. Each id once, where it first comes. Prepared answers and chips keep `factsFor`.
  */
-export function contextFactsFor(state: Playthrough, topic: AdviserTopic, week = 0): Fact[] {
+export function contextFactsFor(
+  state: Playthrough,
+  topic: AdviserTopic,
+  week = 0,
+  hire = params.S32.value.start,
+): Fact[] {
   const others = STEP_ORDER.filter(step => step !== topic);
   const all = [
-    ...stepFacts(state, topic, week),
-    ...others.flatMap(step => stepFacts(state, step, week)),
+    ...stepFacts(state, topic, week, hire),
+    ...others.flatMap(step => stepFacts(state, step, week, hire)),
     ...targetFacts(state),
     ...termFacts(),
   ];
@@ -351,10 +394,10 @@ export function contextFactsFor(state: Playthrough, topic: AdviserTopic, week = 
   });
 }
 
-function stepFacts(state: Playthrough, step: AdviserTopic, week: number): Fact[] {
+function stepFacts(state: Playthrough, step: AdviserTopic, week: number, hire: number): Fact[] {
   switch (step) {
     case 'bygging':
-      return bygging(state, week);
+      return bygging(state, week, hire);
     case 'debrief':
       return debrief(state);
     case 'oppdrag':

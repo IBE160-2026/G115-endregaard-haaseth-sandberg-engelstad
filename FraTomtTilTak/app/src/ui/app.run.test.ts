@@ -20,7 +20,7 @@ import {
   STAGE_LABELS,
 } from '../content/execution';
 import { CALL_OUT, callOutText } from '../content/callOut';
-import { CARD, eventText } from '../content/events';
+import { CARD, consequenceText, EVENT_DETAIL, eventText } from '../content/events';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { PLAN_ACTUAL } from '../content/debriefPlan';
 import { progressSentence } from '../content/scene';
@@ -330,6 +330,34 @@ describe('story 4.7 the event card', () => {
         CARD.laterValue(f.visible.week, f.visible.cost),
       );
     }
+  });
+
+  it('F5 and F8: the card shows what the event means and, under each option, what it leads to', () => {
+    const seed = findSeed(isE1, firstOption);
+    const { root } = running(seed);
+    q(root, '[data-action="skipToEvent"]').click();
+    while (!isE1(current())) {
+      decide(root, firstOption(current()));
+      advance(root);
+    }
+    const card = deriveCard(current(), 12)!;
+    expect(q(root, '.event-card .event-detail').textContent).toBe(EVENT_DETAIL[card.pending.event.id]);
+    for (const row of card.rows)
+      expect(q(root, `[data-option="${row.option.id}"] [data-cell="consequence"]`).textContent).toBe(
+        consequenceText(row),
+      );
+    // The hire row's line follows the stepper, in place.
+    q(root, '[data-action="hireStep"][data-step="1"]').click();
+    const hire = deriveCard(current(), maxHire())!.rows.find(r => r.option.id === 'hire')!;
+    expect(q(root, '[data-option="hire"] [data-cell="consequence"]').textContent).toBe(consequenceText(hire));
+    // Rådgiver's chip answers about the event on the card, without a key.
+    const chip = [...root.querySelectorAll<HTMLElement>('.adviser-chip')].find(
+      c => c.textContent === 'Hva har skjedd, og hva fører valgene til?',
+    )!;
+    chip.click();
+    const svar = [...root.querySelectorAll('.adviser-message')].at(-1)?.textContent ?? '';
+    expect(svar).toContain(EVENT_DETAIL.E1);
+    expect(svar).toContain(consequenceText(hire));
   });
 
   it('R32 the stepper moves in steps of 4; at 16 plus is disabled with the note and one capacity message', () => {
