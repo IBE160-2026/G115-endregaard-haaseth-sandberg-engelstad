@@ -54,3 +54,8 @@
 - [ ] 2026-12-09 [a5-sammenligning](978-2026-12-09-21-46-08-a5-sammenligning.md) — Etter deploy: gå gjennom testplanseksjonen «The game from the landing page» på Vercel (log on branch docs/a5-landing-test-and-notes)
 - [ ] 2026-12-11 [a1-prd-fr32-fr35](977-2026-12-11-17-58-42-a1-prd-fr32-fr35.md) — Hedda (eier av A1) går gjennom PRD-endringene på grenen docs/a1-prd-fr32-fr35 før merge
 - [ ] 2026-12-11 [a1-prd-fr32-fr35](977-2026-12-11-17-58-42-a1-prd-fr32-fr35.md) — Gruppa avgjør om debrief-punktet i FR-32 skal vise «uker tidlig / uker for sent» som i R31 (foreslått, ikke lagt inn)
+- [x] 2026-11-22 [story-1-6-og-lagringskode](986-2026-11-22-22-15-37-story-1-6-og-lagringskode.md) — Approve the story 1.6 spec (`FraTomtTilTak/implementering/spec-1-6-remove-the-v0-5-code.md`, branch `feat/1-6-remove-v0-5-code`), then implement (løst 2026-12-09: story 1.6 er merget)
+- [ ] 2026-11-22 [story-1-6-og-lagringskode](986-2026-11-22-22-15-37-story-1-6-og-lagringskode.md) — Save code: the group decides whether to adopt `save-code-context.md` (PRD FR, UX, architecture, new story in Epic 2), and settles its open points
+- [x] 2026-12-07 [anbefalinger-3-9-og-4-1](981-2026-12-07-09-24-31-anbefalinger-3-9-og-4-1.md) — Story 4.1: godkjenn spec-4-1-event-selection.md og bygg engine/events.ts (løst 2026-12-09: story 4.1 er done)
+- [ ] 2026-12-07 [anbefalinger-3-9-og-4-1](981-2026-12-07-09-24-31-anbefalinger-3-9-og-4-1.md) — Gruppen bekrefter: flere eksterne risikoer i samme del sorteres i R10-rekkefølge (antakelse, legg i regler §5)
+- [ ] 2026-12-07 [anbefalinger-3-9-og-4-1](981-2026-12-07-09-24-31-anbefalinger-3-9-og-4-1.md) — Story 3.9: sene modellsvar skrives til gammel store; håndter når «Spill igjen» kommer (Epic 4/5)
