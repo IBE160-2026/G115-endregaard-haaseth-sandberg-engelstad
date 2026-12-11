@@ -34,3 +34,22 @@ Finne ut hva som mangler, må sjekkes eller rettes før innlevering, rette sprin
 - Føre runde 1 og de utdaterte forventningene (2.9 rad 4, 3.8 rad 5, 6.4 rad 2) i `manual-test-plan.md`, i PR #136 eller etter at den er flettet
 - Sjekke for hånd det headless ikke kan: skjermleser (2.5 rad 7, 2.6 rad 9, 2.7 rad 9, 2.8 rad 9, 2.10 rad 7, 6.4 skjermleser 1–7), ekte GPU og 3D (2.4, 2.12, 2.14), Windows-skalering 125/150 % og målstørrelsen i 6.4 rad 11
 - Vurdere de forberedte svarene på Oppdrag («Hva betyr målet for kostnad?» ga MNOK-forklaringen)
+
+## 2026-12-11 kl. 15:23 — Elisabeth-himolde
+
+### Oppgave
+Rette begge feilene fra nettlesersjekken i én PR.
+
+### Plan
+- bmad-build, kort vei (oneshot). Spec: `FraTomtTilTak/implementering/spec-fix-narrow-dialog-and-term-popover-gap.md`.
+
+### Resultat
+- PR #163, commit `896d9d4ccc521dd73918988c097061804946bd8d`:
+  - `styles.css`: media-regelen gjelder nå `.dialog-layer:not([hidden])`, så dialogen skjules under 1024 px.
+  - `ui/terms.ts`: boksen lukkes først etter 300 ms (`LEAVE_DELAY`) når pekeren forlater begrepet eller boksen. Esc, scroll, resize og fokus avbryter en ventende lukking.
+- Nye enhetstester. `npm test` består (1671), og lint og bygg er grønne.
+- Verifisert i headless Chromium: Boksen holder seg åpen når pekeren beveges 1 px om gangen, og ved 1000 px med åpen dialog vises bare varselet.
+- Reviewlaget Blind Hunter (subagent) ble ikke kjørt.
+
+### Åpne punkter
+- Få PR #163 gjennomgått og flettet
