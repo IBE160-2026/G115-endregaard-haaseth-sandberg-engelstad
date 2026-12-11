@@ -67,3 +67,4 @@
 - [ ] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — Testrunde 2 med GPU og nøkkel: 3D-kontroller, snakkeboble, brakka i debriefen, urealistisk plan, Rådgiver ved hendelser, mellomrom (noter fokus)
 - [ ] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — PRD-PR: «Rådgivers egen plan» i FR-22, FR-26 og §8.3 (deferred-work, eier Trond)
 - [ ] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — Gruppa leser de nye hendelsestekstene (E1–E10, O1, O2), særlig E4 om kulturminneloven
+- [ ] 2026-11-18 [branch-arbeidsflyt](987-2026-11-18-21-05-20-branch-arbeidsflyt.md) — The group approves and merges the PR with the branch rule in CLAUDE.md
