@@ -13,7 +13,9 @@ import { formatInt, formatNokAsMnok, formatNokAsMnokFine, formatWeek, formatWeek
 import { CARD, OPTION_NAME } from './events';
 import { BAND_NAME, STEPS } from './frame';
 import { RESPONSE_NAME, RISK_NAME } from './risk';
-import { durationReasons } from './durations';
+import type { Concept } from '../engine/concept';
+import type { ScheduleSourceId } from '../engine/data/references';
+import { durationReasons, scheduleSourceText } from './durations';
 import { PART_NAME } from './schedule';
 import type { AdviserTopic } from './prepared';
 
@@ -244,9 +246,10 @@ export function forslagText(step: Step, records: readonly Suggestion[]): Adviser
 /**
  * A Varsel for every warn() record (story 3.3 part 2): a zoning breach (R4), an estimate far from its
  * reference (R9), an empty reserve or a response that costs more than its risk (FR-36), and a missed
- * target (FR-13). Each says its figures in words and ends with the source.
+ * target (FR-13). Each says its figures in words and ends with the source. The concept is the one the
+ * warning was raised on: an estimate's Varsel cites its reference's source beside the student's floor size (B1).
  */
-export function varselText(r: Warning): AdviserText {
+export function varselText(r: Warning, concept: Concept): AdviserText {
   const v = r.values;
   if (r.ruleId === 'R4' && r.subject === 'height') {
     return {
@@ -261,8 +264,10 @@ export function varselText(r: Warning): AdviserText {
     };
   }
   if (r.ruleId === 'R9') {
+    const part = r.subject as Part;
+    const source = scheduleSourceText(v.source as ScheduleSourceId, part, concept);
     return {
-      text: `${PART_NAME[r.subject as Part]} er langt fra referansen: du har ${formatWeeks(num(v.estimate))}, referansen er ${formatWeeks(num(v.reference))}. Sjekk estimatet; du kan likevel gå videre.`,
+      text: `${PART_NAME[part]} er langt fra referansen: du har ${formatWeeks(num(v.estimate))}, referansen er ${formatWeeks(num(v.reference))}. ${source} Sjekk estimatet; du kan likevel gå videre.`,
       basis: BASIS.schedule,
     };
   }

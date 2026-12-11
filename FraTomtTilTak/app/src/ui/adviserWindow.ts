@@ -82,7 +82,7 @@ function textOf(m: AdviserMessage): AdviserText | null {
     case 'forslag':
       return forslagText(m.step, m.records);
     case 'varsel':
-      return varselText(m.record);
+      return varselText(m.record, m.concept);
     case 'vurdering':
       return vurderingText(m.cost, m.week, m.openWarnings);
     case 'svar': {

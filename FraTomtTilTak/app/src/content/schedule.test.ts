@@ -74,14 +74,17 @@ describe('milestone texts (story 2.7)', () => {
 });
 
 describe('the R9 InfoBar (story 3.3 part 2)', () => {
-  it('names the part, the estimate and the reference, with no rule id', () => {
+  it('names the part, the estimate, the reference and its source in short, with no rule id', () => {
     const info = scheduleWarningInfo({
       kind: 'warning',
       ruleId: 'R9',
       subject: 'frame',
-      values: { estimate: 3, reference: 8 },
+      values: { estimate: 3, reference: 8, source: 'elvebredden' },
     });
-    expect(info).toEqual({ lead: 'Mye kortere enn referansen.', text: 'Råbygg: du har 3 uker, referansen er 8 uker.' });
+    expect(info).toEqual({
+      lead: 'Mye kortere enn referansen.',
+      text: 'Råbygg: du har 3 uker, referansen er 8 uker (Elvebredden, Byggeindustrien 2025).',
+    });
   });
 
   it('an estimate far above the reference says it is longer', () => {
@@ -89,11 +92,11 @@ describe('the R9 InfoBar (story 3.3 part 2)', () => {
       kind: 'warning',
       ruleId: 'R9',
       subject: 'interior',
-      values: { estimate: 30, reference: 10 },
+      values: { estimate: 30, reference: 10, source: 'elvebredden' },
     });
     expect(info).toEqual({
       lead: 'Mye lengre enn referansen.',
-      text: 'Teknikk og innredning: du har 30 uker, referansen er 10 uker.',
+      text: 'Teknikk og innredning: du har 30 uker, referansen er 10 uker (Elvebredden, Byggeindustrien 2025).',
     });
   });
 });

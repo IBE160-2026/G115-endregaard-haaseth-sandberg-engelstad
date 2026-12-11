@@ -201,7 +201,7 @@ action_items:
       Elvebredden floor size to references.ts, and build the citation before story
       5.5"
     owner: "group (decide), Hedda (build)"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-11-b2-decide-the-r30-closeness-pair-a8-and"
     epic: 3

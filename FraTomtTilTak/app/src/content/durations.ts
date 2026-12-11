@@ -2,9 +2,17 @@
 // source column of simulation-rules.md (S20–S23) and the listed projects in engine/data/references.ts,
 // with the research behind them (research-referanseprosjekter, V1 and V8–V10). Every figure is read
 // from params or references; where the rules mark a figure [ESTIMATE], the text says "anslag".
+// B1: the same sources, said for the R9 schedule warning (Varsel, Tidsplan InfoBar, Plan mot faktisk).
 
+import { type Concept, footprint } from '../engine/concept';
 import { type Part, params, type System } from '../engine/data/params';
-import { type Reference, references } from '../engine/data/references';
+import {
+  type FigureKind,
+  genericSources,
+  type Reference,
+  references,
+  type ScheduleSourceId,
+} from '../engine/data/references';
 import { formatInt, formatWeeks, formatWeeksTenths } from './format';
 import { PART_NAME } from './schedule';
 
@@ -70,6 +78,49 @@ export function shortReason(part: Part, system: System): string {
   if (part === 'permit') return `kommunens frist for rammetillatelse, ${PERMIT_LAW}`;
   if (part === 'frame') return `${perFloor(system)} per etasje, anslag`;
   return `${share(part)} av ${referencePeriod()}, anslag fra ${project('elvebredden').name}`;
+}
+
+const KIND_WORD: Record<FigureKind, string> = { reported: 'rapportert', planned: 'planlagt' };
+
+/** Tenths of a week, whole weeks without a decimal: 30 → "3 uker", 25 → "2,5 uker". */
+const tenthsAsWeeks = (tenths: number) => (tenths % 10 === 0 ? formatWeeks(tenths / 10) : formatWeeksTenths(tenths));
+
+/** How many times as long, in words where it reads better: 2 → "dobbelt så lang tid". */
+const timesAsLong = (n: number) => (n === 2 ? 'dobbelt så lang tid' : `${formatInt(n)} ganger så lang tid`);
+
+/**
+ * What an R9 warning's reference rests on, as one sentence for the Varsel (B1, research §D): name, figure,
+ * kind, source and year. A frame figure per floor stands beside the student's floor size (§D.3);
+ * cast-in-place is generic, since no named project exists (§D.4).
+ */
+export function scheduleSourceText(source: ScheduleSourceId, part: Part, concept: Concept): string {
+  if (source === 'pbl-21-7') {
+    const law = genericSources[source];
+    return `Referansen er kommunens lovfestede frist for å behandle en søknad om rammetillatelse (${PERMIT_LAW}, ${law.source}).`;
+  }
+  if (source === 'tu-2015') {
+    const tu = genericSources[source];
+    return `Referansen er generell, siden ingen navngitte kontorbygg i plasstøpt betong har oppgitt byggetid: plasstøpte betongrammer tar typisk om lag ${timesAsLong(tu.castToTimber)} som massivtre (${tu.source}, ${tu.year}).`;
+  }
+  const r = project(source);
+  if (part !== 'frame')
+    return `Andelen av byggetiden er et anslag fra ett prosjekt, ${r.name} i ${r.place} (${r.source} ${r.year}).`;
+  const f = r.frame;
+  if (!f) throw new Error(`${r.name} has no frame figure`);
+  const per = `${tenthsAsWeeks(f.weeksPerFloor)} per etasje på om lag ${formatInt(f.floorAreaM2)} m²`;
+  // Valle Wood's frame took longer than planned (TU, 2018); that is the point of citing it.
+  const did = source === 'valle-wood' ? `planla ${per} og brukte lenger tid` : `brukte om lag ${per}`;
+  return `${r.name} i ${r.place} ${did} (${KIND_WORD[f.kind]}, ${f.source} ${f.year}); dine etasjer er på ${formatInt(footprint(concept))} m².`;
+}
+
+/** The same source in a few words, for the Tidsplan InfoBar and the debrief, e.g. "Elvebredden, Byggeindustrien 2025". */
+export function scheduleSourceShort(source: ScheduleSourceId): string {
+  if (source === 'pbl-21-7') return PERMIT_LAW;
+  if (source === 'tu-2015') return `${genericSources[source].source} ${genericSources[source].year}`;
+  const r = project(source);
+  // The frame figure's own source where there is one (Valle Wood: TU 2018, not NCC 2019).
+  const { source: by, year } = r.frame ?? r;
+  return `${r.name}, ${by} ${year}`;
 }
 
 /** About how many months `weeks` of construction is (a week is 7 of a month's 30.44 days), e.g. 46 → 11. */

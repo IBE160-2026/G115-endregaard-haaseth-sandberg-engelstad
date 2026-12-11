@@ -58,20 +58,35 @@ describe('plan against actual (story 5.5)', () => {
     expect(planVsActual(plan(), run(planned), [], targets).milestones[0].state).toBe('reached');
   });
 
-  it('an R9 warning shows again with the reference, the estimate and the actual weeks', () => {
+  it('an R9 warning shows again with the reference, its source, the estimate and the actual weeks', () => {
     const reference = referenceDurations(concept).frame;
     const short = { ...planned, frame: reference - 3 };
     const [w] = planVsActual(plan(short), run({ ...planned, frame: reference + 3 }), ['R9:frame'], targets).warnings;
     expect(w).toMatchObject({
       kind: 'estimate',
       reference,
+      source: 'elvebredden',
       estimate: reference - 3,
       actual: reference + 3,
       right: true,
     });
     expect(pastWarningText(w)).toBe(
-      `Rådgiver advarte: rundt ${reference} uker. Du planla ${reference - 3}. Faktisk: ${reference + 3}.`,
+      `Rådgiver advarte: rundt ${reference} uker (Elvebredden, Byggeindustrien 2025). Du planla ${reference - 3}. Faktisk: ${reference + 3}.`,
     );
+  });
+
+  it('the source follows the approved concept and the part (B1): CLT frame Valle Wood, cast frame TU 2015, permit the law', () => {
+    const sourceOf = (system: 'clt' | 'cast', key: WarningKey) => {
+      const p = { ...(plan() as object), concept: { floors: 7, system } } as Parameters<typeof planVsActual>[0];
+      const [w] = planVsActual(p, run(planned), [key], targets).warnings;
+      return w.kind === 'estimate' ? [w.source, pastWarningText(w).split('. ')[0]] : null;
+    };
+    expect(sourceOf('clt', 'R9:frame')).toEqual(['valle-wood', 'Rådgiver advarte: rundt 7 uker (Valle Wood, TU 2018)']);
+    expect(sourceOf('cast', 'R9:frame')).toEqual(['tu-2015', 'Rådgiver advarte: rundt 14 uker (TU 2015)']);
+    expect(sourceOf('cast', 'R9:permit')).toEqual([
+      'pbl-21-7',
+      'Rådgiver advarte: rundt 12 uker (plan- og bygningsloven § 21-7)',
+    ]);
   });
 
   it('an R9 warning that turned out wrong says so in the same place', () => {

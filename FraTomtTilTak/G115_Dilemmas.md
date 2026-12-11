@@ -2,6 +2,12 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## R9 warning citations (epic 3 retro B1) – 2026-12-11
+
+1. **What the schedule warning cites (R9).** Prompt: the warning said only "referansen er N uker", so two story 3.2 criteria were unmet. The AI asked which source each main part cites per system and offered A (recommended): the same sources as Rådgiver's duration reasons in story 3.10, with precast citing Elvebredden (steel + hollow-core); B: one whole-project comparable per system (Statens hus for steel and precast, Lumber 5 for CLT, TU 2015 for cast-in-place); or C: as A, but precast cites no project.
+   Reply: «A: som story 3.10 (anbefalt)»
+   Result: the permit cites pbl § 21-7, the shares Elvebredden, the frame Elvebredden (steel, precast), Valle Wood (CLT) or TU 2015 (cast-in-place). The Varsel, the Tidsplan InfoBar and Plan mot faktisk name the source (`spec-b1-r9-warning-cites-its-source.md`). Oskar decided.
+
 ## Claude key per environment (F-3) – 2026-12-11
 
 1. **Production, Preview or both (F-3).** Prompt: since 2026-12-07 the key had been in Production only, although the 2026-12-06 decision said Preview only. The AI recommended both, but not Development: Production for examiners and testers, Preview so Rådgiver changes can be checked before merge (previews need a Vercel login), and `.env.local` for local work.

@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { PARTS, referenceDurations } from '../engine/concept';
 import type { System } from '../engine/data/params';
-import { references } from '../engine/data/references';
+import { references, scheduleSource } from '../engine/data/references';
 import { formatInt } from './format';
-import { durationReasons, monthsOf, PERMIT_LAW, projectLine, shortReason } from './durations';
+import {
+  durationReasons,
+  monthsOf,
+  PERMIT_LAW,
+  projectLine,
+  scheduleSourceShort,
+  scheduleSourceText,
+  shortReason,
+} from './durations';
 
 const SYSTEMS: readonly System[] = ['cast', 'precast', 'steel', 'clt'];
 const FLOORS = [3, 4, 5, 6, 7, 8];
@@ -60,5 +68,32 @@ describe('duration reasons (story 3.10)', () => {
   it('months of construction, rounded', () => {
     expect(monthsOf(46)).toBe(11);
     expect(monthsOf(52)).toBe(12);
+  });
+});
+
+describe('B1 the R9 warning names its source', () => {
+  it('in short, for the InfoBar and the debrief: project and publisher with year, or the law', () => {
+    expect(scheduleSourceShort('elvebredden')).toBe('Elvebredden, Byggeindustrien 2025');
+    expect(scheduleSourceShort('valle-wood')).toBe('Valle Wood, TU 2018');
+    expect(scheduleSourceShort('tu-2015')).toBe('TU 2015');
+    expect(scheduleSourceShort('pbl-21-7')).toBe(PERMIT_LAW);
+  });
+
+  it('in full, the frame figure stands beside the student floor size, which follows the floors', () => {
+    expect(scheduleSourceText('elvebredden', 'frame', { floors: 4, system: 'steel' })).toMatch(
+      /\(rapportert, Byggeindustrien 2025\); dine etasjer er på 575 m²\.$/,
+    );
+    expect(scheduleSourceText('valle-wood', 'frame', { floors: 7, system: 'clt' })).toMatch(
+      /^Valle Wood i Oslo planla 2,5 uker per etasje på om lag 960 m² og brukte lenger tid \(planlagt, TU 2018\)/,
+    );
+  });
+
+  it('every part and system has a sentence without a rule id or an exclamation mark', () => {
+    for (const system of SYSTEMS)
+      for (const part of PARTS) {
+        const text = scheduleSourceText(scheduleSource(part, system), part, { floors: 7, system });
+        expect(text, `${system} ${part}`).toMatch(/^[A-ZÆØÅ].*\.$/);
+        expect(text).not.toMatch(/\b(R|S)\d|!/);
+      }
   });
 });

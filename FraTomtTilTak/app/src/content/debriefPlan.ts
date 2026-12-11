@@ -3,6 +3,7 @@
 
 import type { PastWarning } from '../engine/debrief/planActual';
 import { warningLabel } from './decisionLog';
+import { scheduleSourceShort } from './durations';
 import { formatNokAsMnok, formatWeek, formatWeeks } from './format';
 
 export const PLAN_ACTUAL = {
@@ -28,10 +29,13 @@ export const PLAN_ACTUAL = {
   wrongEstimate: 'Her tok Rådgiver feil: det gikk som du planla.',
 } as const;
 
-/** One past warning beside what happened, e.g. "Rådgiver advarte: rundt 13 uker. Du planla 10. Faktisk: 16." */
+/**
+ * One past warning beside what happened, e.g. "Rådgiver advarte: rundt 13 uker (Elvebredden, Byggeindustrien
+ * 2025). Du planla 10. Faktisk: 16." An estimate warning names its reference's source (B1).
+ */
 export function pastWarningText(w: PastWarning): string {
   if (w.kind === 'estimate') {
-    const line = `Rådgiver advarte: rundt ${w.reference} uker. Du planla ${w.estimate}. Faktisk: ${w.actual}.`;
+    const line = `Rådgiver advarte: rundt ${w.reference} uker (${scheduleSourceShort(w.source)}). Du planla ${w.estimate}. Faktisk: ${w.actual}.`;
     return w.right ? line : `${line} ${PLAN_ACTUAL.wrongEstimate}`;
   }
   const label = `Rådgiver advarte: ${warningLabel(w.key).toLowerCase()}.`;

@@ -1,9 +1,10 @@
 // The adviser's warnings in stage 1 (R4, R9 – the FR-15 schedule warning, FR-13, FR-36): every open warning on the draft
 // plan, as records with ids, whole numbers and flags only, no text (AD-10). The UI words them
-// (story 3.3). Citations for the schedule warning are a follow-up (see deferred-work.md). Pure: the
+// (story 3.3). The schedule warning carries the id of the source its reference rests on (B1). Pure: the
 // same playthrough always gives the same, deeply frozen records. Unfilled fields (null) never warn.
 
 import { type Concept, estimateWarning, PARTS, referenceDurations } from '../concept';
+import { scheduleSource } from '../data/references';
 import { derive } from '../derive';
 import type { Playthrough } from '../playthrough';
 import { type Choices, knownRisks, responseOutcomes } from '../risks';
@@ -20,13 +21,17 @@ export type WarningKey = `${Warning['ruleId']}:${string}`;
 
 export const warningKey = (r: Warning): WarningKey => `${r.ruleId}:${r.subject}`;
 
-/** R9 (S25): one warning per main part whose filled estimate is too far from its reference, in R6 order. */
+/**
+ * R9 (S25): one warning per main part whose filled estimate is too far from its reference, in R6 order,
+ * with the id of the reference's source (B1: a listed project or a generic source in references.ts).
+ */
 function R9(concept: Concept, estimates: Playthrough['draft']['estimates']): Warning[] {
   const reference = referenceDurations(concept);
   return PARTS.flatMap((part): Warning[] => {
     const estimate = estimates[part];
     if (estimate === null || !estimateWarning(estimate, reference[part])) return [];
-    return [{ kind: 'warning', ruleId: 'R9', subject: part, values: { estimate, reference: reference[part] } }];
+    const source = scheduleSource(part, concept.system);
+    return [{ kind: 'warning', ruleId: 'R9', subject: part, values: { estimate, reference: reference[part], source } }];
   });
 }
 
