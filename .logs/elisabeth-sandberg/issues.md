@@ -99,7 +99,7 @@
 - [x] 2026-12-11 [vercel-sjekk](963-2026-12-11-13-55-56-vercel-sjekk.md) — få PR #156 (save-code-context uten /spill) gjennomgått og flettet (løst 2026-12-11: PR #156 flettet)
 - [x] 2026-12-11 [f-3-nokkel](962-2026-12-11-14-37-36-f-3-nokkel.md) — få PR #159 (F-3: nøkkelen i Production og Preview) gjennomgått og flettet; si fra til Oskar at README-en må si begge i 6.6 (delvis 2026-12-11: PR #159 flettet; beskjeden til Oskar om README i 6.6 gjenstår, se ny linje)
 - [ ] 2026-12-11 [final-prompt-og-recommendations](964-2026-12-11-13-37-38-final-prompt-og-recommendations.md) — gruppa ser over punkt 7 om arbeidsfordeling i `G115_Recommendations.md`
-- [ ] 2026-12-11 [f-3-nokkel](962-2026-12-11-14-37-36-f-3-nokkel.md) — si fra til Oskar at README-en i 6.6 (PR #146) må si at nøkkelen ligger i både Production og Preview
+- [x] 2026-12-11 [f-3-nokkel](962-2026-12-11-14-37-36-f-3-nokkel.md) — si fra til Oskar at README-en i 6.6 (PR #146) må si at nøkkelen ligger i både Production og Preview (løst 2026-12-11: README på `main` sier «Production and Preview», commit `1a85b66`)
 
 - [x] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — rette at godkjenningsdialogen vises over skrivebordsvarselet under 1024 px (`.dialog-layer` i `styles.css:1682` overstyrer media-regelen på linje 607) (løst 2026-12-11 i PR #163, venter på fletting)
 - [x] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — rette at begrepsboksen lukkes i mellomrommet på 6 px mellom begrep og boks (WCAG 1.4.13, `ui/terms.ts`) (løst 2026-12-11 i PR #163, venter på fletting)
@@ -108,7 +108,7 @@
 - [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — vurdere forberedte svar på Oppdrag («Hva betyr målet for kostnad?» ga MNOK-forklaringen)
 - [x] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — få PR #163 (dialog under 1024 px og mellomrommet i begrepsboksen) gjennomgått og flettet (løst 2026-12-11: PR #163 flettet)
 - [ ] 2026-12-11 [refleksjonsrapport-fakta](960-2026-12-11-17-31-12-refleksjonsrapport-fakta.md) — gruppa sjekker egne fakta i PR #164 og skriver ✍️-delene; sluttdato i 2.4; skjermbilder med GPU til vedlegget
-- [ ] 2026-12-11 [gjennomga-b2](959-2026-12-11-18-02-00-gjennomga-b2.md) — føre alternativ A (beste mot nest beste system ved elevens etasjer) inn i R30 i `simulation-rules.md`, gjennom en egen PR
+- [x] 2026-12-11 [gjennomga-b2](959-2026-12-11-18-02-00-gjennomga-b2.md) — føre alternativ A (beste mot nest beste system ved elevens etasjer) inn i R30 i `simulation-rules.md`, gjennom en egen PR (løst 2026-12-11: R30 i simuleringsreglene revisjon 13, commit `ab50a23`)
 - [x] 2026-12-11 [gjennomga-b2](959-2026-12-11-18-02-00-gjennomga-b2.md) — oppdatere punkt 4 i `G115_Recommendations.md` når PR #166 er flettet (A8/B2 er lukket) (løst 2026-12-11: punkt 4 oppdatert i [a9-issues](958-2026-12-11-18-40-00-a9-issues.md))
 - [ ] 2026-12-11 [a9-issues](958-2026-12-11-18-40-00-a9-issues.md) — sette A9 til `done` i sprint-status når Hedda og Trond har ryddet sine lister og PR #167 er flettet
 - [ ] 2026-12-11 [readme-status-og-nokkel](957-2026-12-11-19-14-37-readme-status-og-nokkel.md) — rette utdatert tekst i `G115_FinalPrompt.md` (165, 284, 287), `G115_Recommendations.md` (punkt 3, 4, 6, «1663 tests») og `G115_Refleksjonsrapport.md:85`
