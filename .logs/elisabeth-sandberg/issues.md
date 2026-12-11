@@ -107,3 +107,4 @@
 - [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — sjekke for hånd: skjermleser, ekte GPU og 3D, Windows-skalering og målstørrelse (6.4 rad 11)
 - [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — vurdere forberedte svar på Oppdrag («Hva betyr målet for kostnad?» ga MNOK-forklaringen)
 - [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — få PR #163 (dialog under 1024 px og mellomrommet i begrepsboksen) gjennomgått og flettet
+- [ ] 2026-12-11 [refleksjonsrapport-fakta](960-2026-12-11-17-31-12-refleksjonsrapport-fakta.md) — gruppa sjekker egne fakta i PR #164 og skriver ✍️-delene; sluttdato i 2.4; skjermbilder med GPU til vedlegget
