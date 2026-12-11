@@ -62,7 +62,7 @@
 - [ ] 2026-12-11 [brukertest-runde-1](976-2026-12-11-19-30-00-brukertest-runde-1.md) — F2: test på nytt at mellomrom setter byggingen på pause, etter at PR #168 er merget
 - [x] 2026-12-11 [brukertest-runde-1](976-2026-12-11-19-30-00-brukertest-runde-1.md) — Gruppa avgjør F7 (AI-ens vei starter fra elevens plan) og F9 (resultatet måles mot uke 67, ikke elevens plan) (løst 2026-12-11: Trond valgte tillegg; bygget i PR #195 og #205)
 - [x] 2026-12-11 [brukertest-runde-1](976-2026-12-11-19-30-00-brukertest-runde-1.md) — Gruppa går gjennom F1, F3, F4, F6, F8, F10–F12 fra brukertest runde 1 (testplanen, «R1 follow-ups») (løst 2026-12-11: alle bygget, PR #192, #194, #203, #204, #205)
-- [ ] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — Merge R1-PR-ene i rekkefølge #202, #192, #194, #195, #204, #203, #205 (konflikter i debrief og hendelseskort mulig)
+- [x] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — Merge R1-PR-ene i rekkefølge #202, #192, #194, #195, #204, #203, #205 (konflikter i debrief og hendelseskort mulig) (løst 2026-12-11: alle merget, main `781897d` grønn)
 - [ ] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — Menneskelig review før merge: #203 (Oskar), #204 (Elisabeth med nøkkel, Oskar), #205 (Hedda, Oskar). Agentene hadde ikke review-agenter
 - [ ] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — Testrunde 2 med GPU og nøkkel: 3D-kontroller, snakkeboble, brakka i debriefen, urealistisk plan, Rådgiver ved hendelser, mellomrom (noter fokus)
 - [ ] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — PRD-PR: «Rådgivers egen plan» i FR-22, FR-26 og §8.3 (deferred-work, eier Trond)
