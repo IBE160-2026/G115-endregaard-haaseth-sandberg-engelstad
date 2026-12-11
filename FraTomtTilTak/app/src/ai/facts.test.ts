@@ -8,8 +8,11 @@ import type { Part, Response, Risk, System } from '../engine/data/params';
 import { type Command, type Playthrough, reduce, STEP_ORDER, start } from '../engine/playthrough';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { reserveLeftText } from '../content/execution';
-import { deriveRun } from '../engine/derive';
-import { contextFactsFor, factsFor } from './facts';
+import { BRIDGE_LABEL, bridgeValue, decisionName, IMPACT, impactWording } from '../content/debrief';
+import { BAND_NAME } from '../content/frame';
+import { deriveDebrief, deriveRun } from '../engine/derive';
+import { finished } from '../../test/finish';
+import { contextFactsFor, debriefOf, factsFor } from './facts';
 import { guard } from './guard';
 import { termFacts } from './termFacts';
 
@@ -67,8 +70,9 @@ const cases = [3, 7].flatMap(floors =>
 describe('factsFor (story 3.5)', () => {
   it.each(cases)('%s: every answer renders with its step facts and passes the guard', (_, state) => {
     for (const answer of PREPARED) {
-      // Stage 2's answers read the run, which exists only once the plan is approved.
-      if (answer.step === 'bygging' && !state.approved) continue;
+      // Stage 2's answers read the run, which exists only once the plan is approved; stage 3's read the
+      // finished run (their own describe below).
+      if ((answer.step === 'bygging' && !state.approved) || answer.step === 'debrief') continue;
       const facts = factsFor(state, answer.step);
       const text = answer.render(facts);
       expect(text.length, answer.id).toBeGreaterThan(0);
@@ -78,7 +82,7 @@ describe('factsFor (story 3.5)', () => {
 
   it('8 floors (over the height limit) still gives facts for every step', () => {
     const state = fresh(8, 'steel');
-    for (const answer of PREPARED.filter(a => a.step !== 'bygging'))
+    for (const answer of PREPARED.filter(a => a.step !== 'bygging' && a.step !== 'debrief'))
       expect(() => answer.render(factsFor(state, answer.step))).not.toThrow();
   });
 
@@ -410,9 +414,97 @@ describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
     expect(got).toContain('planStatus');
   });
 
+  it("stage 3: the debrief's facts first, then the plan's steps, then the targets and the terms; at most 100", () => {
+    const state = finished(planned(7, 'steel', true));
+    const got = ids(contextFactsFor(state, 'debrief'));
+    const own = ids(factsFor(state, 'debrief')).filter(id => !TAIL.includes(id));
+    expect(got.slice(0, own.length)).toEqual(own);
+    expect(got.slice(-TAIL.length)).toEqual(TAIL);
+    expect(new Set(got).size).toBe(got.length);
+    expect(got.length).toBeLessThanOrEqual(100);
+    for (const step of STEP_ORDER) expect(missingIds(factsFor(state, step), new Set(got)), step).toEqual([]);
+  });
+
   it('the stage 1 facts are not changed: factsFor stays the own step, the targets and the terms', () => {
     const state = planned(7, 'steel');
     expect(ids(factsFor(state, 'konsept')).length).toBeLessThan(ids(contextFactsFor(state, 'konsept')).length);
     expect(ids(factsFor(state, 'oppdrag'))).toEqual(['workplaces', 'mnok', ...TARGET_IDS, ...TERM_FACT_IDS]);
+  });
+});
+
+describe('factsFor: the debrief (stage 3)', () => {
+  const answer = (id: string) => PREPARED.find(a => a.id === id)!;
+  const runs = [
+    ['7 floors steel, first options', finished(planned(7, 'steel', true))],
+    ['3 floors cast, last options', finished(planned(3, 'cast', true), o => o[o.length - 1])],
+    ['5 floors clt, a warned plan', finished(reduce(warned(5, 'clt'), { type: 'approvePlan', at }))],
+  ] as const;
+
+  it.each(runs)('%s: the figures are the debrief page’s, and every answer passes the guard', (_, state) => {
+    const facts = factsFor(state, 'debrief');
+    const view = deriveDebrief(state);
+    const value = (id: string) => factValue(facts, id);
+    expect(debriefOf(state)).toEqual(view);
+    expect(value('finalCost')).toBe(formatNokAsMnok(view.final.cost));
+    expect(value('finalWeek')).toBe(formatWeek(view.final.week));
+    expect(value('targetCost')).toBe(formatNokAsMnok(view.targets.cost));
+    expect(value('targetWeek')).toBe(formatWeek(view.targets.week));
+    expect([value('costBand'), value('weekBand')]).toEqual([BAND_NAME[view.bands.cost], BAND_NAME[view.bands.week]]);
+    // The two largest causes, as the bridge labels and values them.
+    const largest = [...view.bridge.causes].sort((a, b) => Math.abs(b.nok) - Math.abs(a.nok)).slice(0, 2);
+    expect([value('cause.first.name'), value('cause.second.name')]).toEqual(largest.map(c => BRIDGE_LABEL[c.cause]));
+    expect([value('cause.first.value'), value('cause.second.value')]).toEqual(
+      largest.map(c => bridgeValue(c.nok, false)),
+    );
+    for (const c of view.bridge.causes.filter(x => !largest.includes(x)))
+      expect(Math.abs(c.nok)).toBeLessThanOrEqual(Math.abs(largest[1].nok));
+    expect(value('reserveUsed')).toBe(formatNokAsMnok(view.bridge.reserve.used));
+    // Det som betydde mest: the first ranked row, in the page's words.
+    expect(value('impact.name')).toBe(decisionName(view.impact[0].decision));
+    expect(value('impact.wording')).toBe(impactWording(view.impact[0]));
+    // AI-tillit: the four counts.
+    const t = view.trust;
+    expect(['recommendations', 'followed', 'right', 'rightNotFollowed'].map(k => value(`trust.${k}`))).toEqual(
+      [t.recommendations, t.followed, t.right, t.rightNotFollowed].map(String),
+    );
+    expect(new Set(facts.map(f => f.id)).size).toBe(facts.length);
+    for (const a of PREPARED.filter(x => x.step === 'debrief'))
+      expect(guard([a.render(facts), a.basis], facts), a.id).toBe(true);
+  });
+
+  it('«Hvorfor endte jeg der jeg endte?» names the final and target cost and the largest causes, in MNOK', () => {
+    const [, state] = runs[0];
+    const facts = factsFor(state, 'debrief');
+    const text = answer('debrief-resultat').render(facts);
+    for (const id of ['finalCost', 'targetCost', 'finalWeek', 'targetWeek', 'cause.first.value', 'cause.second.value'])
+      expect(text).toContain(factValue(facts, id));
+    expect(factValue(facts, 'cause.first.value')).toMatch(/MNOK$/);
+    expect(text).toContain(`«${factValue(facts, 'cause.first.name')}»`);
+  });
+
+  it('«Hva betydde mest?» quotes the first ranked decision, and says so plainly when none moved the result', () => {
+    const [, state] = runs[0];
+    const facts = factsFor(state, 'debrief');
+    const text = answer('debrief-viktigst').render(facts);
+    expect(text).toContain(`«${factValue(facts, 'impact.name')}» (${factValue(facts, 'impact.wording')})`);
+    const none = facts.map(f => (f.id === 'impact.any' ? { ...f, value: 'nei' } : f));
+    expect(answer('debrief-viktigst').render(none)).toContain(IMPACT.empty);
+  });
+
+  it('«Hvor godt fulgte jeg rådene dine?» gives the counts, and says plainly when nothing was followed or advised', () => {
+    const [, state] = runs[0];
+    const facts = factsFor(state, 'debrief');
+    const t = deriveDebrief(state).trust;
+    const a = answer('debrief-tillit');
+    expect(a.render(facts)).toMatch(new RegExp(`^Av ${t.recommendations} anbefalinger fulgte du ${t.followed}\\. `));
+    const swap = (id: string) => facts.map(f => (f.id === id ? { ...f, value: 'nei' } : f));
+    expect(a.render(swap('trust.anyFollowed'))).toMatch(/^Av \d+ anbefalinger fulgte du ingen, /);
+    const none = a.render(swap('trust.any'));
+    expect(none).toMatch(/^Jeg ga ingen forslag eller anbefalinger i denne runden, så det er ingenting å telle\. /);
+    expect(none).not.toMatch(/fulgte du \d/);
+  });
+
+  it('the debrief has no facts before the run is finished', () => {
+    expect(() => factsFor(planned(7, 'steel', true), 'debrief')).toThrow(/every event/);
   });
 });

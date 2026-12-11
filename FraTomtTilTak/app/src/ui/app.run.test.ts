@@ -242,6 +242,33 @@ describe('story 4.6 the execution surface', () => {
     expect(q(root, '[data-action="togglePlay"]').textContent).toBe(RUN.pause);
   });
 
+  it('R1 F2: Space pauses with focus on a dotted term, which Space does nothing to, and a held Space toggles once', () => {
+    const { root, clock } = running();
+    const press = (target: EventTarget, repeat = false) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', repeat, bubbles: true, cancelable: true }));
+    // A student who Tabs to or clicks "MNOK" or "Reserve" in the top bar while the run plays.
+    const term = q(root, '[data-region="top-bar"] .term');
+    expect(term.tabIndex).toBe(0);
+    term.focus();
+    expect(press(term)).toBe(false);
+    expect(clock.running).toBe(false);
+    expect(q(root, '[data-action="togglePlay"]').textContent).toBe(RUN.resume);
+    // The student keeps their place: the pause does not replace the focused mark.
+    expect(document.activeElement).toBe(term);
+    // Auto-repeat while the key is held: no scroll, and the run stays as the first press left it.
+    expect(press(term, true)).toBe(false);
+    expect(press(term, true)).toBe(false);
+    expect(clock.running).toBe(false);
+    press(term);
+    expect(clock.running).toBe(true);
+    // Inside the decision log the frame is inert: Space on anything there leaves the run alone.
+    q(root, '[data-action="log"]').click();
+    const layer = q(root, '[data-region="dialog"]');
+    expect(layer.hidden).toBe(false);
+    press(layer.querySelector('.term') ?? layer.querySelector('h2') ?? layer);
+    expect(clock.running).toBe(true);
+  });
+
   it('"Hopp til neste hendelse" at week 0 goes straight to the first event', () => {
     const { root } = running();
     q(root, '[data-action="skipToEvent"]').click();
@@ -631,6 +658,56 @@ describe('stage 2 polish (2026-12-08)', () => {
     chip.click();
     const [cost, weeks] = (figure(root, 'reserve') ?? '').split(' · ');
     expect(lastSvar(root)).toContain(`igjen ${cost} og ${weeks}`);
+  });
+
+  it("stage 2 → 3: the chips become the debrief's three, and each answer's figures are the page's", () => {
+    const { root } = running();
+    expect(chipLabels(root)).toEqual(chipsFor('bygging').map(a => a.question));
+    while (current().stage === 'run') {
+      advance(root);
+      if (current().stage !== 'run') break;
+      decide(root, optionsNow()[0].id);
+    }
+    expect(current().stage).toBe('debrief');
+    expect(chipLabels(root)).toEqual([
+      'Hvorfor endte jeg der jeg endte?',
+      'Hva betydde mest?',
+      'Hvor godt fulgte jeg rådene dine?',
+    ]);
+    const nb = (s: string | null | undefined) => (s ?? '').replaceAll(' ', ' ');
+    const page = (sel: string) => nb(q(root, sel).textContent);
+    const press = (label: string) =>
+      [...root.querySelectorAll<HTMLElement>('.adviser-chip')].find(c => c.textContent === label)!.click();
+
+    press('Hvorfor endte jeg der jeg endte?');
+    let said = nb(lastSvar(root));
+    expect(said).toContain(`endte på ${page('[data-result="cost"] .debrief-figure')}`);
+    expect(said).toContain(`ferdig ${page('[data-result="week"] .debrief-figure')}`);
+    const causes = [...said.matchAll(/«([^»]+)» med (\S+ MNOK)/g)];
+    expect(causes).toHaveLength(2);
+    const bridgeRows = [...root.querySelectorAll('.debrief-table tbody tr')].map(tr => [
+      nb(tr.querySelector('th')?.textContent),
+      nb(tr.querySelector('td')?.textContent),
+    ]);
+    for (const [, label, value] of causes) expect(bridgeRows).toContainEqual([label, value]);
+
+    press('Hva betydde mest?');
+    said = nb(lastSvar(root));
+    expect(said).toContain(`«${page('[data-rank="1"] .impact-name')}» (${page('[data-rank="1"] .impact-wording')})`);
+
+    press('Hvor godt fulgte jeg rådene dine?');
+    said = nb(lastSvar(root));
+    const trust = (id: string) => page(`[data-trust="${id}"] .debrief-trust-value`);
+    expect(said).toContain(
+      trust('followed') === '0'
+        ? `Av ${trust('recommendations')} anbefalinger fulgte du ingen, og jeg hadde rett i ${trust('right')} av dem.`
+        : `Av ${trust('recommendations')} anbefalinger fulgte du ${trust('followed')}. Jeg hadde rett i ${trust('right')} av dem, og ${trust('rightNotFollowed')} av de riktige rådene fulgte du ikke.`,
+    );
+
+    // Free text in the debrief is answered from the debrief's chips.
+    q<HTMLInputElement>(root, '#adviser-question').value = 'hva betydde mest';
+    q(root, '[data-action="ask"]').click();
+    expect(nb(lastSvar(root))).toContain('Den beslutningen som flyttet resultatet mest');
   });
 
   it('free text in stage 2 is answered about the build, not Legg frem', () => {
