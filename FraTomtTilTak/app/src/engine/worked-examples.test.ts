@@ -278,7 +278,7 @@ const causesOf = (b: ReturnType<typeof bridge>) => {
   const [plan, estimate] = b.causes.map(c => c.cost);
   return [plan, estimate, b.causes.reduce((sum, c) => sum + c.cost, 0)];
 };
-/** R26: causes 3 and 4 (events, the student's decisions); run 3 is the AI's own run (rules revision 13). */
+/** R26: causes 3 and 4 (events, the student's decisions); run 3 is the AI's own run (rules revision 14). */
 const laterCausesOf = (b: ReturnType<typeof bridge>) => b.causes.slice(2).map(c => c.cost);
 const knownIds = new Set<string>(knownRisks(steel(7)).map(r => r.risk.id));
 const risksOf = (s: Selection) => s.events.filter(e => knownIds.has(e.id)).map(e => e.id);

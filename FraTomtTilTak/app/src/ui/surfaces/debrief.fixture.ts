@@ -1,7 +1,7 @@
 // The debrief preview's data (story 5.4) until stories 5.1 and 5.3 compute it: worked examples (d) and (k)
 // in planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/simulation-rules.md, copied as whole NOK.
 // - (d) "The bridge" and "Reserve line": target 171.000, causes −7.646 / +4.800 / +5.536
-//   / +0.664 (rules revision 13), final 174.354 at week 69 against week 67, all 3.000 of the reserve used.
+//   / +0.664 (rules revision 14), final 174.354 at week 69 against week 67, all 3.000 of the reserve used.
 // - (k) ranking table: ten rows, rows 4–10 small.
 // - Story 5.6's fields for (d): AI path, trust 9 / 1 / 7 / 6, goals, risks and events (see below).
 // The figures follow the simulation rules, not epics.md story 5.1 (stale, see epic-5-context.md).
