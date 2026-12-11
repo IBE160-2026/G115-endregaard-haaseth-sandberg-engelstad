@@ -122,7 +122,7 @@ development_status:
   6-2-dom-click-flows-warned-plan-and-no-key: done
   6-3-manual-test-plan-and-first-round: in-progress
   6-4-accessibility-check: done
-  6-5-performance-and-session-timing: review
+  6-5-performance-and-session-timing: done
   6-6-readme-and-hand-over: in-progress
   epic-6-retrospective: optional
 action_items:
