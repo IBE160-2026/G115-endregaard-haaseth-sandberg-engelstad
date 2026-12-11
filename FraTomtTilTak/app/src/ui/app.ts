@@ -1244,6 +1244,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   });
   // Story 4.6 (UX-DR23): Space pauses and resumes stage 2 when focus is not on a field or a control, which
   // Space would operate. On the document, so it works with focus on the page itself.
+  // R1 F2: a dotted term (a focusable mark Space does nothing to) is not such a control, so Space pauses there too;
+  // a held key toggles once, not on every auto-repeat.
   const onSpace = (e: KeyboardEvent) => {
     if (!root.isConnected) {
       document.removeEventListener('keydown', onSpace);
@@ -1251,9 +1253,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     if (e.key !== ' ' || store.get().stage !== 'run') return;
     const target = e.target as Element | null;
-    if (target?.closest?.('input, select, textarea, button, [contenteditable], .term')) return;
+    // Nor inside an open dialog (the decision log): the frame behind it is inert.
+    if (target?.closest?.('input, select, textarea, button, [contenteditable], [data-region="dialog"]')) return;
     e.preventDefault();
-    togglePlay();
+    if (!e.repeat) togglePlay();
   };
   document.addEventListener('keydown', onSpace);
   // The greeting, once, when the site office opens.
