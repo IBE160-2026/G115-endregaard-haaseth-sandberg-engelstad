@@ -432,6 +432,33 @@ describe('contextFactsFor: the whole plan for the model (story 3.14)', () => {
   });
 });
 
+describe('own figures of the student (live test 2026-12-11, 3.14 and 3.15)', () => {
+  it('Tidsplan gives the student estimate per part and the finish week, not only the reference', () => {
+    const state = reduce(planned(5, 'cast'), { type: 'setDuration', at, part: 'frame', weeks: 8 });
+    const facts = factsFor(state, 'tidsplan');
+    expect(factValue(facts, 'estimate.frame')).toBe('8 uker');
+    expect(factValue(facts, 'estimatedWeek')).toMatch(/^uke \d+$/);
+    expect(guard(['Du har satt råbygget til 8 uker.'], facts)).toBe(true);
+  });
+
+  it('a fresh plan has no estimates, so no estimate facts', () => {
+    const ids = factsFor(fresh(5, 'cast'), 'tidsplan').map(f => f.id);
+    expect(ids.filter(id => id.startsWith('estimate'))).toEqual([]);
+  });
+
+  it('Legg frem gives the plan cost and week and the gap to each target, so no calculate round is needed', () => {
+    const state = planned(5, 'cast');
+    const facts = factsFor(state, 'leggFrem');
+    const cost = facts.find(f => f.id === 'planCostGap');
+    expect(cost?.label).toMatch(/^Planen (over|under|akkurat på) målet for budsjett med$/);
+    expect(factValue(facts, 'planCost')).toMatch(/MNOK$/);
+    expect(facts.find(f => f.id === 'planWeekGap')?.value).toMatch(/uke/);
+    expect(factsFor(fresh(5, 'cast'), 'leggFrem').some(f => f.id.startsWith('plan') && f.id !== 'planStatus')).toBe(
+      false,
+    );
+  });
+});
+
 describe('factsFor: the debrief (stage 3)', () => {
   const answer = (id: string) => PREPARED.find(a => a.id === id)!;
   const runs = [
