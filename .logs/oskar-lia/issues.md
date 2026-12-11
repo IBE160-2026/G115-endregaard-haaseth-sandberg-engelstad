@@ -171,3 +171,5 @@
 - [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — F7: gå gjennom utkast-PR #216 (`feat/f7-ai-own-plan`) sammen med Trond, siden den erstatter hans #195; behold bare hvis brief/PRD/epics/regler er sporbart oppdatert, ellers slett og før «behold #195» inn i `G115_Dilemmas.md`
 - [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — hvis både F7 og F9 merges: bytt nummer på én av de to «revisjon 15» og løs konflikten i `content/debriefClose.ts`
 - [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — F2: test steg 7 på nytt i testrunde 2
+- [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — eksperiment-PR #220 (`exp/f7-f9-videre`, F7 + F9 + fem testrunder): gå gjennom og spill selv med Trond; fornøyd → merge #220 og lukk #214/#216, ellers slett grenen
+- [ ] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — `ai/facts.ts` runder broens ledd hver for seg; Rådgiver kan oppgi et tall 0,1 MNOK unna diagrammet (gjelder #220)
