@@ -107,7 +107,7 @@ development_status:
   4-13-prototype-building-in-walk-mode: done
   epic-4-retrospective: optional
 
-  epic-5: in-progress
+  epic-5: done
   5-1-budget-bridge-calculation: done
   5-2-ai-trust-and-learning-goals: done
   5-3-decision-impact: done
@@ -120,10 +120,10 @@ development_status:
   epic-6: in-progress
   6-1-dom-click-flow-sara-s-playthrough: done
   6-2-dom-click-flows-warned-plan-and-no-key: done
-  6-3-manual-test-plan-and-first-round: backlog
+  6-3-manual-test-plan-and-first-round: in-progress
   6-4-accessibility-check: done
   6-5-performance-and-session-timing: review
-  6-6-readme-and-hand-over: backlog
+  6-6-readme-and-hand-over: in-progress
   epic-6-retrospective: optional
 action_items:
   - id: "epic-1-retro-item-1-a1-one-prd-pull-request-so-fr-32-to-fr-3"
