@@ -1139,7 +1139,9 @@ body:has(.start-screen) {
   display: none;
 }
 
-.app-frame .infobar {
+/* The approval dialog sits in .dialog-layer, outside the frame; it leads with an InfoBar too (R1 F1). */
+.app-frame .infobar,
+.dialog-layer .infobar {
   display: flex;
   gap: var(--space-2);
   align-items: flex-start;
@@ -1147,7 +1149,8 @@ body:has(.start-screen) {
   border-radius: var(--radius-sm);
 }
 
-.app-frame .infobar p {
+.app-frame .infobar p,
+.dialog-layer .infobar p {
   margin: 0;
 }
 
@@ -1156,12 +1159,14 @@ body:has(.start-screen) {
   border: 1px solid var(--bad-border);
 }
 
-.app-frame .infobar-warning {
+.app-frame .infobar-warning,
+.dialog-layer .infobar-warning {
   background: var(--warning-subtle);
   border: 1px solid var(--warning);
 }
 
-.app-frame .infobar-icon {
+.app-frame .infobar-icon,
+.dialog-layer .infobar-icon {
   flex: none;
   display: grid;
   place-items: center;
@@ -1174,7 +1179,8 @@ body:has(.start-screen) {
   font: 700 11px / 1 var(--font-text);
 }
 
-.app-frame .infobar-warning .infobar-icon {
+.app-frame .infobar-warning .infobar-icon,
+.dialog-layer .infobar-warning .infobar-icon {
   background: var(--warning);
 }
 

@@ -42,6 +42,16 @@ export const APPROVAL = {
   back: 'Gå tilbake',
 } as const;
 
+/**
+ * F1: the one line Legg frem and the dialog lead with when the schedule as a whole is too far below the
+ * references (engine `unrealisticSchedule`). A fact with its figures, no blame (EXPERIENCE.md Voice and Tone).
+ */
+export const UNREALISTIC = {
+  lead: 'Tidsplanen holder neppe.',
+  text: (estimate: number, reference: number) =>
+    `Anslagene dine gir ${formatWeeks(estimate)} til sammen, referanseverdiene gir ${formatWeeks(reference)}.`,
+} as const;
+
 /** One open warning as the dialog lists it, from its warn() record (story 3.3 part 2). */
 export function warningText(r: Warning): string {
   const v = r.values;
