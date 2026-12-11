@@ -49,7 +49,8 @@ export const RESULT = {
   intro: 'Slik endte prosjektet, målt mot målene byggherren satte og mot planen du la frem.',
   targetsTitle: 'Mot byggherrens mål',
   planTitle: 'Mot din egen plan',
-  planned: (value: string) => `plan ${value}`,
+  /** The plan's figure includes its reserve (R8); round 2 (exp) says so, as Plan mot faktisk splits the two. */
+  planned: (value: string, withReserve = false) => (withReserve ? `plan ${value} med reserve` : `plan ${value}`),
 } as const;
 
 /**
@@ -70,30 +71,40 @@ export function planGapCost(nok: number): string {
   return nok > 0 ? `${formatNokAsMnok(nok)} mer enn planen` : `${formatNokAsMnok(-nok)} mindre enn planen`;
 }
 
-/** What went over the plan, e.g. "16 uker senere og 8,0 MNOK dyrere enn planen", or '' when nothing did. */
+/**
+ * What went over the plan, naming the dimension, e.g. "bygget ble ferdig 16 uker senere og kostet 8,0 MNOK mer
+ * enn planen din", or '' when nothing did.
+ */
 function overPlan(gap: PlanResult['gap']): string {
   const parts = [
-    gap.weeks > 0 ? `${formatWeeks(gap.weeks)} senere` : '',
-    gap.nok > 0 && !costIsZero(gap.nok) ? `${formatNokAsMnok(gap.nok)} dyrere` : '',
+    gap.weeks > 0 ? `ble ferdig ${formatWeeks(gap.weeks)} senere` : '',
+    gap.nok > 0 && !costIsZero(gap.nok) ? `kostet ${formatNokAsMnok(gap.nok)} mer` : '',
   ].filter(Boolean);
-  return parts.length ? `${parts.join(' og ')} enn planen` : '';
+  return parts.length ? `bygget ${parts.join(' og ')} enn planen din` : '';
+}
+
+/** Which of the client's targets the result missed, e.g. "Sluttkostnaden endte over byggherrens mål". */
+function overTargets(b: Bands): string {
+  if (b.cost !== 'on' && b.week !== 'on') return 'Både sluttkostnaden og ferdigstillelsen endte over byggherrens mål';
+  return b.cost !== 'on' ? 'Sluttkostnaden endte over byggherrens mål' : 'Ferdigstillelsen endte over byggherrens mål';
 }
 
 const onBoth = (b: Bands) => b.cost === 'on' && b.week === 'on';
 
 /**
  * F9: one sentence over both comparisons. Meeting the client's targets while missing the plan is never put as
- * a plain success. Facts, no praise.
+ * a plain success. Round 2 (exp): the sentence names the dimension (cost or finish) on each side, so a result
+ * on time against the target but late against the plan is not read as late on both. Facts, no praise.
  */
 export function resultVerdict(bands: Bands, plan: PlanResult): string {
   const targets = onBoth(bands);
   const own = onBoth(plan.bands);
-  // Over the plan by less than 0,05 MNOK and no weeks leaves nothing to name: the sentence then stops.
-  const over = overPlan(plan.gap) ? `: ${overPlan(plan.gap)}` : '';
+  // Over the plan by less than 0,05 MNOK and no weeks leaves nothing to name.
+  const over = overPlan(plan.gap) || 'prosjektet endte over planen din';
   if (targets && own) return 'Prosjektet endte innenfor både byggherrens mål og din egen plan.';
-  if (targets) return `Prosjektet nådde byggherrens mål, men endte over din egen plan${over}.`;
-  if (own) return 'Prosjektet holdt din egen plan, men ikke byggherrens mål: planen lå allerede over målet.';
-  return `Prosjektet endte over både byggherrens mål og din egen plan${over}.`;
+  if (targets) return `Prosjektet nådde byggherrens mål, men ${over}.`;
+  if (own) return `${overTargets(bands)}, men prosjektet holdt din egen plan: planen lå allerede over målet.`;
+  return `${overTargets(bands)}, og ${over}.`;
 }
 
 /** The bridge's bar and table labels: the target, the four causes (R26) and the final cost. */
@@ -105,6 +116,9 @@ export const BRIDGE_LABEL: Record<'target' | BridgeCause | 'final', string> = {
   decisions: 'Dine valg',
   final: 'Resultat',
 };
+
+/** Round 2 (exp): a plan with no cost reserve, in Budsjettbroen and Konklusjon alike. */
+export const NO_RESERVE = 'Du satte ikke av reserve.';
 
 /** Budsjettbroen: the waterfall, its table and the reserve line. */
 export const BRIDGE = {
@@ -118,7 +132,7 @@ export const BRIDGE = {
     `Budsjettbroen som stolpediagram: ${bars.map(b => `${b.label} ${b.value}`).join(', ')}.`,
   /** R13: the reserve is a line under the chart, never a bar. */
   reserve: (used: number, budget: number) =>
-    `Reserven: ${formatNokAsMnokNumber(used)} av ${formatNokAsMnok(budget)} brukt.`,
+    budget === 0 ? NO_RESERVE : `Reserven: ${formatNokAsMnokNumber(used)} av ${formatNokAsMnok(budget)} brukt.`,
 } as const;
 
 /** Det som betydde mest (R30): the top three decisions. */

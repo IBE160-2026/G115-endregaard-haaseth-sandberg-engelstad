@@ -124,5 +124,16 @@ test('a full run ends on the debrief with the eight sections, the rail links and
   await expect(page.locator('[data-region="adviser"]')).toBeVisible();
   await expect(page.locator('.waterfall-chart svg')).toBeVisible();
   await expectNoSeriousA11y(page);
+  // Debrief round 2: the big result figures stay inside their cards at the smallest desktop sizes.
+  for (const size of [
+    { width: 1024, height: 600 },
+    { width: 1366, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    const overflow = await page
+      .locator('.debrief-result-item dd')
+      .evaluateAll(dds => dds.filter(dd => dd.scrollWidth > dd.clientWidth + 1).length);
+    expect(overflow, `result figures overflow at ${size.width}×${size.height}`).toBe(0);
+  }
   expect(errors).toEqual([]);
 });

@@ -103,6 +103,7 @@ describe('R1 follow-ups F9 and F10: against the plan, in colour with words and g
     bands: { cost: 'on', week: 'on' },
     planResult: {
       plan: { week: 5, cost: 150_000_000 },
+      reserve: { weeks: 0, cost: 0 },
       gap: { weeks: 61, nok: 20_000_000 },
       bands: { cost: 'clearly', week: 'clearly' },
     },
@@ -126,8 +127,32 @@ describe('R1 follow-ups F9 and F10: against the plan, in colour with words and g
     expect(verdict.dataset.outcome).toBe('bad');
     expect(verdict.dataset.tone).toBe('clearly');
     expect(nbsp(verdict.textContent)).toBe(
-      '✗Prosjektet nådde byggherrens mål, men endte over din egen plan: 61 uker senere og 20,0 MNOK dyrere enn planen.',
+      '✗Prosjektet nådde byggherrens mål, men bygget ble ferdig 61 uker senere og kostet 20,0 MNOK mer enn planen din.',
     );
+  });
+
+  it('round 2: over the target on cost only, late on the plan, names each dimension', () => {
+    const view: DebriefView = {
+      ...r1,
+      bands: { cost: 'slightly', week: 'on' },
+      planResult: { ...r1.planResult, gap: { weeks: 47, nok: 0 } },
+    };
+    expect(nbsp(q(render(debriefHtml(view)), '.debrief-verdict').textContent)).toBe(
+      '✗Sluttkostnaden endte over byggherrens mål, og bygget ble ferdig 47 uker senere enn planen din.',
+    );
+  });
+
+  it('round 2: the plan figures say they include the reserve when there is one', () => {
+    const plan = q(render(debriefHtml(DEBRIEF_FIXTURE)), '[data-compare="plan"]');
+    expect(texts(plan, '.debrief-target')).toEqual(['plan 166,4 MNOK med reserve', 'plan uke 53 med reserve']);
+  });
+
+  it('round 2: no reserve reads as none set aside, not as 0,0 of 0,0 used', () => {
+    const view: DebriefView = {
+      ...DEBRIEF_FIXTURE,
+      bridge: { ...DEBRIEF_FIXTURE.bridge, reserve: { budget: 0, used: 0 } },
+    };
+    expect(nbsp(q(render(debriefHtml(view)), '[data-reserve]').textContent)).toBe('Du satte ikke av reserve.');
   });
 
   it('all on reads as within both, with a tick; ahead of the plan reads as earlier', () => {
@@ -135,6 +160,7 @@ describe('R1 follow-ups F9 and F10: against the plan, in colour with words and g
       ...r1,
       planResult: {
         plan: { week: 68, cost: 170_000_000 },
+        reserve: { weeks: 0, cost: 0 },
         gap: { weeks: -2, nok: 0 },
         bands: { cost: 'on', week: 'on' },
       },

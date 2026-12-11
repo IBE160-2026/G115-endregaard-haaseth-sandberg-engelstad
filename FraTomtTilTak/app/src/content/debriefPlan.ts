@@ -8,7 +8,18 @@ import { formatNokAsMnok, formatWeek, formatWeeks } from './format';
 
 export const PLAN_ACTUAL = {
   title: 'Plan mot faktisk',
-  intro: 'Planen din som omriss, det som skjedde som fylt stolpe.',
+  intro: 'Planen din uten tidsreserve som omriss, det som skjedde som fylt stolpe.',
+  /**
+   * Round 2 (exp): the parts are measured against the plan without the time reserve, Resultat and Konklusjon
+   * against the plan with it. This line gives both weeks once, so the three never seem to disagree.
+   */
+  weeks: (withoutReserve: number, reserveWeeks: number, withReserve: number, final: number) =>
+    reserveWeeks > 0
+      ? `Planen uten tidsreserve: ferdig ${formatWeek(withoutReserve)}. Med tidsreserven på ${formatWeeks(reserveWeeks)}: ${formatWeek(withReserve)}. Bygget ble ferdig ${formatWeek(final)}.`
+      : `Planen din: ferdig ${formatWeek(withoutReserve)}, uten tidsreserve. Bygget ble ferdig ${formatWeek(final)}.`,
+  legendReserve: 'Tidsreserve',
+  /** The last part late against the plan, but done within the time reserve. */
+  withinReserve: (weeks: number) => `${formatWeeks(weeks)} for sent, innenfor tidsreserven`,
   chartName: (week: number, target: number) =>
     `Plan mot faktisk, ferdig ${formatWeek(week)} mot målet ${formatWeek(target)}`,
   legendPlan: 'Plan',

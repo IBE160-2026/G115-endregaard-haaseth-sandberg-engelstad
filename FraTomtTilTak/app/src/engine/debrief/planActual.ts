@@ -58,6 +58,11 @@ export interface PlanVsActual {
   readonly targets: Targets;
   /** The run's final week and cost. */
   readonly final: { readonly week: number; readonly cost: number };
+  /**
+   * The plan's finish week incl. the time reserve (R8, as Resultat and Konklusjon give it) and the reserve weeks.
+   * The parts above run without the reserve, so the chart shows the reserve after the last part.
+   */
+  readonly plan: { readonly week: number; readonly reserveWeeks: number };
 }
 
 /**
@@ -105,5 +110,12 @@ export function planVsActual(
     }
     return { key, kind: 'other' };
   });
-  return { parts, milestones, warnings, targets, final: { week: run.week, cost: run.cost } };
+  return {
+    parts,
+    milestones,
+    warnings,
+    targets,
+    final: { week: run.week, cost: run.cost },
+    plan: { week: plan.week, reserveWeeks: plan.reserve.weeks },
+  };
 }

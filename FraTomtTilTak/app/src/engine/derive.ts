@@ -27,7 +27,7 @@ import { trust } from './debrief/trust';
 import { selectEvents } from './events';
 import { type ImpactRow as EngineImpactRow, impact } from './debrief/impact';
 import type { BridgeCause, DebriefView, Decision, ImpactRow as DebriefImpactRow, EventId } from './debrief/types';
-import { aiOwnAt, aiOwnFinal } from './adviser/ownPlan';
+import { aiOwnAt, aiOwnRun } from './adviser/ownPlan';
 import { type Recommendation, recommend } from './adviser/recommend';
 import {
   type CapacityRecord,
@@ -42,7 +42,7 @@ import {
 import { decisionsOf, type PendingEvent, type Playthrough, pendingEvent } from './playthrough';
 import { type Effect, type ReplayPlan, type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
 import { type Exposure, exposure, knownRisks } from './risks';
-import { type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
+import { aiOwnPlan, type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
 
 /** A warning the engine raises; the UI names it. Zoning breaches block approval, missed targets only warn. */
 export type WarningCode = 'heightLimit' | 'footprintLimit' | 'costTarget' | 'weekTarget';
@@ -450,9 +450,11 @@ export function deriveDebrief(state: Playthrough): DebriefView {
   const { final } = b.runs;
   const fired = new Set<string>(selectEvents(plan, state.draws).events.map(e => e.id));
   // R1 follow-up F9: the same result against the approved plan (week and cost incl. reserve, as presented).
-  const againstPlan = planResult({ week: plan.week, cost: plan.cost }, final);
+  const againstPlan = planResult({ week: plan.week, cost: plan.cost }, final, plan.reserve);
   // F7 (revision 16): AI-veien is the opponent's own run on the same draws, not bridge run 3 (Rådgiver's run).
-  const ai = aiOwnFinal(state.draws);
+  const aiOwn = aiOwnRun(state.draws);
+  const ai = { cost: aiOwn.run.cost, week: aiOwn.run.week };
+  const aiOwnPlanned = aiOwnPlan();
   return deepFreeze({
     targets: target,
     final: { cost: final.cost, week: final.week },
@@ -467,6 +469,12 @@ export function deriveDebrief(state: Playthrough): DebriefView {
     // Story 5.6: trust and goals take the same choices as the impact.
     ai,
     aiBands: bands(ai),
+    // Round 2 (exp): what AI-veien planned and chose, from the same pure run (AD-10); hiring is ranked at h = 12.
+    aiPlan: { cost: aiOwnPlanned.cost, week: aiOwnPlanned.week },
+    aiEvents: aiOwn.run.events.map((e, i) => ({
+      id: e.event.id,
+      option: aiOwn.records[i]?.values.option as OptionId,
+    })),
     trust: trust(plan, state.draws, state.difficulty, decided),
     goals: goals(plan, state.draws, state.difficulty, decided),
     risks: knownRisks(plan.concept).map(({ risk }) => ({

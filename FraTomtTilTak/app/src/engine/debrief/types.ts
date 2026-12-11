@@ -101,6 +101,9 @@ export interface DebriefView {
    */
   readonly ai: { readonly cost: number; readonly week: number };
   readonly aiBands: { readonly cost: Band; readonly week: Band };
+  /** Round 2 (exp): AI-veien's own plan (week and cost incl. reserve) and its choice at each of its events. */
+  readonly aiPlan: { readonly cost: number; readonly week: number };
+  readonly aiEvents: readonly EventRow[];
   /** R27, FR-28. */
   readonly trust: Trust;
   /** R28, FR-27: the four goals in PRD §4.10 order. */

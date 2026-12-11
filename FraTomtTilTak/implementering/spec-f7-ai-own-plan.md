@@ -107,6 +107,8 @@ Review pass 1 (Blind Hunter, Edge Case Hunter, Verification Gap; 2026-12-11).
 
 After the patches: vitest 102 files / 1853 tests pass; `biome check --error-on-warnings` and `tsc --noEmit` clean; Playwright (`CI=1`, 2 workers, its own dev server) 20 passed, 12 skipped (the mobile project skips the game by design). Nothing deferred.
 
+**Round 2 (exp branch `exp/f7-f9-debrief`, 2026-12-11):** the debrief's *Din vei mot AI-veien* also shows the AI's plan in one line ("AI-ens plan: ferdig uke X til Y MNOK.") and its choice at each of its own events, from the same pure `aiOwnRun` (`DebriefView.aiPlan`, `aiEvents`); hiring is the R25 pick at h = 12, shown without a worker count.
+
 ## Verification
 
 **Commands:**
