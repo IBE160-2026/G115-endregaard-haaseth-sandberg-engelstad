@@ -15,7 +15,13 @@ const targets = { week: 67, cost: 171_000_000 };
 
 /** A plan with the estimates and milestones the test needs (only the fields planVsActual reads). */
 const plan = (durations = planned, milestones = [{ part: 'frame' as Part, week: 29 }]) =>
-  ({ concept, durations, milestones }) as unknown as Parameters<typeof planVsActual>[0];
+  ({
+    concept,
+    durations,
+    milestones,
+    reserve: { weeks: 4, cost: 3_000_000 },
+    week: Object.values(durations).reduce((s, w) => s + w, 0) + 4,
+  }) as unknown as Parameters<typeof planVsActual>[0];
 
 /** A run whose parts take `weeks`, one after another, with a final cost. */
 function run(weeks: Record<Part, number>, cost = 160_000_000): Run {
@@ -31,6 +37,12 @@ function run(weeks: Record<Part, number>, cost = 160_000_000): Run {
 }
 
 describe('plan against actual (story 5.5)', () => {
+  it('round 2: carries the plan week incl. the time reserve beside the parts, which run without it', () => {
+    const v = planVsActual(plan(), run(planned), [], targets);
+    expect(v.parts.at(-1)?.plan.finish).toBe(49);
+    expect(v.plan).toEqual({ week: 53, reserveWeeks: 4 });
+  });
+
   it('on time: every part in its planned weeks, none late', () => {
     const v = planVsActual(plan(), run(planned), [], targets);
     expect(v.parts.map(p => [p.part, p.plan.start, p.plan.finish, p.lateWeeks])).toEqual([

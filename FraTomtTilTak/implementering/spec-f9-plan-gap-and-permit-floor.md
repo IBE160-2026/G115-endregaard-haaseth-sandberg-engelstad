@@ -98,6 +98,11 @@ context: []
 - #10: `impact.test.ts` "small needs both" uses a reachable permit estimate of 16 (0 MNOK, −4 weeks, not small); the unreachable permit row in `content/debrief.test.ts` stays on purpose, with a comment.
 - Playtest 2026-12-11 (exp branch): the refusal note starts by quoting the typed value ("Du skrev 5. Prosjektering og tillatelse må ha minst 12 uker …", `estimateFloor(part, typed)`), and a refused field gets a red `--bad` border and 2px outline.
 
+**Round 2 (exp branch `exp/f7-f9-debrief`, 2026-12-11, debrief playtest seed 115):**
+- Plan mot faktisk measures the parts against the plan without the time reserve; it now says so ("Planen uten tidsreserve: ferdig uke X. Med tidsreserven på N uker: uke Y. Bygget ble ferdig uke Z."), draws the reserve as its own bar after the last part, and a late last part within the reserve reads "N uker for sent, innenfor tidsreserven". Resultat's plan figures read "plan … med reserve" and Konklusjon "Planen din sa ferdig uke X med tidsreserven, …" when the plan has a reserve.
+- Konklusjon: band names are lowercase inside the sentence; a plan gap of 3 weeks or more (S43's week limit) puts the plan sentence first and adds a "Neste gang" on estimating against Rådgiver's references under "Tid koster penger" (no new learning goal).
+- Resultat's verdict names the dimension ("Sluttkostnaden endte over byggherrens mål, og bygget ble ferdig 47 uker senere enn planen din."); with no cost reserve the bridge line and Konklusjon say "Du satte ikke av reserve."; the result figures shrink with `clamp()` and the two comparisons stack below 1100 px.
+
 ## Verification
 
 **Commands:**

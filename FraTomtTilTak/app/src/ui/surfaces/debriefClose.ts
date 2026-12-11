@@ -9,6 +9,8 @@ import {
   conclusionSentences,
   eventChoice,
   GOAL_TEXT,
+  PLAN_NEXT,
+  planGapLarge,
   RISKS,
   TRUST,
 } from '../../content/debriefClose';
@@ -79,8 +81,22 @@ function aiHtml(view: DebriefView): string {
     `
   <p class="debrief-intro">${AI_PATH.intro}</p>
   <div class="path-cards">${pathCardHtml('mine', view.final, view.bands, view.targets)}${pathCardHtml('ai', view.ai, view.aiBands, view.targets)}
-  </div>`,
+  </div>${aiDecisionsHtml(view)}`,
   );
+}
+
+/** Round 2 (exp): AI-veien's plan in one line and its choice at each of its events, compactly. */
+function aiDecisionsHtml(view: DebriefView): string {
+  const choices = view.aiEvents.length
+    ? `<ul class="debrief-ai-choices">${view.aiEvents
+        .map(e => `<li data-event="${e.id}">${EVENT_NAME[e.id]}: ${eventChoice(e)}</li>`)
+        .join('')}</ul>`
+    : `<p class="debrief-empty" data-empty="ai-events">${AI_PATH.noEvents}</p>`;
+  return `
+  <div class="debrief-ai-decisions" data-ai-decisions>
+    <p class="debrief-ai-plan">${AI_PATH.plan(view.aiPlan.week, view.aiPlan.cost)}</p>
+    <h3 class="debrief-subtitle">${AI_PATH.choicesTitle}</h3>${choices}
+  </div>`;
 }
 
 /** AI-tillit: the four counts R27 gives; counts only, so no share and no division. */
@@ -100,18 +116,31 @@ function trustHtml(view: DebriefView): string {
 
 /** Konklusjon: 3–4 sentences, then one "Neste gang" per missed goal in §4.10 order. */
 function conclusionHtml(view: DebriefView): string {
-  const weeks = { plan: view.planResult.plan.week, final: view.final.week };
+  const weeks = {
+    plan: view.planResult.plan.week,
+    final: view.final.week,
+    reserveWeeks: view.planResult.reserve.weeks,
+    reserveCost: view.bridge.reserve.budget,
+  };
+  // Round 2 (exp): a large plan gap adds the estimating advice under "Tid koster penger" (PLAN_NEXT says why).
+  const planAdvice = planGapLarge(weeks.plan, weeks.final);
+  const timeMissed = view.goals.some(g => g.id === 'time' && g.missed);
   const next = view.goals
     .filter(g => g.missed)
     .map(
       g =>
-        `<li data-goal="${g.id}"><strong>${GOAL_TEXT[g.id].name}.</strong> ${CONCLUSION.next} ${GOAL_TEXT[g.id].next}</li>`,
+        `<li data-goal="${g.id}"><strong>${GOAL_TEXT[g.id].name}.</strong> ${CONCLUSION.next} ${GOAL_TEXT[g.id].next}${g.id === 'time' && planAdvice ? ` ${PLAN_NEXT}` : ''}</li>`,
     )
     .join('');
+  const planOnly =
+    planAdvice && !timeMissed
+      ? `<li data-goal="time" data-next="plan"><strong>${GOAL_TEXT.time.name}.</strong> ${CONCLUSION.next} ${PLAN_NEXT}</li>`
+      : '';
+  const items = planOnly + next;
   return section(
     'konklusjon',
     `
-  <p class="debrief-conclusion">${conclusionSentences(view.bands, view.goals, weeks).join(' ')}</p>${next ? `<ul class="debrief-next">${next}</ul>` : ''}`,
+  <p class="debrief-conclusion">${conclusionSentences(view.bands, view.goals, weeks).join(' ')}</p>${items ? `<ul class="debrief-next">${items}</ul>` : ''}`,
   );
 }
 

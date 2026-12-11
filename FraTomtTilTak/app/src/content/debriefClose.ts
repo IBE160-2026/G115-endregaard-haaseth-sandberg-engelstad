@@ -6,6 +6,7 @@ import { params } from '../engine/data/params';
 import type { Goal, GoalId } from '../engine/debrief/goals';
 import type { EventRow } from '../engine/debrief/types';
 import type { Band } from '../engine/targets';
+import { NO_RESERVE } from './debrief';
 import { LOG_TEXT } from './decisionLog';
 import { AI_OWN_PLAN } from './execution';
 import { OPTION_NAME } from './events';
@@ -33,6 +34,10 @@ export const eventChoice = (row: Pick<EventRow, 'option' | 'h'>) =>
 /** Din vei mot AI-veien (FR-26): the two final results side by side; AI-veien is the opponent's own plan (F7). */
 export const AI_PATH = {
   intro: `Din vei er planen din med valgene dine. ${AI_OWN_PLAN}`,
+  /** Round 2 (exp): what the AI planned and chose, so the debrief shows its decisions, not only its totals. */
+  plan: (week: number, cost: number) => `AI-ens plan: ferdig ${formatWeek(week)} til ${formatNokAsMnok(cost)}.`,
+  choicesTitle: 'AI-ens valg ved hendelsene',
+  noEvents: 'AI-en møtte ingen hendelser som krevde et valg.',
 } as const;
 
 /** AI-tillit (FR-28, R27): the four counts. */
@@ -90,26 +95,57 @@ const list = (items: readonly string[]) =>
  * R1 F9 (Oskar 2026-12-11): the approved plan's finish week (incl. the reserve, as Resultat shows it) against the
  * week the building was finished, so a run that met the target but not the plan does not read as good.
  */
-export const planAgainstActual = (plan: number, final: number) =>
+export const planAgainstActual = (plan: number, final: number, reserveWeeks = 0) =>
   plan === final
     ? `Bygget ble ferdig ${formatWeek(final)}, som planen din sa.`
-    : `Planen din sa ferdig ${formatWeek(plan)}, bygget ble ferdig ${formatWeek(final)}.`;
+    : reserveWeeks > 0
+      ? `Planen din sa ferdig ${formatWeek(plan)} med tidsreserven, bygget ble ferdig ${formatWeek(final)}.`
+      : `Planen din sa ferdig ${formatWeek(plan)}, bygget ble ferdig ${formatWeek(final)}.`;
+
+/**
+ * Round 2 (exp): a plan gap counts as large when the building finished at least S43's week limit (3 weeks, the
+ * limit under which R30 calls an impact small) after the plan's week.
+ */
+export const PLAN_GAP_LARGE_WEEKS = params.S43.value.delay / 10;
+export const planGapLarge = (plan: number, final: number) => final - plan >= PLAN_GAP_LARGE_WEEKS;
+
+/**
+ * Round 2 (exp): the "Neste gang" advice for a large plan gap. There is no learning goal for estimating (R28 has
+ * four), so it hangs on the closest one, "Tid koster penger" (time), whose name the list item shows.
+ */
+export const PLAN_NEXT =
+  'Sammenlign anslagene dine med Rådgivers referanser før du godkjenner planen. Et anslag langt under referansen holder sjelden.';
+
+/** The conclusion's figures beside the bands and goals: the plan's and the final week, and the plan's reserve. */
+export interface ConclusionWeeks {
+  readonly plan: number;
+  readonly final: number;
+  /** The time reserve inside `plan`, in weeks. */
+  readonly reserveWeeks?: number;
+  /** The cost reserve (R13), NOK; 0 means the student set none aside. */
+  readonly reserveCost?: number;
+}
 
 /**
  * The conclusion's main text, 3–4 sentences: the bands, the plan's week against the finish week (R1 F9),
- * exactly the missed goals (or that none was missed), and, when the reserve ran out on the final result, that it did.
+ * exactly the missed goals (or that none was missed), and, when the reserve ran out on the final result, that it did
+ * (or, with no reserve at all, that none was set aside). When the plan gap is large the plan sentence comes first.
  */
 export function conclusionSentences(
   bands: { readonly cost: Band; readonly week: Band },
   goals: readonly Goal[],
-  weeks: { readonly plan: number; readonly final: number },
+  weeks: ConclusionWeeks,
 ): string[] {
   const missed = goals.filter(g => g.missed);
-  const result = `Du endte ${BAND_NAME[bands.cost]} på kostnad og ${BAND_NAME[bands.week]} på tid.`;
-  const plan = planAgainstActual(weeks.plan, weeks.final);
+  // Inside a sentence the band names are lowercase; the badges keep their capital.
+  const band = (b: Band) => BAND_NAME[b].toLowerCase();
+  const result = `Du endte ${band(bands.cost)} på kostnad og ${band(bands.week)} på tid.`;
+  const plan = planAgainstActual(weeks.plan, weeks.final, weeks.reserveWeeks ?? 0);
   const goalLine = missed.length
     ? `Du bommet på ${COUNT_WORD[missed.length]} læringsmål: ${list(missed.map(g => GOAL_TEXT[g.id].inline))}.`
     : CONCLUSION.none;
+  const first = planGapLarge(weeks.plan, weeks.final) ? [plan, result] : [result, plan];
   const ranOut = goals.some(g => g.id === 'risk' && g.ranOut);
-  return ranOut ? [result, plan, goalLine, CONCLUSION.ranOut] : [result, plan, goalLine];
+  if (!ranOut) return [...first, goalLine];
+  return [...first, goalLine, weeks.reserveCost === 0 ? NO_RESERVE : CONCLUSION.ranOut];
 }

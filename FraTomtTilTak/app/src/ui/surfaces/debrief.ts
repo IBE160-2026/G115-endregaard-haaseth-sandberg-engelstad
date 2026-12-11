@@ -188,7 +188,7 @@ function resultHtml(view: DebriefView): string {
     </div>
     <div class="debrief-compare-block" data-compare="plan">
       <h3 class="debrief-subtitle" id="${id}-plan">${RESULT.planTitle}</h3>
-      <dl class="debrief-result">${resultItem('planCost', RESULT.cost, cost, p.bands.cost, RESULT.planned(formatNokAsMnok(p.plan.cost)), planGapCost(p.gap.nok))}${resultItem('planWeek', RESULT.week, week, p.bands.week, RESULT.planned(formatWeek(p.plan.week)), planGapWeeks(p.gap.weeks))}
+      <dl class="debrief-result">${resultItem('planCost', RESULT.cost, cost, p.bands.cost, RESULT.planned(formatNokAsMnok(p.plan.cost), p.reserve.cost > 0), planGapCost(p.gap.nok))}${resultItem('planWeek', RESULT.week, week, p.bands.week, RESULT.planned(formatWeek(p.plan.week), p.reserve.weeks > 0), planGapWeeks(p.gap.weeks))}
       </dl>
     </div>
   </div>`,

@@ -7,7 +7,7 @@
 // The figures follow the simulation rules, not epics.md story 5.1 (stale, see epic-5-context.md).
 // When `derive` returns a DebriefView this stays as test data; the `?ramme&debrief` switch goes.
 import type { DebriefView, ImpactRow } from '../../engine/debrief/types';
-import { costBand, targets, weekBand } from '../../engine/targets';
+import { aiOwnPlan, costBand, targets, weekBand } from '../../engine/targets';
 
 const target = targets();
 const final = { cost: 174_354_000, week: 69 };
@@ -65,6 +65,7 @@ export const DEBRIEF_FIXTURE: DebriefView = {
   // and 8.000 over it: clearly over on the week (limit 56), slightly on cost (limit 174.672), so `bad`.
   planResult: {
     plan: { week: 53, cost: 166_354_000 },
+    reserve: { weeks: 4, cost: 3_000_000 },
     gap: { weeks: 16, nok: 8_000_000 },
     bands: { cost: 'slightly', week: 'clearly' },
   },
@@ -83,6 +84,9 @@ export const DEBRIEF_FIXTURE: DebriefView = {
   // AI-veien is the opponent's own reference plan on (d)'s draws, 172.830 at week 65 (not bridge run 3).
   ai: { cost: 172_830_000, week: 65 },
   aiBands: { cost: 'slightly', week: 'on' },
+  // Round 2 (exp): AI-veien's own plan is the reference plan (the targets' source); one event, decided by overtime.
+  aiPlan: { cost: aiOwnPlan().cost, week: aiOwnPlan().week },
+  aiEvents: [{ id: 'E1', option: 'overtime' }],
   trust: {
     recommendations: 9,
     followed: 1,

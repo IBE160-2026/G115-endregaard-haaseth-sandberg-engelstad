@@ -109,6 +109,8 @@ After the patches: vitest 102 files / 1853 tests pass; `biome check --error-on-w
 
 Playtest 2026-12-11 (exp branch): `AI_OWN_PLAN` is shorter and shown in full only at the first comparison of a run (`AI_OWN_PLAN_SHORT` after); `derivePaths` adds `remaining` (unstarted parts at the student's estimates and at reference), `optimistic` and `first`, so Din vei explains a mid-run lead built on low estimates and shows "Under referansen" instead of a green week band when the plan was unrealistic (F1).
 
+**Round 2 (exp branch `exp/f7-f9-debrief`, 2026-12-11):** the debrief's *Din vei mot AI-veien* also shows the AI's plan in one line ("AI-ens plan: ferdig uke X til Y MNOK.") and its choice at each of its own events, from the same pure `aiOwnRun` (`DebriefView.aiPlan`, `aiEvents`); hiring is the R25 pick at h = 12, shown without a worker count.
+
 ## Verification
 
 **Commands:**

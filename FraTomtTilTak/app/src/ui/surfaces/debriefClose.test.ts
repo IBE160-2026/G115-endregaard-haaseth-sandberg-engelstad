@@ -7,6 +7,7 @@ import {
   CONCLUSION,
   conclusionSentences,
   GOAL_TEXT,
+  PLAN_NEXT,
   planAgainstActual,
   RISKS,
   TRUST,
@@ -125,7 +126,7 @@ describe('Risikoer (FR-25)', () => {
   it('no events: no events heading and no events table; the risks still show', () => {
     const root = render({ ...DEBRIEF_FIXTURE, events: [] });
     expect(root.querySelector('table.debrief-events')).toBeNull();
-    expect(root.querySelector('.debrief-subtitle')).toBeNull();
+    expect(root.querySelector('[data-section="risikoer"] .debrief-subtitle')).toBeNull();
     expect(root.textContent).not.toContain(RISKS.eventsTitle);
     expect(root.querySelectorAll('tr[data-risk]')).toHaveLength(4);
   });
@@ -160,6 +161,15 @@ describe('Din vei mot AI-veien (FR-26)', () => {
     expect(AI_PATH.intro).toContain('samme tomt og samme trekning');
     expect(AI_PATH.intro).not.toContain('samme planen');
     expect(root.querySelector('[data-path="adviser"]')).toBeNull();
+  });
+
+  it('round 2: shows the AI’s plan in one line and its choice at each of its events', () => {
+    const root = render(DEBRIEF_FIXTURE);
+    const box = q(root, '[data-ai-decisions]');
+    expect(nbsp(q(box, '.debrief-ai-plan').textContent)).toMatch(/^AI-ens plan: ferdig uke 67 til 1\d\d,\d MNOK\.$/);
+    expect(texts(box, '.debrief-ai-choices li')).toEqual(['Overskridelse av anslaget: Overtid']);
+    const none = render({ ...DEBRIEF_FIXTURE, aiEvents: [] });
+    expect(nbsp(q(none, '[data-empty="ai-events"]').textContent)).toBe(AI_PATH.noEvents);
   });
 });
 
@@ -196,9 +206,15 @@ describe('AI-tillit (FR-28)', () => {
 describe('Konklusjon (FR-27)', () => {
   const conclusion = (root: HTMLElement) => nbsp(q(root, '.debrief-conclusion').textContent);
   const nextLines = (root: HTMLElement) => texts(root, '.debrief-next li');
-  // The fixture's approved plan says week 53 (incl. reserve), the building was finished in week 69.
-  const WEEKS = { plan: DEBRIEF_FIXTURE.planResult.plan.week, final: DEBRIEF_FIXTURE.final.week };
-  const PLAN_LINE = 'Planen din sa ferdig uke 53, bygget ble ferdig uke 69.';
+  // The fixture's approved plan says week 53 (incl. 4 reserve weeks), the building was finished in week 69: a gap of
+  // 16 weeks, large (≥ 3), so the plan sentence leads and the estimating advice is added (round 2, exp).
+  const WEEKS = {
+    plan: DEBRIEF_FIXTURE.planResult.plan.week,
+    final: DEBRIEF_FIXTURE.final.week,
+    reserveWeeks: 4,
+    reserveCost: 3_000_000,
+  };
+  const PLAN_LINE = 'Planen din sa ferdig uke 53 med tidsreserven, bygget ble ferdig uke 69.';
 
   it('two of four goals missed: one sentence names exactly those two; one «Neste gang:» line each, in order', () => {
     const view = {
@@ -208,10 +224,10 @@ describe('Konklusjon (FR-27)', () => {
     } as const;
     const root = render(view);
     expect(conclusion(root)).toBe(
-      `Du endte Litt over på kostnad og På mål på tid. ${PLAN_LINE} Du bommet på to læringsmål: tid koster penger og risiko kan styres.`,
+      `${PLAN_LINE} Du endte litt over på kostnad og på mål på tid. Du bommet på to læringsmål: tid koster penger og risiko kan styres.`,
     );
     expect(nextLines(root)).toEqual([
-      'Tid koster penger. Neste gang: En uke forsinkelse koster 0,3 MNOK i rigg og drift. Sammenlign det med prisen for å hente den inn.',
+      `Tid koster penger. Neste gang: En uke forsinkelse koster 0,3 MNOK i rigg og drift. Sammenlign det med prisen for å hente den inn. ${PLAN_NEXT}`,
       'Risiko kan styres. Neste gang: Se på forventet kostnad når du velger tiltak, og sett av nok reserve.',
     ]);
     expect([...root.querySelectorAll<HTMLElement>('.debrief-next li')].map(li => li.dataset.goal)).toEqual([
@@ -229,25 +245,38 @@ describe('Konklusjon (FR-27)', () => {
     expect(conclusion(root)).toContain('Du bommet på ett læringsmål: risiko kan styres.');
   });
 
-  it('no missed goals: «Du bommet ikke på noen læringsmål.» and no «Neste gang»', () => {
-    const root = render({ ...DEBRIEF_FIXTURE, goals: goals([]) });
-    expect(conclusion(root)).toBe(
-      `Du endte Litt over på kostnad og Litt over på tid. ${PLAN_LINE} Du bommet ikke på noen læringsmål.`,
-    );
-    expect(root.querySelector('.debrief-next')).toBeNull();
-    expect(root.textContent).not.toContain(CONCLUSION.next);
+  it('round 2: with no reserve set aside, the conclusion says so instead of "ran out"', () => {
+    const s = conclusionSentences(DEBRIEF_FIXTURE.bands, goals(['risk'], true), { ...WEEKS, reserveCost: 0 });
+    expect(s[3]).toBe('Du satte ikke av reserve.');
   });
 
-  it('R1 F9: the plan week against the finish week, right after the band sentence', () => {
+  it('no missed goals: «Du bommet ikke på noen læringsmål.»; only the plan advice when the plan gap is large', () => {
+    const root = render({ ...DEBRIEF_FIXTURE, goals: goals([]) });
+    expect(conclusion(root)).toBe(
+      `${PLAN_LINE} Du endte litt over på kostnad og litt over på tid. Du bommet ikke på noen læringsmål.`,
+    );
+    expect(nextLines(root)).toEqual([`Tid koster penger. Neste gang: ${PLAN_NEXT}`]);
+    expect(q(root, '.debrief-next li').dataset.next).toBe('plan');
+    // On the plan's week: no "Neste gang" at all.
+    const onPlan = render({ ...DEBRIEF_FIXTURE, final: { ...DEBRIEF_FIXTURE.final, week: 53 }, goals: goals([]) });
+    expect(onPlan.querySelector('.debrief-next')).toBeNull();
+    expect(onPlan.textContent).not.toContain(CONCLUSION.next);
+  });
+
+  it('R1 F9: the plan week against the finish week; it leads when the gap is large (round 2)', () => {
     // Test round 1: a plan of about 5 weeks finished within week 67 and read as good. 17 weeks is the shortest plan the
     // fields now accept (permit 12, the rest 1); finished in week 67 it is on target, so this sentence carries the gap.
     const s = conclusionSentences({ cost: 'on', week: 'on' }, goals([]), { plan: 17, final: 67 });
     expect(s).toEqual([
-      'Du endte På mål på kostnad og På mål på tid.',
       'Planen din sa ferdig uke 17, bygget ble ferdig uke 67.',
+      'Du endte på mål på kostnad og på mål på tid.',
       CONCLUSION.none,
     ]);
-    expect(planAgainstActual(17, 67)).toBe(s[1]);
+    expect(planAgainstActual(17, 67)).toBe(s[0]);
+    // A gap under 3 weeks stays after the band sentence.
+    expect(conclusionSentences({ cost: 'on', week: 'on' }, goals([]), { plan: 65, final: 67 })[1]).toBe(
+      'Planen din sa ferdig uke 65, bygget ble ferdig uke 67.',
+    );
     // Finished in the week the plan said, and earlier than planned.
     expect(planAgainstActual(53, 53)).toBe('Bygget ble ferdig uke 53, som planen din sa.');
     expect(planAgainstActual(60, 55)).toBe('Planen din sa ferdig uke 60, bygget ble ferdig uke 55.');
@@ -260,8 +289,8 @@ describe('Konklusjon (FR-27)', () => {
     const root = render(DEBRIEF_FIXTURE);
     const s = conclusionSentences(DEBRIEF_FIXTURE.bands, DEBRIEF_FIXTURE.goals, WEEKS);
     expect(s).toEqual([
-      'Du endte Litt over på kostnad og Litt over på tid.',
       PLAN_LINE,
+      'Du endte litt over på kostnad og litt over på tid.',
       'Du bommet på tre læringsmål: tid koster penger, risiko kan styres og AI-råd bør veies.',
       'Reserven tok slutt før bygget var ferdig.',
     ]);

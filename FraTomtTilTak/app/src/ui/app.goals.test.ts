@@ -57,7 +57,8 @@ describe('R1 F11 the learning goals: one source for start and end', () => {
   it('leaves the goal sentence word for word as before, now after the plan-against-actual sentence (R1 F9)', () => {
     const goals = GOAL_ORDER.map(id => ({ id, missed: true, evidence: [] }));
     const s = conclusionSentences({ cost: 'on', week: 'slightly' }, goals, { plan: 17, final: 67 });
-    expect(s[1]).toBe('Planen din sa ferdig uke 17, bygget ble ferdig uke 67.');
+    // A 50-week gap is large, so the plan sentence leads (round 2, exp).
+    expect(s[0]).toBe('Planen din sa ferdig uke 17, bygget ble ferdig uke 67.');
     expect(s[2]).toBe(
       'Du bommet på fire læringsmål: tid koster penger, ressurser har grenser, risiko kan styres og AI-råd bør veies.',
     );

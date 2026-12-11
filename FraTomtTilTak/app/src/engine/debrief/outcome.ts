@@ -14,6 +14,8 @@ export interface Bands {
 /** The approved plan's week and cost (incl. the reserve, as Legg frem showed them), and the gap to the result. */
 export interface PlanResult {
   readonly plan: Targets;
+  /** The reserve inside the plan's week and cost (R12), so the debrief can say the plan includes it. */
+  readonly reserve: { readonly weeks: number; readonly cost: number };
   /** Final − plan: positive when the result came later or cost more than planned. Whole weeks and NOK. */
   readonly gap: { readonly weeks: number; readonly nok: number };
   /** R29's bands with the plan as the reference. */
@@ -21,10 +23,15 @@ export interface PlanResult {
 }
 
 /** F9: the final result measured against the student's approved plan. */
-export function planResult(plan: Targets, final: { readonly week: number; readonly cost: number }): PlanResult {
+export function planResult(
+  plan: Targets,
+  final: { readonly week: number; readonly cost: number },
+  reserve: { readonly weeks: number; readonly cost: number } = { weeks: 0, cost: 0 },
+): PlanResult {
   const reference = { week: plan.week, cost: plan.cost };
   return {
     plan: reference,
+    reserve: { weeks: reserve.weeks, cost: reserve.cost },
     gap: { weeks: final.week - plan.week, nok: final.cost - plan.cost },
     bands: { cost: costBand(final.cost, reference), week: weekBand(final.week, reference) },
   };
