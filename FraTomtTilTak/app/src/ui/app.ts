@@ -103,6 +103,7 @@ import {
 import { debriefCloseHtml } from './surfaces/debriefClose';
 import { debriefPlanHtml } from './surfaces/debriefPlan';
 import { logDialogHtml } from './surfaces/decisionLog';
+import { goalsDialogHtml } from './surfaces/goals';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
 import { adviserTopic, wireAdviser } from './adviser';
 import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
@@ -937,7 +938,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
 
   /**
    * Opens a dialog over a scrim; the frame behind it is inert. The plan-approval dialog starts on "Gå tilbake"
-   * (story 2.9); the decision log on "Lukk" (story 5.7).
+   * (story 2.9); the decision log (story 5.7) and the learning goals (R1 follow-up F11) on "Lukk".
    */
   function openDialog(html: string, firstFocus: string, opener: () => HTMLElement | null | undefined): void {
     const layer = region('dialog');
@@ -953,7 +954,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     dialogButton(firstFocus)?.focus();
   }
 
-  /** Closes the dialog; `returnFocus` puts focus back on "Godkjenn planen". */
+  /** Closes the dialog; `returnFocus` puts focus back on the button that opened it. */
   function closeDialog(returnFocus: boolean): void {
     const layer = region('dialog');
     if (!layer || layer.hidden) return;
@@ -997,6 +998,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       );
     },
     closeLog: () => closeDialog(true),
+    // R1 follow-up F11: the four learning goals, on demand in every stage.
+    goals: () =>
+      openDialog(goalsDialogHtml(), 'closeGoals', () => root.querySelector<HTMLElement>('[data-action="goals"]')),
+    closeGoals: () => closeDialog(true),
     downloadLog: () => {
       if (store.get().stage !== 'debrief') return;
       (deps.save ?? saveFile)(LOG_TEXT.filename, logCsv(logRows(store.get().log)));

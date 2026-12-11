@@ -7,11 +7,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { change, END, fakeClock, mount, openStep, playRun, q, settle, shadowOf, slide } from '../../test/flowHarness';
 import type { AdviserSession, Answer } from '../ai/ask';
 import { blockedReason } from '../content/concept';
+import { GOAL_TEXT } from '../content/debriefClose';
 import { PLAN_ACTUAL } from '../content/debriefPlan';
 import { LOG_TEXT, logRows } from '../content/decisionLog';
 import { STAGE_LABELS } from '../content/execution';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { STAGE_LABEL } from '../content/frame';
+import { GOAL_ORDER } from '../content/goals';
 import { warningText } from '../content/present';
 import { RESPONSE_NAME } from '../content/risk';
 import { warn } from '../engine/adviser/warn';
@@ -75,13 +77,23 @@ describe("story 6.1 Sara's playthrough", () => {
     };
     const root = mount(deps, SEED);
 
-    // Start and the site-office meeting (FR-1, FR-2).
+    // Start and the site-office meeting (FR-1, FR-2). The meeting shows the four learning goals the conclusion
+    // judges, by the debrief's names (R1 follow-up F11).
     q(root, '[data-action="start"]').click();
     await settle();
     seen(root);
+    const goalNames = (scope: string) =>
+      [...root.querySelectorAll(`${scope} .goals-name`)].map(el => el.textContent?.replace(/\.$/, ''));
+    const allGoals = GOAL_ORDER.map(id => GOAL_TEXT[id].name);
+    expect(goalNames('.meeting-goals')).toEqual(allGoals);
     q(root, '[data-action="meetingSkip"]').click();
     shadow.leave('oppdrag');
     seen(root);
+    // Skipped, the goals are still one press away in the top bar.
+    q(root, '[data-action="goals"]').click();
+    expect(goalNames('.dialog-goals')).toEqual(allGoals);
+    q(root, '[data-action="closeGoals"]').click();
+    expect(root.querySelector('.dialog-goals')).toBeNull();
 
     // Konsept: 8 floors is blocked with its reason, and a click on Neste changes nothing (FR-3 to FR-6).
     slide(root, 8);
