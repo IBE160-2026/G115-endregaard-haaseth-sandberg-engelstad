@@ -149,6 +149,12 @@ function tidsplan(state: Playthrough): Fact[] {
     ...PARTS.map(part =>
       fact(`reference.${part}`, `Referansevarighet, ${PART_NAME[part]}`, formatWeeks(reference[part])),
     ),
+    // 2026-12-11 (live test, 3.14): the student's own estimates, so the adviser does not answer with the reference.
+    ...PARTS.flatMap(part => {
+      const weeks = state.draft.estimates[part];
+      return weeks === null ? [] : [fact(`estimate.${part}`, `Ditt anslag, ${PART_NAME[part]}`, formatWeeks(weeks))];
+    }),
+    ...estimatedFinish(state),
     // Story 3.10: why each duration is what it is, and two listed projects to compare the total with.
     ...Object.entries(durationReasons(concept.floors, concept.system, reference)).map(([id, text]) =>
       fact(`reason.${id}`, 'Begrunnelse for referansevarigheten', text),
@@ -168,6 +174,38 @@ function tidsplan(state: Playthrough): Fact[] {
       'overheadPerWeek',
       'Rigg og drift per byggeuke',
       formatNokAsMnokFine(derive(state).concept.siteOverheadPerWeek),
+    ),
+  ];
+}
+
+/** The week the student's estimates finish, without reserve; nothing until every part has an estimate. */
+function estimatedFinish(state: Playthrough): Fact[] {
+  const week = derive(state).schedule.estimatedWeek;
+  return week === null ? [] : [fact('estimatedWeek', 'Ferdig etter anslagene dine, uten reserve', formatWeek(week))];
+}
+
+/**
+ * 2026-12-11 (live test, 3.15): the complete plan and how far it is from each target, ready made. A question
+ * like «Hvor mye under kostnadsmålet er jeg?» then needs no calculate round, which took the reply past 7 s.
+ */
+function planFacts(state: Playthrough): Fact[] {
+  const { plan, targets } = derive(state);
+  if (!plan) return [];
+  const costGap = plan.cost - targets.cost;
+  const weekGap = plan.week - targets.week;
+  const side = (gap: number, over: string, under: string) => (gap > 0 ? over : gap < 0 ? under : 'akkurat på');
+  return [
+    fact('planCost', 'Planens kostnad med reserve', formatNokAsMnokFine(plan.cost)),
+    fact('planWeek', 'Planen ferdig med reserve', formatWeek(plan.week)),
+    fact(
+      'planCostGap',
+      `Planen ${side(costGap, 'over', 'under')} målet for budsjett med`,
+      formatNokAsMnokFine(Math.abs(costGap)),
+    ),
+    fact(
+      'planWeekGap',
+      `Planen ${side(weekGap, 'etter', 'før')} målet for ferdigstillelse med`,
+      formatWeeks(Math.abs(weekGap)),
     ),
   ];
 }
@@ -197,6 +235,7 @@ function leggFrem(state: Playthrough): Fact[] {
   const limits = bandLimits(targets);
   const open = warn(state);
   return [
+    ...planFacts(state),
     fact('costLimit', 'Grensen for Litt over, budsjett', formatNokAsMnokFine(limits.cost)),
     fact('weekLimit', 'Grensen for Litt over, ferdigstillelse', formatWeek(limits.week)),
     fact('openWarnings', 'Åpne varsler', openWarningsPhrase(open.length)),
