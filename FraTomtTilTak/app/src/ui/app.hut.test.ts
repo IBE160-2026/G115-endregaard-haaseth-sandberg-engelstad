@@ -41,6 +41,12 @@ describe('story 4.12 the meetings in the hut', () => {
     change(q<HTMLInputElement>(root, '#reserve-cost'), '3');
     q(root, '[data-action="riskNext"]').click();
     expect(place()).toBe('hut');
+    // Back from Legg frem to Risiko by the rail: the card leaves the hut, and comes back to it with Legg frem.
+    q(root, '[data-action="step"][data-step="risiko"]').click();
+    expect(root.querySelector('[data-action="riskNext"]')).not.toBeNull();
+    expect(place()).toBeUndefined();
+    q(root, '[data-action="riskNext"]').click();
+    expect(place()).toBe('hut');
     q(root, '[data-action="approve"]').click();
     q(root, '[data-action="confirmApprove"]').click();
     q(root, '[data-action="startRun"]').click();

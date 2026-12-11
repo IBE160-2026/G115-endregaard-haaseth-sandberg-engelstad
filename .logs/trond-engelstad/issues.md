@@ -69,3 +69,4 @@
 - [ ] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — Gruppa leser de nye hendelsestekstene (E1–E10, O1, O2), særlig E4 om kulturminneloven
 - [ ] 2026-11-18 [branch-arbeidsflyt](987-2026-11-18-21-05-20-branch-arbeidsflyt.md) — The group approves and merges the PR with the branch rule in CLAUDE.md
 - [ ] 2026-12-11 [ga-rundt-knapp](972-2026-12-11-23-30-00-ga-rundt-knapp.md) — Se den nye gå rundt-knappen i nettleseren: dekker den noe i 3D-bildet? (PR #215)
+- [ ] 2026-12-11 [vindu-flimmer](973-2026-12-11-23-00-00-vindu-flimmer.md) — Sjekk i nettleser med GPU at vinduene ikke flimrer og er blå (3D-kortet og gåmodus)

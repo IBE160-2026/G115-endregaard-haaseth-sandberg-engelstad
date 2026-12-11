@@ -463,6 +463,39 @@ describe('story 4.12 walking on the site and the meetings in the hut', () => {
     expect(part(el, 'walk-status').textContent).toBe(WALK.ended);
   });
 
+  it('when the run reaches stage 3 and the app then replaces the form, focus lands on the new title, not on body', async () => {
+    document.body.innerHTML =
+      '<div class="app-frame"><section data-region="form"><h2 class="step-title" tabindex="-1">Uke 66</h2></section><section data-region="view3d"></section></div>';
+    const el = document.querySelector<HTMLElement>('[data-region="view3d"]')!;
+    const form = document.querySelector<HTMLElement>('[data-region="form"]')!;
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    view.canWalk.mockReturnValue(false);
+    // The app's order in renderRun: the card first (the view ends walking), then the debrief replaces the form.
+    el.querySelector('[data-region="view3d-host"]')!.dispatchEvent(new CustomEvent(WALK_END));
+    form.innerHTML = '<h2 class="debrief-title" tabindex="-1">Resultat</h2>';
+    expect(document.activeElement).toBe(document.body);
+    await flush();
+    expect(document.activeElement?.textContent).toBe('Resultat');
+  });
+
+  it('a focus the app has already placed after walking ends is left where it is', async () => {
+    document.body.innerHTML =
+      '<div class="app-frame"><section data-region="form"><h2 class="step-title" tabindex="-1">Uke 66</h2><button type="button">Neste</button></section><section data-region="view3d"></section></div>';
+    const el = document.querySelector<HTMLElement>('[data-region="view3d"]')!;
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    view.canWalk.mockReturnValue(false);
+    el.querySelector('[data-region="view3d-host"]')!.dispatchEvent(new CustomEvent(WALK_END));
+    document.querySelector<HTMLElement>('[data-region="form"] button')!.focus();
+    await flush();
+    expect(document.activeElement?.textContent).toBe('Neste');
+  });
+
   it('a quality drop while not walking hides the button at once', async () => {
     const el = framed();
     const view = walkingView();
