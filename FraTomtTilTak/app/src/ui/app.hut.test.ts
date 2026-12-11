@@ -31,7 +31,8 @@ describe('story 4.12 the meetings in the hut', () => {
     change(q<HTMLInputElement>(root, 'input[data-input="system"][value="steel"]'));
     expect(place()).toBeUndefined();
     q(root, '[data-action="conceptNext"]').click();
-    for (const part of PARTS) change(q<HTMLInputElement>(root, `#duration-${part}`), '8');
+    // The permit phase takes at least 12 weeks (simulation rules §1.1); 8 for the rest.
+    for (const part of PARTS) change(q<HTMLInputElement>(root, `#duration-${part}`), part === 'permit' ? '12' : '8');
     expect(place()).toBeUndefined();
     q(root, '[data-action="scheduleNext"]').click();
     expect(place()).toBeUndefined();

@@ -3,7 +3,7 @@
 // only as `at` on a command and is written only to the decision log, so the same seed and the same
 // commands give a deep-equal state (FR-30).
 
-import { type Concept, checkConcept, PARTS, referenceDurations } from './concept';
+import { type Concept, checkConcept, minEstimate, PARTS, referenceDurations } from './concept';
 import { type Part, params, RESPONSES, type Response, type Risk, risks, type System } from './data/params';
 import { type WarningKey, warn, warningKey } from './adviser/warn';
 import { derive } from './derive';
@@ -362,7 +362,8 @@ export function reduce(state: Playthrough, command: Command): Playthrough {
     }
     case 'setDuration': {
       checkPart(command.part);
-      if (command.weeks !== null && (!isWhole(command.weeks, 1) || command.weeks > MAX_WEEKS)) return state;
+      if (command.weeks !== null && (!isWhole(command.weeks, minEstimate(command.part)) || command.weeks > MAX_WEEKS))
+        return state;
       return withDraft(state, { ...draft, estimates: { ...draft.estimates, [command.part]: command.weeks } });
     }
     case 'useSuggestion': {

@@ -1577,6 +1577,19 @@ body:has(.start-screen) {
   display: none;
 }
 
+/* The permit phase's floor note (R1 F1): why a value below 12 weeks was refused. A live region, so it stays in the
+   accessibility tree while empty; out of the grid flow then, so the empty note adds no gap. */
+.app-frame .duration-floor {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--warning-text);
+}
+
+.app-frame .duration-floor:empty {
+  position: absolute;
+}
+
 .app-frame .use-all-suggestions {
   margin-top: var(--space-2);
 }

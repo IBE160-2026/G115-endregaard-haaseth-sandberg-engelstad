@@ -8,7 +8,7 @@ import type { EventRow } from '../engine/debrief/types';
 import type { Band } from '../engine/targets';
 import { LOG_TEXT } from './decisionLog';
 import { OPTION_NAME } from './events';
-import { formatNokAsMnok } from './format';
+import { formatNokAsMnok, formatWeek } from './format';
 import { LEARNING_GOALS } from './goals';
 import { BAND_NAME } from './frame';
 
@@ -90,18 +90,29 @@ const list = (items: readonly string[]) =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} og ${items[items.length - 1]}`;
 
 /**
- * The conclusion's main text, 2–3 sentences: the bands, exactly the missed goals (or that none was missed),
- * and, when the reserve ran out on the final result, that it did.
+ * R1 F9 (Oskar 2026-12-11): the approved plan's finish week (incl. the reserve, as Resultat shows it) against the
+ * week the building was finished, so a run that met the target but not the plan does not read as good.
+ */
+export const planAgainstActual = (plan: number, final: number) =>
+  plan === final
+    ? `Bygget ble ferdig ${formatWeek(final)}, som planen din sa.`
+    : `Planen din sa ferdig ${formatWeek(plan)}, bygget ble ferdig ${formatWeek(final)}.`;
+
+/**
+ * The conclusion's main text, 3–4 sentences: the bands, the plan's week against the finish week (R1 F9),
+ * exactly the missed goals (or that none was missed), and, when the reserve ran out on the final result, that it did.
  */
 export function conclusionSentences(
   bands: { readonly cost: Band; readonly week: Band },
   goals: readonly Goal[],
+  weeks: { readonly plan: number; readonly final: number },
 ): string[] {
   const missed = goals.filter(g => g.missed);
   const result = `Du endte ${BAND_NAME[bands.cost]} på kostnad og ${BAND_NAME[bands.week]} på tid.`;
+  const plan = planAgainstActual(weeks.plan, weeks.final);
   const goalLine = missed.length
     ? `Du bommet på ${COUNT_WORD[missed.length]} læringsmål: ${list(missed.map(g => GOAL_TEXT[g.id].inline))}.`
     : CONCLUSION.none;
   const ranOut = goals.some(g => g.id === 'risk' && g.ranOut);
-  return ranOut ? [result, goalLine, CONCLUSION.ranOut] : [result, goalLine];
+  return ranOut ? [result, plan, goalLine, CONCLUSION.ranOut] : [result, plan, goalLine];
 }

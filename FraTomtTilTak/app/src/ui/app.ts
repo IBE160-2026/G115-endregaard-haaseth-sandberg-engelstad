@@ -20,7 +20,8 @@ import type { DebriefView } from '../engine/debrief/types';
 import { DEBRIEF_RAIL } from '../content/debrief';
 import { type PlanVsActual, planVsActual } from '../engine/debrief/planActual';
 import { maxHire, type OptionId } from '../engine/options';
-import { PARTS } from '../engine/concept';
+import { minEstimate, PARTS } from '../engine/concept';
+import { estimateFloor } from '../content/durations';
 import { timelineAt } from '../engine/replay';
 import { knownRisks, responseOutcomes } from '../engine/risks';
 import {
@@ -820,19 +821,36 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   const input = (id: string) => root.querySelector<HTMLInputElement>(`#${id}`);
 
   /**
-   * A duration field commits on blur or Enter: whole weeks 1–999, or empty for none. Anything else,
-   * or the value it already has, sends no command, and the field shows the last accepted value again.
+   * A duration field commits on blur or Enter: whole weeks from the part's floor (the engine's `minEstimate`:
+   * 12 for the permit phase, S20, otherwise 1) to 999, or empty for none. Anything else, or the value it already
+   * has, sends no command, and the field shows the last accepted value again. A value below a floor above one
+   * week shows why under the field and marks it invalid; typing again, or a commit that is not the kept value, clears that.
    */
   function commitDuration(el: HTMLInputElement): void {
     const part = el.dataset.part as Part | undefined;
     if (!part) return;
-    const weeks = parseWeeks(el.value);
+    const before = store.get().draft.estimates[part];
+    const parsed = parseWeeks(el.value, 0);
+    const belowFloor = typeof parsed === 'number' && parsed < minEstimate(part);
+    const weeks = belowFloor ? undefined : parsed;
     // Enter commits, and the browser's change on blur or Enter would commit the same value again.
-    if (weeks !== undefined && weeks !== store.get().draft.estimates[part]) {
+    if (weeks !== undefined && weeks !== before) {
       store.dispatch({ type: 'setDuration', at: deps.now(), part, weeks });
     }
+    // The kept value committed again (the change after Enter, or after a refusal) leaves the note as it is.
+    if (belowFloor || parsed !== before) showFloor(part, belowFloor);
     const kept = store.get().draft.estimates[part];
     el.value = kept === null ? '' : String(kept);
+  }
+
+  /** Shows or clears a duration field's floor note and its aria-invalid; parts without a floor have no note. */
+  function showFloor(part: Part, refused: boolean): void {
+    const note = region(SCHEDULE_IDS.floor(part));
+    const field = input(SCHEDULE_IDS.field(part));
+    if (!note || !field) return;
+    setText(note, refused ? estimateFloor(part) : '');
+    if (refused) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
   }
 
   /**
@@ -1074,6 +1092,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         const field = input(SCHEDULE_IDS.field(p));
         const weeks = store.get().draft.estimates[p];
         if (field) field.value = weeks === null ? '' : String(weeks);
+        // The suggestion is never below the floor, so a refusal note on the row goes away.
+        showFloor(p, false);
       }
     },
     addMilestone: () => {
@@ -1177,9 +1197,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         store.dispatch({ type: 'setSystem', at: deps.now(), system: el.value as System });
         if (!store.getUi().systemChosen) store.setUi({ systemChosen: true });
       },
-      // Duration fields: typing changes nothing until blur (change) or Enter (below).
+      // Duration fields: typing changes nothing until blur (change) or Enter (below). Typing again clears a floor
+      // note, so the next refusal fills an empty note and is announced again.
       duration: (el, e) => {
         if (e.type === 'change') commitDuration(el);
+        else if (e.type === 'input' && el.dataset.part) showFloor(el.dataset.part as Part, false);
       },
       // Radios: arrow keys move the selection and fire change; exposure follows at once.
       response: (el, e) => {
