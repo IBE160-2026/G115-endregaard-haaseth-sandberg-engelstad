@@ -38,7 +38,7 @@ import {
   type OptionId,
 } from './options';
 import { decisionsOf, type PendingEvent, type Playthrough, pendingEvent } from './playthrough';
-import { type Effect, type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
+import { type Effect, type ReplayPlan, type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
 import { type Exposure, exposure, knownRisks } from './risks';
 import { type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
 
@@ -266,6 +266,18 @@ export interface CardRow {
   readonly later: { readonly cost: number; readonly week: number };
   /** Later minus the forecast shown before the decision. */
   readonly delta: { readonly cost: number; readonly weeks: number };
+  /** R29 with this option: the bands of the later forecast against the targets (R1 follow-up F8). */
+  readonly bands: { readonly cost: Band; readonly week: Band };
+  /** R13 with this option: the plan reserve minus what its visible forecast uses (F8), as the top bar would show it. */
+  readonly reserveLeft: { readonly cost: number; readonly weeks: number };
+  /** R31 with this option: the approved milestones that are "I fare" or "Ikke nådd" at the event's week (F8). */
+  readonly milestonesInDanger: readonly MilestoneStatus[];
+}
+
+/** R13: the reserve left after a visible forecast. */
+function reserveLeftWith(plan: ReplayPlan, visible: { readonly cost: number; readonly week: number }) {
+  const used = reserveUse(plan, visible);
+  return { cost: plan.reserve.cost - used.cost, weeks: plan.reserve.weeks - used.weeks };
 }
 
 export interface CardFigures {
@@ -286,7 +298,8 @@ export function deriveCard(state: Playthrough, h: number): CardFigures | null {
   const options = eventOptions(pending.event, { ...ctx, h });
   const forecasts = forecastOptions(plan, state.draws, pending.decisions, pending.index, options, pending.week);
   const before = deriveRun(state, pending.week).visible;
-  const rows = forecasts.map(({ option, visible }) => ({
+  const goal = targets();
+  const rows = forecasts.map(({ option, visible, visibleFinish }) => ({
     option,
     // The part as decided so far (an earlier overtime or hire, earlier idle weeks), then this option on top.
     now: {
@@ -295,6 +308,11 @@ export function deriveCard(state: Playthrough, h: number): CardFigures | null {
     },
     later: visible,
     delta: { cost: visible.cost - before.cost, weeks: visible.week - before.week },
+    bands: { cost: costBand(visible.cost, goal), week: weekBand(visible.week, goal) },
+    reserveLeft: reserveLeftWith(plan, visible),
+    milestonesInDanger: plan.milestones
+      .map(m => ({ ...m, state: milestoneState(m.week, visibleFinish[m.part], pending.week) }))
+      .filter(m => m.state === 'atRisk' || m.state === 'missed'),
   }));
   const { record } = recommend(
     plan,

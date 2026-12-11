@@ -90,6 +90,7 @@ import {
   scheduleReason,
 } from './surfaces/schedule';
 import {
+  CARD_CELLS,
   CARD_IDS,
   deltaTone,
   eventCardHtml,
@@ -697,7 +698,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const el = form.querySelector<HTMLElement>(`[data-option="${row.option.id}"]`);
       if (!el) continue;
       const cells = rowCells(card, row);
-      for (const cell of ['now', 'later', 'delta'] as const) {
+      for (const cell of CARD_CELLS) {
         const dd = el.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
         if (dd) setText(dd, cells[cell]);
       }

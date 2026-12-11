@@ -42,11 +42,12 @@ const TERM_CHIPS = {
 };
 
 describe('prepared answers (story 3.5)', () => {
-  it('stage 2 has its own four chips, the last the critical-path term (stage 2 polish)', () => {
+  it('stage 2 has its own five chips, the last the critical-path term (stage 2 polish, R1 follow-up F5)', () => {
     expect(chipsFor('bygging').map(c => c.question)).toEqual([
       'Hva betyr prognosen?',
       'Hva er reserven til?',
       'Hva gjør jeg når en hendelse kommer?',
+      'Hva har skjedd, og hva fører valgene til?',
       'Hva er kritisk linje?',
     ]);
     expect(preparedById('term-kritiskLinje-bygging')?.render([])).toBe(TERMS.kritiskLinje.explanation);
@@ -142,7 +143,7 @@ describe('every non-term answer teaches (story 3.11)', () => {
   );
 
   it('covers the twelve answers that konsept-lonner set the pattern for, and konsept-lonner itself', () => {
-    expect(taught).toHaveLength(16);
+    expect(taught).toHaveLength(17);
     expect(warn(warned).length).toBeGreaterThan(1);
   });
 
