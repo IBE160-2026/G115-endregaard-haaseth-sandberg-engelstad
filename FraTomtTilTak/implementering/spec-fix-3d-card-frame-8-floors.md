@@ -63,6 +63,12 @@ context: []
 
 ## Review Triage Log
 
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|---|---|---|---|---|
+| 1 | inline (main session) | Is the closed form right? | false | camera height targetY + RISE·d; a point at depth d + half-diagonal fits when (camY − topM)/(d + behind) ≥ drop, which solves to the code; the fit test projects through the real 32° lens at 13 angles | reject |
+| 2 | inline (main session) | Tall narrow windows can still cut the sides | low | the horizontal check assumes a square-or-wider card; the game targets 1024 px and wider | reject |
+| 3 | inline (main session) | Manual row 2 needs a GPU rerun | low | noted in manual-test-plan.md; not code | reject |
+
 ## Verification
 
 **Commands:**
