@@ -111,3 +111,6 @@
 - [ ] 2026-12-11 [gjennomga-b2](959-2026-12-11-18-02-00-gjennomga-b2.md) — føre alternativ A (beste mot nest beste system ved elevens etasjer) inn i R30 i `simulation-rules.md`, gjennom en egen PR
 - [x] 2026-12-11 [gjennomga-b2](959-2026-12-11-18-02-00-gjennomga-b2.md) — oppdatere punkt 4 i `G115_Recommendations.md` når PR #166 er flettet (A8/B2 er lukket) (løst 2026-12-11: punkt 4 oppdatert i [a9-issues](958-2026-12-11-18-40-00-a9-issues.md))
 - [ ] 2026-12-11 [a9-issues](958-2026-12-11-18-40-00-a9-issues.md) — sette A9 til `done` i sprint-status når Hedda og Trond har ryddet sine lister og PR #167 er flettet
+- [ ] 2026-12-11 [live-radgiver-test](957-2026-12-11-19-14-43-live-radgiver-test.md) — føre live-resultatene inn i testplanen (rad 7–10 via PR #136, 3.10 rad 5)
+- [ ] 2026-12-11 [live-radgiver-test](957-2026-12-11-19-14-43-live-radgiver-test.md) — 3.14: elevens egne varigheter fra Tidsplan er ikke i faktaene, så Rådgiver svarer med referansen («10 uker i planen din» når eleven har 8); ta opp med gruppa
+- [ ] 2026-12-11 [live-radgiver-test](957-2026-12-11-19-14-43-live-radgiver-test.md) — 3.15: utregningsspørsmål («Hvor mye under kostnadsmålet er jeg?» etter hele planen) gir 504 i produksjon; tidsbudsjettet på 7 s for hele verktøyløkka ser ut til å være for knapt
