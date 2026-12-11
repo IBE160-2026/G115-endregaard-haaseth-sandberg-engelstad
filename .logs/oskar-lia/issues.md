@@ -154,7 +154,7 @@
 - [x] 2026-12-09 [4-12-ga-rundt-pa-plassen](977-2026-12-09-20-12-23-4-12-ga-rundt-pa-plassen.md) — oppdater 4.12 i epics.md til det som er bygd (dør i stedet for port, møtene i brakka i Oppdrag/Legg frem/stadium 3, gåing fra grunnarbeidet) (lukket 2026-12-11: flyttet til deferred-work.md (4.12-punktet: eier Oskar, før 4.12 settes til done))
 - [ ] 2026-12-09 [epics-3-17](979-2026-12-09-13-47-22-epics-3-17.md) — møtenotatet (claude.ai/artifact/WBG1YUbHFJqycvLXdkVqkv) sier at 4.12 ikke er startet; den er merget (#139)
 - [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 4.13: sjekk i nettleseren at inngangsdøra, trappa og et kontor vises riktig mens du går, og at du kommer inn og ut (ikke vist på skjermbilde)
-- [ ] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 4.13 mangler i `epics.md` (står i sprint-status som review)
+- [x] 2026-12-09 [5-4-rydding](978-2026-12-09-13-43-48-5-4-rydding.md) — 4.13 mangler i `epics.md` (står i sprint-status som review) (løst 2026-12-11: lagt inn i PR #171)
 - [ ] 2026-12-09 [refleksjon-trond-pr](976-2026-12-09-22-00-59-refleksjon-trond-pr.md) — Oskar, Hedda og Elisabeth: kryss «Read and approved» i refleksjon-prd.md (Trond har godkjent)
 - [ ] 2026-12-09 [refleksjon-trond-pr](976-2026-12-09-22-00-59-refleksjon-trond-pr.md) — G115_Refleksjonsrapport.md 7.4 personlig refleksjon + student-ID/e-post: alle fire mangler
 - [ ] 2026-12-11 [sprint-status-6-5](975-2026-12-11-17-49-01-sprint-status-6-5.md) — A9: Elisabeth, Hedda og Trond rydder hver sin `issues.md` (Tronds v0.x- og AI_BYGGplant-punkter, Heddas PRD-punkter fra 3. november); deretter settes A9 til `done`
