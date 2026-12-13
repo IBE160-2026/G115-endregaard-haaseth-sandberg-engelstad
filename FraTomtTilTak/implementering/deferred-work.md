@@ -178,7 +178,7 @@
   target: after submission; no planned story needs it; story 3.14 did not add it, and `judgeParams` in `eval/run.js` still has no per-trap expectation
 - source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
   summary: 4 of 28 baseline questions got 504, the server's 7 s model limit; the student then gets a prepared answer. Story 3.17 raises the time limit.
-  evidence: `implementering/adviser-eval/2026-12-08-1633.md`, rows 8, 11, 15, 27.
+  evidence: `implementering/adviser-eval/2026-12-08-1633.md`, rows 8, 11, 15, 27. The after run for 3.14 (2026-12-13, Production at `ba0024b`, 3.14–3.17 live) had seven of 32 at 504 (3, 10, 21, 27, 29, 31, 32), against one in `2026-12-08-1705.md`, plus two 502s (22, 23); median answer time 5,7 s, against 3,8 s (`implementering/adviser-eval/2026-12-13-1943.md`, one run).
   owner: Elisabeth (count the 504s in the story 6.3 live run), Oskar (fix)
   target: story 6.3; story 3.17 added one retry within 15 s but left the server's limit at 7 s (`api/_lib/contract.js` `modelTimeoutMs`)
 - source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
