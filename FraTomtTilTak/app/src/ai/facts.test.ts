@@ -9,7 +9,7 @@ import type { Part, Response, Risk, System } from '../engine/data/params';
 import { type Command, type Playthrough, pendingEvent, reduce, STEP_ORDER, start } from '../engine/playthrough';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { reserveLeftText } from '../content/execution';
-import { BRIDGE_LABEL, bridgeValue, decisionName, IMPACT, impactWording } from '../content/debrief';
+import { BRIDGE_LABEL, bridgeValue, decisionName, IMPACT, impactWording, shownCauseNok } from '../content/debrief';
 import { BAND_NAME } from '../content/frame';
 import { deriveCard, deriveDebrief, deriveRun } from '../engine/derive';
 import { eventOptions, type OptionId } from '../engine/options';
@@ -561,11 +561,17 @@ describe('factsFor: the debrief (stage 3)', () => {
     expect(value('targetCost')).toBe(formatNokAsMnok(view.targets.cost));
     expect(value('targetWeek')).toBe(formatWeek(view.targets.week));
     expect([value('costBand'), value('weekBand')]).toEqual([BAND_NAME[view.bands.cost], BAND_NAME[view.bands.week]]);
-    // The two largest causes, as the bridge labels and values them.
+    // The two largest causes, as the bridge labels and values them: the shown values (shownCauseNok) that the
+    // bridge chart prints, so Rådgiver never quotes a figure 0,1 MNOK off the chart.
+    const shown = shownCauseNok(
+      view.bridge.causes.map(c => c.nok),
+      view.targets.cost,
+      view.final.cost,
+    );
     const largest = [...view.bridge.causes].sort((a, b) => Math.abs(b.nok) - Math.abs(a.nok)).slice(0, 2);
     expect([value('cause.first.name'), value('cause.second.name')]).toEqual(largest.map(c => BRIDGE_LABEL[c.cause]));
     expect([value('cause.first.value'), value('cause.second.value')]).toEqual(
-      largest.map(c => bridgeValue(c.nok, false)),
+      largest.map(c => bridgeValue(shown[view.bridge.causes.indexOf(c)], false)),
     );
     for (const c of view.bridge.causes.filter(x => !largest.includes(x)))
       expect(Math.abs(c.nok)).toBeLessThanOrEqual(Math.abs(largest[1].nok));
@@ -581,6 +587,12 @@ describe('factsFor: the debrief (stage 3)', () => {
     expect(new Set(facts.map(f => f.id)).size).toBe(facts.length);
     for (const a of PREPARED.filter(x => x.step === 'debrief'))
       expect(guard([a.render(facts), a.basis], facts), a.id).toBe(true);
+  });
+
+  it('shownCauseNok: the causes add up to the shown Resultat − Mål, where rounding each alone would not', () => {
+    // Three causes of 0,14 MNOK: each alone rounds to 0,1, but the shown gap is 0,4 MNOK.
+    expect(shownCauseNok([140_000, 140_000, 140_000, 0], 0, 420_000)).toEqual([200_000, 100_000, 100_000, 0]);
+    expect(bridgeValue(140_000, false)).toBe(bridgeValue(100_000, false));
   });
 
   it('«Hvorfor endte jeg der jeg endte?» names the final and target cost and the largest causes, in MNOK', () => {

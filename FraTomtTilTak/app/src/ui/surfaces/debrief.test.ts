@@ -5,14 +5,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../landing', () => ({ mountLanding: vi.fn() }));
 
 import { BAND_NAME } from '../../content/frame';
-import { BRIDGE, DEBRIEF_SECTIONS, IMPACT, planGapCost } from '../../content/debrief';
+import { BRIDGE, DEBRIEF_SECTIONS, IMPACT, planGapCost, shownCauseTenths } from '../../content/debrief';
 import { shownNokDifference } from '../../content/format';
 import { params } from '../../engine/data/params';
 import type { DebriefView, ImpactRow } from '../../engine/debrief/types';
 import { costBand, weekBand } from '../../engine/targets';
 import { mountApp } from '../app';
 import { debriefFiguresHtml, debriefRailHtml } from '../frame';
-import { bridgeBars, debriefHtml, shownCauseTenths } from './debrief';
+import { bridgeBars, debriefHtml } from './debrief';
 import { debriefCloseHtml } from './debriefClose';
 import { DEBRIEF_FIXTURE } from './debrief.fixture';
 

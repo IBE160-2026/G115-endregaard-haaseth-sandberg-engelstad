@@ -6,6 +6,7 @@ import {
   BRIDGE,
   BRIDGE_LABEL,
   bridgeValue,
+  shownCauseNok,
   DEBRIEF_SECTIONS,
   type DebriefSectionId,
   decisionName,
@@ -49,28 +50,6 @@ function causeKind(tenths: number): BridgeBar['kind'] {
   return tenths > 0 ? 'up' : tenths < 0 ? 'down' : 'zero';
 }
 
-const TENTH = NOK_PER_MNOK / 10;
-const tenthsOf = (nok: number) => roundDiv(nok, TENTH);
-
-/**
- * Playtest of 97cc61f (display only): the causes' shown tenths of an MNOK, rounded with the largest-remainder
- * method so they add up exactly to the shown Resultat − Mål. Each cause is floored, then the tenths still
- * missing go to the largest remainders (or, if too many, come off the smallest). Engine figures are unchanged.
- */
-export function shownCauseTenths(causes: readonly number[], totalTenths: number): number[] {
-  const floors = causes.map(nok => Math.floor(nok / TENTH));
-  const order = causes
-    .map((nok, i) => ({ i, rest: nok - floors[i] * TENTH }))
-    .sort((a, b) => b.rest - a.rest || a.i - b.i);
-  let missing = totalTenths - floors.reduce((a, b) => a + b, 0);
-  const shown = [...floors];
-  for (let k = 0; missing > 0; k = (k + 1) % order.length, missing--) shown[order[k].i] += 1;
-  for (let k = order.length - 1; missing < 0; k = (k - 1 + order.length) % order.length, missing++) {
-    shown[order[k].i] -= 1;
-  }
-  return shown;
-}
-
 /** The bars in order: target, the four causes (R26 order), final. */
 export function bridgeBars(view: DebriefView): BridgeBar[] {
   const total = (id: 'target' | 'final', nok: number): BridgeBar => ({
@@ -83,20 +62,21 @@ export function bridgeBars(view: DebriefView): BridgeBar[] {
     value: bridgeValue(nok, true),
   });
   const bars: BridgeBar[] = [total('target', view.targets.cost)];
-  const shown = shownCauseTenths(
+  const shown = shownCauseNok(
     view.bridge.causes.map(c => c.nok),
-    tenthsOf(view.final.cost) - tenthsOf(view.targets.cost),
+    view.targets.cost,
+    view.final.cost,
   );
   let running = view.targets.cost;
   view.bridge.causes.forEach(({ cause, nok }, i) => {
     bars.push({
       id: cause,
-      kind: causeKind(shown[i]),
+      kind: causeKind(roundDiv(shown[i], NOK_PER_MNOK / 10)),
       from: running,
       to: running + nok,
       nok,
       label: BRIDGE_LABEL[cause],
-      value: bridgeValue(shown[i] * TENTH, false),
+      value: bridgeValue(shown[i], false),
     });
     running += nok;
   });

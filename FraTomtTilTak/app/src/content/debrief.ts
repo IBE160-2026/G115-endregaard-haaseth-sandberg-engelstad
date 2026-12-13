@@ -246,6 +246,35 @@ export function impactWording(row: ImpactRow): string {
   return row.basis === 'estimate' ? estimateWording(row) : resultWording(row);
 }
 
+const TENTH = NOK_PER_MNOK / 10;
+
+/**
+ * Playtest of 97cc61f (display only): the bridge causes' shown tenths of an MNOK, rounded with the largest-remainder
+ * method so they add up exactly to the shown Resultat − Mål. Each cause is floored, then the tenths still
+ * missing go to the largest remainders (or, if too many, come off the smallest). Engine figures are unchanged.
+ */
+export function shownCauseTenths(causes: readonly number[], totalTenths: number): number[] {
+  const floors = causes.map(nok => Math.floor(nok / TENTH));
+  const order = causes
+    .map((nok, i) => ({ i, rest: nok - floors[i] * TENTH }))
+    .sort((a, b) => b.rest - a.rest || a.i - b.i);
+  let missing = totalTenths - floors.reduce((a, b) => a + b, 0);
+  const shown = [...floors];
+  for (let k = 0; missing > 0; k = (k + 1) % order.length, missing--) shown[order[k].i] += 1;
+  for (let k = order.length - 1; missing < 0; k = (k - 1 + order.length) % order.length, missing++) {
+    shown[order[k].i] -= 1;
+  }
+  return shown;
+}
+
+/**
+ * The bridge causes as the page shows them, in NOK (whole tenths of an MNOK): they add up to the shown
+ * Resultat − Mål. The bridge chart and Rådgivers facts both use this, so they quote the same figures.
+ */
+export function shownCauseNok(causes: readonly number[], target: number, final: number): number[] {
+  return shownCauseTenths(causes, roundDiv(final, TENTH) - roundDiv(target, TENTH)).map(t => t * TENTH);
+}
+
 /** A bar or table value: totals plain, causes signed. */
 export const bridgeValue = (nok: number, total: boolean) => (total ? formatNokAsMnok(nok) : formatNokDeltaAsMnok(nok));
 
