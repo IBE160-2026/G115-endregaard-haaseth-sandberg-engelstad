@@ -12,6 +12,7 @@ Elisabeth ville lese svarutkast 1 og 2 i `refleksjon-prd.md` og krysse av for at
 ### Resultat
 - `refleksjon-prd.md`: Elisabeth er krysset av i begge kolonnene, og `updated` er satt til 2026-12-13.
 - `issues.md`: punktet fra 2026-12-07 om å lese og godkjenne svarene er lukket.
+- `issues.md`: punktet fra 2026-12-11 om å skrive egen 7.4 er også lukket, fordi den kom inn i rapporten med PR #231.
 
 ### Åpne punkter
 - Oskar har ikke krysset av «Read and approved». Når alle fire har krysset av i begge kolonnene, spør gruppa om `status` skal settes til `final` (se `CLAUDE.md`).
