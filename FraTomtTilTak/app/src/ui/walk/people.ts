@@ -63,7 +63,15 @@ export interface Body {
   update(dt: number, pose: Pose, speed: number): void;
   /** Fixes an object to a bone at a point given in the body's own T-pose space (call it before the first update). */
   attach(bone: 'Head' | 'hand_r' | 'hand_l' | 'spine_03', object: THREE.Object3D, at: THREE.Vector3): void;
+  /**
+   * R1 follow-up F12: turns a bone on top of the clip's pose by `angle` radians about an axis in the body's own
+   * space (+x the body's left, +y up, +z forward). The next `update` resets it, so call it after each update.
+   */
+  turn(bone: MoodBone, axis: THREE.Vector3, angle: number): void;
 }
+
+/** The bones a mood may turn (F12). */
+export type MoodBone = 'spine_02' | 'neck_01' | 'upperarm_r' | 'lowerarm_r' | 'upperarm_l' | 'lowerarm_l';
 
 /** A shader chunk include, built so the source holds no tag-like text (the AD-16 scan reads `<…>` as markup). */
 const include = (chunk: string) => `#include <${chunk}>`;
@@ -236,6 +244,16 @@ export function createBody(assets: PeopleAssets, look: Look, seed: number): Body
     },
     attach(bone, object, at) {
       attach(bone, object, at);
+    },
+    turn(name, axis, angle) {
+      const bone = bones.get(name);
+      if (!bone?.parent) return;
+      root.updateMatrixWorld(true);
+      // The axis in world space, then the rotation brought into the bone's parent space: local' = P⁻¹·R·P·local.
+      const world = axis.clone().applyQuaternion(root.getWorldQuaternion(new THREE.Quaternion())).normalize();
+      const parent = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+      const r = new THREE.Quaternion().setFromAxisAngle(world, angle);
+      bone.quaternion.premultiply(parent.clone().invert().multiply(r).multiply(parent));
     },
   };
 }

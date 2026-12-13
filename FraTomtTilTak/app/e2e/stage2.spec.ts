@@ -43,7 +43,37 @@ test('stage 2 runs, pauses with Space, stops at the first event and passes axe',
   expect(errors).toEqual([]);
 });
 
-test('a full run ends on the debrief with the four sections, the rail links and Rådgiver, and passes axe', async ({
+test('R1 F2: Space pauses after a mouse click on a dotted term, and a held Space toggles once', async ({ page }) => {
+  // Manual test round 1 (b8f2bdd): a click on "MNOK" or "Reserve" in the top bar left focus on the term mark, and
+  // Space did nothing; a held Space flipped the run on every auto-repeat. Both reproduced here in Chromium.
+  test.setTimeout(120_000);
+  const errors = watchErrors(page);
+  await approvePlanC(page);
+  await page.locator('[data-action="startRun"]').click();
+  const toggle = page.locator('[data-action="togglePlay"]');
+  await expect(toggle).toHaveText('Pause');
+
+  for (const name of ['MNOK', 'Reserve']) {
+    const term = page.locator('[data-region="top-bar"] .term', { hasText: name }).first();
+    await term.click();
+    await expect(term).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveText('Fortsett');
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveText('Pause');
+  }
+
+  // A held key: Playwright marks every keydown after the first as a repeat, as the browser does. One repeat is
+  // the case that undid the pause before the fix.
+  await page.locator('[data-region="form"] .step-title').click();
+  await page.keyboard.down('Space');
+  await page.keyboard.down('Space');
+  await page.keyboard.up('Space');
+  await expect(toggle).toHaveText('Fortsett');
+  expect(errors).toEqual([]);
+});
+
+test('a full run ends on the debrief with the eight sections, the rail links and Rådgiver, and passes axe', async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -67,6 +97,12 @@ test('a full run ends on the debrief with the four sections, the rail links and 
     if (await debrief.isVisible()) break;
     await option.check();
     await page.locator('[data-action="confirmChoice"]').click();
+    // F7: AI-veien is the AI's own plan; Rådgiver's recommendation is told on Din vei; no third line.
+    await expect(page.locator('.paths-panel [data-path="ai"] .path-note')).toContainText(
+      'samme tomt og samme trekning',
+    );
+    await expect(page.locator('.paths-panel [data-path="mine"] .path-note')).toContainText('Rådgiver anbefalte');
+    await expect(page.locator('.paths-panel [data-path="adviser"]')).toHaveCount(0);
     await page.locator('[data-action="continueRun"]').click();
     await debrief.or(toggle).first().waitFor();
     if (await debrief.isVisible()) break;
@@ -74,10 +110,30 @@ test('a full run ends on the debrief with the four sections, the rail links and 
   }
   await expect(page.locator('[data-region="top-bar"]')).toContainText('Stadium 3 av 3', { timeout: 30_000 });
   const titles = debrief.locator('h2.debrief-title');
-  await expect(titles).toHaveText(['Resultat', 'Budsjettbroen', 'Det som betydde mest', 'Plan mot faktisk']);
-  await expect(page.locator('[data-region="step-rail"] a')).toHaveCount(4);
+  await expect(titles).toHaveText([
+    'Resultat',
+    'Budsjettbroen',
+    'Det som betydde mest',
+    'Plan mot faktisk',
+    'Risikoer',
+    'Din vei mot AI-veien',
+    'AI-tillit',
+    'Konklusjon',
+  ]);
+  await expect(page.locator('[data-region="step-rail"] a')).toHaveCount(8);
   await expect(page.locator('[data-region="adviser"]')).toBeVisible();
   await expect(page.locator('.waterfall-chart svg')).toBeVisible();
   await expectNoSeriousA11y(page);
+  // Debrief round 2: the big result figures stay inside their cards at the smallest desktop sizes.
+  for (const size of [
+    { width: 1024, height: 600 },
+    { width: 1366, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    const overflow = await page
+      .locator('.debrief-result-item dd')
+      .evaluateAll(dds => dds.filter(dd => dd.scrollWidth > dd.clientWidth + 1).length);
+    expect(overflow, `result figures overflow at ${size.width}×${size.height}`).toBe(0);
+  }
   expect(errors).toEqual([]);
 });

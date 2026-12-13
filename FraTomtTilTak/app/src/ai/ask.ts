@@ -13,7 +13,7 @@ import {
   type Turn,
 } from './contract';
 import { calculationsOf, checkedFacts } from './calc';
-import { guard } from './guard';
+import { guard, unknownFigures } from './guard';
 import { nearestPrepared, type PreparedAnswer } from './prepared';
 
 export type { FallbackReason };
@@ -48,7 +48,27 @@ export interface AdviserDeps {
   playthroughId: string;
   timeoutMs?: number;
   maxCalls?: number;
+  /** Story 3.17: the whole question's time, a retry included (default CLIENT_LIMITS.totalMs). */
+  totalMs?: number;
+  /** Story 3.17: the clock for that budget (default Date.now). */
+  now?: () => number;
 }
+
+/** Story 3.15/3.17: the figures in a reply that neither a fact nor a checked calculation gives. */
+function rejected(reply: AdviserReply, sent: Fact[]): number[] {
+  const facts = checkedFacts(sent, calculationsOf(reply));
+  return [...new Set([...unknownFigures(reply.answer, facts), ...unknownFigures(reply.basis, facts)])];
+}
+
+/** A figure as the student would write it, e.g. 12.5 → "12,5". */
+const formatFigure = (n: number) => String(n).replace('.', ',');
+
+const modelAnswer = (r: AdviserReply): Answer => ({
+  source: 'model',
+  text: r.answer,
+  basis: r.basis,
+  onTopic: r.onTopic,
+});
 
 export interface AdviserSession {
   /**
@@ -146,6 +166,8 @@ export function preparedAnswer(q: Question, answers: readonly PreparedAnswer[], 
 export function createAdviser(deps: AdviserDeps): AdviserSession {
   const timeoutMs = deps.timeoutMs ?? CLIENT_LIMITS.timeoutMs;
   const maxCalls = deps.maxCalls ?? CLIENT_LIMITS.callsPerPlaythrough;
+  const totalMs = deps.totalMs ?? CLIENT_LIMITS.totalMs;
+  const now = deps.now ?? Date.now;
   let live: Promise<boolean> | null = null;
   let calls = 0;
   let discards = 0;
@@ -173,33 +195,49 @@ export function createAdviser(deps: AdviserDeps): AdviserSession {
       facts: sent,
     };
 
+    const start = now();
+    const first = await post(body, timeoutMs);
+    if ('reason' in first) return prepared(q, first.reason);
+    const figures = rejected(first.reply, sent);
+    if (figures.length === 0) return modelAnswer(first.reply);
+    discards++;
+
+    // Story 3.17: one retry that names the figures the guard rejected, if a call and the time are left.
+    const left = Math.min(timeoutMs, totalMs - (now() - start));
+    if (calls >= maxCalls || left < CLIENT_LIMITS.retryMinMs) return prepared(q, 'guard');
+    calls++;
+    const retry = {
+      figures: figures.slice(0, CLIENT_LIMITS.retryFigures).map(formatFigure),
+      answer: first.reply.answer.slice(0, CLIENT_LIMITS.retryAnswerChars),
+    };
+    const second = await post({ ...body, retry }, left);
+    if ('reason' in second) return prepared(q, second.reason);
+    if (rejected(second.reply, sent).length === 0) return modelAnswer(second.reply);
+    discards++;
+    return prepared(q, 'guard');
+  }
+
+  /** One POST to the adviser route: the reply, or why there is none. */
+  async function post(body: AdviserRequest, ms: number): Promise<{ reply: AdviserReply } | { reason: FallbackReason }> {
     let res: Response;
     try {
       res = await fetchWithin(
         deps.fetch,
         ADVISER_PATH,
         { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
-        timeoutMs,
+        ms,
       );
     } catch (err) {
-      return prepared(q, err instanceof DOMException && err.name === 'AbortError' ? 'timeout' : 'unavailable');
+      return { reason: err instanceof DOMException && err.name === 'AbortError' ? 'timeout' : 'unavailable' };
     }
-    if (res.status !== 200) return prepared(q, 'unavailable');
-
+    if (res.status !== 200) return { reason: 'unavailable' };
     let reply: unknown;
     try {
       reply = await res.json();
     } catch {
-      return prepared(q, 'unavailable');
+      return { reason: 'unavailable' };
     }
-    if (!isReply(reply)) return prepared(q, 'unavailable');
-
-    // Story 3.15: a calculation the client computes the same from the sent facts counts as a figure.
-    if (!guard([reply.answer, reply.basis], checkedFacts(sent, calculationsOf(reply)))) {
-      discards++;
-      return prepared(q, 'guard');
-    }
-    return { source: 'model', text: reply.answer, basis: reply.basis, onTopic: reply.onTopic };
+    return isReply(reply) ? { reply } : { reason: 'unavailable' };
   }
 
   return { status, ask, atLimit: () => calls >= maxCalls, stats: () => ({ calls, discards }) };

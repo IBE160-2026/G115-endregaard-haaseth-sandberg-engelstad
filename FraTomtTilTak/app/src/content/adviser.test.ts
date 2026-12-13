@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { suggest } from '../engine/adviser/suggest';
 import { type Warning, warn } from '../engine/adviser/warn';
-import type { System } from '../engine/data/params';
+import type { Part, System } from '../engine/data/params';
+import { references } from '../engine/data/references';
 import { type Playthrough, reduce, type Step, start } from '../engine/playthrough';
 import { formatNokAsMnokFine } from './format';
 import {
@@ -26,6 +27,9 @@ function at(floors: number, system: System): Playthrough {
   const s = reduce(start({ seed: 115, difficulty: 'medium' }), { type: 'setFloors', at: 0, floors });
   return reduce(s, { type: 'setSystem', at: 0, system });
 }
+
+/** The concept most texts are worded for: 7 floors in steel. */
+const STEEL_7 = { floors: 7, system: 'steel' } as const;
 
 const forslag = (floors: number, step: Step) => forslagText(step, suggest(at(floors, 'cast'), step));
 
@@ -77,19 +81,20 @@ describe('adviser window texts (story 3.3)', () => {
     expect(t?.text).toBe(
       'Jeg foreslår disse varighetene: Prosjektering og tillatelse 12 uker, Grunnarbeid 13 uker, Råbygg 14 uker, Tett bygg 10 uker, Teknikk og innredning 10 uker og Overlevering 5 uker. ' +
         'Prosjektering og tillatelse tar 12 uker: det er kommunens lovfestede frist for å behandle en søknad om rammetillatelse (plan- og bygningsloven § 21-7). ' +
-        'Råbygg tar 7 etasjer × 2,0 uker = 14 uker: plasstøpt betong må forskales og støpes etasje for etasje; tallet er et anslag fra referanseprosjekter. ' +
+        'Råbygg tar 7 etasjer × 2,0 uker = 14 uker: plasstøpte betongrammer tar typisk om lag dobbelt så lang tid som massivtre (TU 2015); tallet er et anslag. ' +
         'Grunnarbeid 13 uker (25 %), tett bygg 10 uker (20 %), teknikk og innredning 10 uker (20 %) og overlevering 5 uker (10 %) er andeler av en referansebyggetid på 52 uker. ' +
         'Fordelingen er fra ett prosjekt, Elvebredden i Kongsvinger, så den er et anslag.',
     );
   });
 
-  it('names the system and its rate in the frame reason, and Valle Wood for CLT (story 3.10)', () => {
+  it('names the rate and its source in the frame reason: Elvebredden, Valle Wood for CLT, TU 2015 for cast (story 3.10, B1)', () => {
     const frame = (system: System) => {
       const records = suggest(at(5, system), 'tidsplan');
       return forslagText('tidsplan', records)?.text ?? '';
     };
-    expect(frame('steel')).toContain('5 etasjer × 1,2 uker = 6 uker: stål med hulldekker');
-    expect(frame('precast')).toContain('× 1,5 uker');
+    expect(frame('steel')).toContain('5 etasjer × 1,2 uker = 6 uker: Elvebredden i Kongsvinger, stål og hulldekker');
+    expect(frame('precast')).toContain('× 1,5 uker = 8 uker: Elvebredden i Kongsvinger');
+    expect(frame('cast')).toContain('(TU 2015)');
     expect(frame('clt')).toContain('Valle Wood i Oslo');
     for (const s of ['cast', 'precast', 'steel', 'clt'] as const) expect(frame(s)).toMatch(/anslag/);
   });
@@ -109,7 +114,7 @@ describe('adviser window texts (story 3.3)', () => {
 
   it('Varsel for 8 floors names the 28 m limit', () => {
     const [record] = warn(at(8, 'steel'));
-    const t = varselText(record);
+    const t = varselText(record, { floors: 8, system: 'steel' });
     expectHouseRules(t);
     expect(t?.text).toContain('32 m');
     expect(t?.text).toContain('maks 28 m');
@@ -117,39 +122,45 @@ describe('adviser window texts (story 3.3)', () => {
 
   it('Varsel for a footprint breach and for missed targets', () => {
     const base = { kind: 'warning' as const, ruleId: 'R4' as const };
-    const footprint = varselText({ ...base, subject: 'footprint', values: { value: 2100, max: 2000 } });
+    const footprint = varselText({ ...base, subject: 'footprint', values: { value: 2100, max: 2000 } }, STEEL_7);
     expectHouseRules(footprint);
     expect(footprint?.text).toContain(`2${NBSP}100 m²`);
-    const cost = varselText({
-      kind: 'warning',
-      ruleId: 'FR-13',
-      subject: 'cost',
-      values: { plan: 180_200_000, target: 171_000_000, band: 'clearly' },
-    });
+    const cost = varselText(
+      {
+        kind: 'warning',
+        ruleId: 'FR-13',
+        subject: 'cost',
+        values: { plan: 180_200_000, target: 171_000_000, band: 'clearly' },
+      },
+      STEEL_7,
+    );
     expectHouseRules(cost);
     expect(cost?.text).toBe(
       `Budsjettet er over målet: 180,2${NBSP}MNOK mot 171,0${NBSP}MNOK, Klart over. Du kan likevel legge frem planen.`,
     );
-    const week = varselText({
-      kind: 'warning',
-      ruleId: 'FR-13',
-      subject: 'week',
-      values: { plan: 68, target: 67, band: 'slightly' },
-    });
+    const week = varselText(
+      {
+        kind: 'warning',
+        ruleId: 'FR-13',
+        subject: 'week',
+        values: { plan: 68, target: 67, band: 'slightly' },
+      },
+      STEEL_7,
+    );
     expectHouseRules(week);
     expect(week?.text).toBe(
       'Ferdigstillelsen er etter målet: uke 68 mot uke 67, Litt over. Du kan likevel legge frem planen.',
     );
   });
 
-  it('Varsel for an estimate far from its reference states the estimate and the reference', () => {
+  it('Varsel for an estimate far from its reference states the estimate, the reference and its source', () => {
     const s = reduce(at(7, 'steel'), { type: 'setDuration', at: 0, part: 'frame', weeks: 3 });
     const [record] = warn(s);
     expect(record).toMatchObject({ ruleId: 'R9', subject: 'frame' });
-    const t = varselText(record);
+    const t = varselText(record, STEEL_7);
     expectHouseRules(t);
     expect(t.text).toBe(
-      'Råbygg er langt fra referansen: du har 3 uker, referansen er 8 uker. Sjekk estimatet; du kan likevel gå videre.',
+      `Råbygg er langt fra referansen: du har 3 uker, referansen er 8 uker. Referansen er 7 etasjer × 1,2 uker, et anslag. Til sammenligning brukte Elvebredden i Kongsvinger, stål og hulldekker, om lag 3 uker per etasje på om lag 1${NBSP}400 m² (rapportert, Byggeindustrien 2025); dine etasjer er på 329 m². Sjekk estimatet; du kan likevel gå videre.`,
     );
     expect(t.basis).toBe('Grunnlag: referansevarighetene for kontorbygg i simuleringsreglene.');
   });
@@ -160,7 +171,7 @@ describe('adviser window texts (story 3.3)', () => {
       s = reduce(s, { type: 'setReserveCost', at: 0, cost });
       const [record] = warn(s);
       expect(record).toMatchObject({ ruleId: 'FR-36', subject: 'reserve' });
-      const t = varselText(record);
+      const t = varselText(record, STEEL_7);
       expectHouseRules(t);
       return t.text;
     };
@@ -179,7 +190,7 @@ describe('adviser window texts (story 3.3)', () => {
     const s = reduce(at(3, 'cast'), { type: 'setResponse', at: 0, risk: 'E2', response: 'reduce' });
     const record = warn(s).find(r => r.ruleId === 'FR-36');
     expect(record).toBeDefined();
-    const t = varselText(record as Warning);
+    const t = varselText(record as Warning, { floors: 3, system: 'cast' });
     expectHouseRules(t);
     const v = (record as Warning).values;
     expect(t.text).toContain('Vind stopper kranløft: reduser koster ');
@@ -229,5 +240,55 @@ describe('live adviser texts (story 3.9)', () => {
     expect(modelBasis(' Råbygg, referanse. ')).toBe('Grunnlag: Råbygg, referanse.');
     expect(modelBasis('målene!')).toBe('Grunnlag: målene.');
     expect(modelBasis(' ')).toBe('Grunnlag: de godkjente tallene for dette steget.');
+  });
+});
+
+describe('B1: the R9 Varsel cites its source', () => {
+  /** The Varsel for one estimate on a 7-floor concept, checked against the house rules. */
+  function r9Varsel(system: System, part: Part, weeks: number): string {
+    const s = reduce(at(7, system), { type: 'setDuration', at: 0, part, weeks });
+    const record = warn(s).find(r => r.ruleId === 'R9' && r.subject === part);
+    expect(record, `${system} ${part} ${weeks}`).toBeDefined();
+    const t = varselText(record as Warning, { floors: 7, system });
+    expectHouseRules(t);
+    return t.text;
+  }
+
+  it('steel frame 5 against 8: Elvebredden, 3 weeks per ~1,400 m² floor, reported, Byggeindustrien 2025, beside 329 m²', () => {
+    expect(r9Varsel('steel', 'frame', 5)).toBe(
+      `Råbygg er langt fra referansen: du har 5 uker, referansen er 8 uker. Referansen er 7 etasjer × 1,2 uker, et anslag. Til sammenligning brukte Elvebredden i Kongsvinger, stål og hulldekker, om lag 3 uker per etasje på om lag 1${NBSP}400 m² (rapportert, Byggeindustrien 2025); dine etasjer er på 329 m². Sjekk estimatet; du kan likevel gå videre.`,
+    );
+  });
+
+  it('precast frame: the same as steel, Elvebredden', () => {
+    expect(r9Varsel('precast', 'frame', 1)).toContain(
+      `Til sammenligning brukte Elvebredden i Kongsvinger, stål og hulldekker, om lag 3 uker per etasje på om lag 1${NBSP}400 m² (rapportert, Byggeindustrien 2025); dine etasjer er på 329 m².`,
+    );
+  });
+
+  it('CLT frame: Valle Wood planned 2.5 weeks per ~960 m² floor and took longer (TU 2018)', () => {
+    expect(r9Varsel('clt', 'frame', 1)).toContain(
+      'Til sammenligning planla Valle Wood i Oslo, massivtre, om lag 2,5 uker per etasje på om lag 960 m² og brukte lenger tid (planlagt, TU 2018); dine etasjer er på 329 m².',
+    );
+  });
+
+  it('cast frame: the game rate as an estimate, then a generic comparison with TU 2015 and no project name', () => {
+    const text = r9Varsel('cast', 'frame', 1);
+    expect(text).toContain(
+      'Referansen er 7 etasjer × 2,0 uker, et anslag. Ingen navngitte kontorbygg i plasstøpt betong har oppgitt byggetid, så sammenligningen er generell: plasstøpte betongrammer tar typisk om lag dobbelt så lang tid som massivtre (TU 2015).',
+    );
+    for (const r of references) expect(text).not.toContain(r.name);
+  });
+
+  it('a share part (ground 10 against 13): 25 % of 52 weeks, a split estimated from Elvebredden (Byggeindustrien 2025)', () => {
+    expect(r9Varsel('cast', 'ground', 10)).toBe(
+      'Grunnarbeid er langt fra referansen: du har 10 uker, referansen er 13 uker. Referansen er 25 % av en referansebyggetid på 52 uker; fordelingen er et anslag fra ett prosjekt, Elvebredden i Kongsvinger (Byggeindustrien 2025). Sjekk estimatet; du kan likevel gå videre.',
+    );
+  });
+
+  it('the permit: plan- og bygningsloven § 21-7', () => {
+    expect(r9Varsel('steel', 'permit', 20)).toContain(
+      'Referansen er kommunens lovfestede frist for å behandle en søknad om rammetillatelse (plan- og bygningsloven § 21-7, Oslo kommune).',
+    );
   });
 });

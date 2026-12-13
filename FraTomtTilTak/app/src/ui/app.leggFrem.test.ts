@@ -11,12 +11,14 @@ vi.mock('../engine/playthrough', async importOriginal => {
   return { ...actual, start: vi.fn(actual.start), reduce: vi.fn(actual.reduce) };
 });
 
-import { warn, warningKey } from '../engine/adviser/warn';
+import { unrealisticSchedule, warn, warningKey } from '../engine/adviser/warn';
+import { PATHS } from '../content/execution';
 import { formatNokAsMnok } from '../content/format';
 import { exposureText } from '../content/risk';
 import { MILESTONE_NAME } from '../content/schedule';
 import { BAND_NAME, STEPS } from '../content/frame';
-import { APPROVAL, PRESENT, warningText } from '../content/present';
+import { APPROVAL, PRESENT, UNREALISTIC, warningText } from '../content/present';
+import { referenceDurations, totalWeeks } from '../engine/concept';
 import { derive } from '../engine/derive';
 import { reduce } from '../engine/playthrough';
 import { mountApp } from './app';
@@ -203,12 +205,90 @@ describe('Legg frem step', () => {
     expect(document.activeElement).toBe(approve(root));
   });
 
+  it('a window that narrows below 1024 px and widens again puts focus back on Gå tilbake', () => {
+    const width = window.innerWidth;
+    const resize = (w: number) => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: w });
+      window.dispatchEvent(new Event('resize'));
+    };
+    try {
+      const root = leggFrem();
+      approve(root).click();
+      // Below 1024 px the dialog is hidden, so its button loses focus to the body.
+      resize(800);
+      (document.activeElement as HTMLElement).blur();
+      expect(document.activeElement).toBe(document.body);
+      // Still narrow: focus is not pulled into a hidden dialog.
+      resize(1000);
+      expect(document.activeElement).toBe(document.body);
+      resize(1280);
+      expect(document.activeElement?.textContent).toBe(APPROVAL.back);
+      // Focus inside the dialog stays where it is.
+      q(root, '[data-action="confirmApprove"]').focus();
+      resize(1300);
+      expect(document.activeElement?.textContent).toBe(APPROVAL.confirm);
+      // Once closed, a resize moves nothing.
+      key(root, 'Escape');
+      (document.activeElement as HTMLElement).blur();
+      resize(1400);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+    }
+  });
+
   it('nothing behind the open dialog acts: a rail click is ignored', () => {
     const root = leggFrem();
     approve(root).click();
     stepButton(root, 'konsept').click();
     expect(title(root)).toBe(STEPS.leggFrem);
     expect(layer(root).hidden).toBe(false);
+  });
+
+  it('F1 (test round 1): a schedule far below the references says so on Legg frem and first in the dialog, and still approves', () => {
+    // The shortest plan the fields accept: the permit phase at its floor of 12 weeks (S20), the rest at 1.
+    const SHORTEST = { permit: 12, ground: 1, frame: 1, envelope: 1, interior: 1, handover: 1 };
+    const root = leggFrem(SHORTEST);
+    // The figures are the R6 sums, computed here apart from the surface: 17 weeks against the 5-floor cast references.
+    const reference = totalWeeks(referenceDurations(current().draft.concept));
+    expect(unrealisticSchedule(current())).toEqual({ estimate: 17, reference });
+    const line = `${UNREALISTIC.lead} ${UNREALISTIC.text(17, reference)}`;
+    expect(q(root, '[data-region="present-alert"] .infobar-warning p').textContent).toBe(line);
+    // Playtest 2026-12-11: no green "På mål" for the week under "Tidsplanen holder neppe"; the cost keeps its band.
+    expect(derive(current()).bands?.week).toBe('on');
+    const weekBadge = q(root, '.present-summary tr[data-row="week"] .badge');
+    expect(weekBadge.textContent).toBe(PATHS.belowReference);
+    expect(weekBadge.classList.contains('badge-neutral')).toBe(true);
+    expect(root.querySelector('.present-summary tr[data-row="week"] .badge-ok')).toBeNull();
+    expect(q(root, '.present-summary tr[data-row="cost"] .badge').textContent).toBe(
+      BAND_NAME[derive(current()).bands!.cost],
+    );
+    approve(root).click();
+    const dialog = q(root, '[role="dialog"]');
+    const headline = dialog.querySelector('.dialog-title + #approval-unrealistic .infobar-warning p');
+    expect(headline?.textContent).toBe(line);
+    expect(dialog.getAttribute('aria-describedby')).toBe('approval-unrealistic approval-lock');
+    // A headline over the open R9 warnings, not a warning of its own: the list and the log are warn()'s.
+    const open = warn(current()).map(warningKey);
+    expect(open.filter(k => k.startsWith('R9:')).length).toBeGreaterThan(0);
+    expect([...root.querySelectorAll('.dialog-warnings li')]).toHaveLength(open.length);
+    q(root, '[data-action="confirmApprove"]').click();
+    const state = current();
+    expect(state.approved).not.toBeNull();
+    const entry = state.log.at(-1);
+    expect(entry?.kind === 'planApproved' && entry.openWarnings).toEqual(open);
+    expect(q(root, '[data-region="present-alert"]').textContent).toBe('');
+  });
+
+  it('F1 (test round 1): a schedule near the references shows no such line', () => {
+    const root = leggFrem();
+    expect(unrealisticSchedule(current())).toBeNull();
+    expect(q(root, '[data-region="present-alert"]').textContent).toBe('');
+    const band = derive(current()).bands!.week;
+    expect(q(root, '.present-summary tr[data-row="week"] .badge').textContent).toBe(BAND_NAME[band]);
+    approve(root).click();
+    expect(q(root, '[role="dialog"]').querySelector('.infobar')).toBeNull();
+    expect(q(root, '[role="dialog"]').getAttribute('aria-describedby')).toBe('approval-lock');
   });
 
   it('confirming approves the plan, logs it and says so on Legg frem', () => {

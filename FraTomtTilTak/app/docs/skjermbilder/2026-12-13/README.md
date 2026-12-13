@@ -1,0 +1,53 @@
+# Skjermbilder fra manuell sjekk 13. desember 2026
+
+Skjermbildene fra sjekkene for hånd: ekte GPU og 3D, Windows-skalering 125 %, målstørrelse og story 4.13. Resultatene
+står i [testplanen](../../manual-test-plan.md), og økta er logget i
+[manuell-sjekk-gpu-skalering](../../../../../.logs/elisabeth-sandberg/953-2026-12-13-13-47-30-manuell-sjekk-gpu-skalering.md).
+
+Oppsett: build `2791e55`, Microsoft Edge i vindu styrt av Playwright, WebGL på laptopens egen GPU (Intel UHD Graphics,
+Direct3D 11), seed 115, plan (c) som i `e2e/helpers.ts`. Bildene er tatt med Claude for Elisabeth Sandberg.
+
+## Story 4.13: byggegropen i grunnarbeid (uke 12)
+
+Bestått: gropa, jordhaugen og gravemaskinen vises både i oversikten og mens man går.
+
+| Oversikt ved «Forurenset grunn», grunnarbeid 0 %          | Gange fra brakkedøra                            | Snudd litt                                       |
+| --------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------ |
+| ![Oversikt med byggegropen](4-13-grop-oversikt-uke12.png) | ![Gange mot byggegropen](4-13-grop-gange-1.png) | ![Gropa og gravemaskinen](4-13-grop-gange-2.png) |
+
+## Story 4.13: lysene i innredningen
+
+Bestått: ingen varme vinduer ved 0 % innredning, om lag halvparten ved 58 % (regelen er innredning × 0,85). Helt
+inntil er et lyst vindu en flat gul flate, ikke et rom man ser inn i (pynt). Å gå inn døra og se rommene er ikke prøvd.
+
+| Uke 52, innredning 0 %                              | Uke 59, innredning 58 %, oversikt                           | 58 % under gange                                        |
+| --------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------- |
+| ![Ingen lys ved 0 %](4-13-lys-0-prosent-uke52.png)  | ![Oversikt ved 58 %](4-13-lys-58-prosent-oversikt.png)      | ![Lyse vinduer ved 58 %](4-13-lys-58-prosent-gange.png) |
+| **Nærmere fasaden**                                 | **Helt inntil et lyst vindu**                               |                                                         |
+| ![Fasaden ved 58 %](4-13-lys-58-prosent-fasade.png) | ![Et lyst vindu er en flat flate](4-13-lys-vindu-naert.png) |                                                         |
+
+## Ekte GPU og 3D
+
+3D-kortet lastet uten feil i konsollen, 54 og 38 bilder/s i to runder mens stadium 2 spilte.
+
+| Rett etter godkjent plan                          | Uke 39, tett bygg                | Uke 52, teknikk og innredning    |
+| ------------------------------------------------- | -------------------------------- | -------------------------------- |
+| ![3D ved godkjent plan](gpu-3d-godkjent-plan.png) | ![3D i uke 39](gpu-3d-uke39.png) | ![3D i uke 52](gpu-3d-uke52.png) |
+
+## Windows-skalering 125 % (1514 × 734 CSS-piksler)
+
+Rad 1–4 bestått. Oppfølging: i stadium 2 blir 3D-kortet svært lavt, og linja «Høyde 28 m …» kappes nederst.
+
+| Start                                              | Konsept                                            | Tidsplan                                          |
+| -------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------- |
+| ![Start ved 125 %](skalering-125-start.png)        | ![Konsept ved 125 %](skalering-125-konsept.png)    | ![Tidsplan ved 125 %](skalering-125-tidsplan.png) |
+| **Legg frem**                                      | **Stadium 2**                                      |                                                   |
+| ![Legg frem ved 125 %](skalering-125-leggfrem.png) | ![Stadium 2 ved 125 %](skalering-125-stadium2.png) |                                                   |
+
+## 1440 × 900 (100 %)
+
+| Start                           | Konsept                        | Tidsplan                       |
+| ------------------------------- | ------------------------------ | ------------------------------ |
+| ![Start](1440-start.png)        | ![Konsept](1440-konsept.png)   | ![Tidsplan](1440-tidsplan.png) |
+| **Legg frem**                   | **Stadium 3: resultat**        |                                |
+| ![Legg frem](1440-leggfrem.png) | ![Resultat](1440-resultat.png) |                                |

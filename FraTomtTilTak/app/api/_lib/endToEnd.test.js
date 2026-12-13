@@ -56,7 +56,8 @@ describe('end to end', () => {
       caption: 'Forberedt svar',
       text: 'Sammenlignbare prosjekter: 18 uker.',
     });
-    expect(adviser.stats()).toEqual({ calls: 1, discards: 1 });
+    // Story 3.17: the fake model repeats the figure on the retry, so both calls count and both are discarded.
+    expect(adviser.stats()).toEqual({ calls: 2, discards: 2 });
   });
 
   it('with no key, the prepared answer is shown and POST is never called', async () => {

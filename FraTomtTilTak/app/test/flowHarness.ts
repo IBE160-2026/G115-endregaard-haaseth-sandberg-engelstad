@@ -1,4 +1,5 @@
-// Shared setup for the click-flow tests of epic 6 (src/ui/app.flow.test.ts, src/ui/app.edgeFlows.test.ts).
+// Shared setup for the click-flow tests of epic 6 (src/ui/app.flow.test.ts, src/ui/app.edgeFlows.test.ts), also
+// used by src/ui/a11y.test.ts and src/ui/app.hut.test.ts.
 // A flow clicks through the mounted app like a student; the expected values come from a shadow playthrough the
 // test feeds to the engine with the same commands, never from the app's store.
 import { STAGE_LABEL } from '../src/content/frame';
@@ -109,6 +110,10 @@ export function playRun(root: HTMLElement, clock: FakeClock, shadow: Shadow, at:
     const card = deriveCard(shadow.state, params.S32.value.start);
     if (!card) throw new Error(`The shadow has no card where the app stopped (open step: ${openStep(root)})`);
     const option = card.rows[0].option.id;
+    // The first option on the app's card is the engine's first, so both sides take the same one.
+    const first = root.querySelector<HTMLInputElement>('input[data-input="eventOption"]')?.value;
+    if (first !== option)
+      throw new Error(`The card's first option is ${first}, the engine's is ${option} (open step: ${openStep(root)})`);
     change(q<HTMLInputElement>(root, `input[data-input="eventOption"][value="${option}"]`));
     q(root, '[data-action="confirmChoice"]').click();
     shadow.run({

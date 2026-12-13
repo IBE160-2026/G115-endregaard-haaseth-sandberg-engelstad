@@ -2,7 +2,7 @@
 title: 'Story 6.3: Manual test plan and first round'
 type: 'chore'
 created: '2026-12-09'
-status: 'in-review'
+status: 'done'
 baseline_commit: 'a2d8ac8b5a3d9a378e96addc5b2df32c9b2ce1bc'
 route: 'dispatch'
 review_loop_iteration: 0

@@ -1,9 +1,9 @@
 // The app's single entry point (AD-17). main.ts passes the real dependencies;
-// tests pass fakes. The published site still shows the landing page; the start screen and everything
-// after it show only with `?ramme` in the URL. That switch is temporary: it stays until stage 2 exists
-// (decision in story 2.9), and Epic 4 removes it. The same change deletes the /spill prototype
-// (assets/spill/) and the landing page's links to it (epic 1 retro, A5).
+// tests pass fakes. The site opens on the landing page; its "Spill" buttons open the game at `?spill` (retro
+// A5, 2026-12-09, which also deleted the old /spill prototype). `?ramme`, the switch from before the game was
+// complete, still opens it, so tests, bookmarks and the manual test plan keep working.
 import type { AdviserSession } from '../ai/ask';
+import { debriefOf } from '../ai/facts';
 import { warningCount } from '../content/frame';
 import { meetingLines } from '../content/meeting';
 import { PRESENT } from '../content/present';
@@ -15,20 +15,13 @@ import { EVENTS_SO_FAR, RUN, STAGE_LABELS } from '../content/execution';
 import { fixed, params, type Part, RESPONSES, type Response, type Risk, type System } from '../engine/data/params';
 import { suggest } from '../engine/adviser/suggest';
 import { warn, warningKey } from '../engine/adviser/warn';
-import {
-  type CardFigures,
-  derive,
-  deriveCard,
-  deriveDebrief,
-  derivePaths,
-  deriveRun,
-  type RunFigures,
-} from '../engine/derive';
+import { type CardFigures, derive, deriveCard, derivePaths, deriveRun, type RunFigures } from '../engine/derive';
 import type { DebriefView } from '../engine/debrief/types';
 import { DEBRIEF_RAIL } from '../content/debrief';
 import { type PlanVsActual, planVsActual } from '../engine/debrief/planActual';
 import { maxHire, type OptionId } from '../engine/options';
-import { PARTS } from '../engine/concept';
+import { minEstimate, PARTS } from '../engine/concept';
+import { estimateFloor } from '../content/durations';
 import { timelineAt } from '../engine/replay';
 import { knownRisks, responseOutcomes } from '../engine/risks';
 import {
@@ -48,8 +41,9 @@ import { type ActionHandlers, type InputHandlers, onAction, onInput, setHtml } f
 import { debriefFiguresHtml, debriefRailHtml, frameHtml, frameView, keyFiguresHtml, stepsHtml } from './frame';
 import { ganttMilestoneRowsHtml, ganttShellHtml, ganttSvgHtml, ganttTableRowsHtml } from './gantt';
 import { setLeaveGuard } from './leaveGuard';
+import { measuring, mountMeasure } from './measure';
 import { canUseWebGL, mountViewCard, type View3dFactory } from './scene/card';
-import { buildProgress, type SceneState, sceneLook, sceneState } from './scene/sceneState';
+import { buildProgress, inHut, inHutOn, moodOf, type SceneState, sceneLook, sceneState } from './scene/sceneState';
 import { SPEAKER_AT, siteState } from './scene/siteState';
 import { type AdviserMessage, createStore, type Store } from './store';
 import {
@@ -90,6 +84,7 @@ import {
   scheduleReason,
 } from './surfaces/schedule';
 import {
+  CARD_CELLS,
   CARD_IDS,
   deltaTone,
   eventCardHtml,
@@ -107,15 +102,17 @@ import {
   runStatus,
   WEEK_MS,
 } from './surfaces/execution';
+import { debriefCloseHtml } from './surfaces/debriefClose';
 import { debriefPlanHtml } from './surfaces/debriefPlan';
 import { logDialogHtml } from './surfaces/decisionLog';
+import { goalsDialogHtml } from './surfaces/goals';
 import { DIFFICULTY_NAME, startHtml } from './surfaces/start';
-import { wireAdviser } from './adviser';
+import { adviserTopic, wireAdviser } from './adviser';
 import { markTerms, plainHtml, type TermPopover, wireTerms } from './terms';
 
 /** Everything with an effect that the app needs from outside. Grows with the stories. */
 export interface AppDeps {
-  /** Wall-clock time in ms, only for the decision log's `at`. */
+  /** Wall-clock time in ms: the decision log's `at`, and the stage times of the measuring panel (story 6.5). */
   now(): number;
   /** The seed for a new playthrough: an unsigned 32-bit integer (0 to 2^32 − 1), as mulberry32 takes. */
   seed(): number;
@@ -147,6 +144,9 @@ export interface AppDeps {
 /** Story 4.11 part B: the event card opens this long after the call-out. */
 export const CALL_OUT_MS = 1_500;
 
+/** The narrowest window the frame shows in; below it styles.css shows the desktop notice instead. */
+const DESKTOP_MIN_WIDTH = 1024;
+
 const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** Story 5.7: the default save: a Blob behind a temporary [download]. Nothing leaves the browser. */
@@ -162,10 +162,10 @@ function saveFile(filename: string, text: string): void {
 /** The largest seed mulberry32 takes, 2^32 − 1. */
 const MAX_SEED = 4_294_967_295;
 
-/** True when the URL asks for the new frame (`?ramme`) instead of the landing page. */
+/** True when the URL asks for the game (`?spill`, or the older `?ramme`) instead of the landing page. */
 function wantsFrame(): boolean {
-  const search = globalThis.location?.search ?? '';
-  return new URLSearchParams(search).has('ramme');
+  const params = new URLSearchParams(globalThis.location?.search ?? '');
+  return params.has('spill') || params.has('ramme');
 }
 
 /**
@@ -310,10 +310,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const leftKonsept = state.log.some(e => e.kind === 'stepLeft' && e.step === 'konsept');
     const look = sceneLook(step, store.getUi().systemChosen || leftKonsept);
     const facts = look === 'empty' ? null : { ...conceptFacts(state), look };
-    const key = JSON.stringify(facts);
+    // Story 4.12: the start meeting and Legg frem are held in the site hut.
+    const hut = inHutOn(step);
+    const key = JSON.stringify({ facts, hut });
     if (!card || key === shownScene) return;
     shownScene = key;
-    card.update(sceneState(facts));
+    card.update(hut ? inHut(sceneState(facts)) : sceneState(facts));
   }
 
   /**
@@ -344,10 +346,14 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     // Story 4.11 part B: the person the event concerns calls it out while the run waits (not over a path comparison).
     const id = pending && ui.comparing === null ? pending.event.id : null;
     const callOut = id ? { ...CALL_OUT[id], at: SPEAKER_AT[id] } : undefined;
-    const key = JSON.stringify({ facts, progress, site, callOut });
+    // R1 follow-up F12: the closing meeting takes the debrief's outcome (the same bands as Resultat).
+    const mood = running ? undefined : moodOf(debriefView().outcome);
+    const key = JSON.stringify({ facts, progress, site, callOut, mood });
     if (!card || key === shownScene) return;
     shownScene = key;
-    card.update(sceneState({ ...facts, progress, ...(site ? { site } : {}), ...(callOut ? { callOut } : {}) }));
+    const scene = sceneState({ ...facts, progress, ...(site ? { site } : {}), ...(callOut ? { callOut } : {}) });
+    // Story 4.12: stage 3 is the closing meeting in the site hut.
+    card.update(running ? scene : inHut(scene, mood));
   }
 
   /** Konsept's output parts; the inputs themselves are never re-rendered while the step is open. */
@@ -536,17 +542,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     return planVsActual(state.approved, f.run, open, f.targets);
   }
 
-  /** Story 5.4: the debrief of the finished playthrough, computed once per state (many replays). */
-  let debriefFor: Playthrough | null = null;
-  let debriefCached: DebriefView | null = null;
-  function debriefView(): DebriefView {
-    const state = store.get();
-    if (debriefFor !== state || !debriefCached) {
-      debriefCached = deriveDebrief(state);
-      debriefFor = state;
-    }
-    return debriefCached;
-  }
+  /**
+   * Story 5.4: the debrief of the finished playthrough, computed once per state (many replays). Rådgiver's
+   * debrief chips read the same view, so their figures are the page's.
+   */
+  const debriefView = (): DebriefView => debriefOf(store.get());
 
   /** Stage 2's figures at the cursor (story 4.6). */
   const runFigures = (): RunFigures => deriveRun(store.get(), store.getUi().week);
@@ -594,9 +594,12 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const view = region('view3d');
       if (view) view.hidden = false;
       // Decision (b), 2026-12-08: in stage 3 the debrief column widens to about 60 %.
+      // Stage 3: stage 1's warning count is past; Plan mot faktisk shows those warnings again (story 5.5).
+      const warnings = region('warnings');
+      if (warnings && state.stage !== 'run') setHtml(warnings, '');
       root.querySelector('.app-frame')?.setAttribute('data-stage', state.stage);
-      // Rådgiver's chips for the build (stage 2 polish); stage 1's chips no longer apply.
-      adviser.showChips('bygging');
+      // Rådgiver's chips for the stage: the build's in stage 2 (stage 2 polish), the debrief's in stage 3.
+      adviser.showChips(adviserTopic(state.stage, ui.step));
     }
     renderRunScene(f);
     // Story 4.7: the event card while the run waits. A new event resets the card's UiState and posts the
@@ -632,7 +635,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       setHtml(
         form,
         state.stage !== 'run'
-          ? debriefHtml(debriefView(), debriefPlanHtml(planView(f)) + debriefLogHtml())
+          ? debriefHtml(
+              debriefView(),
+              debriefPlanHtml(planView(f)) + debriefCloseHtml(debriefView()) + debriefLogHtml(),
+            )
           : comparing !== null
             ? pathsHtml(derivePaths(state, comparing), chosenAt(comparing))
             : card
@@ -683,7 +689,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const el = form.querySelector<HTMLElement>(`[data-option="${row.option.id}"]`);
       if (!el) continue;
       const cells = rowCells(card, row);
-      for (const cell of ['now', 'later', 'delta'] as const) {
+      for (const cell of CARD_CELLS) {
         const dd = el.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
         if (dd) setText(dd, cells[cell]);
       }
@@ -759,12 +765,13 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
    */
   function postOpenedWarnings(): boolean {
     const ui = store.getUi();
-    const records = warn(store.get());
+    const state = store.get();
+    const records = warn(state);
     const keys = records.map(warningKey);
     if (keys.length === ui.openWarnings.length && keys.every((k, i) => k === ui.openWarnings[i])) return false;
     const posts = records
       .filter(r => !ui.openWarnings.includes(warningKey(r)))
-      .map((record): AdviserMessage => ({ kind: 'varsel', record }));
+      .map((record): AdviserMessage => ({ kind: 'varsel', record, concept: state.draft.concept }));
     store.setUi({ openWarnings: keys, messages: posts.length ? [...ui.messages, ...posts] : ui.messages });
     return true;
   }
@@ -814,19 +821,39 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   const input = (id: string) => root.querySelector<HTMLInputElement>(`#${id}`);
 
   /**
-   * A duration field commits on blur or Enter: whole weeks 1–999, or empty for none. Anything else,
-   * or the value it already has, sends no command, and the field shows the last accepted value again.
+   * A duration field commits on blur or Enter: whole weeks from the part's floor (the engine's `minEstimate`:
+   * 12 for the permit phase, S20, otherwise 1) to 999, or empty for none. Anything else, or the value it already
+   * has, sends no command, and the field shows the last accepted value again. A value below a floor above one
+   * week shows why under the field and marks it invalid; typing again, or a commit that is not the kept value, clears that.
    */
   function commitDuration(el: HTMLInputElement): void {
     const part = el.dataset.part as Part | undefined;
     if (!part) return;
-    const weeks = parseWeeks(el.value);
+    const before = store.get().draft.estimates[part];
+    const parsed = parseWeeks(el.value, 0);
+    const belowFloor = typeof parsed === 'number' && parsed < minEstimate(part);
+    const weeks = belowFloor ? undefined : parsed;
     // Enter commits, and the browser's change on blur or Enter would commit the same value again.
-    if (weeks !== undefined && weeks !== store.get().draft.estimates[part]) {
+    if (weeks !== undefined && weeks !== before) {
       store.dispatch({ type: 'setDuration', at: deps.now(), part, weeks });
     }
+    // The kept value committed again (the change after Enter, or after a refusal) leaves the note as it is.
+    if (belowFloor || parsed !== before) showFloor(part, belowFloor ? parsed : null);
     const kept = store.get().draft.estimates[part];
     el.value = kept === null ? '' : String(kept);
+  }
+
+  /**
+   * Shows or clears a duration field's floor note and its aria-invalid; parts without a floor have no note.
+   * `refused` is the value typed below the floor, which the note quotes, or null to clear.
+   */
+  function showFloor(part: Part, refused: number | null): void {
+    const note = region(SCHEDULE_IDS.floor(part));
+    const field = input(SCHEDULE_IDS.field(part));
+    if (!note || !field) return;
+    setText(note, refused === null ? '' : estimateFloor(part, refused));
+    if (refused !== null) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
   }
 
   /**
@@ -916,10 +943,26 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
 
   /** Where focus goes when the open dialog closes with returnFocus (the button that opened it). */
   let dialogOpener: (() => HTMLElement | null | undefined) | null = null;
+  /** The action of the button the open dialog starts on. */
+  let dialogFirst = '';
+
+  /**
+   * Below the desktop width the dialog is hidden with the frame, so a focused button in it loses focus to the body.
+   * When the window is wide again and focus is still outside the dialog, it goes back to the button the dialog
+   * started on; the frame behind is inert, so nothing else could take it.
+   */
+  function onDialogResize(): void {
+    const layer = region('dialog');
+    // The same test as the CSS media query, so fractional zoom cannot make the two disagree; jsdom has no matchMedia.
+    const wide = globalThis.matchMedia?.('(width >= 1024px)').matches ?? globalThis.innerWidth >= DESKTOP_MIN_WIDTH;
+    if (!layer || layer.hidden || !wide) return;
+    if (layer.contains(document.activeElement)) return;
+    dialogButton(dialogFirst)?.focus();
+  }
 
   /**
    * Opens a dialog over a scrim; the frame behind it is inert. The plan-approval dialog starts on "Gå tilbake"
-   * (story 2.9); the decision log on "Lukk" (story 5.7).
+   * (story 2.9); the decision log (story 5.7) and the learning goals (R1 follow-up F11) on "Lukk".
    */
   function openDialog(html: string, firstFocus: string, opener: () => HTMLElement | null | undefined): void {
     const layer = region('dialog');
@@ -929,11 +972,13 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     markTerms(layer);
     appFrame()?.setAttribute('inert', '');
     document.addEventListener('keydown', onDialogKey);
+    globalThis.addEventListener('resize', onDialogResize);
     dialogOpener = opener;
+    dialogFirst = firstFocus;
     dialogButton(firstFocus)?.focus();
   }
 
-  /** Closes the dialog; `returnFocus` puts focus back on "Godkjenn planen". */
+  /** Closes the dialog; `returnFocus` puts focus back on the button that opened it. */
   function closeDialog(returnFocus: boolean): void {
     const layer = region('dialog');
     if (!layer || layer.hidden) return;
@@ -941,6 +986,7 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     setHtml(layer, '');
     appFrame()?.removeAttribute('inert');
     document.removeEventListener('keydown', onDialogKey);
+    globalThis.removeEventListener('resize', onDialogResize);
     terms.hide();
     if (returnFocus) dialogOpener?.()?.focus();
     dialogOpener = null;
@@ -976,6 +1022,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       );
     },
     closeLog: () => closeDialog(true),
+    // R1 follow-up F11: the four learning goals, on demand in every stage.
+    goals: () =>
+      openDialog(goalsDialogHtml(), 'closeGoals', () => root.querySelector<HTMLElement>('[data-action="goals"]')),
+    closeGoals: () => closeDialog(true),
     downloadLog: () => {
       if (store.get().stage !== 'debrief') return;
       (deps.save ?? saveFile)(LOG_TEXT.filename, logCsv(logRows(store.get().log)));
@@ -1045,6 +1095,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         const field = input(SCHEDULE_IDS.field(p));
         const weeks = store.get().draft.estimates[p];
         if (field) field.value = weeks === null ? '' : String(weeks);
+        // The suggestion is never below the floor, so a refusal note on the row goes away.
+        showFloor(p, null);
       }
     },
     addMilestone: () => {
@@ -1148,9 +1200,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         store.dispatch({ type: 'setSystem', at: deps.now(), system: el.value as System });
         if (!store.getUi().systemChosen) store.setUi({ systemChosen: true });
       },
-      // Duration fields: typing changes nothing until blur (change) or Enter (below).
+      // Duration fields: typing changes nothing until blur (change) or Enter (below). Typing again clears a floor
+      // note, so the next refusal fills an empty note and is announced again.
       duration: (el, e) => {
         if (e.type === 'change') commitDuration(el);
+        else if (e.type === 'input' && el.dataset.part) showFloor(el.dataset.part as Part, null);
       },
       // Radios: arrow keys move the selection and fire change; exposure follows at once.
       response: (el, e) => {
@@ -1223,6 +1277,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   });
   // Story 4.6 (UX-DR23): Space pauses and resumes stage 2 when focus is not on a field or a control, which
   // Space would operate. On the document, so it works with focus on the page itself.
+  // R1 F2: a dotted term (a focusable mark Space does nothing to) is not such a control, so Space pauses there too;
+  // a held key toggles once, not on every auto-repeat.
   const onSpace = (e: KeyboardEvent) => {
     if (!root.isConnected) {
       document.removeEventListener('keydown', onSpace);
@@ -1230,14 +1286,20 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     if (e.key !== ' ' || store.get().stage !== 'run') return;
     const target = e.target as Element | null;
-    if (target?.closest?.('input, select, textarea, button, [contenteditable], .term')) return;
+    // Nor inside an open dialog (the decision log): the frame behind it is inert.
+    if (target?.closest?.('input, select, textarea, button, [contenteditable], [data-region="dialog"]')) return;
     e.preventDefault();
-    togglePlay();
+    if (!e.repeat) togglePlay();
   };
   document.addEventListener('keydown', onSpace);
   // The greeting, once, when the site office opens.
   store.setUi({ messages: [...store.getUi().messages, { kind: 'greeting' }] });
   store.subscribe(render);
+  // Story 6.5: the measuring panel for the group's test rounds (`?maaling`).
+  if (measuring(globalThis.location?.search ?? '')) {
+    const panel = mountMeasure(root, () => store.get().stage, deps.now, deps.clock);
+    store.subscribe(() => panel.refresh());
+  }
   render();
   focus('.meeting-heading');
   // Story 3.9 (AD-14): the status route, once per playthrough, at Start.

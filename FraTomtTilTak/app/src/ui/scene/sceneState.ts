@@ -4,10 +4,12 @@
 // floor height and the zoning limits are read from params.ts.
 
 import { params, type System } from '../../engine/data/params';
+import type { Outcome } from '../../engine/debrief/outcome';
 import type { Step } from '../../engine/playthrough';
 import { PARTS } from '../../engine/concept';
 import type { Part } from '../../engine/data/params';
 import type { CardSite, SceneCallOut } from './siteState';
+import type { PickKind } from '../../content/scene';
 
 /**
  * How far the building is drawn (story 2.14): as an outline of its floors until the student has
@@ -123,7 +125,27 @@ export interface EmptyState {
 export type SceneState = (BuildingState | EmptyState) & {
   readonly floorHeightM: number;
   readonly heightLimitM: number;
+  /** Story 4.12: 'hut' in the meetings (Oppdrag, Legg frem, stage 3): the card shows the hut's meeting room. */
+  readonly place?: 'hut';
+  /** R1 follow-up F12: how the closing meeting in the hut takes the outcome; absent as at the start. */
+  readonly mood?: SceneMood;
 };
+
+/** F12: a good or a bad outcome in the closing meeting; a mixed one shows the room as at the start. */
+export type SceneMood = 'good' | 'bad';
+
+/** F12: the debrief's outcome (engine/debrief/outcome.ts) as the hut shows it. */
+export const moodOf = (outcome: Outcome): SceneMood | undefined => (outcome === 'mixed' ? undefined : outcome);
+
+/** Story 4.12: the state seen from the hut's meeting room; F12 adds the closing meeting's mood. */
+export const inHut = (s: SceneState, mood?: SceneMood): SceneState => ({
+  ...s,
+  place: 'hut',
+  ...(mood ? { mood } : {}),
+});
+
+/** Story 4.12: the stage 1 steps held in the hut: the start meeting and the plan presented to the client. */
+export const inHutOn = (step: Step): boolean => step === 'oppdrag' || step === 'leggFrem';
 
 /**
  * Footprint aspect (length ÷ depth) for drawing only. An office floor plate is about 1.7 times as
@@ -207,4 +229,50 @@ export interface View3d {
   /** Pause (false) or resume (true) the render loop, e.g. when the card is hidden. */
   setActive(on: boolean): void;
   dispose(): void;
+  // Story 4.12: walking on the site in stage 2. Optional, so fakes fit. When walking ends by itself (low quality,
+  // the site gone), the view fires `WALK_END` on its host element.
+  /** Whether walking can start now: stage 2 with the site, and not the low quality step. */
+  canWalk?(): boolean;
+  /** Starts or stops walking; returns whether the student is walking afterwards. */
+  walk?(on: boolean): boolean;
+  /** A movement key went down or up (codes as in `WALK_KEYS`). */
+  key?(code: string, down: boolean): void;
+  /** A drag of dx, dy pixels while walking. */
+  look?(dx: number, dy: number): void;
+  // R1 follow-up F4: the student turns, tilts and zooms the overview in stage 2, and clicks things to have them named.
+  /** Whether the overview can be moved now: stage 2's site in the 3D view, not walking. */
+  canOrbit?(): boolean;
+  /** A drag of dx, dy pixels on the overview. */
+  orbit?(dx: number, dy: number): void;
+  /** A wheel turn (pixels, down is away) or a pinch (`factor`, below 1 is closer). */
+  zoom?(deltaY: number, factor?: number): void;
+  /** An overview key (`KeyboardEvent.key`); returns whether it was one. */
+  orbitKey?(key: string): boolean;
+  /** Back to the swaying overview. */
+  resetView?(): void;
+  /** Whether the student has moved the overview away from the sway. */
+  viewMoved?(): boolean;
+  /** What is at x, y pixels in the stage (and remembers it for the label), or null. */
+  pick?(x: number, y: number): PickKind | null;
+  /** The next thing on the site to name (Enter), or null when nothing shows. */
+  cycle?(): PickKind | null;
+  /** Shows the label's HTML at the picked thing, or hides it (null). */
+  showLabel?(html: string | null): void;
 }
+
+/**
+ * Story 4.12: whether the student can walk in this state: stage 2 once the site is open (from groundworks), with
+ * the site moving on this quality step (not low). The view uses it to offer walking and to end it.
+ */
+export const walkable = (state: SceneState | null, siteMotion: boolean): boolean =>
+  siteMotion && state?.kind === 'building' && !!state.site?.open && !!state.progress;
+
+/**
+ * R1 follow-up F4: whether the student can move the overview in this state: stage 2 (the card has the site and its
+ * progress), not seen from the hut. Every quality step, since it costs nothing per frame.
+ */
+export const orbitable = (state: SceneState | null): boolean =>
+  state?.kind === 'building' && !!state.site && !!state.progress && state.place !== 'hut';
+
+/** Story 4.12: the event the view fires on its host when walking ends without being asked. */
+export const WALK_END = 'walkend';

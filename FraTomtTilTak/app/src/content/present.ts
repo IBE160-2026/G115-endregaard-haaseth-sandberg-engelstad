@@ -3,7 +3,9 @@
 
 import type { Warning } from '../engine/adviser/warn';
 import type { Part, Response, Risk } from '../engine/data/params';
-import { formatInt, formatNokAsMnokFine, formatWeek, formatWeeks } from './format';
+import type { ScheduleSourceId } from '../engine/data/references';
+import { scheduleSourceShort } from './durations';
+import { formatInt, formatNokAsMnokFine, formatNokPairAsMnok, formatWeek, formatWeeks } from './format';
 import { RESPONSE_NAME, RISK_NAME } from './risk';
 import { PART_NAME } from './schedule';
 
@@ -40,6 +42,16 @@ export const APPROVAL = {
   back: 'Gå tilbake',
 } as const;
 
+/**
+ * F1: the one line Legg frem and the dialog lead with when the schedule as a whole is too far below the
+ * references (engine `unrealisticSchedule`). A fact with its figures, no blame (EXPERIENCE.md Voice and Tone).
+ */
+export const UNREALISTIC = {
+  lead: 'Tidsplanen holder neppe.',
+  text: (estimate: number, reference: number) =>
+    `Anslagene dine gir ${formatWeeks(estimate)} til sammen, referanseverdiene gir ${formatWeeks(reference)}.`,
+} as const;
+
 /** One open warning as the dialog lists it, from its warn() record (story 3.3 part 2). */
 export function warningText(r: Warning): string {
   const v = r.values;
@@ -49,7 +61,7 @@ export function warningText(r: Warning): string {
   if (r.ruleId === 'R4')
     return `Over grensen for bebygd areal: ${formatInt(n('value'))} m², tomta tillater maks ${formatInt(n('max'))} m².`;
   if (r.ruleId === 'R9')
-    return `${PART_NAME[r.subject as Part]} er langt fra referansen: ${formatWeeks(n('estimate'))} mot ${formatWeeks(n('reference'))}.`;
+    return `${PART_NAME[r.subject as Part]} er langt fra referansen: ${formatWeeks(n('estimate'))} mot ${formatWeeks(n('reference'))} (${scheduleSourceShort(v.source as ScheduleSourceId)}).`;
   if (r.ruleId === 'FR-36' && r.subject === 'reserve') {
     const lead =
       n('weeks') === 0 && n('cost') === 0
@@ -61,8 +73,10 @@ export function warningText(r: Warning): string {
   }
   if (r.ruleId === 'FR-36')
     return `${RISK_NAME[r.subject as Risk['id']]}: ${RESPONSE_NAME[v.response as Response].toLowerCase()} koster ${formatNokAsMnokFine(n('upfront'))} nå, mer enn risikoens forventede kostnad på ${formatNokAsMnokFine(n('expectedCost'))}.`;
-  // Fine format, so a plan just over the target never reads as equal to it.
-  if (r.subject === 'cost')
-    return `Budsjettet er over målet: ${formatNokAsMnokFine(n('plan'))} mot ${formatNokAsMnokFine(n('target'))}.`;
+  // Both with the same decimals, 3 only when 1 would make a plan just over the target read as equal to it.
+  if (r.subject === 'cost') {
+    const [plan, target] = formatNokPairAsMnok(n('plan'), n('target'));
+    return `Budsjettet er over målet: ${plan} mot ${target}.`;
+  }
   return `Ferdigstillelsen er etter målet: ${formatWeek(n('plan'))} mot ${formatWeek(n('target'))}.`;
 }

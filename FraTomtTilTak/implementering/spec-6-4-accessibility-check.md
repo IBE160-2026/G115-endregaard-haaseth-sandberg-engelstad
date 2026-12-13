@@ -72,6 +72,32 @@ Oskar 2026-12-08: "neste oppgave som ikke påvirker andre?", then "ja kjør 6.4"
 **Acceptance Criteria:**
 - Given `npm test`, when it runs, then the new test passes in under 10 s, and a serious finding added on purpose (e.g. an `<img>` without `alt` in a surface) fails it, naming the surface. Check this by hand once, then revert.
 
+### Review Findings
+
+Code review 2026-12-11 (PR #127; layers: blind, edge, gap, acceptance).
+
+- [x] [Review][Decision] Zoom 200 % row reads as a pass, but the game disappears — Keyboard row 10 and screen-reader row 6 expect the frame to give way to the desktop notice at 200 % zoom. Then the whole game is gone, which breaks WCAG 2.2 AA 1.4.4 (Resize text) and 1.4.10 (Reflow), the level NFR-5 and the plan name. Either record it as a known deviation with a reason (desktop-only, NFR-7 and UX-DR25) plus an open item, or change the design. — resolved 2026-12-11: known deviation in the plan (screen-reader row 7 and a note), open item in issues.md.
+- [x] [Review][Decision] The AC's "under 10 s" is not enforced — the test has `30_000` as its timeout, so a run of 10–30 s still passes. A 10 s timeout enforces the AC but may flake on slow machines (both files ran in about 7 s of test time locally); otherwise note that the AC is checked by hand. — resolved 2026-12-11: timeout stays 30 s; the plan and a test comment say the time is checked by hand.
+- [x] [Review][Patch] The popover scan mostly re-scans Konsept: `#term-popover` is `aria-hidden="true"`, so axe skips its content; the plan's "(the term popover open)" overstates the coverage [FraTomtTilTak/app/docs/manual-test-plan.md; src/ui/terms.ts:73]
+- [x] [Review][Patch] The test comment promises contrast "by hand", but the plan has no contrast row (focus ring against its background, WCAG 1.4.11) [FraTomtTilTak/app/src/ui/a11y.test.ts:6]
+- [x] [Review][Patch] More axe rules than `color-contrast` need layout (`target-size`); the plan has no manual rows for WCAG 2.2 2.5.8 (Target Size) or 2.4.11 (Focus Not Obscured, e.g. behind the Rådgiver panel) [FraTomtTilTak/app/docs/manual-test-plan.md]
+- [x] [Review][Patch] Esc closes the popover, but the test does not check that focus stays on the term, as keyboard row 5 promises [FraTomtTilTak/app/src/ui/a11y.test.ts:84-85]
+- [x] [Review][Patch] Keyboard row 3 checks that "the reason is read", which is screen-reader behaviour; move it to the screen-reader table (the reason tied to the blocked "Neste") [FraTomtTilTak/app/docs/manual-test-plan.md]
+- [x] [Review][Defer] `region` on `.desktop-notice` has no fix or open item; only `landmark-unique` is tracked [FraTomtTilTak/app/src/ui/frame.ts] — deferred: the fix (put the notice in a landmark) is in `src/`, which this story may not change.
+
+Rejected:
+- false — Landing page and `byggeplass.html` not scanned: `e2e/smoke.spec.ts` and `e2e/byggeplass.spec.ts` run `expectNoSeriousA11y` on both.
+- low — Konsept guard does not require the InfoBar: the blocked "Neste" comes from the same height rule as the InfoBar; a combined guard adds complexity for little gain.
+- low — Hand check of a serious finding not visible in the diff: recorded in Implementation Notes and the session log; a hand check by its nature leaves no diff.
+- low — Local `finish` loop instead of `playRun`: sanctioned in Implementation Notes (no figures, so no shadow).
+- low — Spec `status: done` vs sprint status `review`: the fix edits the spec under review; this review sets the status.
+- low — `axe.run(document.body)` skips `html-has-lang` and `document-title`: the jsdom harness does not load `index.html`; the Playwright scans cover the real document.
+- low — Space as global pause vs WCAG 2.1.4: product behaviour predating this story; 2.1.4 targets letter, number, punctuation and symbol keys.
+- low — `axe-core` with caret: matches `@axe-core/playwright` (`^4.14.1`); the lock pins 4.14.1 for both.
+- low — Pins use axe's generated selectors: a changed selector fails loudly, which is the purpose of the pin.
+- low — `afterEach` leaves document listeners: the file has one test, so no later test meets them.
+- low — `finish` does not report hitting its cap: the debrief scan then fails naming the open step.
+
 ## Implementation Notes
 
 - Implemented directly in the worktree (a subagent starts in the shared repo folder).

@@ -1,6 +1,6 @@
-// The AI path (simulation rules R25, R26 run 3, FR-22): the approved plan replayed with every event handled
-// as the AI recommends it in that run. Used by the budget bridge (story 5.1), path comparison (4.8) and the
-// debrief's AI path (5.6). Data only (AD-10).
+// A plan replayed with every event handled as R25 recommends it in that run (simulation rules R25, R26 run 3).
+// On the student's plan it is bridge run 3, Rådgiver's run (story 5.1); on the reference plan it is AI-veien,
+// the opponent's own run (`ownPlan.ts`, revision 16, stories 4.8 and 5.6). Data only (AD-10).
 
 import type { Draws } from '../draws';
 import { selectEvents } from '../events';

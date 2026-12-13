@@ -37,11 +37,13 @@ How the adviser phrases a citation: project name, the figure, and the year of th
 
 Full details and sources are in [R2] §A. No completed cast-in-place concrete office of this size with a published construction time was found.
 
+The schedule warning (R9) also cites two generic sources that are not projects: for a cast-in-place frame, TU 2015 on Moholt 50|50 (tu.no, 2015-11-02: cast-in-place takes about twice as long as timber), and for the permit, Oslo kommune's statutory 12 weeks (pbl § 21-7).
+
 ## 3. Main parts and reference shares
 
 | Main part | Reference | Source |
 |---|---|---|
-| Design and building permit | at least 12 weeks' processing (rammetillatelse, Oslo) | V8 [SOURCED] |
+| Design and building permit | up to 12 weeks' processing (rammetillatelse, Oslo; statutory maximum, planned as 12) | V8 [SOURCED] |
 | Groundworks | 20–25 % of construction time | V3 [ESTIMATE], one project |
 | Frame | about 25 %; or floors × weeks per floor (steel and precast 1.0–1.3, timber about 1.0) | V4, V9, V10 [ESTIMATE] |
 | Weathertight envelope | 20–25 % | V5 [ESTIMATE] |

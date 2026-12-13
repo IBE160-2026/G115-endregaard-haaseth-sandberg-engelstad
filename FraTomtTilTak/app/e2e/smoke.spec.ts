@@ -4,15 +4,17 @@ import { expectNoSeriousA11y, watchErrors } from './helpers';
 test('landing page loads without errors and passes axe', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  await expect(page.locator('a[href="spill/"]').first()).toBeVisible();
+  await expect(page.locator('a[href="?spill"]').first()).toBeVisible();
   await expectNoSeriousA11y(page);
   expect(errors).toEqual([]);
 });
 
-test('the static prototype under /spill/ loads without errors', async ({ page }) => {
+test('"Start spillet" on the landing page opens the real game (retro A5)', async ({ page, isMobile }) => {
   const errors = watchErrors(page);
-  await page.goto('/spill/');
-  await expect(page.locator('body')).not.toBeEmpty();
+  await page.goto('/');
+  await page.locator('.cta a[href="?spill"]').click();
+  // A phone gets the desktop notice instead of the start screen (as in the frame test below).
+  await expect(page.locator(isMobile ? '.desktop-notice' : '[data-action="start"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

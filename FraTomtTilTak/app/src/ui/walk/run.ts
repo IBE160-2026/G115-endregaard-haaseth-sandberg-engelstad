@@ -151,7 +151,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.9;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, 1.5));
 renderer.domElement.setAttribute('aria-hidden', 'true');
 renderer.domElement.tabIndex = 0;

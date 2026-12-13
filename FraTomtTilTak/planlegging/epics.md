@@ -52,12 +52,12 @@ FR-18: The project advances week by week from the plan, shows in 3D, and pauses 
 FR-19: 3–4 events per playthrough decided by seed: one estimate overrun, one or two external risks, one change request.
 FR-20: 2–4 options per event, each showing effect now and later, with overtime premium and caps, crowding and change-request timing.
 FR-21: A known risk that occurs applies the chosen response; an avoided risk does not occur.
-FR-22: After each decision, the student's outcome is shown next to the AI path from the same state.
+FR-22: After each decision, the student's outcome is shown next to the AI path (the AI opponent's own plan) at the same week, with what the adviser recommended.
 FR-23: The plan's Gantt chart is overlaid with what happened, with late parts marked.
 FR-24: A budget bridge splits target-to-final cost into four causes that sum exactly; the reserve is a separate line.
 FR-25: Every known risk is listed with its response and whether it occurred; every event with the option chosen.
-FR-26: Final result next to the AI path through the same events.
-FR-27: A 2–3 sentence conclusion naming the missed learning goals, with one next-time advice per missed goal.
+FR-26: Final result next to the AI path: the AI opponent's own plan on the same plot and draws.
+FR-27: A 3–4 sentence conclusion with the plan's finish week against the actual one and the missed learning goals, with one next-time advice per missed goal.
 FR-28: AI trust figures: recommendations, followed, right, and right but not followed.
 FR-29: View and download the decision log, with one entry per decision.
 FR-30: Same seed, plan and decisions give the same result.
@@ -286,7 +286,7 @@ So that not every event is bad news and the event count stays within FR-19.
 
 **A consequence accepted [CONFIRMED by the group 2026-11-18].** A student who avoids every risk and has no overrun gets two events (change request and opportunity), one short of FR-19's 3–4. Lifting the limit of one opportunity would conflict with FR-35, so this edge case stays.
 
-**Worked example (g), example (d) with slot 15 = 0.20 and slot 16 = 0.20:** n = 3 and 0.20 < 0.30, so an opportunity occurs; floor(0.40) = 0 gives O1. Taking it is 174.354 − 1.200 + 0.300 = **173.454**, week 70. Declining stays 174.354, week 69. The AI recommends taking it, so run 3 is 173.800 − 0.900 = **172.900**, week 68. The bridge is −7.646 + 4.800 + 4.746 + 0.554 = **+2.454** = 173.454 − 171.000 ✓. (Re-based to the 171 MNOK target as in `simulation-rules.md` example (g); retro A3.)
+**Worked example (g), example (d) with slot 15 = 0.20 and slot 16 = 0.20:** n = 3 and 0.20 < 0.30, so an opportunity occurs; floor(0.40) = 0 gives O1. Taking it is 174.354 − 1.200 + 0.300 = **173.454**, week 70. Declining stays 174.354, week 69. The AI recommends taking it, so run 3 is 173.690 − 0.900 = **172.790**, week 68 (rules revision 14). The bridge is −7.646 + 4.800 + 4.636 + 0.664 = **+2.454** = 173.454 − 171.000 ✓. (Re-based to the 171 MNOK target as in `simulation-rules.md` example (g); retro A3.)
 
 **Acceptance Criteria:**
 
@@ -1627,7 +1627,7 @@ So that the comparison is fair, and difficulty changes how far I can trust it.
 
 **Given** a decision in example (d)
 **When** the AI path is computed
-**Then** it comes from `replay` with the AI's option from the same state
+**Then** it comes from `replay` of the AI's own plan (the reference plan, R14) with the best option at each of its own events, shown at the same week (example (l); rules revision 16, 2026-12-11)
 
 ### Story 4.6: Execution surface and playback
 
@@ -1709,11 +1709,11 @@ So that I see the consequence while I still remember the choice.
 
 **Given** a committed decision
 **When** the cards show
-**Then** "Din vei" and "AI-veien" each show week and cost against targets with a band, from the visible forecast and the same state
+**Then** "Din vei" and "AI-veien" each show week and cost against targets with a band, from the visible forecast at the same week; AI-veien is the AI's own plan (rules revision 16, 2026-12-11)
 
-**Given** the student chose as the AI did
+**Given** the student chose as the adviser recommended
 **When** the cards show
-**Then** both show the same figures
+**Then** "Din vei" says so; on the reference plan on easy, both show the same figures
 
 **Given** "Fortsett byggingen"
 **When** pressed
@@ -1865,9 +1865,9 @@ Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og s
 
 **Acceptance Criteria:**
 
-**Given** the 3D card in stage 2
+**Given** the 3D card in stage 2, once the site is open (from the groundworks), with the 3D view live and not on the low quality step
 **When** the student chooses "Gå rundt på plassen"
-**Then** the camera moves to eye height at the site gate, and the student walks with the arrow keys or WASD and looks around with the mouse or touch; "Tilbake til oversikt" returns to the overview camera
+**Then** the card expands over the form column, the camera moves to eye height at the hut door, and the student walks with the arrow keys or WASD, turns with Q/E, runs with Shift and looks around by dragging with the mouse or touch; "Tilbake til oversikt" or Esc returns to the overview camera and gives the space back (Oskar, 2026-12-09: "Utvid kortet")
 
 **Given** walking mode
 **When** an event stops the run
@@ -1879,21 +1879,53 @@ Oskar, 2026-12-07: «Jeg ser for meg en modell hvor man er på byggeplassen og s
 
 **Given** a slower machine
 **When** walking mode runs
-**Then** it stays at 30 fps or more on the quality steps from story 2.12, or the button is hidden on the lowest step
+**Then** it stays at 30 fps or more on the quality steps from story 2.12; on the lowest step the button is hidden, and a drop to it ends walking
 
-The site hut and the stairs (Oskar, 2026-12-07: «man står ved arbeidsplassen, det er en arbeidsbrakke der hvor møter blir holdt, hvor man kommer gående ut til prosjektet fra, og hvor man avslutter. Jeg tenker at det hadde vært kult å kunne gå i trappa opp i etasjene, hvis det lar seg gjøre og har hensikt.»). A prototype of all of this is on its own page, `/byggeplass.html`, from branch `proto/4-12-walk-around-the-site`:
+The site hut and the stairs (Oskar, 2026-12-07: «man står ved arbeidsplassen, det er en arbeidsbrakke der hvor møter blir holdt, hvor man kommer gående ut til prosjektet fra, og hvor man avslutter. Jeg tenker at det hadde vært kult å kunne gå i trappa opp i etasjene, hvis det lar seg gjøre og har hensikt.»). The meetings in the hut came into the game as well (Oskar, 2026-12-09: "Også møtene i brakka"). The prototype on `/byggeplass.html` (PR #101) keeps what the game left out: the start meeting with the site manager, the clock starting at the door, and the walk back to the hut at handover.
 
-**Given** the start of stage 2 in walking mode
-**When** the run begins
-**Then** the student stands in the site hut (brakka) at a start meeting with the site manager and the schedule on the wall, and the clock starts when the student walks out of the door
-
-**Given** handover
-**When** the building is handed over
-**Then** the student is asked to walk back to the hut, and the closing meeting there shows the handover week against the plan, the decisions taken and their extra cost
+**Given** the meetings in Oppdrag (the start meeting), Legg frem (the plan presented in the site office) and stage 3 (the closing meeting)
+**When** the surface is shown
+**Then** the 3D card shows the hut's meeting room from inside, with the client and Rådgiver at the table; the meeting, Legg frem and debrief texts and flows are unchanged
 
 **Given** the frame part has slabs
 **When** the student walks into the stair core
-**Then** the stairs go up floor by floor as far as the skeleton stands, the slab edges have rails until the facade closes them, and the status line says which floor the student is on; from the top the student sees the whole site and the crew at work
+**Then** the stairs go up floor by floor as far as the skeleton stands, and the slab edges have rails until the facade closes them; from the top the student sees the whole site and the crew at work
+
+### Story 4.13: The prototype's building in walking mode
+
+As a student,
+I want to see the building I walk in, with its stairs, front door and rooms,
+So that I can find my way up the floors and in and out of the building.
+
+**Traces:** FR-18, AD-15 (amended 2026-12-07 for walking mode). **Depends on:** Story 4.12. Added after the build (spec `spec-4-13-prototype-building-in-walk-mode.md`, PR #143, review fixes in PR #147).
+
+Walking (story 4.12) collides with the prototype's building in `/byggeplass.html` (stairwell, lift shaft, a facade with a front door, fitted rooms), but the 3D card drew its own simple building: no door, no stairs and no rooms. Oskar could not find the way out (2026-12-09). Decision (Oskar, 2026-12-09): the overview keeps the card's own building, and the prototype's building is drawn only while walking, with the chosen system's facade.
+
+**Acceptance Criteria:**
+
+**Given** walking in stage 2 while the frame rises
+**When** the student looks around
+**Then** the slabs, the columns, the stairs with rails and the lift shaft show as far as they are built, from the same layout and site state the walker collides with, and the stairs lift the student floor by floor
+
+**Given** a closed floor
+**When** the student walks to the entrance side
+**Then** the facade has windows in the chosen system's material, the ground floor has the front door, and the student can walk in and out through it
+
+**Given** the interior part under way or done
+**When** the student walks inside
+**Then** the fitted floors show rooms with doors, floor finish and lights as in the prototype (lights follow 85 % of the interior progress), and desks from handover
+
+**Given** the groundworks before the foundation
+**When** the student walks
+**Then** the card's own building, with the pit and the spoil heap, stays until the foundation is laid
+
+**Given** a new week while walking
+**When** the site changes
+**Then** the drawn building follows the walker's site state and is rebuilt only when the site changes
+
+**Given** walking ends ("Tilbake til oversikt", Esc, stage 3 or the low quality step)
+**When** the overview returns
+**Then** the card's own building shows again, and the prototype's building is removed and freed; nothing in `/byggeplass.html` or the engine changes
 
 ## Epic 5: Understand the result
 
@@ -1911,7 +1943,7 @@ So that I can see what came from my plan, the events and my own decisions.
 
 **Given** example (d)
 **When** the bridge runs
-**Then** causes are −7.646, +4.800, +5.646, +0.554, summing to +3.354, with run 3 at 173.800 and week 67
+**Then** causes are −7.646, +4.800, +5.536, +0.664, summing to +3.354, with run 3 at 173.690 and week 67 (rules revision 14: the AI takes heavy overtime at E5 in its own run)
 
 **Given** example (g)
 **When** the bridge runs
@@ -2053,7 +2085,7 @@ So that I leave knowing what to do differently.
 
 **Given** *Din vei mot AI-veien*
 **When** it renders
-**Then** both show final week and cost against targets, from the same seed and plan, by R24
+**Then** both show final week and cost against targets, from the same seed, by R24; AI-veien is the AI's own plan, not bridge run 3 (rules revision 16, 2026-12-11)
 
 **Given** *AI-tillit*
 **When** it renders
@@ -2061,7 +2093,7 @@ So that I leave knowing what to do differently.
 
 **Given** *Konklusjon*
 **When** it renders
-**Then** it has 2–3 sentences naming exactly the missed goals, with one "Neste gang" for each
+**Then** it has 3–4 sentences: the bands, the approved plan's finish week against the actual one (R1 F9, simulation rules note under R29), exactly the missed goals, and whether the reserve ran out, with one "Neste gang" for each missed goal
 
 ### Story 5.7: Decision log view and download
 

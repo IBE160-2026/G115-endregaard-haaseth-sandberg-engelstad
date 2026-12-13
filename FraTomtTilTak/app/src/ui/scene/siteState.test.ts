@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STEP_SETTINGS } from './quality';
 import type { BuildProgress } from './sceneState';
 import {
+  bubbleLeader,
   cardLayout,
   figureCount,
   placeBubble,
@@ -10,8 +11,10 @@ import {
   SPEAKER_AT,
   siteState,
   speakerSpot,
+  toWalkSite,
   workerSpots,
 } from './siteState';
+import { floorAt, move, obstacles, siteLayout, surfaces } from '../walk/site';
 
 const progress = (step: BuildProgress['step'], skeleton = 0): BuildProgress => ({
   week: 20,
@@ -162,5 +165,85 @@ describe('where the bubble goes (story 4.11 part B)', () => {
     const wide = { x0: 100, y0: 250, x1: 700, y1: 300 };
     const p = placeBubble({ x: 400, y: 290 }, size, wide, view);
     expect(p.y + size.h).toBeLessThanOrEqual(wide.y0);
+  });
+});
+
+describe('the leader from the bubble to the speaker (R1 follow-up F6)', () => {
+  const box = { x0: 100, y0: 50, x1: 300, y1: 110 };
+
+  it('starts at the bubble edge nearest the head and ends on the head', () => {
+    // Under the bubble: from the bottom edge straight down.
+    expect(bubbleLeader(box, { x: 200, y: 150 })).toEqual({ x: 200, y: 110, length: 40, angle: Math.PI / 2 });
+    // Moved sideways off the floor: from the nearest corner, slanting to the head.
+    const slant = bubbleLeader(box, { x: 360, y: 190 });
+    expect(slant).toMatchObject({ x: 300, y: 110, length: 100 });
+    if (!slant) throw new Error('no leader');
+    expect(slant.x + Math.cos(slant.angle) * slant.length).toBeCloseTo(360);
+    expect(slant.y + Math.sin(slant.angle) * slant.length).toBeCloseTo(190);
+  });
+
+  it('none when the head is under the bubble or right at its edge', () => {
+    expect(bubbleLeader(box, { x: 150, y: 80 })).toBeNull();
+    expect(bubbleLeader(box, { x: 200, y: 114 })).toBeNull();
+  });
+});
+
+describe('the fitted floors while walking (story 4.13)', () => {
+  const site = siteState(progress('frame'), 0, false);
+  /** As `buildProgress`: `lit` is the exact interior share (1 after it), `percent` the current part's, rounded. */
+  const at = (step: BuildProgress['step'], percent: number, lit?: number) => ({
+    ...progress(step),
+    percent,
+    lit: lit ?? (step === 'interior' ? percent / 100 : step === 'handover' || step === 'finished' ? 1 : 0),
+  });
+
+  it('none before Teknikk og innredning, then as the prototype: floor(share × floors × 1.15), all after it', () => {
+    expect(toWalkSite(at('envelope', 90), site, 7).roomFloors).toBe(0);
+    expect(toWalkSite(at('interior', 0), site, 7).roomFloors).toBe(0);
+    expect(toWalkSite(at('interior', 50), site, 7).roomFloors).toBe(4);
+    expect(toWalkSite(at('interior', 100), site, 7).roomFloors).toBe(7);
+    expect(toWalkSite(at('handover', 10), site, 7).roomFloors).toBe(7);
+    expect(toWalkSite(at('finished', 100), site, 7).roomFloors).toBe(7);
+  });
+
+  it('follows the exact interior share, not the rounded percent', () => {
+    // 3 of 7 floors are fitted from a share of 3 / (7 × 1.15) ≈ 0.3727; 37.4 % rounds to 37 but is past it.
+    expect(toWalkSite(at('interior', 37, 0.3726), site, 7).roomFloors).toBe(2);
+    expect(toWalkSite(at('interior', 37, 0.3728), site, 7).roomFloors).toBe(3);
+  });
+
+  it("lights follow the prototype's rule: 85 % of the share while fitting out, all from handover", () => {
+    expect(toWalkSite(at('envelope', 90), site, 7).lit).toBe(0);
+    expect(toWalkSite(at('interior', 50), site, 7).lit).toBeCloseTo(0.425);
+    expect(toWalkSite(at('interior', 100), site, 7).lit).toBeCloseTo(0.85);
+    expect(toWalkSite(at('handover', 10), site, 7).lit).toBe(1);
+    expect(toWalkSite(at('finished', 100), site, 7).lit).toBe(1);
+  });
+
+  it('without floors (the scaffolding) there are no fitted floors, as before', () => {
+    expect(toWalkSite(at('handover', 10), site).roomFloors).toBe(0);
+  });
+
+  it('a closed, fitted building can be walked into through the front door and out again', () => {
+    const l = siteLayout({ floors: 7, system: 'cast' });
+    const state = toWalkSite({ ...at('interior', 50), closed: 7, skeleton: 7 }, site, 7);
+    const boxes = obstacles(l, state);
+    const list = surfaces(l, state);
+    const b = l.building;
+    const cx = (b.x0 + b.x1) / 2;
+    /** Walks straight along z from z0 to z1 in small steps; where it ends. */
+    const walk = (x: number, z0: number, z1: number) => {
+      let [px, pz, y] = [x, z0, floorAt(list, x, z0, 0)];
+      const dz = Math.sign(z1 - z0) * 0.1;
+      for (let i = 0; i < 200 && Math.abs(z1 - pz) > 0.15; i++) {
+        [px, pz] = move(boxes, list, px, pz, y, 0, dz);
+        y = floorAt(list, px, pz, y);
+      }
+      return pz;
+    };
+    // Through one half of the 2.4 m doorway, 2 m into the entrance hall (its back wall is about 2.7 m in), and out.
+    const lane = [-0.7, 0.7].map(off => cx + off).find(x => walk(x, b.z1 + 3, b.z1 - 2) < b.z1 - 1.8);
+    expect(lane).toBeDefined();
+    expect(walk(lane as number, b.z1 - 2, b.z1 + 3)).toBeGreaterThan(b.z1 + 2.5);
   });
 });

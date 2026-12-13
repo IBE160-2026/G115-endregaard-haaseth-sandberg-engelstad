@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Concept } from './concept';
-import type { Part } from './data/params';
-import { PARTS } from './concept';
+import { type Part, params } from './data/params';
+import { minEstimate, PARTS } from './concept';
 import { derive, plannedFinishes } from './derive';
 import { drawAll } from './draws';
 import { type Command, type Playthrough, parseMnok, parseWeeks, reduce, start } from './playthrough';
@@ -123,6 +123,27 @@ describe('plan commands', () => {
       expect(reduce(s, { type: 'setDuration', at, part: 'frame', weeks })).toBe(s);
     }
     expect(() => reduce(s, { type: 'setDuration', at, part: 'roof' as 'frame', weeks: 3 })).toThrow(/part/);
+  });
+
+  it('R1 F1: the permit phase takes at least the statutory 12 weeks (S20); the other parts still from 1', () => {
+    expect(minEstimate('permit')).toBe(12);
+    expect(minEstimate('permit')).toBe(params.S20.value / 10);
+    for (const part of PARTS.filter(p => p !== 'permit')) expect(minEstimate(part)).toBe(1);
+    const s = reduce(fresh(), { type: 'setDuration', at, part: 'permit', weeks: 12 });
+    expect(s.draft.estimates.permit).toBe(12);
+    for (const weeks of [0, 1, 8, 11]) {
+      expect(reduce(s, { type: 'setDuration', at, part: 'permit', weeks })).toBe(s);
+      expect(reduce(fresh(), { type: 'setDuration', at, part: 'permit', weeks }).draft.estimates.permit).toBeNull();
+    }
+    expect(reduce(s, { type: 'setDuration', at, part: 'permit', weeks: 13 }).draft.estimates.permit).toBe(13);
+    expect(reduce(s, { type: 'setDuration', at, part: 'permit', weeks: 999 }).draft.estimates.permit).toBe(999);
+    expect(reduce(s, { type: 'setDuration', at, part: 'permit', weeks: null }).draft.estimates.permit).toBeNull();
+    // Underestimating the other parts stays possible: that is the lesson (PRD, optimistic estimates).
+    for (const part of PARTS.filter(p => p !== 'permit'))
+      expect(reduce(fresh(), { type: 'setDuration', at, part, weeks: 1 }).draft.estimates[part]).toBe(1);
+    // The suggestion is never below the floor.
+    const suggested = reduce(fresh(), { type: 'useSuggestion', at, parts: ['permit'] });
+    expect(suggested.draft.estimates.permit).toBeGreaterThanOrEqual(minEstimate('permit'));
   });
 
   it('reserve weeks and cost store 0 and whole values, clear on null, and refuse the rest', () => {

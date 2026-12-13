@@ -49,6 +49,15 @@ export function formatNokDeltaAsMnok(nok: number): string {
   return roundDiv(nok, NOK_PER_MNOK / 10) > 0 ? `+${s}` : s;
 }
 
+/**
+ * Round 3 (exp): the difference a reader gets from two figures as they are shown (rounded to 0,1 MNOK), in NOK,
+ * e.g. 196 849 000 − 193 860 000 → 2 900 000 (196,8 − 193,9), where the exact difference would read "3,0".
+ */
+export function shownNokDifference(a: number, b: number): number {
+  const tenth = NOK_PER_MNOK / 10;
+  return (roundDiv(a, tenth) - roundDiv(b, tenth)) * tenth;
+}
+
 /** A week number as the student reads it, e.g. 67 → "uke 67". */
 export const formatWeek = (week: number) => `uke ${week}`;
 
@@ -60,6 +69,19 @@ const nbFine = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximu
  */
 export function formatNokAsMnokFine(nok: number): string {
   return `${nbFine.format(roundDiv(nok, 1_000) / 1_000)}\u00a0MNOK`;
+}
+
+const nb3 = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+/**
+ * Two amounts compared in one sentence, with the same decimals: 1 as elsewhere, or 3 (exact for whole
+ * thousands) when 1 would show two different amounts as equal. 172 714 000 and 171 000 000 \u2192 "172,7 MNOK"
+ * and "171,0 MNOK"; 171 040 000 and 171 000 000 \u2192 "171,040 MNOK" and "171,000 MNOK".
+ */
+export function formatNokPairAsMnok(a: number, b: number): readonly [string, string] {
+  if (a === b || formatNokAsMnok(a) !== formatNokAsMnok(b)) return [formatNokAsMnok(a), formatNokAsMnok(b)];
+  const fine = (nok: number) => `${nb3.format(roundDiv(nok, 1_000) / 1_000)}\u00a0MNOK`;
+  return [fine(a), fine(b)];
 }
 
 const weeks1 = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -74,3 +96,12 @@ const mnokField = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 3, use
 
 /** Whole NOK as the text of an MNOK input field, without unit or grouping: 4 500 000 → "4,5". */
 export const formatMnokField = (nok: number) => mnokField.format(roundDiv(nok, 1_000) / 1_000);
+
+/** Story 6.5: a stopwatch time in whole seconds, e.g. "9:05" or "1:02:30". */
+export function formatClock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1_000));
+  const h = Math.floor(total / 3_600);
+  const m = Math.floor((total % 3_600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}

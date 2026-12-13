@@ -38,12 +38,6 @@ const tableCD = (opportunity?: [number, number]) =>
   drawTable({ deviations: [20, 10, 0, 30, -10], risk: [0.9, 0.1, 0.9, 0.9], opportunity });
 
 describe('R26 run 3: the AI path', () => {
-  // Examples (d) and (g) give run 3 as 173.800 (week 67) and 172.900 (week 68), with the AI taking the E5
-  // alternative. In the AI's own run E1 is on overtime, so E5 also offers heavy overtime (R20, R22), and
-  // R25 ranks it best (171.090 against 171.200), giving 173.690 and 172.790. The document's tables rank E5
-  // from the student's state. Left open for the group; see the story 5.1 spec.
-  it.todo('R26 examples (d), (g): run 3 173.800 (week 67) and 172.900 (week 68)');
-
   it('R26 example (d): the AI path takes overtime at E1 and approves E8 now, all three ranked best on easy', () => {
     const path = aiPath(planC, tableCD(), 'easy');
     expect(path.records.map(r => [r.subject, r.values.rank])).toEqual([
@@ -56,7 +50,7 @@ describe('R26 run 3: the AI path', () => {
     expect(path.run.events.map(e => e.effect)).toEqual(path.effects);
   });
 
-  it('R26 per the story 5.1 Decision: in its own run the AI takes heavy overtime at E5, 173.690 in week 67', () => {
+  it('R26 example (d): in its own run E1 is on overtime, so the AI takes heavy overtime at E5 (171.090 against 171.200), 173.690 in week 67', () => {
     const path = aiPath(planC, tableCD(), 'easy');
     expect(path.records[1].values.option).toBe('heavyOvertime');
     expect([path.run.cost, path.run.week]).toEqual([173_690_000, 67]);

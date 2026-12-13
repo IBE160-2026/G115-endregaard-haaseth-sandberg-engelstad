@@ -113,8 +113,20 @@ export function workerSpots(n: number, b: Rect, onTop: boolean): Spot[] {
   return spots;
 }
 
-/** 4.10's progress as the prototype's site state, for its scaffolding and crane. */
-export function toWalkSite(p: BuildProgress, site: CardSite): WalkSite {
+/**
+ * The share 0–1 of Teknikk og innredning done at `p`: 0 before it, 1 after it. `lit` is that exact share
+ * (`buildProgress`); `percent` is rounded, so it is not used.
+ */
+function interiorShare(p: BuildProgress): number {
+  return p.step === 'handover' || p.step === 'finished' ? 1 : p.step === 'interior' ? p.lit : 0;
+}
+
+/**
+ * 4.10's progress as the prototype's site state, for its scaffolding, its crane and (story 4.13) the building
+ * drawn while walking. The fitted floors follow the interior part by the prototype's rule (`siteAt` in
+ * ui/walk/site.ts); without `floors` there are none.
+ */
+export function toWalkSite(p: BuildProgress, site: CardSite, floors = 0): WalkSite {
   return {
     week: p.week,
     part: p.step === 'finished' ? 'done' : p.step,
@@ -123,8 +135,9 @@ export function toWalkSite(p: BuildProgress, site: CardSite): WalkSite {
     foundation: p.ground === 'foundation',
     frameFloors: p.skeleton,
     closedFloors: p.closed,
-    lit: p.lit,
-    roomFloors: 0,
+    // The prototype's rule (`siteAt`): 85 % of the share while fitting out, all from handover.
+    lit: p.step === 'handover' || p.step === 'finished' ? 1 : interiorShare(p) * 0.85,
+    roomFloors: Math.min(floors, Math.floor(interiorShare(p) * floors * 1.15 + 1e-9)),
     crane: site.crane,
     excavator: site.excavator,
   };
@@ -215,4 +228,25 @@ export function placeBubble(
     else y = avoid.y0 - GAP - size.h;
   }
   return { x: clamp(x, 4, view.w - size.w - 4), y: clamp(y, 4, view.h - size.h - 4) };
+}
+
+/** A leader line on screen: from (x, y), `length` pixels long, at `angle` radians (0 is to the right, y down). */
+export interface Leader {
+  readonly x: number;
+  readonly y: number;
+  readonly length: number;
+  readonly angle: number;
+}
+
+/**
+ * R1 follow-up F6: the line from the bubble to the speaker, so the bubble points at who speaks even after
+ * `placeBubble` moved it sideways. It starts at the point of the bubble's box nearest the speaker's head; null when
+ * the head is inside the box or right at its edge (under 6 px).
+ */
+export function bubbleLeader(box: ScreenBox, head: { readonly x: number; readonly y: number }): Leader | null {
+  const x = Math.min(Math.max(head.x, box.x0), box.x1);
+  const y = Math.min(Math.max(head.y, box.y0), box.y1);
+  const length = Math.hypot(head.x - x, head.y - y);
+  if (length < 6) return null;
+  return { x, y, length, angle: Math.atan2(head.y - y, head.x - x) };
 }

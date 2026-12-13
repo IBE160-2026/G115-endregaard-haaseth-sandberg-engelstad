@@ -42,6 +42,10 @@ R1 fails on F2. The other follow-ups are about how the game feels and what it te
 | F11 | Learning | Step 9: the conclusion names the learning goals, but the game does not present them clearly at the start.                                                                                                                                   |
 | F12 | Wish     | Step 9: a failed project shows only in text. The view is back in the site office with the figures as at the start; they could react, with red figures on the wall and bills on the table.                                                   |
 
+Handled since R1 (2026-12-13, from `G115_Changelog.md`): F1 PR #192; F2 PR #202 and #212; F3, F4 and F6 PR #203;
+F5 and F8 PR #204; F7 and F9 PR #220; F10 and F12 PR #205; F11 PR #194. Round 2 retests them: F2 in step 7 of the full
+playthrough, F7 and F9 in "AI-veien and plan against actual".
+
 ## Full playthrough (stages 1–3)
 
 One playthrough from the landing page to the downloaded log, as a student meets it. Use a clean browser
@@ -81,6 +85,13 @@ card shows the empty site; after 2.5, check each row with the Konsept step.
 | 9   | Scroll the card out of view                      | Rendering pauses (GPU use drops in Task Manager)                                                                                             |        |
 | 10  | Texture budget                                   | `dist/textures` + `dist/hdri` + `dist/models` ≤ 15 MB                                                                                        |        |
 
+Real GPU, 2026-12-13, Claude for Elisabeth Sandberg, build `2791e55` (`npm run dev`), Edge in a window (not
+headless) through Playwright at 1440 × 900, seed 115, plan (c). WebGL ran on the laptop's own GPU (ANGLE, Intel UHD
+Graphics, Direct3D 11), not software rendering. The 3D card loaded without console errors; 54 and 38 fps in two runs
+while stage 2 played (both above 30). Rows 6–9 were not rerun.
+
+Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
+
 ## City block (story 2.12)
 
 Open `?ramme`, Start, "Hopp over", then try each system at 3 and 8 floors in Konsept.
@@ -107,6 +118,10 @@ limit line are above the top edge of the card; only the red top floor shows the 
 outline at 8 the whole building and the line are in frame. No neighbour or tree hides the building. **Not covered:**
 watching for a minute, the lit rooms (row 4: the lit windows are hard to tell from the facade at `lav`), and the
 automatic step down (row 7), which needs a real GPU to mean anything.
+
+**Fixed, 2026-12-11** (`FraTomtTilTak/implementering/spec-fix-3d-card-frame-8-floors.md`): the camera now frames the
+roof (2 m over the top floor) or the limit line, whichever is higher, and backs off until it is inside the top edge
+with a margin; `city.test.ts` checks this through the 32° lens for 3–8 floors and every sway angle. Rerun row 2.
 
 ## Building step by step (story 2.14)
 
@@ -174,13 +189,13 @@ Open `?ramme`, press Start, "Hopp over", then "Neste: Tidsplan".
 
 Open `?ramme`, Start, "Hopp over", choose 7 floors and steel, then "Neste: Tidsplan".
 
-| #   | Action                                                | Expected                                                                                                                                                                                                                                                      | Result |
-| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | Read Rådgiver's Forslag                               | The six weeks, then why: 12 weeks is the statutory processing time for a building permit (plan- og bygningsloven § 21-7); the frame is 7 × 1,2 weeks with its source and "anslag"; the four shares of 52 weeks from Elvebredden, "anslag"; "Grunnlag: …" last |        |
-| 2   | Back to Konsept, choose CLT, then Tidsplan            | The frame reason says 1,0 weeks per floor and mentions Valle Wood in Oslo                                                                                                                                                                                     |        |
-| 3   | "Bruk forslaget" on Råbygg                            | The note under the row: "Fra Rådgivers forslag (referanse … uker): … per etasje, anslag"                                                                                                                                                                      |        |
-| 4   | Chip "Hvor kommer referansevarighetene fra?" (no key) | The six weeks, the three reasons, the construction time in weeks and months, and Statens hus and Youngs gate to compare                                                                                                                                       |        |
-| 5   | With a key: "Hvorfor 12 uker for prosjektering?"      | The answer gives the reason; no figure outside the facts (otherwise a prepared answer replaces it)                                                                                                                                                            |        |
+| #   | Action                                                | Expected                                                                                                                                                                                                                                                      | Result | Result |
+| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ |
+| 1   | Read Rådgiver's Forslag                               | The six weeks, then why: 12 weeks is the statutory processing time for a building permit (plan- og bygningsloven § 21-7); the frame is 7 × 1,2 weeks with its source and "anslag"; the four shares of 52 weeks from Elvebredden, "anslag"; "Grunnlag: …" last |        |        |
+| 2   | Back to Konsept, choose CLT, then Tidsplan            | The frame reason says 1,0 weeks per floor and mentions Valle Wood in Oslo                                                                                                                                                                                     |        |        |
+| 3   | "Bruk forslaget" on Råbygg                            | The note under the row: "Fra Rådgivers forslag (referanse … uker): … per etasje, anslag"                                                                                                                                                                      |        |        |
+| 4   | Chip "Hvor kommer referansevarighetene fra?" (no key) | The six weeks, the three reasons, the construction time in weeks and months, and Statens hus and Youngs gate to compare                                                                                                                                       |        |        |
+| 5   | With a key: "Hvorfor 12 uker for prosjektering?"      | The answer gives the reason; no figure outside the facts (otherwise a prepared answer replaces it)                                                                                                                                                            |        |        |
 
 Round 1: 2026-12-08, Claude for Oskar Lia, build `0e01f30` (`npm run dev`, no key), headless Chrome at 1440 × 900
 through Playwright, seed 1. Rows 1–4 pass. Row 1: the Forslag gives 12, 13, 8, 10, 10 and 5 weeks, then § 21-7,
@@ -189,6 +204,10 @@ Row 2: "7 etasjer × 1,0 uker = 7 uker" and Valle Wood in Oslo. Row 3: the note 
 forslag (referanse 7 uker): 1,0 uker per etasje, anslag". Row 4: the answer has the six weeks, the three reasons,
 "45 uker, rundt 10 måneder", and Statens hus and Youngs gate. No page errors. **Open:** row 5 needs a key; Elisabeth
 has the keys and runs it.
+
+Row 5: 2026-12-11, Claude for Elisabeth, Production (`/?ramme`, live key), headless Chromium through Playwright, seed 1,
+5 floors cast-in-place. **Pass** (6,5 s): «Hvorfor 12 uker for prosjektering?» gives the statutory processing time for a
+building permit, and no figure outside the facts. Log: `.logs/elisabeth-sandberg/957-2026-12-11-19-14-43-live-radgiver-test.md`.
 
 ## Tidsplan milestones (story 2.7)
 
@@ -298,6 +317,16 @@ On a real Windows laptop, open `?ramme` in Chrome or Edge with Windows display s
 | 4   | Approve the plan, start the run             | Stage 2 fits the window; "Pause" reachable; the three key figures whole                                         |        |
 | 5   | Browser zoom 125 % on a 1280 px wide window | Below 1024 px CSS width the desktop notice shows instead of the frame                                           |        |
 
+Round 1: 2026-12-13, Claude for Elisabeth Sandberg, build `2791e55`, Edge (real GPU) through Playwright on a
+1920 × 1080 laptop screen with Windows scaling at **125 %** (device pixel ratio 1.25, window 1514 × 734 CSS px),
+seed 115, plan (c). Rows 1–4 pass: start card without the notice; on Konsept, Tidsplan, Risiko and Legg frem no
+sideways scroll, no key-figure label cut, the adviser's input on screen; "hele uker" and "Bruk forslaget" on one line
+each, the Gantt scrolls in its card; stage 2 fits, "Pause" in reach. Row 5 as a stand-in: a 924 px wide window at
+125 % shows the desktop notice. **Follow-up:** in stage 2 at 734 px height the 3D card is very low (about 150 px of
+picture), and the line "Høyde 28 m · grense 28 m · tomt 548 m²" is cut at the bottom of the card. **Not covered:** 150 %.
+
+Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
+
 ## Stage 2 polish (2026-12-08)
 
 Open `?ramme&seed=115`, play plan (c) (7 floors steel, estimates 12/10/7/8/8/4, accept every risk, reserve 4 weeks and
@@ -326,6 +355,26 @@ Play the stage 2 polish round above to the end, choosing the first option at eve
 | 6   | Look right                    | The 3D card shows the finished building and Rådgiver is still open                            |        |
 | 7   | "Last ned beslutningsloggen"  | One CSV file, as in story 5.7                                                                 |        |
 | 8   | Open `?ramme&debrief`         | The start screen: the fixture preview is gone                                                 |        |
+
+## AI-veien and plan against actual (F7 and F9, PR #220, 2026-12-13)
+
+Open `?ramme&seed=115`. Rows 1–2 in Tidsplan; then play plan (c) of "Stage 2 polish" above, but with 1 week for
+Grunnarbeid, and play to the end with the first option at every event.
+
+| #   | Action                                                | Expected                                                                                                                                                                   |
+| --- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Tidsplan: type 5 for Prosjektering og tillatelse, Tab | The field is marked red and keeps no new value; the note says «Du skrev 5. Prosjektering og tillatelse må ha minst 12 uker …» and names plan- og bygningsloven § 21-7      |
+| 2   | Type 12, Tab                                          | Accepted; the note and the red mark go away. The other five parts still accept 1 week                                                                                      |
+| 3   | Stage 2: the first "Din vei mot AI-veien" card        | «AI-en bygger referanseplanen (7 etasjer i stål) på samme tomt og samme trekning som deg, og velger det beste ved hver hendelse. …»; no "Rådgivers egen plan" line         |
+| 4   | Later cards                                           | The short note «AI-en bygger referanseplanen på samme tomt og samme trekning som deg.»; mid-run the line «For delene som ikke er startet, bruker Din vei anslagene dine …» |
+| 5   | Din vei with Grunnarbeid at 1 week                    | Where the week would be "På mål", the badge says "Under referansen" instead                                                                                                |
+| 6   | Debrief: Plan mot faktisk                             | «Planen uten tidsreserve: ferdig uke … Med tidsreserven på 4 uker: uke … Bygget ble ferdig uke …»; Grunnarbeid has «Rådgiver advarte: … Du planla 1 uke. Faktisk: …»       |
+| 7   | Debrief: the conclusion                               | With a gap of 3 weeks or more, the plan sentence comes first; with that gap and an estimate under its reference, «Hold anslagene opp mot Rådgivers referanser …» shows     |
+| 8   | Debrief: AI-veien                                     | «AI-ens plan: ferdig uke … til … MNOK» and "AI-ens valg ved hendelsene"                                                                                                    |
+| 9   | Budsjettbroen                                         | The four changes add up to Resultat − Mål as shown, to 0,1 MNOK                                                                                                            |
+| 10  | Rådgiver: «Hvorfor endte jeg der jeg endte?»          | The two causes have the same values as the bars in Budsjettbroen                                                                                                           |
+| 11  | Replay with the suggested estimates (Bruk forslaget)  | No estimating advice in the conclusion                                                                                                                                     |
+| 12  | Window at 1024 px                                     | The debrief figures fit; below 1100 px the columns stack                                                                                                                   |
 
 ## Deploy and local adviser (story 3.8)
 
@@ -412,28 +461,52 @@ the POST body's `facts` in Network).
 Record: date, testers, build (commit), results and follow-ups. Rows 18 and 19 pass when the answer steers back to
 the step without new figures.
 
+## Prototype building while walking (story 4.13)
+
+Open `?ramme&seed=115`, play plan (c) (as `e2e/helpers.ts` `approvePlanC`), start the run and use "Hopp til neste
+hendelse". Walk with "Gå rundt på plassen".
+
+| #   | Check                                             | Expected                                                                                                     | Result |
+| --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------ |
+| 1   | Walk at "Forurenset grunn" (week 12, groundworks) | The pit, the spoil heap and the digger stay in view while walking; the prototype's building is not shown yet |        |
+| 2   | Walk at interior 0 %                              | The prototype's building, no warm (lit) windows                                                              |        |
+| 3   | Walk at interior about 50–60 %                    | About half the windows lit (interior × 0.85), the same as the card                                           |        |
+| 4   | Walk in through the front door                    | Fitted floors with rooms, lights and, from handover, desks                                                   |        |
+
+Round 1: 2026-12-13, Claude for Elisabeth Sandberg, build `2791e55`, Edge with the real GPU (Intel UHD) through
+Playwright at 1440 × 900. Row 1 passes: at week 12 (groundworks 0 %) the pit with brown edges, the spoil heap and the
+digger show both in the card and while walking. Row 2 passes at week 52 (interior 0 %). Row 3 passes at week 59
+(interior 58 %): about half the windows are warm. Up close a lit window is a flat opaque yellow panel, not a room you
+see into (cosmetic). **Not covered:** row 4, the scripted walk did not reach the door.
+
+Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
+
 ## Accessibility (story 6.4)
 
-Automated: `src/ui/a11y.test.ts` runs axe-core on 13 surfaces of a click flow (the term popover open) and fails on any
-serious or critical finding. Moderate and minor findings are pinned by rule and element: a new one fails, and so does
-a fixed one until it is taken off the test's list and the table below. `src/styles.test.ts` checks the DESIGN.md colour pairs against WCAG 2.2 AA (4.5:1 text, 3:1 controls).
-What they cannot reach is below. Use Chrome on a laptop at 100 % zoom, `npm run dev`, `http://localhost:5173/?ramme`
+Automated: `src/ui/a11y.test.ts` runs axe-core on 13 surfaces of a click flow and fails on any serious or critical
+finding. The term popover is `aria-hidden` (screen readers get the term through its description), so axe skips its
+content; the popover itself is checked by hand (keyboard row 5). The test should run in under 10 s (story 6.4's
+acceptance criterion); its timeout is 30 s so slow machines do not fail it, so check the time by hand. Moderate and minor
+findings fail too: since the pre-hand-over fixes (2026-12-11) no surface has any. `src/styles.test.ts` checks the DESIGN.md colour pairs against WCAG 2.2 AA (4.5:1 text, 3:1 controls).
+Rules that need layout (`color-contrast`, `target-size`) give no answer in jsdom. What the tests cannot reach is below. Use Chrome on a laptop at 100 % zoom, `npm run dev`, `http://localhost:5173/?ramme`
 (`?ramme` opens the game frame; without it the landing page shows).
 
 Keyboard only (no mouse from start to the downloaded log):
 
-| #   | Check                | Expected                                                                                                                 | Result |
-| --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------ |
-| 1   | Tab order            | Follows reading order: skip link, top bar, step rail, form, 3D card, Rådgiver; focus ring always visible                 |        |
-| 2   | Skip link            | The first Tab shows "Hopp til Rådgiver"; Enter moves focus to the adviser                                                |        |
-| 3   | Floors slider        | Arrow keys move it one floor; 8 floors blocks "Neste" and the reason is read with it                                     |        |
-| 4   | Radios               | Arrow keys move between systems, risk responses and event options; Space selects                                         |        |
-| 5   | Term popover         | Tab to a dotted term opens its popover; Esc closes it and focus stays on the term                                        |        |
-| 6   | Approval dialog      | Focus moves into the dialog and stays there; Esc or "Tilbake" closes it and focus returns to "Godkjenn"                  |        |
-| 7   | Event card           | When the run stops, focus moves to the event title; the options, the hire stepper (+/−) and "Bekreft valg" are reachable |        |
-| 8   | Space pauses the run | Space outside fields and buttons pauses and resumes; inside the adviser field it types a space                           |        |
-| 9   | Decision log         | "Beslutningslogg" opens the dialog; "Last ned" in stage 3 saves the CSV; Esc closes it                                   |        |
-| 10  | Zoom 200 %           | The frame gives way to the desktop notice (below 1024 px wide); the notice is readable and nothing is cut off            |        |
+| #   | Check                | Expected                                                                                                                 | Result            |
+| --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| 1   | Tab order            | Follows reading order: skip link, top bar, step rail, form, 3D card, Rådgiver; focus ring always visible                 |                   |
+| 2   | Skip link            | The first Tab shows "Hopp til Rådgiver"; Enter moves focus to the adviser                                                |                   |
+| 3   | Floors slider        | Arrow keys move it one floor; 8 floors blocks "Neste"                                                                    |                   |
+| 4   | Radios               | Arrow keys move between systems, risk responses and event options; Space selects                                         |                   |
+| 5   | Term popover         | Tab to a dotted term opens its popover; Esc closes it and focus stays on the term                                        |                   |
+| 6   | Approval dialog      | Focus moves into the dialog and stays there; Esc or "Tilbake" closes it and focus returns to "Godkjenn"                  |                   |
+| 7   | Event card           | When the run stops, focus moves to the event title; the options, the hire stepper (+/−) and "Bekreft valg" are reachable |                   |
+| 8   | Space pauses the run | Space outside fields and buttons pauses and resumes; inside the adviser field it types a space                           |                   |
+| 9   | Decision log         | "Beslutningslogg" opens the dialog; "Last ned" in stage 3 saves the CSV; Esc closes it                                   |                   |
+| 10  | Focus not obscured   | No focused control is hidden behind the Rådgiver panel, the InfoBar or a sticky bar (WCAG 2.4.11)                        |                   |
+| 11  | Target size          | Every button, radio, slider thumb and stepper control is at least 24 × 24 px, or spaced so it counts (WCAG 2.5.8)        | Pass (2026-12-13) |
+| 12  | Focus ring contrast  | The focus ring is at least 3:1 against the surface next to it, on light cards and on the dark frame (WCAG 1.4.11)        |                   |
 
 Screen reader (NVDA on Windows, or VoiceOver on macOS), one full playthrough:
 
@@ -442,15 +515,32 @@ Screen reader (NVDA on Windows, or VoiceOver on macOS), one full playthrough:
 | 1   | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          |        |
 | 2   | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus |        |
 | 3   | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           |        |
-| 4   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   |        |
-| 5   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        |        |
-| 6   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  |        |
+| 4   | Blocked "Neste"        | On the blocked "Neste" at 8 floors, the reason is read with the button                                                         |        |
+| 5   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   |        |
+| 6   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        |        |
+| 7   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  |        |
 
-Findings not fixed (pinned in `a11y.test.ts`; both moderate):
-
-| Rule              | Where                            | Reason it stays for now                                                                                                                                                                                                                                                                                                                  |
-| ----------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `region`          | `.desktop-notice`, every surface | The notice shows only below 1024 px, where the frame is hidden, so a screen reader user meets it alone. jsdom ignores the media query.                                                                                                                                                                                                   |
-| `landmark-unique` | `.consequence-card`, stage 2     | In stage 2 the card is labelled "Hendelser så langt", and the `.events-so-far` section inside it has the same name, so a screen reader hears it twice. Fix: drop the inner section's label or give the card another one, in `app.ts`/`surfaces/execution.ts`, which other sessions are changing now; take it with the next change there. |
+Known deviation (WCAG 1.4.4 Resize text, 1.4.10 Reflow): at 200 % zoom on a laptop the window is below 1024 px, and
+the frame gives way to the desktop notice, so the game cannot be played. The game is made for desktop only (NFR-7), and
+its layout needs at least 1024 px (UX-DR25); reflow to a narrow layout is out of scope. Check only that the notice is readable
+and nothing in it is cut off.
 
 Record: date, tester, build (commit), results and follow-ups.
+
+Round 1 (part): 2026-12-13, Claude for Elisabeth Sandberg, build `2791e55`, Edge with the real GPU through Playwright
+at 1440 × 900 and at Windows scaling 125 %, seed 115, plan (c).
+
+Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
+
+- **Keyboard row 11 passes.** Every button and dialog control is at least 24 × 24 px. The radios (13 × 13 px) and
+  the floors slider (16 px high) are smaller but pass by spacing. Dotted terms such as "MNOK" that sit close together
+  are inline in sentences, which WCAG 2.5.8 exempts.
+- **Screen reader: no real screen reader** (NVDA is not installed on this machine). A stand-in checked the markup each row
+  relies on, and all of it is in place: the canvas is `aria-hidden` and the 3D region has a text in stage 1 and 2
+  (row 1); the meeting and Rådgiver are polite live regions (row 2); the height-limit InfoBar at 8 floors is
+  assertive (row 3); the blocked "Neste" has `aria-disabled` and the description "Velg 7 etasjer eller færre for å gå
+  videre." (row 4); focus lands on the event title (row 5); both dialogs are `role="dialog"`, `aria-modal`, named
+  "Godkjenn planen?" and "Beslutningslogg", focus inside (row 6); below 1024 px only the desktop notice shows, not
+  cut (row 7). The hire stepper's value was not reached (the first event has none). A full playthrough with NVDA or
+  Narrator remains. **Follow-up:** stage 2 has two walk buttons in the 3D region, "Gå rundt på byggeplassen" and "Gå
+  rundt på plassen"; a screen reader hears both.

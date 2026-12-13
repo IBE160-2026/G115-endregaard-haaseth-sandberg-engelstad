@@ -16,6 +16,7 @@ import {
   type AdviserText,
   ASK,
   CHIPS_LABEL,
+  fallbackLine,
   NO_PREPARED_ANSWER,
   PREPARED_CAPTION,
   PREPARED_LABEL,
@@ -28,7 +29,7 @@ import {
   vurderingText,
 } from '../content/adviser';
 import { chipsFor, PREPARED } from '../content/prepared';
-import { createAdviser, preparedAnswer } from '../ai/ask';
+import { type AdviserSession, createAdviser, type FallbackReason, preparedAnswer } from '../ai/ask';
 import { CLIENT_LIMITS } from '../ai/contract';
 import { contextFactsFor, factsFor } from '../ai/facts';
 import { guard } from '../ai/guard';
@@ -196,7 +197,7 @@ describe('adviser window', () => {
     const opened = ['greeting', 'forslag', 'forslag', 'varsel', 'forslag', 'varsel', 'varsel'];
     expect(kinds(root)).toEqual(opened);
     const records = warn(current());
-    expect(texts(root, 'varsel')).toEqual(records.map(r => said(varselText(r))));
+    expect(texts(root, 'varsel')).toEqual(records.map(r => said(varselText(r, current().draft.concept))));
     expect(texts(root, 'varsel')[2]).toContain(BAND_NAME[derive(current()).bands!.week]);
     for (const li of items(root).filter(li => li.dataset.kind === 'varsel'))
       expect(li.dataset.severity).toBe('non-blocking');
@@ -333,8 +334,10 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     expect(keys()).toEqual(['R9:frame']);
     const [bar] = bars(root, 'schedule-alert');
     expect(bar.classList.contains('infobar-warning')).toBe(true);
-    expect(bar.textContent).toContain(`${PART_NAME.frame}: du har 3 uker, referansen er 8 uker.`);
-    expect(varselTexts(root)).toEqual([varselText(warn(current())[0]).text]);
+    expect(bar.textContent).toContain(
+      `${PART_NAME.frame}: du har 3 uker, referansen er 8 uker (Elvebredden, Byggeindustrien 2025).`,
+    );
+    expect(varselTexts(root)).toEqual([varselText(warn(current())[0], current().draft.concept).text]);
     expect(varselTexts(root)[0]).toContain('3 uker');
     expect(varselTexts(root)[0]).toContain('8 uker');
     expect(varsels(root)[0].dataset.severity).toBe('non-blocking');
@@ -356,6 +359,17 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     expectCountFollowsWarn(root);
   });
 
+  it('an R9 Varsel keeps the concept it was raised on: 4 floors later it still says 329 m² (B1)', () => {
+    const root = tidsplan(7, 'steel');
+    fillSchedule(root, { ...WEEKS, frame: 3 });
+    stepButton(root, 'konsept').click();
+    slide(root, 4);
+    expect(keys()).toContain('R9:frame');
+    expect(varselTexts(root)).toHaveLength(1);
+    expect(varselTexts(root)[0]).toContain('329 m²');
+    expect(varselTexts(root)[0]).not.toContain('575 m²');
+  });
+
   it('a zero reserve: a yellow InfoBar and a Varsel, the count rises, Neste stays enabled', () => {
     const root = risiko(7, 'steel');
     for (const input of root.querySelectorAll<HTMLInputElement>('input[data-input="response"][value="accept"]'))
@@ -370,7 +384,7 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     expect(bar.classList.contains('infobar-warning')).toBe(true);
     expect(bar.textContent).toContain('Reserven er 0 uker');
     const record = warn(current()).find(r => warningKey(r) === 'FR-36:reserve')!;
-    expect(varselTexts(root)).toContain(varselText(record).text);
+    expect(varselTexts(root)).toContain(varselText(record, current().draft.concept).text);
     expect(warn(current()).length).toBe(before + 1);
     expectCountFollowsWarn(root);
     expect(q(root, '[data-action="riskNext"]').getAttribute('aria-disabled')).toBeNull();
@@ -386,7 +400,7 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     expect(bar.textContent).toContain(formatNokAsMnokFine(Number(record.values.upfront)));
     expect(bar.textContent).toContain(formatNokAsMnokFine(Number(record.values.expectedCost)));
     const text = varselTexts(root).at(-1)!;
-    expect(text).toBe(varselText(record).text);
+    expect(text).toBe(varselText(record, current().draft.concept).text);
     expect(text).toContain(formatNokAsMnokFine(Number(record.values.upfront)));
     expect(text).toContain(formatNokAsMnokFine(Number(record.values.expectedCost)));
     expectCountFollowsWarn(root);
@@ -445,7 +459,7 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     const listed = [...root.querySelectorAll('.dialog-warnings li')].map(li => li.textContent);
     const [r9, fr13] = warn(current());
     expect(listed).toEqual([warningText(r9), warningText(fr13)]);
-    expect(listed[0]).toBe('Råbygg er langt fra referansen: 12 uker mot 8 uker.');
+    expect(listed[0]).toBe('Råbygg er langt fra referansen: 12 uker mot 8 uker (Elvebredden, Byggeindustrien 2025).');
     expect(listed[1]).toMatch(/^Ferdigstillelsen er etter målet: uke \d+ mot uke \d+\.$/);
     q(root, '[data-action="confirmApprove"]').click();
     const entry = current().log.at(-1);
@@ -468,7 +482,9 @@ describe('warnings from warn() (story 3.3 part 2)', () => {
     stepButton(root, 'konsept').click();
     stepButton(root, 'tidsplan').click();
     const bar = q(root, '[data-region="schedule-alert"] .infobar-warning');
-    fire(q<HTMLInputElement>(root, '#duration-permit'), '11');
+    // 13: above the permit floor (12) and within 20 % of its reference, so the input really changes the plan.
+    fire(q<HTMLInputElement>(root, '#duration-permit'), '13');
+    expect(current().draft.estimates.permit).toBe(13);
     expect(keys()).toEqual(['R9:frame']);
     expect(q(root, '[data-region="schedule-alert"] .infobar-warning')).toBe(bar);
   });
@@ -626,8 +642,11 @@ describe('chips and prepared answers (story 3.5)', () => {
     pressAll('risiko');
     q(root, '[data-action="riskNext"]').click();
     pressAll('leggFrem');
-    // Stage 2's chips ("bygging") show only once the run starts (app.run.test.ts).
-    expect(svars(root)).toHaveLength(PREPARED.filter(a => a.chip !== false && a.step !== 'bygging').length);
+    // Stage 2's chips ("bygging") show only once the run starts, stage 3's ("debrief") once it is finished
+    // (app.run.test.ts).
+    expect(svars(root)).toHaveLength(
+      PREPARED.filter(a => a.chip !== false && a.step !== 'bygging' && a.step !== 'debrief').length,
+    );
   });
 
   it('an old answer never changes: ask, change floors, ask again', () => {
@@ -899,6 +918,8 @@ describe('live adviser client (story 3.9)', () => {
   const text = (li: HTMLElement) => li.querySelector('.adviser-message-text')!.textContent!;
   const caption = (root: HTMLElement) => q(root, '[data-region="adviser-status"]');
   const typing = (root: HTMLElement) => q(root, '[data-region="adviser-typing"]');
+  /** FR-17: the one line under a prepared reply that says why the live path fell back, or null. */
+  const why = (li: HTMLElement) => li.querySelector('.adviser-message-why')?.textContent ?? null;
 
   function ask(root: HTMLElement, question: string) {
     field(root).focus();
@@ -962,6 +983,8 @@ describe('live adviser client (story 3.9)', () => {
     expect(caption(root).hidden).toBe(false);
     expect(caption(root).textContent).toBe(ADVISER.status);
     expect(typing(root).hidden).toBe(true);
+    // No key: the caption says it, and no reply carries a reason line (FR-17).
+    expect(root.querySelector('.adviser-message-why')).toBeNull();
   });
 
   it('while the status call is still out, a question is answered at once from prepared answers', async () => {
@@ -1035,31 +1058,72 @@ describe('live adviser client (story 3.9)', () => {
     ]);
   });
 
-  const fallbacks: [string, Post][] = [
-    ['a guard miss', () => Promise.resolve(json({ answer: 'Det tar 98765 uker.', basis: 'x', onTopic: true }))],
-    ['a 503', () => Promise.resolve(json({ error: 'x' }, 503))],
-    ['a 429', () => Promise.resolve(json({ error: 'x' }, 429))],
-    ['a network error', () => Promise.reject(new TypeError('offline'))],
-    ['a reply that is not JSON', () => Promise.resolve(new Response('<html>', { status: 200 }))],
-  ];
-
-  it.each(fallbacks)('%s: the same prepared answer as without a server, captioned, with no error', async (_, post) => {
+  it("a long answer goes into the history cut to the server's limit, so the next question is not rejected", async () => {
+    const long = 'Råbygget er en stor del av byggetiden. '.repeat(80);
+    expect(long.length).toBeGreaterThan(CLIENT_LIMITS.historyChars);
+    const post = vi.fn<Post>(() => Promise.resolve(json({ answer: long, basis: 'Konsept', onTopic: true })));
     const f = fakeFetch(true, post);
     const { root } = await startedLive(f);
     skipButton(root).click();
-    q(root, '[data-action="conceptNext"]').click();
-    const question = 'hvor lang tid tar råbygget?';
-    const before = items(root).length;
-    ask(root, question);
-    await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
-    const added = items(root).slice(before);
-    expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
-    const facts = factsFor(current(), 'tidsplan');
-    expect(text(added[1])).toBe(preparedAnswer({ step: 'tidsplan', question, facts }, PREPARED, 'offline').text);
-    expect(added[1].querySelector('.adviser-message-label')?.textContent).toBe(PREPARED_LABEL);
-    expect(root.textContent).not.toMatch(/feil|error|svarer ikke/i);
-    expect(typing(root).hidden).toBe(true);
+    ask(root, 'Hvorfor tar råbygget så lang tid?');
+    await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
+    ask(root, 'Hvorfor det?');
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    const [, adviser] = post.mock.calls[1][0].history as { role: string; text: string }[];
+    expect(adviser).toEqual({ role: 'adviser', text: long.slice(0, CLIENT_LIMITS.historyChars) });
   });
+
+  it('a cut through an emoji drops its lone first half, so the history turn stays valid text', async () => {
+    const head = 'Råbygget tar tid. '.repeat(120).slice(0, CLIENT_LIMITS.historyChars - 1);
+    const post = vi.fn<Post>(() =>
+      Promise.resolve(json({ answer: `${head}🏗 og mer`, basis: 'Konsept', onTopic: true })),
+    );
+    const f = fakeFetch(true, post);
+    const { root } = await startedLive(f);
+    skipButton(root).click();
+    ask(root, 'Hvorfor tar råbygget så lang tid?');
+    await vi.waitFor(() => expect(typing(root).hidden).toBe(true));
+    ask(root, 'Hvorfor det?');
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    const [, adviser] = post.mock.calls[1][0].history as { role: string; text: string }[];
+    expect(adviser).toEqual({ role: 'adviser', text: head });
+  });
+
+  const fallbacks: [string, Post, FallbackReason][] = [
+    [
+      'a guard miss',
+      () => Promise.resolve(json({ answer: 'Det tar 98765 uker.', basis: 'x', onTopic: true })),
+      'guard',
+    ],
+    ['a 503', () => Promise.resolve(json({ error: 'x' }, 503)), 'unavailable'],
+    ['a 429', () => Promise.resolve(json({ error: 'x' }, 429)), 'unavailable'],
+    ['a network error', () => Promise.reject(new TypeError('offline')), 'unavailable'],
+    ['a reply that is not JSON', () => Promise.resolve(new Response('<html>', { status: 200 })), 'unavailable'],
+  ];
+
+  it.each(fallbacks)(
+    '%s: the same prepared answer as without a server, captioned, with its reason in one line and no error',
+    async (_, post, reason) => {
+      const f = fakeFetch(true, post);
+      const { root } = await startedLive(f);
+      skipButton(root).click();
+      q(root, '[data-action="conceptNext"]').click();
+      const question = 'hvor lang tid tar råbygget?';
+      const before = items(root).length;
+      ask(root, question);
+      await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
+      const added = items(root).slice(before);
+      expect(added.map(li => li.dataset.kind)).toEqual(['question', 'svar']);
+      const facts = factsFor(current(), 'tidsplan');
+      expect(text(added[1])).toBe(preparedAnswer({ step: 'tidsplan', question, facts }, PREPARED, 'offline').text);
+      expect(added[1].querySelector('.adviser-message-label')?.textContent).toBe(PREPARED_LABEL);
+      // FR-17 (Oskar, 2026-12-11): the reason in one line under the answer, the basis still last; never an error.
+      expect(why(added[1])).toBe(fallbackLine[reason]);
+      expect(added[1].lastElementChild?.textContent).toMatch(/^Grunnlag: .+\.$/);
+      expect(root.textContent).not.toMatch(/feil|error|svarer ikke/i);
+      expect(typing(root).hidden).toBe(true);
+    },
+  );
 
   it('timeout: no reply within the limit gives the prepared answer and the indicator goes away', async () => {
     const post: Post = (_, signal) =>
@@ -1075,6 +1139,7 @@ describe('live adviser client (story 3.9)', () => {
     await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
     expect(offlineKinds(root, before)).toEqual(['question', 'steer']);
     expect(text(items(root)[before + 1])).toBe(steerText('konsept').text);
+    expect(why(items(root)[before + 1])).toBe(fallbackLine.timeout);
     expect(typing(root).hidden).toBe(true);
   });
 
@@ -1091,8 +1156,29 @@ describe('live adviser client (story 3.9)', () => {
     const before = items(root).length;
     ask(root, 'hvem vant fotballkampen?');
     expect(offlineKinds(root, before)).toEqual(['question', 'steer']);
+    expect(why(items(root)[before + 1])).toBe(fallbackLine.limit);
     await settle();
     expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it('a session that throws gives the prepared answer with the "unavailable" line', async () => {
+    const session: AdviserSession = {
+      status: () => Promise.resolve(true),
+      ask: () => Promise.reject(new Error('x')),
+      atLimit: () => false,
+      stats: () => ({ calls: 0, discards: 0 }),
+    };
+    setUrl('?ramme');
+    const root = newRoot();
+    mountApp(root, { ...flowDeps, adviser: () => session });
+    startPlaythrough(root);
+    await settle();
+    skipButton(root).click();
+    const before = items(root).length;
+    ask(root, 'hvem vant fotballkampen?');
+    await vi.waitFor(() => expect(items(root).length).toBe(before + 2));
+    expect(offlineKinds(root, before)).toEqual(['question', 'steer']);
+    expect(why(items(root)[before + 1])).toBe(fallbackLine.unavailable);
   });
 
   it('story 3.14: a reply on Konsept that names a Tidsplan figure passes; a figure in no step gets the prepared answer', async () => {
@@ -1159,6 +1245,45 @@ describe('live adviser client (story 3.9)', () => {
     expect(body.step).toBe('bygging');
     expect(body.facts).toEqual(contextFactsFor(current(), 'bygging', W));
     expect(body.facts.find(f => (f as { id: string }).id === 'runWeek')).toMatchObject({ value: formatWeek(W) });
+  });
+
+  it('stage 3: a live question sends the whole plan for "debrief", with the debrief\'s facts first', async () => {
+    const post = vi.fn<Post>(() => Promise.resolve(json({ error: 'x' }, 503)));
+    const clock = { every: () => () => undefined };
+    const { root } = await startedLive(fakeFetch(true, post), {}, clock);
+    const set = (el: HTMLInputElement, value?: string) => {
+      if (value !== undefined) el.value = value;
+      else el.checked = true;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    skipButton(root).click();
+    q(root, '[data-action="conceptNext"]').click();
+    const weeks = { permit: 12, ground: 13, frame: 8, envelope: 10, interior: 10, handover: 5 };
+    for (const [part, w] of Object.entries(weeks)) set(q<HTMLInputElement>(root, `#duration-${part}`), String(w));
+    q(root, '[data-action="scheduleNext"]').click();
+    for (const input of root.querySelectorAll<HTMLInputElement>('input[data-input="response"][value="accept"]'))
+      set(input);
+    set(q<HTMLInputElement>(root, '#reserve-weeks'), '2');
+    set(q<HTMLInputElement>(root, '#reserve-cost'), '4,5');
+    q(root, '[data-action="riskNext"]').click();
+    q(root, '[data-action="approve"]').click();
+    q(root, '[data-action="confirmApprove"]').click();
+    q(root, '[data-action="startRun"]').click();
+    // Every event decided by its first option, through to stage 3.
+    for (let i = 0; i < 50 && current().stage === 'run'; i++) {
+      if (!root.querySelector('.event-card')) root.querySelector<HTMLElement>('[data-action="skipToEvent"]')?.click();
+      if (current().stage !== 'run') break;
+      set(q<HTMLInputElement>(root, 'input[data-input="eventOption"]'));
+      q(root, '[data-action="confirmChoice"]').click();
+      root.querySelector<HTMLElement>('[data-action="continueRun"]')?.click();
+    }
+    expect(current().stage).toBe('debrief');
+    ask(root, 'Hvorfor endte jeg over budsjett?');
+    await settle();
+    const body = post.mock.calls[0][0];
+    expect(body.step).toBe('debrief');
+    expect(body.facts).toEqual(contextFactsFor(current(), 'debrief'));
+    expect(body.facts[0]).toEqual(factsFor(current(), 'debrief')[0]);
   });
 
   it('a step change while waiting: the answer uses the step it was asked on and is appended to the log', async () => {

@@ -58,3 +58,15 @@ export function fixedStep(search: string): boolean {
 export function stepDown(step: Step): Step {
   return STEPS[Math.min(STEPS.indexOf(step) + 1, STEPS.length - 1)];
 }
+
+/** Story 6.5: the DOM event the 3D card sends about once a second while measuring (`?maaling`). */
+export const FPS_EVENT = 'view3d-fps';
+
+/** What an FPS_EVENT carries: frames per second over the last second, and the quality step in use. */
+export interface FpsDetail {
+  readonly fps: number;
+  readonly step: Step;
+}
+
+/** True when the URL asks for the measuring panel (`?maaling`, story 6.5). */
+export const measuring = (search: string): boolean => new URLSearchParams(search).has('maaling');

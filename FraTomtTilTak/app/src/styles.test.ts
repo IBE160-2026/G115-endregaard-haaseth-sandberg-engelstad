@@ -112,6 +112,9 @@ describe('styles.css tokens (DESIGN.md)', () => {
     const narrow = css.split('@media (width < 1024px)')[1] ?? '';
     expect(narrow).toMatch(/\.app-frame\s*\{\s*display:\s*none;/);
     expect(narrow).toMatch(/\.desktop-notice\s*\{\s*display:\s*flex;/);
+    // The open approval dialog hides too. The base `.dialog-layer { display: grid }` comes later in the file,
+    // so a plain `.dialog-layer` here would lose on order (browser check 2026-12-11, story 2.9 row 12).
+    expect(narrow.split('}\n}')[0]).toMatch(/\.dialog-layer:not\(\[hidden\]\)\s*\{\s*display:\s*none;/);
     expect(rootValue('frame-min-width')).toBe('1024px');
     expect(rootValue('frame-min-height')).toBe('600px');
   });
@@ -214,6 +217,17 @@ describe('contrast (DESIGN.md, WCAG 2)', () => {
     ['ink-primary', 'bad-subtle'],
     ['ink-primary', 'warning-subtle'],
     ['accent-strong', 'accent-subtle'],
+    // R1 follow-ups F9 and F10: the debrief's tinted result figures, verdict and badges.
+    ['good', 'good-subtle'],
+    ['warning-text', 'warning-subtle'],
+    ['ink-primary', 'good-subtle'],
+    ['ink-body-muted', 'good-subtle'],
+    ['ink-body-muted', 'warning-subtle'],
+    ['ink-body-muted', 'bad-subtle'],
+    // R1 follow-ups F6 and F4: the cream call-out bubble and labels (--bubble-*), and F3's caption on its dark plate.
+    ['ink-primary', 'surface-sunken'],
+    ['accent-strong', 'surface-sunken'],
+    ['gold', 'surface-app'],
   ];
   const controls: [string, string][] = [
     ['accent', 'surface-card'],
@@ -228,6 +242,16 @@ describe('contrast (DESIGN.md, WCAG 2)', () => {
 
   it.each(controls)('%s on %s is at least 3:1', (fg, bg) => {
     expect(contrast(v(fg), v(bg))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('the call-out bubble and the labels take the cream tokens from the root, not the card remapping (F6)', () => {
+    expect(rootValue('bubble-fill')).toBe('var(--surface-sunken)');
+    expect(rootValue('bubble-ink')).toBe('var(--ink-primary)');
+    expect(rootValue('bubble-who')).toBe('var(--accent-strong)');
+    const bubble = /\.view-card \.scene-bubble \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(bubble).toContain('background: var(--bubble-fill);');
+    expect(bubble).toContain('color: var(--bubble-ink);');
+    expect(bubble).toMatch(/font: 600 16px/);
   });
 });
 

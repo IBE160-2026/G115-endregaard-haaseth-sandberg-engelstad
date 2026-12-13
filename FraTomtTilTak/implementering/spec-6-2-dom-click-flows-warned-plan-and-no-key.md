@@ -72,6 +72,25 @@ Oskar 2026-12-08: "neste oppgave som ikke påvirker andre?", then "ja kjør 6.2"
 - Given both flow files, when `npm test` runs, then both pass, 6.1's checks are unchanged, and the new file runs in under 10 s.
 - Given `askModel`'s `catch` changed to show an error text, when the tests run, then the port-fails case fails. Check this by hand once, then revert.
 
+### Review Findings
+
+Code review 2026-12-10 (blind, edge-case, verification-gap and acceptance layers) of `app.edgeFlows.test.ts` as it is on main. `test/flowHarness.ts` was reviewed with story 6.1.
+
+- [x] [Review][Patch] The header says "the client's own fallback is what runs", but `askModel` drops the client's prepared answer and renders its own with `preparedReply`; the tests prove the UI's fallback and that the client settles (abort), not which answer the client chose [app/src/ui/app.edgeFlows.test.ts:5]
+- [x] [Review][Defer] The fallback reason never reaches the student: `createAdviser` sets `why` from `fallbackLine` (timeout / unavailable), but `askModel` discards it, so `fallbackLine` is unused in the UI [app/src/ui/adviser.ts:131] — deferred: pre-existing (story 3.9); decide whether the line should show, or remove it
+- [x] [Review][Defer] With a hanging port every new question waits the full client timeout (8 s) behind "Rådgiver skriver …"; the client does not remember that the port failed [app/src/ai/ask.ts:167] — deferred: pre-existing client design, not part of this test story
+
+**Rejected:**
+- false — "Beside what happened" is not checked: `pastWarningText` includes the actual outcome ("Faktisk: …"), and the test checks that text exactly.
+- false — `rows[approvedAt]` can point at the wrong row: `rows` is asserted equal to `logRows(log)` one line before (as in the earlier triage, row 11).
+- false — The timeout may not come from the client's abort: the hanging fake settles only on `abort`, so the typing indicator hides only after it.
+- false — Other port failures (5xx, wrong shape, HTML fallback, failing status route) are untested: `ai/ask.test.ts` covers each; the matrix asks for "POST rejects" and "times out" only.
+- low — A steer would pass as the free-text reply: the question is the chip's own text, which always finds its own answer; asserting the kind would test what Rådgiver says (Never).
+- low — `settle()` may not be enough for the status reply: maybe-false; the live/offline split is asserted through the typing indicator and passes, and a flake would only be low.
+- low — `onReference` might warn in the no-key flow, no control test without a warning, Flow 2 does not check the warning in Tidsplan: the no-key flow asserts nothing about warnings, and the matrix starts at the dialog.
+- low — `BROKEN` is not word-bound and misses some words; `last()` uses `!`; no `document.body` cleanup; the polling loop uses real time; port tests do not assert the Konsept step: style or negligible.
+- reject (spec edit) — AC 2 names `askModel`'s `catch`, and the Tasks say three `it`s: already in the earlier triage (rows 19, 20).
+
 ## Implementation Notes
 
 - Implemented directly in the worktree (a subagent starts in the shared repo folder, where other sessions switch branches).
