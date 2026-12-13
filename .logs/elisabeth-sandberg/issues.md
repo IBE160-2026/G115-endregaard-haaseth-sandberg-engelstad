@@ -137,3 +137,5 @@
 - [ ] 2026-12-13 [issues-refleksjon](948-2026-12-13-19-20-00-issues-refleksjon.md) — sette sluttdato for byggingen i 2.4 i `G115_Refleksjonsrapport.md` når 6.3 og 6.6 er ferdige
 - [x] 2026-12-13 [manuell-sjekk-runde-2](946-2026-12-13-22-55-00-manuell-sjekk-runde-2.md) — 150 %: 3D-kortet er 120 px, og «Høyde …»-linja kappes; ved en hendelse dekker snakkeboblen gå-knappen på kortet (løst 2026-12-13, se [fiks-dor-boble-3d-kort](945-2026-12-13-23-40-00-fiks-dor-boble-3d-kort.md))
 - [x] 2026-12-13 [manuell-sjekk-runde-2](946-2026-12-13-22-55-00-manuell-sjekk-runde-2.md) — gåmodus (4.13): en søyle står midt i hoveddøra, så man må gå rundt den (løst 2026-12-13, se [fiks-dor-boble-3d-kort](945-2026-12-13-23-40-00-fiks-dor-boble-3d-kort.md))
+- [ ] 2026-12-13 [fiks-dor-boble-3d-kort](945-2026-12-13-23-40-00-fiks-dor-boble-3d-kort.md) — 1272 × 588 (150 % på 1080 px-skjerm): siden scroller 12 px nedover i stadium 2, også før rettingen
+- [ ] 2026-12-13 [fiks-dor-boble-3d-kort](945-2026-12-13-23-40-00-fiks-dor-boble-3d-kort.md) — Oskars runde 2: «Bruk forslaget» kappes i høyre kant av Tidsplan-kortet ved 1272 px; ikke undersøkt
