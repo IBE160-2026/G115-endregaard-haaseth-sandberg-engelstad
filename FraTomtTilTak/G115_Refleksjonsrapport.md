@@ -16,7 +16,7 @@ mal: 01. Admin/reflection-report-template.md
 
 **Gruppemedlemmer:**
 
-- Trond Engelstad – ✍️ student-ID, trond.engelstad@himolde.no
+- Trond Engelstad – Treng4382, trond.engelstad@himolde.no
 - Oskar Lia – ✍️ 251248, oskar.l.haaseth@himolde.no
 - Hedda Endregaard – ✍️ 241579/hedda.r.endregaard@himolde.no
 - Elisabeth Sandberg – 231155, elisabeth.sandberg@himolde.no
