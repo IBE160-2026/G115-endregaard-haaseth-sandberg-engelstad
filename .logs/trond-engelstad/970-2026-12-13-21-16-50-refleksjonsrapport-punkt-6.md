@@ -18,10 +18,13 @@ Gruppa satte Trond på punkt 6 (Teknologiske implikasjoner) i `FraTomtTilTak/G11
 - Hele rapporten er nå 6971 ord, medregnet vedlegg, sitater og skjelettmerknader.
 - Etter at Trond limte inn avtalen fra gruppemøtet (Trond har hele punkt 6, innspill til 7.3, egen del i punkt 1 og 7.4): utkast til «Innspill fra Trond» i 7.3 er lagt inn, med plass til Elisabeths innspill. Punkt 1 og 7.4 er ikke rørt.
 - Trond ba om at 6.1 ble oppsummert fra hans tidligere notater: 6.1 er skrevet om til et sammendrag på ca. 330 ord (var ca. 480), bygget på kodegjennomgangen i `a-pluss-plan-2026-12-12.md`, innspillene i `refleksjon-prd.md`, testrunde 1 og loggen om vindusflimmer. Seksjon 6 er da ca. 920 ord.
+- Trond opplyste at det er et krav at han skriver hele punkt 6 selv, og skrev 6.1 i chatten. Teksten hans er lagt inn ordrett i 6.1 og erstatter KI-sammendraget. 6.2 og 6.3 er merket som foreløpig KI-utkast som skal erstattes av hans egen tekst.
+- Sjekk av to tall i Tronds 6.1: appen har 49 293 linjer kode medregnet blanke linjer (45 203 uten) i 245 filer; arkivet `02. Arkiv/AI_BYGGplant` har ca. 8700 linjer.
 - Ingen tester er kjørt; bare et dokument er endret.
 
 ### Åpne punkter
-- Trond leser 6.1–6.3, skriver om med egne ord og bekrefter eller endrer meningene og anbefalingene i 6.3.
+- Trond skriver 6.2 og 6.3 selv (krav); KI-utkastene der skal erstattes. 6.1 er hans egen tekst, uten språkvask.
+- 6.1 sier at alle bruker Visual Studio Code; rapportens 2.3 har bare Trond bekreftet. De andre bør bekrefte.
 - Rapporten er 6971 ord mot 3000–5000 i malen. Seksjon 6 er ca. 1070 ord og bør trolig kortes når gruppa ser helheten.
 - 6.1 og 6.2 viser til `a-pluss-plan-2026-12-12.md` (PR #217) og oppføringen i `G115_Dilemmas.md` fra PR #208. Begge PR-ene må flettes, ellers peker kildene på filer som ikke finnes på `main`.
 - Til gruppa: 2.1 og 2.3 sier at rådgiveren er Claude Haiku, men `app/api/_lib/adviser.js` bruker `claude-sonnet-5-5` etter PR #237.
