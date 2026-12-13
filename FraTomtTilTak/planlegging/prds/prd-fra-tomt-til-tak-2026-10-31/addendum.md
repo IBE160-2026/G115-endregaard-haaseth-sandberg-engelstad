@@ -43,7 +43,7 @@ The schedule warning (R9) also cites two generic sources that are not projects: 
 
 | Main part | Reference | Source |
 |---|---|---|
-| Design and building permit | at least 12 weeks' processing (rammetillatelse, Oslo) | V8 [SOURCED] |
+| Design and building permit | up to 12 weeks' processing (rammetillatelse, Oslo; statutory maximum, planned as 12) | V8 [SOURCED] |
 | Groundworks | 20–25 % of construction time | V3 [ESTIMATE], one project |
 | Frame | about 25 %; or floors × weeks per floor (steel and precast 1.0–1.3, timber about 1.0) | V4, V9, V10 [ESTIMATE] |
 | Weathertight envelope | 20–25 % | V5 [ESTIMATE] |

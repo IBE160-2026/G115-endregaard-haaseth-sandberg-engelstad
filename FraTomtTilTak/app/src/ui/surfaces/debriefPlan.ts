@@ -6,14 +6,21 @@
 import { PLAN_ACTUAL, pastWarningText } from '../../content/debriefPlan';
 import { MILESTONES_RUN } from '../../content/execution';
 import { GANTT, MILESTONE_NAME, PART_NAME } from '../../content/schedule';
-import type { PlanVsActual } from '../../engine/debrief/planActual';
+import type { PartPlanActual, PlanVsActual } from '../../engine/debrief/planActual';
 import { GANTT_LAYOUT, ganttAxis } from '../gantt';
 import { bandIcon } from './debrief';
 
 const ID = 'debrief-plan';
 const { LABEL_W, CHART_W, ROW_H, TOP, BOTTOM, WIDTH } = GANTT_LAYOUT;
 
-const status = (late: number) => (late > 0 ? PLAN_ACTUAL.late(late) : PLAN_ACTUAL.onTime);
+/** A part's status; the last part, late but finished within the time reserve, says so (round 2, exp). */
+function status(p: PartPlanActual, view: PlanVsActual): string {
+  if (p.lateWeeks === 0) return PLAN_ACTUAL.onTime;
+  const last = p === view.parts[view.parts.length - 1];
+  return last && view.plan.reserveWeeks > 0 && p.actual.finish <= view.plan.week
+    ? PLAN_ACTUAL.withinReserve(p.lateWeeks)
+    : PLAN_ACTUAL.late(p.lateWeeks);
+}
 
 /** F10: late or missed reads red with a cross, on time or reached green with a tick; the words say the same. */
 const tone = (bad: boolean) => (bad ? 'clearly' : 'on');
@@ -21,7 +28,7 @@ const missed = (m: PlanVsActual['milestones'][number]) => m.state !== 'reached';
 
 /** Plan (outline) and actual (solid, late in its own class) per part; target line; milestone diamonds. */
 export function planActualSvgHtml(view: PlanVsActual): string {
-  const last = Math.max(view.targets.week, view.final.week, ...view.parts.map(p => p.plan.finish)) + 4;
+  const last = Math.max(view.targets.week, view.final.week, view.plan.week, ...view.parts.map(p => p.plan.finish)) + 4;
   const height = TOP + view.parts.length * ROW_H + BOTTOM;
   const { x, svg } = ganttAxis(last, height);
   const out: string[] = [svg];
@@ -30,11 +37,14 @@ export function planActualSvgHtml(view: PlanVsActual): string {
     if (i % 2 === 0) out.push(`<rect x="0" y="${y}" width="${WIDTH}" height="${ROW_H}" class="g-stripe"/>`);
     out.push(`<text x="8" y="${y + 17}" class="g-label">${PART_NAME[p.part]}</text>`);
     out.push(
-      `<text x="8" y="${y + 32}" class="g-critical-label g-status-${p.lateWeeks > 0 ? 'late' : 'ok'}">${status(p.lateWeeks)}</text>`,
+      `<text x="8" y="${y + 32}" class="g-critical-label g-status-${p.lateWeeks > 0 ? 'late' : 'ok'}">${status(p, view)}</text>`,
     );
     const bar = (from: number, to: number, top: number, cls: string) =>
       `<rect x="${x(from)}" y="${y + top}" width="${Math.max(2, x(to) - x(from))}" height="10" rx="2" class="${cls}" data-part="${p.part}"/>`;
     out.push(bar(p.plan.start, p.plan.finish, 8, 'g-bar g-plan'));
+    // The time reserve as its own dashed bar after the last part's plan, up to the plan's week incl. reserve.
+    if (i === view.parts.length - 1 && view.plan.reserveWeeks > 0)
+      out.push(bar(p.plan.finish, view.plan.week, 8, 'g-bar g-reserve').replace('<rect ', '<rect data-reserve '));
     out.push(bar(p.actual.start, p.actual.finish, 22, `g-bar g-actual${p.lateWeeks > 0 ? ' g-late' : ''}`));
   });
   for (const m of view.milestones) {
@@ -58,7 +68,7 @@ function tableHtml(view: PlanVsActual): string {
   const rows = view.parts
     .map(
       p =>
-        `<tr data-part="${p.part}"${p.lateWeeks > 0 ? ' data-late' : ''} data-tone="${tone(p.lateWeeks > 0)}"><th scope="row">${PART_NAME[p.part]}</th><td>${PLAN_ACTUAL.span(p.plan.start, p.plan.finish)}</td><td>${PLAN_ACTUAL.span(p.actual.start, p.actual.finish)}</td><td>${bandIcon(tone(p.lateWeeks > 0))}${status(p.lateWeeks)}</td></tr>`,
+        `<tr data-part="${p.part}"${p.lateWeeks > 0 ? ' data-late' : ''} data-tone="${tone(p.lateWeeks > 0)}"><th scope="row">${PART_NAME[p.part]}</th><td>${PLAN_ACTUAL.span(p.plan.start, p.plan.finish)}</td><td>${PLAN_ACTUAL.span(p.actual.start, p.actual.finish)}</td><td>${bandIcon(tone(p.lateWeeks > 0))}${status(p, view)}</td></tr>`,
     )
     .join('');
   const milestones = view.milestones
@@ -96,14 +106,18 @@ function warningsHtml(view: PlanVsActual): string {
   return `<h3 class="plan-actual-subtitle">${PLAN_ACTUAL.warningsTitle}</h3>${body}`;
 }
 
+/** The plan's finish without the time reserve: the last part's planned finish. */
+const planWithoutReserve = (view: PlanVsActual) => view.parts[view.parts.length - 1]?.plan.finish ?? 0;
+
 /** The section (story 5.5), in story 5.4's debrief section markup. */
 export function debriefPlanHtml(view: PlanVsActual): string {
   return `
 <section class="card debrief-section" id="${ID}" aria-labelledby="${ID}-title" data-section="plan">
   <h2 class="debrief-title" id="${ID}-title">${PLAN_ACTUAL.title}</h2>
   <p class="plan-actual-intro">${PLAN_ACTUAL.intro}</p>
+  <p class="plan-actual-weeks" data-plan-weeks>${PLAN_ACTUAL.weeks(planWithoutReserve(view), view.plan.reserveWeeks, view.plan.week, view.final.week)}</p>
   <div class="gantt-chart">${planActualSvgHtml(view)}</div>
-  <p class="plan-actual-legend"><span class="key key-plan"></span>${PLAN_ACTUAL.legendPlan} <span class="key key-actual"></span>${PLAN_ACTUAL.legendActual} <span class="key key-late"></span>${PLAN_ACTUAL.legendLate}</p>
+  <p class="plan-actual-legend"><span class="key key-plan"></span>${PLAN_ACTUAL.legendPlan} <span class="key key-actual"></span>${PLAN_ACTUAL.legendActual} <span class="key key-late"></span>${PLAN_ACTUAL.legendLate}${view.plan.reserveWeeks > 0 ? ` <span class="key key-reserve"></span>${PLAN_ACTUAL.legendReserve}` : ''}</p>
   ${tableHtml(view)}
   ${milestonesHtml(view)}
   ${warningsHtml(view)}

@@ -5,7 +5,7 @@ import type { Warning } from '../engine/adviser/warn';
 import type { Part, Response, Risk } from '../engine/data/params';
 import type { ScheduleSourceId } from '../engine/data/references';
 import { scheduleSourceShort } from './durations';
-import { formatInt, formatNokAsMnokFine, formatWeek, formatWeeks } from './format';
+import { formatInt, formatNokAsMnokFine, formatNokPairAsMnok, formatWeek, formatWeeks } from './format';
 import { RESPONSE_NAME, RISK_NAME } from './risk';
 import { PART_NAME } from './schedule';
 
@@ -73,8 +73,10 @@ export function warningText(r: Warning): string {
   }
   if (r.ruleId === 'FR-36')
     return `${RISK_NAME[r.subject as Risk['id']]}: ${RESPONSE_NAME[v.response as Response].toLowerCase()} koster ${formatNokAsMnokFine(n('upfront'))} nå, mer enn risikoens forventede kostnad på ${formatNokAsMnokFine(n('expectedCost'))}.`;
-  // Fine format, so a plan just over the target never reads as equal to it.
-  if (r.subject === 'cost')
-    return `Budsjettet er over målet: ${formatNokAsMnokFine(n('plan'))} mot ${formatNokAsMnokFine(n('target'))}.`;
+  // Both with the same decimals, 3 only when 1 would make a plan just over the target read as equal to it.
+  if (r.subject === 'cost') {
+    const [plan, target] = formatNokPairAsMnok(n('plan'), n('target'));
+    return `Budsjettet er over målet: ${plan} mot ${target}.`;
+  }
   return `Ferdigstillelsen er etter målet: ${formatWeek(n('plan'))} mot ${formatWeek(n('target'))}.`;
 }

@@ -4,7 +4,7 @@
 // from params or references; where the rules mark a figure [ESTIMATE], the text says "anslag".
 // B1: the same sources, said for the R9 schedule warning (Varsel, Tidsplan InfoBar, Plan mot faktisk).
 
-import { type Concept, footprint } from '../engine/concept';
+import { type Concept, footprint, minEstimate } from '../engine/concept';
 import { type Part, params, type System } from '../engine/data/params';
 import {
   type FigureKind,
@@ -18,6 +18,19 @@ import { PART_NAME } from './parts';
 
 /** The law behind the permit phase (S20: Oslo kommune, statutory processing time). */
 export const PERMIT_LAW = 'plan- og bygningsloven § 21-7';
+
+/**
+ * Why an estimate below a part's floor is refused (simulation rules §1.1, Oskar 2026-12-11), or '' for a part
+ * without one: only the permit phase has a floor above one week. Pbl § 21-7 sets the municipality's maximum
+ * processing time (S20), not a minimum, so the text says a plan must allow for the whole period.
+ */
+export function estimateFloor(part: Part, typed?: number): string {
+  const weeks = minEstimate(part);
+  if (weeks <= 1) return '';
+  // Playtest 2026-12-11: the refused value leaves the field, so the note says what was typed.
+  const quoted = typed === undefined ? '' : `Du skrev ${formatInt(typed)}. `;
+  return `${quoted}${PART_NAME[part]} må ha minst ${formatWeeks(weeks)} i planen: kommunen har inntil ${formatWeeks(weeks)} til å behandle søknaden om rammetillatelse (${PERMIT_LAW}), og planen må regne med at hele fristen kan bli brukt.`;
+}
 
 /** The parts that are shares of the reference period (S22), in R6 order. */
 export const SHARE_PARTS = ['ground', 'envelope', 'interior', 'handover'] as const satisfies readonly Part[];

@@ -292,6 +292,26 @@ Play the stage 2 polish round above to the end, choosing the first option at eve
 | 7   | "Last ned beslutningsloggen"  | One CSV file, as in story 5.7                                                                 |
 | 8   | Open `?ramme&debrief`         | The start screen: the fixture preview is gone                                                 |
 
+## AI-veien and plan against actual (F7 and F9, PR #220, 2026-12-13)
+
+Open `?ramme&seed=115`. Rows 1–2 in Tidsplan; then play plan (c) of "Stage 2 polish" above, but with 1 week for
+Grunnarbeid, and play to the end with the first option at every event.
+
+| #   | Action                                                | Expected                                                                                                                                                                   |
+| --- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Tidsplan: type 5 for Prosjektering og tillatelse, Tab | The field is marked red and keeps no new value; the note says «Du skrev 5. Prosjektering og tillatelse må ha minst 12 uker …» and names plan- og bygningsloven § 21-7      |
+| 2   | Type 12, Tab                                          | Accepted; the note and the red mark go away. The other five parts still accept 1 week                                                                                      |
+| 3   | Stage 2: the first "Din vei mot AI-veien" card        | «AI-en bygger referanseplanen (7 etasjer i stål) på samme tomt og samme trekning som deg, og velger det beste ved hver hendelse. …»; no "Rådgivers egen plan" line         |
+| 4   | Later cards                                           | The short note «AI-en bygger referanseplanen på samme tomt og samme trekning som deg.»; mid-run the line «For delene som ikke er startet, bruker Din vei anslagene dine …» |
+| 5   | Din vei with Grunnarbeid at 1 week                    | Where the week would be "På mål", the badge says "Under referansen" instead                                                                                                |
+| 6   | Debrief: Plan mot faktisk                             | «Planen uten tidsreserve: ferdig uke … Med tidsreserven på 4 uker: uke … Bygget ble ferdig uke …»; Grunnarbeid has «Rådgiver advarte: … Du planla 1 uke. Faktisk: …»       |
+| 7   | Debrief: the conclusion                               | With a gap of 3 weeks or more, the plan sentence comes first; with that gap and an estimate under its reference, «Hold anslagene opp mot Rådgivers referanser …» shows     |
+| 8   | Debrief: AI-veien                                     | «AI-ens plan: ferdig uke … til … MNOK» and "AI-ens valg ved hendelsene"                                                                                                    |
+| 9   | Budsjettbroen                                         | The four changes add up to Resultat − Mål as shown, to 0,1 MNOK                                                                                                            |
+| 10  | Rådgiver: «Hvorfor endte jeg der jeg endte?»          | The two causes have the same values as the bars in Budsjettbroen                                                                                                           |
+| 11  | Replay with the suggested estimates (Bruk forslaget)  | No estimating advice in the conclusion                                                                                                                                     |
+| 12  | Window at 1024 px                                     | The debrief figures fit; below 1100 px the columns stack                                                                                                                   |
+
 ## Deploy and local adviser (story 3.8)
 
 Rows 1–3 need a deploy without `FTTT_API_KEY`. That is Production, which runs the story 3.8 code only after the

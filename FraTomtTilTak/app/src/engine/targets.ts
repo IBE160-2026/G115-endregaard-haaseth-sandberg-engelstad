@@ -40,6 +40,14 @@ export function suggestedPlan(concept: Concept): Plan {
   };
 }
 
+/**
+ * The AI opponent's own plan (F7, revision 15): the R14 reference plan (7 floors, steel, reference durations,
+ * suggested responses and reserve). AI-veien runs it on the same plot and the same draws as the student.
+ */
+export function aiOwnPlan(): Plan {
+  return suggestedPlan(fixed.referenceConcept.value);
+}
+
 /** The targets: a week and a cost in NOK. */
 export interface Targets {
   readonly week: number;
@@ -51,7 +59,7 @@ export interface Targets {
  * a test may pass another plan to show the targets follow it):
  * target week = its plan week; target cost = its plan cost rounded up to whole MNOK.
  */
-export function targets(reference: Plan = suggestedPlan(fixed.referenceConcept.value)): Targets {
+export function targets(reference: Plan = aiOwnPlan()): Targets {
   return { week: reference.week, cost: ceilDiv(reference.cost, NOK_PER_MNOK) * NOK_PER_MNOK };
 }
 

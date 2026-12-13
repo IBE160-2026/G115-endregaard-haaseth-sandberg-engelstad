@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../landing', () => ({ mountLanding: vi.fn() }));
 
 import { BAND_NAME } from '../../content/frame';
-import { BRIDGE, DEBRIEF_SECTIONS, IMPACT } from '../../content/debrief';
+import { BRIDGE, DEBRIEF_SECTIONS, IMPACT, planGapCost, shownCauseTenths } from '../../content/debrief';
+import { shownNokDifference } from '../../content/format';
 import { params } from '../../engine/data/params';
 import type { DebriefView, ImpactRow } from '../../engine/debrief/types';
 import { costBand, weekBand } from '../../engine/targets';
@@ -103,6 +104,7 @@ describe('R1 follow-ups F9 and F10: against the plan, in colour with words and g
     bands: { cost: 'on', week: 'on' },
     planResult: {
       plan: { week: 5, cost: 150_000_000 },
+      reserve: { weeks: 0, cost: 0 },
       gap: { weeks: 61, nok: 20_000_000 },
       bands: { cost: 'clearly', week: 'clearly' },
     },
@@ -126,8 +128,43 @@ describe('R1 follow-ups F9 and F10: against the plan, in colour with words and g
     expect(verdict.dataset.outcome).toBe('bad');
     expect(verdict.dataset.tone).toBe('clearly');
     expect(nbsp(verdict.textContent)).toBe(
-      '✗Prosjektet nådde byggherrens mål, men endte over din egen plan: 61 uker senere og 20,0 MNOK dyrere enn planen.',
+      '✗Prosjektet nådde byggherrens mål, men bygget ble ferdig 61 uker senere og kostet 20,0 MNOK mer enn planen din.',
     );
+  });
+
+  it('round 2: over the target on cost only, late on the plan, names each dimension', () => {
+    const view: DebriefView = {
+      ...r1,
+      bands: { cost: 'slightly', week: 'on' },
+      planResult: { ...r1.planResult, gap: { weeks: 47, nok: 0 } },
+    };
+    expect(nbsp(q(render(debriefHtml(view)), '.debrief-verdict').textContent)).toBe(
+      '✗Sluttkostnaden endte over byggherrens mål, og bygget ble ferdig 47 uker senere enn planen din.',
+    );
+  });
+
+  it('round 2: the plan figures say they include the reserve when there is one', () => {
+    const plan = q(render(debriefHtml(DEBRIEF_FIXTURE)), '[data-compare="plan"]');
+    expect(texts(plan, '.debrief-target')).toEqual(['plan 166,4 MNOK med reserve', 'plan uke 53 med reserve']);
+  });
+
+  it('round 2: no reserve reads as none set aside, not as 0,0 of 0,0 used', () => {
+    const view: DebriefView = {
+      ...DEBRIEF_FIXTURE,
+      bridge: { ...DEBRIEF_FIXTURE.bridge, reserve: { budget: 0, used: 0 } },
+    };
+    expect(nbsp(q(render(debriefHtml(view)), '[data-reserve]').textContent)).toBe('Du satte ikke av reserve.');
+    expect(render(debriefHtml(view)).querySelector('[data-plan-costs]')).toBeNull();
+  });
+
+  it('round 3: the bridge gives the plan without and with the reserve; gaps come from the shown figures', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    expect(nbsp(q(root, '[data-plan-costs]').textContent)).toBe(
+      'Planen uten reserve: 163,4 MNOK; med reserve: 166,4 MNOK.',
+    );
+    // Run 1 of the playtest: 196,849 against a plan of 193,860 is shown 196,8 and 193,9, so the gap reads 2,9.
+    expect(shownNokDifference(196_849_000, 193_860_000)).toBe(2_900_000);
+    expect(nbsp(planGapCost(shownNokDifference(196_849_000, 193_860_000)))).toBe('2,9 MNOK mer enn planen');
   });
 
   it('all on reads as within both, with a tick; ahead of the plan reads as earlier', () => {
@@ -135,6 +172,7 @@ describe('R1 follow-ups F9 and F10: against the plan, in colour with words and g
       ...r1,
       planResult: {
         plan: { week: 68, cost: 170_000_000 },
+        reserve: { weeks: 0, cost: 0 },
         gap: { weeks: -2, nok: 0 },
         bands: { cost: 'on', week: 'on' },
       },
@@ -241,8 +279,8 @@ describe('Det som betydde mest (example (k))', () => {
     const items = root.querySelectorAll('[data-section="viktigst"] li');
     expect(items).toHaveLength(3);
     const wording = texts(root, '[data-section="viktigst"] .impact-wording');
-    expect(wording[0]).toBe('Planen skjulte 6 uker og 1,8 MNOK');
-    expect(wording[1]).toBe('Planen skjulte 5 uker og 1,5 MNOK');
+    expect(wording[0]).toBe('Planen skjulte 6 uker og 1,8 MNOK (faktisk varighet mot anslaget)');
+    expect(wording[1]).toBe('Planen skjulte 5 uker og 1,5 MNOK (faktisk varighet mot anslaget)');
     expect(wording[2]).toBe('Med Redusere i stedet: 1,0 MNOK og 2 uker mindre');
     expect(texts(root, '.impact-name')).toEqual([
       'Grunnarbeid, anslag',
@@ -339,8 +377,10 @@ describe('waterfall running totals (example (d))', () => {
   });
 
   it('a cause that rounds to 0,0 MNOK is neutral, neither up nor down', () => {
+    // R26: the final cost is the target plus the causes, so the shown steps can add up to it.
     const view: DebriefView = {
       ...DEBRIEF_FIXTURE,
+      final: { ...DEBRIEF_FIXTURE.final, cost: DEBRIEF_FIXTURE.targets.cost - 7_646_000 + 4_800_000 + 40_000 },
       bridge: {
         ...DEBRIEF_FIXTURE.bridge,
         causes: [
@@ -375,5 +415,43 @@ describe('Det som betydde mest: empty and small', () => {
     for (const r of DEBRIEF_FIXTURE.impact) {
       expect(r.small).toBe(Math.abs(r.nok) < costLimit && Math.abs(r.weeks) * 10 < delay);
     }
+  });
+});
+
+describe('Budsjettbroen: shown steps add up (playtest of 97cc61f)', () => {
+  it('rounds the causes by largest remainder so Mål + steps = Resultat as shown', () => {
+    // Exact steps −4,94 + 1,83 + 5,45 + 0 = 2,34 MNOK: rounded one by one they read −4,9 + 1,8 + 5,5 + 0,0 = 2,4,
+    // but Resultat reads 173,3. Largest remainder takes the tenth from the step with the smallest remainder.
+    const view: DebriefView = {
+      ...DEBRIEF_FIXTURE,
+      targets: { ...DEBRIEF_FIXTURE.targets, cost: 171_000_000 },
+      final: { ...DEBRIEF_FIXTURE.final, cost: 173_340_000 },
+      bridge: {
+        ...DEBRIEF_FIXTURE.bridge,
+        causes: [
+          { cause: 'plan', nok: -4_940_000 },
+          { cause: 'estimate', nok: 1_830_000 },
+          { cause: 'events', nok: 5_450_000 },
+          { cause: 'decisions', nok: 0 },
+        ],
+      },
+    };
+    const bars = bridgeBars(view);
+    expect(bars.map(b => nbsp(b.value))).toEqual([
+      '171,0 MNOK',
+      '−4,9 MNOK',
+      '+1,8 MNOK',
+      '+5,4 MNOK',
+      '0,0 MNOK',
+      '173,3 MNOK',
+    ]);
+    // Display only: the bars still run on the engine's exact NOK.
+    expect(bars.find(b => b.id === 'events')?.nok).toBe(5_450_000);
+  });
+
+  it('gives missing tenths to the largest remainders and takes extra ones from the smallest', () => {
+    expect(shownCauseTenths([-4_940_000, 1_830_000, 5_450_000, 0], 23)).toEqual([-49, 18, 54, 0]);
+    expect(shownCauseTenths([140_000, 140_000, 140_000, 0], 5)).toEqual([2, 2, 1, 0]);
+    expect(shownCauseTenths([1_000_000, -500_000, 0, 0], 5)).toEqual([10, -5, 0, 0]);
   });
 });

@@ -45,6 +45,8 @@ export const SCHEDULE = {
     'Anslå hvor mange hele uker hver hoveddel tar. Diagrammet oppdateres når du trykker Enter eller går ut av feltet.',
   fieldsLegend: 'Varighet per hoveddel',
   weeksUnit: 'hele uker',
+  /** The unit of a field with a floor above one week (the permit phase, §1.1), so the minimum shows before a refusal. */
+  weeksUnitMin: (weeks: number) => `hele uker, minst ${weeks}`,
   next: 'Neste: Risiko og reserve',
   tableCaption: 'Tidsplanen mot målet',
 } as const;
