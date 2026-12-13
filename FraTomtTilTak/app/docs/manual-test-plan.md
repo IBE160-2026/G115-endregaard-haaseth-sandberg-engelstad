@@ -312,6 +312,19 @@ Grunnarbeid, and play to the end with the first option at every event.
 | 11  | Replay with the suggested estimates (Bruk forslaget)  | No estimating advice in the conclusion                                                                                                                                     |
 | 12  | Window at 1024 px                                     | The debrief figures fit; below 1100 px the columns stack                                                                                                                   |
 
+## Fallback reason and dialog focus (story 7.13, PR #176, 2026-12-11)
+
+From `spec-fix-pre-handover-code-fixes.md`, fixes 3 and 5 (deferred-work.md asked for these rows). Row 1 runs with
+`npm run dev` (no key). Row 2 needs the live adviser: Production, where the status route gives `{"live":true}`.
+Rows 3–4 run in Chrome or Edge with the window at 1024 px or wider at the start.
+
+| #   | Action                                                                                                  | Expected                                                                                                                                                              | Result |
+| --- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | No key: ask Rådgiver a free-text question in any step                                                   | A prepared answer with no reason line under it; the header caption says "Forberedte svar"                                                                             |        |
+| 2   | Live: ask one question so the session is live, then set DevTools > Network to "Offline" and ask another | The no-key prepared answer, with "Språkmodellen er opptatt akkurat nå, så du får et forberedt svar." on one line between the text and the "Grunnlag" line (FR-17)     |        |
+| 3   | Legg frem: open the approval dialog, then narrow the window below 1024 px                               | Only the desktop notice shows, no dialog over it                                                                                                                      |        |
+| 4   | Widen the window to 1024 px or more again                                                               | The dialog shows again with focus on "Gå tilbake" (focus ring visible); Tab and Shift+Tab move only between its two buttons                                           |        |
+
 ## Deploy and local adviser (story 3.8)
 
 Rows 1–3 need a deploy without `FTTT_API_KEY`. That is Production, which runs the story 3.8 code only after the
