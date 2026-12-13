@@ -101,7 +101,7 @@ From the architecture spine (status final). There is no starter template: this i
 - AD-11: the language model only explains; `src/ai` has no access to `dispatch` or `reduce`.
 - AD-12: prepared answers are the floor; `ask.ts` is the one entry point; `guard` checks every number; no streaming to the browser.
 - AD-13: the server function lives in `FraTomtTilTak/app/api` as plain JavaScript; `api/_lib/adviser.js` is the only reader of `FTTT_API_KEY` and the only importer of the SDK; `api/_lib/contract.js` is the source of the contract, mirrored in `src/ai/contract.ts`; the model is `claude-haiku-5-5`.
-- AD-14: 20 calls per playthrough, client abort at 8 s, server timeout 7 s with no retries, 32 KB body limit, in-memory rate limit, no question logging.
+- AD-14: 20 calls per playthrough, client abort at 31 s, server timeout 30 s with no retries (8 s and 7 s until 2026-12-13), 32 KB body limit, in-memory rate limit, no question logging.
 - AD-15: 3D reads `SceneState` only; `three` loads lazily; missing WebGL gives a static illustration; `describeScene` gives the text alternative. Amended 2026-12-07: walking mode (story 4.12) is allowed as opt-in presentation that never reaches the engine.
 - AD-16: student-facing text lives only in `src/content`; ids never show in the UI.
 - AD-17: vanilla TypeScript renderers, one mounted form per step, `mountApp(root, deps)`, delegated `data-action`.

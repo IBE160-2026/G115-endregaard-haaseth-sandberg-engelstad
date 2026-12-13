@@ -178,9 +178,10 @@
   target: after submission; no planned story needs it; story 3.14 did not add it, and `judgeParams` in `eval/run.js` still has no per-trap expectation
 - source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
   summary: 4 of 28 baseline questions got 504, the server's 7 s model limit; the student then gets a prepared answer. Story 3.17 raises the time limit.
-  evidence: `implementering/adviser-eval/2026-12-08-1633.md`, rows 8, 11, 15, 27.
+  evidence: `implementering/adviser-eval/2026-12-08-1633.md`, rows 8, 11, 15, 27. The after run for 3.14 (2026-12-13, Production at `ba0024b`, 3.14–3.17 live) had seven of 32 at 504 (3, 10, 21, 27, 29, 31, 32), against one in `2026-12-08-1705.md`, plus two 502s (22, 23); median answer time 5,7 s, against 3,8 s (`implementering/adviser-eval/2026-12-13-1943.md`, one run).
   owner: Elisabeth (count the 504s in the story 6.3 live run), Oskar (fix)
   target: story 6.3; story 3.17 added one retry within 15 s but left the server's limit at 7 s (`api/_lib/contract.js` `modelTimeoutMs`)
+  status: addressed 2026-12-13 (Oskar): the server allows 30 s and the client 31 s (45 s with the retry), and the model is `claude-sonnet-5-5`; to be measured again after deploy with `npm run eval:adviser`
 - source_spec: `implementering/spec-3-13-radgiver-quality-test.md`
   summary: An adviser turn over 2000 characters in the history makes the server reject the next question with 400, so the student gets a prepared answer.
   evidence: `src/ui/adviser.ts` `remember` keeps the full text; `api/_lib/contract.js` `historyChars` is 2000. Answers are about 1000 characters today, so it is rare.
@@ -218,7 +219,7 @@
   owner: Oskar
   target: after submission; no planned story needs it, together with the `runAll` item above
 - source_spec: `implementering/spec-3-15-radgiver-can-calculate.md`
-  summary: Check in a live round that Rådgiver (Haiku 5.5) calls the calculate tool for differences and shares and writes the result exactly as returned, so the guard passes it.
+  summary: Check in a live round that Rådgiver (Haiku 5.5, Sonnet 5.5 from 2026-12-13) calls the calculate tool for differences and shares and writes the result exactly as returned, so the guard passes it.
   evidence: Unverified (maybe-false, medium if true). The tool loop is tested only with a scripted fake client. To settle it, run `npm run eval:adviser` with a key and read the rows that ask for a difference, and the guard misses.
   owner: Elisabeth (holds the key)
   target: story 6.3, the live run
@@ -252,7 +253,7 @@
   target: an own PR before hand-over (story 6.6)
   status: resolved 2026-12-11 (spec-fix-pre-handover-code-fixes.md)
 - source_spec: `FraTomtTilTak/implementering/spec-6-2-dom-click-flows-warned-plan-and-no-key.md`
-  summary: With a hanging port, every new question waits the full client timeout (8 s, `CLIENT_LIMITS.timeoutMs`) behind "Rådgiver skriver …"; the client does not remember that the port failed.
+  summary: With a hanging port, every new question waits the full client timeout (31 s since 2026-12-13, was 8 s; `CLIENT_LIMITS.timeoutMs`) behind "Rådgiver skriver …"; the client does not remember that the port failed.
   evidence: `ai/ask.ts:167`; no state carries a failed POST to the next question. A design choice for story 3.9's client, not for the 6.2 tests.
   owner: Oskar
   target: after submission; no planned story needs it
