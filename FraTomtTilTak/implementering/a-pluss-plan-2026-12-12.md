@@ -2,12 +2,12 @@
 
 Skrevet av Trond med Claude Code. Ingen kode er endret i denne økten: bare analyse, tester og to prompter.
 
-> **Merknad 2026-12-13: historikk.** Planen viser status 11. desember og er ikke oppdatert etterpå. F7 og F9 kom inn i `main` via PR #220 (regelrevisjon 15 for F9 og 16 for F7), ikke via #214 og #216 som promptene nevner. De ferdige specene er `spec-f7-ai-own-plan.md` og `spec-f9-plan-gap-and-permit-floor.md`. Oskar har tatt opp deler av planen i PR #243 (sporbarhet) og #244 (dekningsmåling).
+> **Merknad 2026-12-13: historikk.** Planen viser status 11. desember. Tallene og funnene er ikke oppdatert etterpå. Henvisningene til F7 og F9 er rettet 2026-12-13: de kom inn i `main` via PR #220 (regelrevisjon 15 for F9 og 16 for F7), ikke via #214 og #216 som planen først sa. De ferdige specene er `spec-f7-ai-own-plan.md` og `spec-f9-plan-gap-and-permit-floor.md`, og `spec-r1-ai-own-plan.md` er erstattet av F7-specen. Oskar har tatt opp deler av planen i PR #243 (sporbarhet) og #244 (dekningsmåling).
 
 ## Før promptene brukes
 
-1. **Oskars to utkast må inn først:** PR #216 (F7, AI-veien spiller referanseplanen, regelrevisjon 15) og PR #214 (F9, minstetid for planfasen og plan mot faktisk i konklusjonen). Begge endrer `prd.md`, `epics.md`, `simulation-rules.md` og `EXPERIENCE.md`. Promptene under forutsetter at de er merget.
-2. **PR #216 erstatter designet fra PR #195.** Linjen «Rådgivers egen plan» fjernes, og AI-veien spiller referanseplanen i stedet. Endringsforslaget på grenen `docs/r1-correct-course` er derfor utdatert for F7 og F9, og prompt 2 lager det på nytt.
+1. **Oskars F7 og F9 må inn først:** PR #220 (F7, AI-veien spiller AI-ens egen plan, regelrevisjon 16; F9, minstetid for planfasen og plan mot faktisk i konklusjonen, regelrevisjon 15). Den endrer `prd.md`, `epics.md`, `simulation-rules.md` og `EXPERIENCE.md`. Promptene under forutsetter at den er merget.
+2. **PR #220 erstatter designet fra PR #195.** Linjen «Rådgivers egen plan» fjernes, og AI-veien spiller AI-ens egen plan (referanseplanen etter R14) i stedet. `spec-r1-ai-own-plan.md` er derfor erstattet av `spec-f7-ai-own-plan.md`. Endringsforslaget på grenen `docs/r1-correct-course` er også utdatert for F7 og F9, og prompt 2 lager det på nytt.
 3. **Gjennomføringsplanen i Canvas kunne ikke leses,** fordi siden krever innlogging (`himolde.instructure.com/courses/4498/pages/gjennomforingsplan`). Lim inn teksten fra siden øverst i prompt 2, så blir kriteriene sjekket mot den. Analysen under bygger på vektingen som står i `G115_Recommendations.md`.
 
 ## Testresultater på main (`e3171d0`, 2026-12-11 kl. 21:30)
@@ -57,7 +57,7 @@ Kodekvaliteten er ellers god: én `any` i hele kildekoden, ingen `TODO`, ingen `
 Lim inn i en ny Claude Code-økt i repoet. Den tar én til to arbeidsøkter.
 
 ```text
-Du skal heve kodekvaliteten og kvalitetssikringen i «Fra tomt til tak» (FraTomtTilTak/app) før innlevering. Les først FraTomtTilTak/implementering/a-pluss-plan-2026-12-12.md (tabellen «Funn i koden» og testresultatene), CLAUDE.md og de siste loggene i .logs/trond-engelstad/. Sjekk med `gh pr list` at PR #216 og #214 er merget. Hvis ikke, stopp og si fra.
+Du skal heve kodekvaliteten og kvalitetssikringen i «Fra tomt til tak» (FraTomtTilTak/app) før innlevering. Les først FraTomtTilTak/implementering/a-pluss-plan-2026-12-12.md (tabellen «Funn i koden» og testresultatene), CLAUDE.md og de siste loggene i .logs/trond-engelstad/. Sjekk med `gh pr view 220` at PR #220 (F7 og F9) er merget. Hvis ikke, stopp og si fra.
 
 REGLER FOR HELE ØKTEN
 - Følg CLAUDE.md: egen gren fra oppdatert main per del, PR mot main, og et annet gruppemedlem godkjenner før merge. Du merger ingenting selv.
@@ -102,7 +102,7 @@ LEVERANSE
 Lim inn i en ny Claude Code-økt i repoet. Den kan kjøres parallelt med prompt 1, fordi den bare endrer dokumenter.
 
 ```text
-Du skal gjøre «Fra tomt til tak» klart for sensor: sporbarheten fra plan til kode, bevisene for at det virker, overleveringen og refleksjonsrapporten. Les først FraTomtTilTak/implementering/a-pluss-plan-2026-12-12.md, CLAUDE.md, 01. Admin/tilbakemelding-product-brief.md, FraTomtTilTak/planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/tilbakemelding-prd.md, FraTomtTilTak/G115_Recommendations.md og 01. Admin/reflection-report-template.md. Sjekk med `gh pr list` at PR #216 og #214 er merget. Hvis ikke, stopp og si fra.
+Du skal gjøre «Fra tomt til tak» klart for sensor: sporbarheten fra plan til kode, bevisene for at det virker, overleveringen og refleksjonsrapporten. Les først FraTomtTilTak/implementering/a-pluss-plan-2026-12-12.md, CLAUDE.md, 01. Admin/tilbakemelding-product-brief.md, FraTomtTilTak/planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/tilbakemelding-prd.md, FraTomtTilTak/G115_Recommendations.md og 01. Admin/reflection-report-template.md. Sjekk med `gh pr view 220` at PR #220 (F7 og F9) er merget. Hvis ikke, stopp og si fra.
 
 GJENNOMFØRINGSPLANEN FRA CANVAS
 [Trond limer inn teksten fra https://himolde.instructure.com/courses/4498/pages/gjennomforingsplan her.]
@@ -117,8 +117,8 @@ REGLER FOR HELE ØKTEN
 - Skriv sesjonslogg med sesjonslogg-skillen til slutt.
 
 DEL 1: SPORBARHET ETTER R1-OMBYGGINGEN (bmad-correct-course)
-Appen fikk tolv endringer etter brukertest runde 1 den 2026-12-11 (F1–F12 i app/docs/manual-test-plan.md, PR #192, #194, #195, #202, #203, #204, #205, senere #213, #215, #214 og #216). Sjekk hva #214 og #216 allerede har ført inn i prd.md, epics.md og EXPERIENCE.md, og dekk bare resten. Det gamle forslaget på grenen docs/r1-correct-course er utdatert for F7 og F9, men kan brukes som utgangspunkt for de andre. Lag ett endringsforslag og én PR som:
-1) legger inn Epic 7 «Rebuild after test round 1» i epics.md med én story per spec i implementering/spec-r1-*.md, spec-f7-*.md og spec-f9-*.md, med Traces, akseptansekriterier i Given/When/Then hentet fra specen, PR-nummer og status done, og oppdaterer dekningstabellen;
+Appen fikk tolv endringer etter brukertest runde 1 den 2026-12-11 (F1–F12 i app/docs/manual-test-plan.md, PR #192, #194, #195, #202, #203, #204, #205, senere #213, #215 og #220). Sjekk hva #220 allerede har ført inn i prd.md, epics.md og EXPERIENCE.md, og dekk bare resten. Det gamle forslaget på grenen docs/r1-correct-course er utdatert for F7 og F9, men kan brukes som utgangspunkt for de andre. Lag ett endringsforslag og én PR som:
+1) legger inn Epic 7 «Rebuild after test round 1» i epics.md med én story per spec i implementering/spec-r1-*.md (unntatt spec-r1-ai-own-plan.md, som er erstattet), spec-f7-*.md og spec-f9-*.md, med Traces, akseptansekriterier i Given/When/Then hentet fra specen, PR-nummer og status done, og oppdaterer dekningstabellen;
 2) legger de samme nøklene inn i sprint-status.yaml;
 3) gir prd.md testbare konsekvenser for det som fortsatt mangler: FR-2 (læringsmålene ved start, F11), FR-13 (linjen om urealistisk tidsplan, F1), FR-17 og FR-20 (Rådgiver kjenner hendelsen, innhold og konsekvenslinje per alternativ, F5 og F8), FR-18 (mellomrom, tekst og ramme for aktiv del, kamerastyring, snakkeboble og den store gå rundt-knappen, F2, F3, F4 og F6), FR-23 og FR-38 (resultat mot egen plan, farger med tekst eller symbol, brakka som viser utfallet, F9, F10 og F12), med revisjonsnotat i §0 og en linje i .memlog.md;
 4) oppdaterer ARCHITECTURE-SPINE.md (strukturen og kartet over funksjoner) med de nye modulene, og sier uttrykkelig at ingen arkitekturbeslutning er endret;
