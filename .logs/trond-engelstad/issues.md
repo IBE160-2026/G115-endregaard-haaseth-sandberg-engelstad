@@ -81,3 +81,4 @@
 - [x] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — Skriv egen personlig refleksjon i §7.4 i FraTomtTilTak/G115_Refleksjonsrapport.md (sitatene i refleksjon-prd.md kan brukes) (løst 2026-12-13: Tronds refleksjon står i §7.4, PR #247)
 - [ ] 2026-12-13 [pr-208-oppdatert-med-main](969-2026-12-13-23-10-00-pr-208-oppdatert-med-main.md) — Et annet medlem godkjenner PR #208 (refleksjonsinnspill og dilemmaer fra 11. des) før den flettes
 - [ ] 2026-12-13 [pr-208-oppdatert-med-main](969-2026-12-13-23-10-00-pr-208-oppdatert-med-main.md) — Dilemma-oppføring 2 fra 11. des (additiv løsning for F7/F9) ble erstattet av Oskars løsning; vurder en linje som peker videre
+- [ ] 2026-12-11 [a-pluss-plan](971-2026-12-11-23-55-00-a-pluss-plan.md) — Kjør prompt 1 og 2 fra a-pluss-plan-2026-12-12.md når PR #216 og #214 er merget; lim først Canvas-teksten inn i prompt 2
