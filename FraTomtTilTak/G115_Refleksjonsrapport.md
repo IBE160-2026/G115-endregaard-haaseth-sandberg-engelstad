@@ -321,11 +321,53 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 **Trond Engelstad:**
 ✍️ *(skrives av Trond)*
 
+> **Grunnlag, ikke ferdig tekst.** Under står Tronds egne ord ordrett fra «Input from the group» i `refleksjon-prd.md` (gitt i Claude Code-økter 22. nov, 8. des og 11. des). Punktene fra 11. des ligger i PR #208, som ikke er flettet ennå. Overskriftene er lagt til.
+
+- **KI sin rolle (22. nov):** «foreløpig mye avklaringer å lite bruk i selve utviklingen. men i utviklingen av "regjeringskvartelet" ble jeg imponert over hva som ble generert og hvor bra agentene fungerte. Bmad og skills er definitivft en claude styrke.»
+- **Kontroll over KI:** «venner meg til å bruke visual studio code, som jeg syntes gir meg lettere og bedre kontroll over hva AIen gjør ved å se i koder, ha filtrer oppe etc.»
+- **Tilbakeblikk på hele perioden (11. des):**
+
+  > «Vi startet og bygge for tidlig. Vi hadde ikke grunnlag til å gjøre gode valg i starten. Det var "oppfordret" i forelesnignene og begynne så fort GIT var åpnet. Dette gjorde at vi kom til dels litt skeivt ut, og preget hele perioden. Det er dog en læringskurve så etter endt stuide så kan vi mer, og ser tidligere feil selv.
+  >
+  > Det burde vært laget en klar storymode fra gruppa. Vi fikk oppgaver å velge i, og valgte uten å ha særlig godt grunnlag for det så veien ble til mens vi fulgte forelesninger. Hadde vi hatt en klarere plan så tror jeg vi hadde hatt et bedre produkt. Vi hadde product brief tidlig. denne biten var bra, men skrevet i stor grad av AI, så basen var basert på Ai genererte valg. Jeg tror vi hadde endt opp med et annet produkt om vi hadde startet senere, med bedre grunnlag.
+  >
+  > gruppearbeidet har fungert bra. Vi har hatt ukenltige møter i over 2 måneder. Vi har gjort mange beslutninger i fellesskap, men det er en som stort sett har skrevet i prosjektet. Dette gjør at noen kommer "høyt" ut på bidragelse og noen "lavere". det er litt dumt for vurderingene og bidrag er ganske likt i gruppa, men AI genererte filer i GH er gjort i fellesskap men telt av den som pushet.»
+
+- **Gruppearbeid og egne økter (11. des):** «jeg synes gruppearbeidet var godt, men hadde  utfordringer med å gjøre større ting da dette var et felles prosjekt. det gjorde at økter jeg hadde alene gikk nesten alltid til små ting som issues, refleksjoner og rette bugs, mens de burde vært brukt til tyngre oppgaver for å fordele tokens bedre»
+- **Fra de tidligere appene (okt–nov):**
+  - ByggAPP v0.4, 27. okt: «spillet er alt for kjedelig. Det er bare masse masse tekst, ingen visualisering av hva som skjer. Bygg 3d modellen sammen med spillet, og ikke som et lite vindu.»
+  - ByggAPP v0.5, første testrunde: «1. Vis bedre hvem som snakker. zoom gjerne litt inn på personen. 2.Mindre tekst. det blir veldig repetativt med alle tall og uker hele tiden.»
+  - AI_BYGGplant v0.1, 29. okt: «Inputen skal være AI generert uten regler.»
+  - AI_BYGGplant v0.5, 9. nov: «appen fungerer ikke som tenkt.Jeg skulle bygge en liten hytte, og det ble valgt  12 etasjers lelighetsbygg. den skal generere det som blir forespurt. ikke mer.»
+- **Testrunde 1 som spiller (11. des):**
+  - «resultatet gikk. Det er ikke OK fordi det er bygget innen 67 uker. Jeg ba den bygge på 5 uker.»
+  - «Når jeg velger så ser jeg AIens vei. Den er helt lik som min fordi jeg bruker "som anbefalt" og AI tar også utgangspunktet i min håpløse plan. Det burde den ikke gjort.»
+  - «Rådgiver virker litt "dum"» og «Ai burde i tillegg vært klarere på hva som skjer ved valgene til spilleren, uten å nødvendigvis stoppe spilleren.»
+  - «Savner og kunne gjøre noe med 3D vinduet. Det flytter litt på seg i passe fart, men er "kjedelig" å bare se på»
+  - «ikke noe visuelle tilbakemeldinger om at det ikke gikk. kun tekst.»
+- **Ombyggingen med agenter (11. des):** «ta alle forbedringsforslag og sett i gang med skills og agenter og bygg om. Avklart med oskar.», og senere «merg alt og push».
+
 **Oskar Lia:**
 ✍️ *(skrives av Oskar, gjerne med utgangspunkt i innspillet i `refleksjon-prd.md`)*
 
+> **Grunnlag, ikke ferdig tekst.** Under står Oskars egne ord ordrett fra «Input from the group» i `refleksjon-prd.md` (gitt i Claude Code-økter 22. nov og 7. des). Overskriftene er lagt til.
+
+- **Om arbeidsfordelingen:** «Nei vi gjorde det gjennom møter og jeg utførte bare.»
+- **Hvem som tok beslutningene:** «ja alle er med i øtene ukentlig og tar beslutninger ssmmen.»
+- **KI sin rolle:** «Fordeler og ulemper, i starten visste vi ikke noen ting om faget eller hvordan det skulle gjøres før vi bestemte oppgave og startet arbeidet. Det skapte derfor mye kløning for oss og kommunikasjon med KI. Det positive med ki-rns rolle er at den utypder valg og vurdering, som gjør at man får en fortåelse og kan ta valg sammen.»
+- **Hvorfor fritekst til KI ble et må-krav:** «For å ha klar linje, hele hensikten med KI er jo å bruke det, derfor er det et must å kunne bruke det i spillet. Grunnen til vi rotet med dette i starten, var for det var dårøig beskrevet i oppgaven og vi trodde det var negativt, fremofor positivt.»
+- **Hva som kom fra KI (7. des):** «ja mye kom fra Ki, enkelt på grunn av at vi ikke hadde inngangsverdier til prosjektet. Jeg følte at vi måtte gjøre en hel masse valg, lenge før vi visste hva det gikk ut på. Det gjorde at KI sto for mange valg i starten. Senere fikk vi en klar linje hva vi tenker, og hvordan det skal gjøres. Derav endret vi store deler av tanken bak spillet, men måtte likevell holde oss til noen av rammene.»
+- **Hvordan vi vurderte KI-forslagene mot tesen:** «Vi vurderte de ut fra hvilke læring vi ønsker at man sitter igjen med, hva som er tanken at "spillet" skal gjøre tydeligere. Likevel har vi nok ikke truffet 100% av hva jeg kanskje så for meg, men det har med at vi måtte lage et spill, kontra min tanke på å lage en universell side som kan brukes til å holde i ulike prosjekter. Feks hente inn priser på materialer, sette opp forslag,at ai forteller om kjente fallgruver, ai kan hjelpe oss til løsninger, når problemer skjer osv.»
+- **Prisen på innleid arbeidskraft (7. des, da KI foreslo å endre den):** «behold det som idg, i refleksjonen begrunner vi det med hoteller og overnattinger, verktøy og utstyr osv, du ser tegningen»
+
 **Hedda Endregaard:**
 ✍️ *(skrives av Hedda, gjerne med utgangspunkt i innspillet i `refleksjon-prd.md`)*
+
+> **Grunnlag, ikke ferdig tekst.** Under står Heddas egne ord ordrett fra «Input from the group» i `refleksjon-prd.md` (gitt i en Claude Code-økt 24. nov). Overskriftene er lagt til.
+
+- **KI sin rolle:** «Jeg synes KI har vært et nyttig verktøy i prosjektet, spesielt til å strukturere arbeidet, utarbeide dokumentasjon og effektivisere arbeidsprosessen. Samtidig har det vært utfordrende å forstå enkelte tekniske begreper og kommandoer. Derfor har jeg stilt spørsmål underveis for å forstå hva KI-en gjør, og for å beholde kontrollen over endringene.»
+- **Kontroll over KI (instruksjoner hun ga):** «sjekk git status før du kjører git pull, slik at ingen lokale endringer går tapt», og «ja, commit lokat, men ikke push».
+- **Om utkastene til svar på Bårds spørsmål:** «Jeg synes begge utkastene er rimelige. Jeg er enig i at KI bør brukes som et hjelpemiddel, men at gruppen må kontrollere og vurdere forslagene før de godkjennes. Jeg synes også det er viktig å presisere at R31–R34 kun dekker FR-32 til FR-35.»
 
 **Elisabeth Sandberg:**
 Jeg synes det har vært interessant og lærerrikt å jobbe med KI i faget og i prosjektet. KI har bidratt til at man kan jobbe med et prosjekt som man i utgangspunktet mangler kunnskap til å kunne gjøre på egenhånd. Det har gått mye raskere enn om man skal lære seg alle programmer og fagfelt selv. KI er et svært godt verktøy til å kunne håndtere de store mengdene som må til for et slikt prosjekt, og det har spart oss for veldig mye tid. Jeg opplevde at KI ga støtte underveis med forklaringer, og at BMAD-rammeverket var til uvurderlig hjelp. Var det noe jeg lurte på underveis, var det bare å spørre KI, og man fikk god forklaring.
