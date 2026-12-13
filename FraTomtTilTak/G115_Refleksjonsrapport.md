@@ -284,22 +284,65 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 ### 6.1 Kodekvalitet og vedlikehold   TROND 
 
-✍️ *Kandidater:* kontrakten var kopiert for hånd mellom `api/` og `src/` (F5), og ett tall ble regnet ut på nytt i stedet for å lese det fra motoren (F4).
-*Fakta:*
+> **Utkast fra Claude Code 13. desember, bygget på repoet og Tronds registrerte innspill.** Trond leser, retter og skriver om med egne ord. Meningene i 6.3 er hentet fra sitatene hans og må bekreftes av ham.
 
-- Arkitekturreglene AD-1 til AD-20 skiller motoren (ren og deterministisk, uten UI-kode) fra visningen. `src/architecture.test.ts` sjekker at importene bare går i de tillatte retningene mellom lagene (motor, innhold, KI, visning, `api`).
-- Utsatte forbedringer fra kodegjennomgangene står i `implementering/deferred-work.md`.
-- Versjonen i `app/package.json` er fortsatt 0.5.0. Story 6.6 skal løfte den.
+All koden i appen er skrevet av KI. Spørsmålet om vedlikehold er derfor om noen kan ta over en kodebase som ingen i gruppa har skrevet selv.
 
-*Kilder:* `planlegging/architecture/architecture-fra-tomt-til-tak-2026-11-05/ARCHITECTURE-SPINE.md`, `app/package.json`
+**Det som hjelper vedlikeholdet.** Koden er lettere å ta over enn vi ventet, fordi rammene ble satt før koden:
+
+- **Lagdeling som testes.** De 20 arkitekturbeslutningene (AD-1 til AD-20) skiller en ren regelmotor fra visningen. `src/architecture.test.ts` feiler i CI hvis en fil importerer på tvers av lagene.
+- **Like mye testkode som kode.** Appen har omtrent 20 500 linjer kode og 19 700 linjer tester (13. desember). Regneeksemplene fra simuleringsreglene er tester, så den som endrer en regel, ser med en gang hva som brytes.
+- **Streng TypeScript og lint.** Koden har én `any`, ingen `TODO` og ingen unntak fra lint-reglene.
+- **Hver endring har en spec.** Den som lurer på hvorfor koden er som den er, finner begrunnelsen i `implementering/spec-*.md` og utsatte punkter i `deferred-work.md`. Versjonen i `app/package.json` er fortsatt 0.5.0, og story 6.6 skal løfte den.
+
+**Det som gjør vedlikeholdet tyngre.** KI skriver mer kode enn et menneske ville gjort, og den rydder ikke av seg selv:
+
+- **Filene vokser.** `ui/app.ts` var 933 linjer da retroen etter epic 3 delte den opp (F3). Den er nå 1248 linjer igjen. `ui/walk/world.ts` er 1892 linjer og `styles.css` 2601.
+- **Samme ting to steder.** Bygget tegnes av to moduler, `scene/building.ts` og `walk/world.ts`. Da vinduene ble rettet 11. desember, måtte glasset endres begge steder. Retroen fant også en kontrakt som var kopiert for hånd mellom `api/` og `src/` (F5), og et tall som ble regnet ut på nytt i stedet for å bli lest fra motoren (F4). Begge ble rettet.
+- **Mengden er større enn vi rekker å lese.** Ingen av oss har lest alle de 113 kodefilene. Vi forstår den gjennom specene og testene, ikke gjennom koden selv.
+
+**Feilsøking.** Vi feilsøkte ved å beskrive feilen til KI, ikke ved å lese koden selv. Det gikk fort, men det ga lite læring. Elisabeth skriver at feilene fra CI «gikk greit å rette med KI», men at hun ble «litt skeptisk til om jeg kunne stole på resultatene». De feilene som betydde mest, fant vi ved å bruke appen. Nettlesersjekken 11. desember fant to feil som alle enhetstestene slapp gjennom. Samme kveld spilte Trond gjennom spillet og fant tolv punkter (F1–F12), blant dem at resultatet ble «OK» for en plan på 67 uker da han hadde bedt om 5.
+
+*Kilder:* `ARCHITECTURE-SPINE.md`, `implementering/epic-3-retro-2026-12-07.md`, `implementering/a-pluss-plan-2026-12-12.md` (PR #217), `app/docs/manual-test-plan.md`, PR #163 og #213. Linjetallene er talt i `app/src` og `app/api` 13. desember.
 
 ### 6.2 Standarder og beste praksis    TROND 
 
-✍️
+KI følger beste praksis når den er skrevet ned og blir sjekket. Uten det velger den ofte den korteste veien.
+
+**Der KI fulgte god praksis:** streng TypeScript, tester sammen med koden, tilgjengelighetssjekk med axe-core og en kontroll av at API-nøkkelen aldri havner i nettleseren. Alt dette sto i arkitekturen eller i CI, så KI hadde en regel å følge.
+
+**Der KI valgte dårlige løsninger:**
+
+- **Snarveier i koden.** F4 og F5 over er vanlige brudd på regelen om at én ting skal stå ett sted. Testene var grønne, og feilene ble først funnet da retroen sammenlignet koden med specene.
+- **Ytelse ingen hadde bedt om.** Kodegjennomgangen 11. desember fant at hele kjøringen ble regnet ut på nytt flere ganger per bilde, og at gåmodus tegnet hver boks som et eget objekt (126 kall). Koden virket, så ingen test klaget.
+- **Sikre påstander som var feil.** KI hevdet at motoren fra v0.5 kunne gjenbrukes, og den glemte brannbeskyttelse for stål (se 4.2).
+- **Ingen måling av testdekning.** Vi har 1868 tester, men prosjektet har ikke noe verktøy som måler hvor stor del av koden de dekker.
+
+**Vi brøt også praksis selv.** Regelen vår er at et annet medlem godkjenner hver PR. Den 11. desember anbefalte KI at de andre så over tre PR-er før de ble flettet. Svaret fra Trond var «merg alt og push», og ni PR-er ble flettet uten godkjenning fra et annet medlem. KI holdt altså på regelen, og det var tidspresset vårt som brøt den.
+
+**Derfor må forslagene valideres.** Kontrollene som fant feil, var de som ikke bygde på KI sin egen forståelse: regneeksempler skrevet før koden, reviewere uten samtalen som laget koden, test i ekte nettleser og et menneske som spilte spillet.
+
+*Kilder:* `implementering/epic-3-retro-2026-12-07.md`, `implementering/a-pluss-plan-2026-12-12.md` (PR #217), `G115_Dilemmas.md` (PR #208), `.github/workflows/ci.yml`
 
 ### 6.3 Fremtidig utvikling TROND 
 
-✍️
+**Hvordan KI vil påvirke programvareutvikling.** Fire deltidsstudenter bygde en app med 3D, regelmotor og KI-rådgiver på 19 dager. Selve kodingen er ikke lenger flaskehalsen. Flaskehalsen er å vite hva som skal bygges, og å kontrollere det som kommer ut. Trond skrev 22. november at han «ble imponert over hva som ble generert og hvor bra agentene fungerte». Den 11. desember bygde sju agenter om tolv punkter på én kveld. Vi tror utviklere vil skrive mindre kode og styre mer.
+
+**Ferdigheter som blir viktigere:**
+
+- **Å spesifisere.** Det beste vi gjorde, var å skrive simuleringsreglene med regneeksempler før koden. Det dårligste var å starte uten en klar plan. Trond: «Vi startet og bygge for tidlig. Vi hadde ikke grunnlag til å gjøre gode valg i starten.»
+- **Fagkunnskap.** KI rettet brannregelen først da Oskar, som kan byggfaget, stilte spørsmålet. Den som ikke kan faget, ser ikke feilen.
+- **Å lese og kontrollere.** Trond gikk over til Visual Studio Code fordi det «gir meg lettere og bedre kontroll over hva AIen gjør ved å se i koder».
+- **Å teste som bruker.** Testrunde 1 fant det ingen av de automatiske testene fant: at spillet var kjedelig å se på, og at resultatet ikke ga mening.
+
+**Anbefalinger:**
+
+1. Skriv reglene og målet før koden, og la KI bygge innenfor dem. Fri KI ga en boligblokk på 12 etasjer da Trond ba om en hytte.
+2. La noe annet enn KI være fasit: regneeksempler, et menneske som tester, og review fra en som ikke har laget endringen.
+3. Hold endringene små, og ikke flett uten review, heller ikke under tidspress.
+4. Bruk tid på å forstå det KI lager. Ellers eier man en kodebase man ikke kan vedlikeholde.
+
+*Kilder:* `refleksjon-prd.md` («Input from the group»), `app/docs/manual-test-plan.md`, `G115_Dilemmas.md`
 
 ---
 
