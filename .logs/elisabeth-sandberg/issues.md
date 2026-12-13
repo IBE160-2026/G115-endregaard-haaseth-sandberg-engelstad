@@ -121,3 +121,5 @@
 - [x] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — resten av funnene fra gjennomgangen av 4.12 er ikke rettet: fokus ved stadium 3, test av gåingen i view3d, e2e for hendelseskortet mens man går, Legg frem → Risiko, pause og fart skjult (løst 2026-12-11: commit `72c8645` på `fix/4-12-review-rest`)
 - [x] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — statusen for 4.12 spriker (spec `done`, sprint-status `review`, epics.md utdatert) (løst før 2026-12-11 kveld: spec og sprint-status sier begge `done`)
 - [x] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — pushe `fix/4-12-review-rest`, åpne PR og se at e2e-testen for gåing holder tiden i CI (løst 2026-12-11: PR #211, CI grønn, e2e 2,3 min)
+- [ ] 2026-12-13 [changelog-desember](955-2026-12-13-13-25-10-changelog-desember.md) — PR for `docs/changelog-dec` (G115_Changelog.md til 11. desember) må godkjennes av et annet medlem
+- [ ] 2026-12-13 [changelog-desember](955-2026-12-13-13-25-10-changelog-desember.md) — G115_Changelog.md: oppføring for F7/F9 når PR #216 og #214 flettes, og for 1.0.0 ved levering
