@@ -175,4 +175,7 @@
 - [x] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — `ai/facts.ts` runder broens ledd hver for seg; Rådgiver kan oppgi et tall 0,1 MNOK unna diagrammet (gjelder #220) (løst 2026-12-13: `shownCauseNok` brukes av både diagrammet og faktaene, 4fa8719)
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — testrunde 2: kjør seksjonen «AI-veien and plan against actual» i `app/docs/manual-test-plan.md` (12 sjekker)
 - [ ] 2026-12-11 [sensorvurdering-del-1](969-2026-12-11-19-49-19-sensorvurdering-del-1.md) — 6.6: README etter sensorpunktene (Status, framtidsform, nøkkel Production+Preview, skjermbilde, e2e/eval, lenker til prosessdokumentene, avvik fra planen, spilleguide, QA-eksempler)
-- [ ] 2026-12-11 [sensorvurdering-del-1](969-2026-12-11-19-49-19-sensorvurdering-del-1.md) — legg `.claude/worktrees/` i `.gitignore`
+- [ ] 2026-12-11 [sensorvurdering-del-1](969-2026-12-11-19-49-19-sensorvurdering-del-1.md) — legg `.claude/worktrees/` i `.gitignore` (2026-12-13: i PR #243)
+- [ ] 2026-12-13 [fullfore-appen](968-2026-12-13-23-34-43-fullfore-appen.md) — review og fletting: PR #243 (sporbarhet, Epic 7), PR #244 (dekning i CI) og PR-en for `fix/final-code-points`
+- [ ] 2026-12-13 [fullfore-appen](968-2026-12-13-23-34-43-fullfore-appen.md) — 6.6: rett AD-13 (Haiku → Sonnet), AD-15 (orbit- og klikk-kall), AD-19 (e2e) og «AI-ens egen plan» i ARCHITECTURE-SPINE.md, og README om `npm run coverage` i CI
+- [ ] 2026-12-13 [fullfore-appen](968-2026-12-13-23-34-43-fullfore-appen.md) — testrunde 2: dialog pauser byggingen, 3D-kortet ved 125 % og 1280 × 680, og de fire nye radene for FR-17 og dialogfokus
