@@ -346,8 +346,32 @@ Har man disse tre, kan man utvikle nesten hva som helst. Det er utrolig kraftig,
 
 ### 7.3 Anbefalinger  trond /elisabeth 
 
-**Innspill fra Trond** *(skrevet av Trond 13. desember, språkvasket)*:
+**Innspill fra Trond** *(satt sammen av Claude Code fra Tronds egne notater i `refleksjon-prd.md`, lest og godkjent av Trond 13. desember)*:
 
+**Råd om effektiv bruk av KI**
+
+- **Vent med å bygge til dere vet hva dere vil ha.** Vi startet å bygge for tidlig og hadde ikke grunnlag for å gjøre gode valg i starten. Det preget hele perioden. Med en klarere plan fra gruppa tror jeg vi hadde fått et bedre produkt.
+- **Bruk et rammeverk og agenter.** Jeg ble imponert over hva som ble generert, og hvor bra agentene fungerte. BMAD og skills er definitivt en styrke ved Claude.
+- **Bruk et verktøy der dere ser hva KI gjør.** Jeg gikk over til Visual Studio Code, fordi det ga meg lettere og bedre kontroll når jeg kunne se i koden og ha filene oppe.
+
+**Fallgruver å unngå**
+
+- **Ikke la KI ta de første valgene for dere.** Product briefen vår kom tidlig og var bra, men den var i stor grad skrevet av KI. Da ble grunnlaget for hele prosjektet bygget på valg KI hadde tatt.
+- **Ikke gi KI frie tøyler.** I en tidligere app ba jeg om at inputen skulle være KI-generert uten regler. Jeg skulle bygge en liten hytte og fikk et leilighetsbygg på 12 etasjer. KI skal lage det som blir bedt om, ikke mer.
+- **Ikke godta et produkt som bare er tekst.** Første versjon av spillet var altfor kjedelig: masse tekst og ingen visualisering av hva som skjedde. Det samme kom tilbake da jeg testet den ferdige appen i desember. KI lager gjerne tekst og tall, og dere må selv be om det som gjør produktet verdt å bruke.
+- **Ikke mål bidrag i antall commits.** Vi tok beslutningene sammen i ukentlige møter, men det var stort sett én som skrev inn i prosjektet. Filer som KI lager etter felles beslutninger, telles på den som pusher.
+
+**Beste praksis vi oppdaget**
+
+- **Test som bruker.** Jeg ba spillet om et bygg på 5 uker. Det ble bygget på 67 uker, og resultatet sto likevel som OK. Alle testene var grønne. Én gjennomspilling ga tolv forbedringspunkter som ingen automatisk test hadde funnet.
+- **Fordel de tunge oppgavene.** Øktene jeg hadde alene, gikk nesten alltid til små ting som issues, refleksjoner og feilretting. De burde vært brukt til tyngre oppgaver, slik at arbeidet og bruksgrensene ble bedre fordelt.
+- **Møt hverandre fast.** Ukentlige møter i over to måneder gjorde at vi tok beslutningene i fellesskap, også når KI gjorde selve skrivingen.
+
+**Innspill fra Elisabeth:** ✍️
+
+### 7.4 Personlig refleksjon (individuelt)
+
+**Trond Engelstad:**
 Skulle jeg startet på dette prosjektet igjen, ville jeg brukt mer tid i starten på å finne ut hva vi faktisk ønsket å lage. Vi startet rett og slett å bygge for tidlig. Vi hadde en product brief som vi syntes var bra, og denne fikk vi på plass relativt tidlig i prosjektet. Utfordringen med den var at den i stor grad var skrevet av KI-en. Det betyr jo at en del av valgene som la grunnlaget for hele prosjektet vårt, allerede var tatt av KI-en. Med en klarere plan fra oss som gruppe tror jeg vi hadde fått et bedre produkt.
 
 Som nevnt tidligere vil jeg anbefale å sette seg inn i et rammeverk. Jeg ble imponert over hva som ble generert, og hvor bra agentene fungerte. BMAD og skills er definitivt en styrke ved Claude. Jeg valgte også å gå over til Visual Studio Code, da jeg syntes det var lettere å ha kontroll på hva KI-en gjorde når jeg kunne ha filene oppe og se i selve koden.
@@ -357,41 +381,6 @@ En av fallgruvene jeg selv har gått i, er å gi KI-en frie tøyler. I en av de 
 Videre vil jeg anbefale å bruke produktet man selv har laget. Da jeg spilte gjennom spillet vårt, ba jeg om et bygg som skulle stå ferdig på 5 uker. Bygget sto ferdig etter 67 uker, og jeg fikk OK på dette. Vi hadde da kjørt tester på koden, og alle var grønne. Etter én gjennomspilling av spillet satt jeg igjen med 12 forbedringspunkter som ingen av testene hadde fanget opp.
 
 Når det gjelder gruppearbeidet, har vi hatt faste ukentlige møter i over to måneder. Dette synes jeg har fungert godt. Det jeg derimot ville gjort annerledes, er å bruke de øktene jeg satt alene, til å ta tak i litt tyngre oppgaver. Det ble stort sett til at jeg jobbet med issues, refleksjoner og feilretting. På den måten kunne vi også fått fordelt bruken av KI-en og bruksgrensene bedre oss imellom.
-
-**Innspill fra Elisabeth:** ✍️
-
-### 7.4 Personlig refleksjon (individuelt)
-
-**Trond Engelstad:**
-✍️ *(skrives av Trond)*
-
-> **Grunnlag, ikke ferdig tekst.** Under står Tronds egne ord ordrett fra «Input from the group» i `refleksjon-prd.md` (gitt i Claude Code-økter 22. nov, 8. des og 11. des). Punktene fra 11. des ligger i PR #208, som ikke er flettet ennå. Overskriftene er lagt til.
-
-- **KI sin rolle (22. nov):** «foreløpig mye avklaringer å lite bruk i selve utviklingen. men i utviklingen av "regjeringskvartelet" ble jeg imponert over hva som ble generert og hvor bra agentene fungerte. Bmad og skills er definitivft en claude styrke.»
-- **Kontroll over KI:** «venner meg til å bruke visual studio code, som jeg syntes gir meg lettere og bedre kontroll over hva AIen gjør ved å se i koder, ha filtrer oppe etc.»
-- **Tilbakeblikk på hele perioden (11. des):**
-
-  > «Vi startet og bygge for tidlig. Vi hadde ikke grunnlag til å gjøre gode valg i starten. Det var "oppfordret" i forelesnignene og begynne så fort GIT var åpnet. Dette gjorde at vi kom til dels litt skeivt ut, og preget hele perioden. Det er dog en læringskurve så etter endt stuide så kan vi mer, og ser tidligere feil selv.
-  >
-  > Det burde vært laget en klar storymode fra gruppa. Vi fikk oppgaver å velge i, og valgte uten å ha særlig godt grunnlag for det så veien ble til mens vi fulgte forelesninger. Hadde vi hatt en klarere plan så tror jeg vi hadde hatt et bedre produkt. Vi hadde product brief tidlig. denne biten var bra, men skrevet i stor grad av AI, så basen var basert på Ai genererte valg. Jeg tror vi hadde endt opp med et annet produkt om vi hadde startet senere, med bedre grunnlag.
-  >
-  > gruppearbeidet har fungert bra. Vi har hatt ukenltige møter i over 2 måneder. Vi har gjort mange beslutninger i fellesskap, men det er en som stort sett har skrevet i prosjektet. Dette gjør at noen kommer "høyt" ut på bidragelse og noen "lavere". det er litt dumt for vurderingene og bidrag er ganske likt i gruppa, men AI genererte filer i GH er gjort i fellesskap men telt av den som pushet.»
-  >
-- **Gruppearbeid og egne økter (11. des):** «jeg synes gruppearbeidet var godt, men hadde  utfordringer med å gjøre større ting da dette var et felles prosjekt. det gjorde at økter jeg hadde alene gikk nesten alltid til små ting som issues, refleksjoner og rette bugs, mens de burde vært brukt til tyngre oppgaver for å fordele tokens bedre»
-- **Fra de tidligere appene (okt–nov):**
-
-  - ByggAPP v0.4, 27. okt: «spillet er alt for kjedelig. Det er bare masse masse tekst, ingen visualisering av hva som skjer. Bygg 3d modellen sammen med spillet, og ikke som et lite vindu.»
-  - ByggAPP v0.5, første testrunde: «1. Vis bedre hvem som snakker. zoom gjerne litt inn på personen. 2.Mindre tekst. det blir veldig repetativt med alle tall og uker hele tiden.»
-  - AI_BYGGplant v0.1, 29. okt: «Inputen skal være AI generert uten regler.»
-  - AI_BYGGplant v0.5, 9. nov: «appen fungerer ikke som tenkt.Jeg skulle bygge en liten hytte, og det ble valgt  12 etasjers lelighetsbygg. den skal generere det som blir forespurt. ikke mer.»
-- **Testrunde 1 som spiller (11. des):**
-
-  - «resultatet gikk. Det er ikke OK fordi det er bygget innen 67 uker. Jeg ba den bygge på 5 uker.»
-  - «Når jeg velger så ser jeg AIens vei. Den er helt lik som min fordi jeg bruker "som anbefalt" og AI tar også utgangspunktet i min håpløse plan. Det burde den ikke gjort.»
-  - «Rådgiver virker litt "dum"» og «Ai burde i tillegg vært klarere på hva som skjer ved valgene til spilleren, uten å nødvendigvis stoppe spilleren.»
-  - «Savner og kunne gjøre noe med 3D vinduet. Det flytter litt på seg i passe fart, men er "kjedelig" å bare se på»
-  - «ikke noe visuelle tilbakemeldinger om at det ikke gikk. kun tekst.»
-- **Ombyggingen med agenter (11. des):** «ta alle forbedringsforslag og sett i gang med skills og agenter og bygg om. Avklart med oskar.», og senere «merg alt og push».
 
 **Oskar Lia:**
 
@@ -480,4 +469,4 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 
 ---
 
-> **Språkvask.** Tekst som gruppemedlemmene har skrevet selv, er språkvasket med Claude Code: rettskriving, tegnsetting og setningsbygning. All tekst er beholdt, og innholdet og meningene er forfatterens egne. Per 13. desember gjelder dette punkt 6 og Tronds innspill i 7.3.
+> **Språkvask.** Tekst som gruppemedlemmene har skrevet selv, er språkvasket med Claude Code: rettskriving, tegnsetting og setningsbygning. All tekst er beholdt, og innholdet og meningene er forfatterens egne. Per 13. desember gjelder dette punkt 6 og Tronds personlige refleksjon i 7.4.
