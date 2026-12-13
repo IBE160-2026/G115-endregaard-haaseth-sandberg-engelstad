@@ -24,6 +24,8 @@ Gruppa satte Trond på punkt 6 (Teknologiske implikasjoner) i `FraTomtTilTak/G11
 - Sjekket for 6.2 og 6.3: hendelse E4 viser til kulturminneloven (`app/src/content/events.ts`), og SSB skriver at 9 av 10 unge (16–24 år) har brukt generativ KI i 2026 («Kunstig intelligens i nesten alle hjem», 25. sep 2026).
 - Trond ba om språkvask av punkt 6 med all tekst beholdt, og en merknad om det helt til slutt i rapporten. Gjort: rettskriving, tegnsetting og setningsbygning i 6.1–6.3, «AI/AIen» er skrevet «KI/KI-en» som i resten av rapporten, og merknaden «Språkvask» står sist i fila. Tre steder er en tolkning og ikke ren språkvask: «white coding» → «vibe coding», «ikke inneholde uønsket innhold» → «og at den kan inneholde uønsket innhold», og «all kode ikke er» → «ikke all kode er».
 - 7.3: Trond ba først om et utkast på 300–400 ord fra notatene sine i `refleksjon-prd.md`, og skrev deretter innspillet sitt selv. Teksten hans er lagt inn språkvasket og erstatter utkastet (ca. 330 ord). Merknaden om språkvask til slutt i rapporten nevner nå også 7.3. Grenen er pushet.
+- Retting etter beskjed fra Trond: teksten han limte inn, var den personlige refleksjonen hans (7.4), ikke innspillet til 7.3. Den er flyttet til 7.4 under navnet hans (372 ord, språkvasket), og «Grunnlag, ikke ferdig tekst»-blokken med sitatene hans (662 ord) er tatt ut der. I 7.3 står igjen forslaget på 386 ord som Claude Code satte sammen av notatene hans; malen i `01. Admin` har ikke noe krav om egenskrevet tekst der, og Trond godkjente det. Rapporten er 7282 ord.
+- Grenen er oppdatert med `origin/main`, pushet, og det er åpnet pull request mot `main`.
 - Ingen tester er kjørt; bare et dokument er endret.
 
 ### Åpne punkter
@@ -31,9 +33,8 @@ Gruppa satte Trond på punkt 6 (Teknologiske implikasjoner) i `FraTomtTilTak/G11
 - 6.2: «49 000 + 8000 linjer» bør si hva de 8000 gjelder, og «ikke inneholde uønsket innhold» sier trolig det motsatte av det som er ment.
 - 6.3: SSB-tallet bør få kilde i teksten.
 - 6.1 sier at alle bruker Visual Studio Code; rapportens 2.3 har bare Trond bekreftet. De andre bør bekrefte.
-- Rapporten er 7580 ord mot 3000–5000 i malen. Seksjon 6 er ca. 1500 ord og bør trolig kortes når gruppa ser helheten.
+- Rapporten er 7282 ord mot 3000–5000 i malen. Seksjon 6 er ca. 1500 ord og bør trolig kortes når gruppa ser helheten.
 - 6.1 og 6.2 viser til `a-pluss-plan-2026-12-12.md` (PR #217) og oppføringen i `G115_Dilemmas.md` fra PR #208. Begge PR-ene må flettes, ellers peker kildene på filer som ikke finnes på `main`.
 - Til gruppa: 2.1 og 2.3 sier at rådgiveren er Claude Haiku, men `app/api/_lib/adviser.js` bruker `claude-sonnet-5-5` etter PR #237.
 - 7.3: Elisabeths innspill mangler (Tronds er ferdig).
 - Punkt 1: Tronds student-ID og e-post mangler.
-- 7.4: Trond skriver sin personlige refleksjon selv. KI skal ikke skrive den.

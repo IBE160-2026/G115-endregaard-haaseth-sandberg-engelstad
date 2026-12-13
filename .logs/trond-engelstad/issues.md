@@ -71,10 +71,10 @@
 - [ ] 2026-12-11 [ga-rundt-knapp](972-2026-12-11-23-30-00-ga-rundt-knapp.md) — Se den nye gå rundt-knappen i nettleseren: dekker den noe i 3D-bildet? (PR #215)
 - [ ] 2026-12-11 [vindu-flimmer](973-2026-12-11-23-00-00-vindu-flimmer.md) — Sjekk i nettleser med GPU at vinduene ikke flimrer og er blå (3D-kortet og gåmodus)
 - [x] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Trond skriver 6.2 og 6.3 i refleksjonsrapporten selv (krav); KI-utkastene der skal erstattes. 6.1 er skrevet av Trond 13. des (løst 2026-12-13: 6.1–6.3 er Tronds egen tekst)
-- [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Refleksjonsrapporten er 7580 ord mot 3000–5000 i malen; seksjon 6 (ca. 1500 ord) bør trolig kortes
+- [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Refleksjonsrapporten er 7282 ord mot 3000–5000 i malen; seksjon 6 (ca. 1500 ord) bør trolig kortes
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — PR #217 og #208 må flettes: 6.1 og 6.2 bruker a-pluss-plan-2026-12-12.md og Dilemmas-oppføringen derfra som kilder
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Til gruppa: rapporten (2.1, 2.3) sier Claude Haiku, men rådgiveren bruker claude-sonnet-5-5 etter PR #237
 - [x] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Trond leser og bekrefter utkastet til sitt innspill i 7.3 (Elisabeths innspill mangler) (løst 2026-12-13: Trond skrev innspillet selv; Elisabeths del er hennes)
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Punkt 1 i refleksjonsrapporten: Tronds student-ID og e-post mangler
-- [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — 7.4: Trond skriver sin personlige refleksjon selv (KI skal ikke skrive den)
+- [x] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — 7.4: Trond skriver sin personlige refleksjon selv (KI skal ikke skrive den) (løst 2026-12-13: Tronds egen tekst står i 7.4)
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Punkt 6 er språkvasket: Trond bekrefter tolkningene («vibe coding», «kan inneholde uønsket innhold»), sier hva «+ 8000 linjer» gjelder, og gir SSB-tallet kilde
