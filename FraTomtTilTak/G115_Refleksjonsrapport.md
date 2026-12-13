@@ -4,7 +4,6 @@ status: skjelett
 created: 2026-12-08
 mal: 01. Admin/reflection-report-template.md
 ---
-
 # Refleksjonsrapport – Programmering med KI
 
 > **SKJELETT, ikke ferdig tekst.** Claude Code laget dette 2026-12-08 etter malen i `01. Admin/reflection-report-template.md`, og oppdaterte faktadelene 2026-12-11 fra `main` (commit `1f05d8d`), GitHub og Vercel. Fakta som står her er hentet fra repoet, og kilden står ved siden av. Alt merket **✍️ SKRIV** må gruppa eller den som er nevnt skrive selv. Ikke la KI skrive de personlige refleksjonene (7.4).
@@ -13,16 +12,16 @@ mal: 01. Admin/reflection-report-template.md
 
 ## Hvem skriver hva
 
-| Del | Ansvarlig | Ferdig |
-|---|---|---|
-| 1 Gruppeinformasjon | ✍️ avklar | [ ] |
-| 2 Utviklingsprosessen | ✍️ avklar | [ ] |
-| 3 Utfordringer og løsninger | ✍️ avklar | [ ] |
-| 4 Kritisk vurdering av KI | ✍️ avklar | [ ] |
-| 5 Etiske implikasjoner | ✍️ avklar | [ ] |
-| 6 Teknologiske implikasjoner | ✍️ avklar | [ ] |
-| 7.1–7.3 Konklusjon og læring | ✍️ avklar | [ ] |
-| 7.4 Personlig refleksjon | hver enkelt | Trond [ ] · Oskar [ ] · Hedda [ ] · Elisabeth [ ] |
+| Del                            | Ansvarlig   | Ferdig                                               |
+| ------------------------------ | ----------- | ---------------------------------------------------- |
+| 1 Gruppeinformasjon            | ✍️ avklar | [ ]                                                  |
+| 2 Utviklingsprosessen          | ✍️ avklar | [ ]                                                  |
+| 3 Utfordringer og løsninger   | ✍️ avklar | [ ]                                                  |
+| 4 Kritisk vurdering av KI      | ✍️ avklar | [ ]                                                  |
+| 5 Etiske implikasjoner         | ✍️ avklar | [ ]                                                  |
+| 6 Teknologiske implikasjoner   | ✍️ avklar | [ ]                                                  |
+| 7.1–7.3 Konklusjon og læring | ✍️ avklar | [ ]                                                  |
+| 7.4 Personlig refleksjon       | hver enkelt | Trond [ ] · Oskar [ ] · Hedda [ ] · Elisabeth [ ] |
 
 ---
 
@@ -31,12 +30,12 @@ mal: 01. Admin/reflection-report-template.md
 **Gruppenavn:** G115 – *Fra tomt til tak*
 
 **Gruppemedlemmer:**
+
 - Trond Engelstad – ✍️ student-ID/e-post
 - Oskar Lia – ✍️ student-ID/e-post
 - Hedda Endregaard – ✍️ student-ID/e-post
-- Elisabeth Sandberg – ✍️ student-ID/e-post
-
-**Dato:** ✍️ DD.MM.ÅÅÅÅ (innleveringsdato)
+- Elisabeth Sandberg – 231155, elisabeth.sandberg@himolde.no
+- **Dato:**  Innleveringsfrist 15.12.2026, kl. 15:00
 
 ---
 
@@ -48,11 +47,21 @@ mal: 01. Admin/reflection-report-template.md
 *Kilder:* `README.md` («Architecture at a glance»), `app/api/_lib/adviser.js`
 *Kilder (prosjektet):* `planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/prd.md` §1, `planlegging/briefs/brief-G115-tre-stadier-2026-10-29/`
 
-✍️ **SKRIV:** Hovedmålet med appen med egne ord. Hva skal studenten sitte igjen med? Tesen i PRD-en er at studenten skal oppleve *hvorfor* byggeprosjekter går over tid og budsjett.
+**Hovedmål:** Studenten skal oppleve *hvorfor* byggeprosjekter går over tid og budsjett, ikke bare lese om det. Det er tesen i PRD-en. Derfor lar spillet studenten ta valgene selv og møte følgene av dem, i stedet for å forklare teorien på forhånd.
+
+Studenten skal sitte igjen med fire sammenhenger, som er læringsmålene i PRD-en:
+
+- **Tid koster penger:** rigg og drift løper hver byggeuke, så en forsinkelse blir også en kostnad.
+- **Ressurser har grenser:** overtid og innleie hjelper, men koster ekstra og gir trengsel på byggeplassen.
+- **Risiko styres, den skjer ikke bare:** en reserve og tiltak lagt i planen avgjør hva en hendelse koster.
+- **KI-råd er verdt å veie:** rådgiveren forklarer og foreslår, men studenten bestemmer og må selv vurdere rådet.
+
+Debriefen knytter resultatet til de fire målene og gir ett råd til neste gang for hvert mål studenten bommet på. *Kilde:* `prd.md` (ordlisten og §4.10)
 
 ### 2.2 Arbeidsmetodikk
 
 *Fakta:*
+
 - **Oppgavefordeling:** Gruppa møttes ukentlig og tok beslutningene sammen. Oskar gjennomførte planleggingen med Claude Code. Fra 22. november ble arbeidet delt opp i stories fra `epics.md`, og hver person bygde sine egne. Hvem som gjorde hva står i tabellen «Who did what» i `refleksjon-prd.md`.
 - **Samarbeid:** GitHub med én gren og én pull request per story, CI på alle PR-er, sprintstatus i `implementering/sprint-status.yaml`, retroer etter epic 1 (30. november) og epic 3 (7. desember). Hver person logget KI-øktene sine i `.logs/<navn>/`.
 - **Omfang per 11. desember:** 160 flettede PR-er, 814 commits på `main`, 75 story-specs i `implementering/` og 66 av 70 stories satt til `done`. Commits uten merge per person: Oskar 266, Elisabeth 154, Trond 77, Hedda 73. Antallet commits måler ikke innsats, fordi folk committer i ulik størrelse. *Kilder:* `gh pr list`, `git shortlog -sn --no-merges`, `sprint-status.yaml`
@@ -63,16 +72,19 @@ mal: 01. Admin/reflection-report-template.md
 
 ### 2.3 Teknologi og verktøy
 
-*Fakta (fra `app/package.json` og `README.md`):*
+Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en visning. Motoren og alle beregninger kjører i nettleseren, så spillet virker uten server og uten nøkkel. Serveren har bare én oppgave: å sende spørsmål til Claude og kontrollere svaret. Det gjorde appen billig å drifte og lett å teste, og ingen personopplysninger blir lagret. *Kilder:* `app/package.json`, `README.md`, `ARCHITECTURE-SPINE.md`
+
 - **Frontend:** TypeScript, Vite, Three.js 0.186 (3D-bygget og byggeplassen), HTML/CSS med egne design-tokens fra `DESIGN.md`, og fontene Instrument Serif og Inter, som leveres fra appen selv (`@fontsource`)
 - **Backend:** serverfunksjoner på Vercel (`app/api/`) som kaller Claude gjennom Anthropic SDK (`@anthropic-ai/sdk` 1.14). Hvert tall i svaret kontrolleres mot fakta fra regelmotoren, og et svar med tall som ikke finnes der, blir forkastet. Motoren og alle beregninger kjører i nettleseren.
 - **Database:** ingen. Én gjennomspilling ligger i nettleserens minne og forsvinner når siden lukkes (appen ber om bekreftelse først). Beslutningsloggen lastes ned som CSV. Kallgrensene i serverfunksjonen holdes i minnet. *Kilder:* `app/package.json` (ingen database-pakke), `app/src` (ingen bruk av `localStorage`), `app/api/_lib/ratelimit.js`
 - **KI-verktøy:** Claude Code (utvikling), Claude Haiku (rådgiveren i appen)
 - **Andre verktøy:** BMAD, GitHub og GitHub Actions (CI), Vercel, Vitest og jsdom (enhetstester), Playwright og axe-core (nettlesertester og tilgjengelighet), Biome (lint og format), Node.js 22. Editor: Trond bruker Visual Studio Code (`refleksjon-prd.md`); ✍️ de andre fyller inn sin
+- **CI på hver PR** (`.github/workflows/ci.yml`): lint, enhetstester, bygg og `check:bundle` (at nøkkelen ikke havner i appen), og i en egen jobb nettlesertestene i Playwright.
 
 ### 2.4 Utviklingsfaser
 
 *Fakta, tidslinje (fra `G115_Dilemmas.md`, `planlegging/` og git):*
+
 - **7. sep:** repoet opprettet
 - **22.–27. okt:** ByggAPP v0.1–v0.5 (Trond) med tre testrunder. AI_BYGGplant som tidligere idé.
 - **29. okt:** brief for tre stadier. Prosjektet *Fra tomt til tak* ble valgt.
@@ -86,13 +98,16 @@ mal: 01. Admin/reflection-report-template.md
 - **Status 11. des kl. 18:40:** epic 1–5 er `done`, og 68 av 70 stories er `done`. I epic 6 gjenstår 6.3 (manuell test, runde 1) og 6.6 (README og overlevering), med draft-PR #136 og #146. *Kilde:* `sprint-status.yaml` på `main` (commit `0965361`). ✍️ Sluttdato for byggingen.
 
 **Fase 1: Planlegging**
+
 - *Fakta:* BMAD-flyten brief → research → PRD → UX → arkitektur → epics og stories. Simuleringsreglene (R1–R34) med regneeksempler ble skrevet før koden etter Bårds tilbakemelding om at simuleringsmodellen manglet.
 - *Prompter:* beslutninger og prompter står i `.memlog.md`-filene i `planlegging/` og i `G115_Dilemmas.md`. Den samlede prompten er i `G115_FinalPrompt.md`.
 - ✍️ **SKRIV:** Hvordan brukte dere KI her? Malen krever *alle* stegene, så vis til filene over og oppsummer.
 
 **Fase 2: Utvikling**
+
 - *Fakta:* epic 1 (regler og tester), 2 (plansteget og 3D), 3 (KI-rådgiveren), 4 (gjennomføring), 5 (debrief), 6 (test og overlevering). Hver story ble bygget med `bmad-build` (plan → kode → gjennomgang → PR). Specs ligger i `implementering/spec-*.md`, og loggene i `.logs/`.
 - *Kontroll av det KI laget:*
+
   - 1675 enhetstester i 96 filer (Vitest), blant dem regneeksemplene fra simuleringsreglene og en axe-sjekk av 13 skjermer
   - 5 nettleserfiler i Playwright, som spiller gjennom hele spillet
   - lint med Biome
@@ -101,7 +116,14 @@ mal: 01. Admin/reflection-report-template.md
   - en manuell testplan, `app/docs/manual-test-plan.md`
 
   *Kilder:* `npm test` 11. des, `app/e2e/`, `app/src/ui/a11y.test.ts`
-- ✍️ **SKRIV:** Hvordan brukte dere KI her, og hvordan kontrollerte dere det den laget?
+- **Slik brukte vi KI:** Hver story ble bygget med Claude Code i samme løp. KI leste storyen i `epics.md` og skrev en spec med akseptkriterier og en plan. Så skrev den koden og testene. Til slutt gikk uavhengige KI-reviewere gjennom endringen, og KI åpnet en pull request. Vi leste specen før byggingen startet, og PR-en før den ble flettet. Et annet gruppemedlem godkjente PR-en.
+- **Slik kontrollerte vi det KI laget:** Vi stolte ikke på at koden var riktig fordi KI sa det. Kontrollen skjedde i flere lag:
+  1. **Regneeksemplene som fasit.** Simuleringsreglene (R1–R34) ble skrevet med regneeksempler før koden. Eksemplene ble tester, så motoren må gi de samme tallene som reglene på papiret.
+  2. **Reviewere med egen kontekst.** Reviewerne så bare endringen, ikke samtalen som laget den. Hvert funn ble rettet, utsatt eller avvist med begrunnelse i specens «Review Triage Log» (85 av 87 specs har en slik logg). Trond fikk for eksempel 18 funn på story 5.4 og rettet 9.
+  3. **CI på hver PR.** En PR med rød CI ble ikke flettet.
+  4. **Retroer mot historikken.** Etter epic 1 og epic 3 sammenlignet KI git-historikken med specene. Retroen etter epic 3 fant ni avvik (F1–F9), blant dem at en varselregel manglet kilde selv om storyen var satt til `done`. Hvert avvik ble et tiltak med eier.
+  5. **Test i ekte nettleser og mot produksjon.** Kvalitetstesten av rådgiveren stilte 32 spørsmål til appen i produksjon. Nettlesersjekken 11. desember fant to feil som alle enhetstestene hadde latt passere (se 3.1).
+  *Kilder:* `implementering/spec-*.md`, `epic-3-retro-2026-12-07.md`, `implementering/adviser-eval/2026-12-08-1705.md`, `.github/workflows/ci.yml`
 
 ---
 
@@ -110,23 +132,27 @@ mal: 01. Admin/reflection-report-template.md
 ### 3.1 Tekniske utfordringer
 
 *Kandidater med kilde. Velg 2–3:*
+
 - **Tallkontrollen forkastet gode svar** (F-6/F-7): rådgiveren nevnte tall fra andre steg, som «uke 67» og «171 000 000 kr». Løst i story 3.12, og kvalitetstesten i 3.13 viste 0 forkastede svar. *Kilder:* `implementering/b7-sm5-live-round-2026-12-07.md`, `spec-3-12-…`, `implementering/adviser-eval/`
 - **KI-motoren fra v0.5 kunne ikke gjenbrukes,** selv om KI hevdet det. Kodegjennomgangen viste at den måtte skrives om. *Kilde:* `refleksjon-prd.md`, utkast til svar 1
 - **Brannregelen:** KI la 2 MNOK på tre for brannkrav, men glemte brannbeskyttelse for stål, helt til Oskar spurte. *Kilder:* `planlegging/research/research-brannregel-2026-11-05/`, `refleksjon-prd.md`
 - **Store filer:** `ui/app.ts` og `ui/app.test.ts` vokste i nesten hver commit (F3) og ble delt opp (B3). *Kilde:* `implementering/epic-3-retro-2026-12-07.md`
 - **Verktøy:** Smart App Control blokkerte Biome lokalt (A7), og Vercels grense for antall bygg per døgn ga røde sjekker.
 - **Feil som enhetstestene ikke fant:**
+
   - Under 1024 px la godkjenningsdialogen seg over skrivebordsvarselet. Årsaken var rekkefølgen av CSS-regler.
   - Begrepsboksen lukket seg når pekeren krysset mellomrommet på 6 px opp til den (WCAG 1.4.13).
 
   Begge ble funnet i nettlesersjekken 11. desember og rettet i PR #163. En uavhengig KI-reviewer fant deretter 9 punkter: 4 ble rettet, 2 utsatt og 3 avvist med begrunnelse. *Kilder:* `implementering/spec-fix-narrow-dialog-and-term-popover-gap.md`, `.logs/elisabeth-sandberg/961-…-status-og-nettlesersjekk.md`
 
 **Utfordring 1:** ✍️ tittel
+
 - Problem: ✍️
 - Løsning: ✍️
 - KI sin rolle: ✍️
 
 **Utfordring 2:** ✍️ tittel
+
 - Problem: ✍️
 - Løsning: ✍️
 - KI sin rolle: ✍️
@@ -148,9 +174,23 @@ mal: 01. Admin/reflection-report-template.md
 *Råstoff:* innspillene fra Oskar, Hedda og Elisabeth i `refleksjon-prd.md` («Input from the group»).
 
 ### 4.1 Fordeler med KI-assistanse
-**Effektivitet og produktivitet:** ✍️
-**Læring og forståelse:** ✍️
-**Kvalitet på koden:** ✍️ *Fakta å bygge på:*
+
+**Effektivitet og produktivitet:** Med KI bygde fire deltidsstudenter, de fleste uten programmeringsbakgrunn, et spill i et omfang vi ikke hadde klart alene. Eksempler:
+
+- **Planleggingen tok under fire uker.** Brief, research, PRD, UX, arkitektur og epics ble laget fra 29. oktober til 22. november, sammen med 34 simuleringsregler med regneeksempler.
+- **Byggingen tok 17 dager.** Fra første story-PR 25. november til 11. desember ble 160 PR-er flettet, og 66 av 70 stories var ferdige.
+- **KI tok de tunge jobbene.** Den skrev spec, kode, tester og kodegjennomgang innen én story. Den oppsummerte også store mengder tekst, som git-historikken bak retroene.
+- Elisabeth: «Det har gått mye raskere enn om man skal lære seg alle programmer og fagfelt selv.» Hedda trakk fram at KI hjalp med å «strukturere arbeidet, utarbeide dokumentasjon og effektivisere arbeidsprosessen». *Kilde:* `refleksjon-prd.md`
+
+**Læring og forståelse:** KI fungerte som en lærer vi kunne spørre når som helst. Eksempler:
+
+- **Begreper og kommandoer.** Hedda spurte underveis om det hun ikke forsto, «for å forstå hva KI-en gjør, og for å beholde kontrollen over endringene». Elisabeth: «Var det noe jeg lurte på underveis, var det bare å spørre KI, og man fikk god forklaring.»
+- **Arbeidsgangen i et programvareprosjekt.** BMAD førte oss gjennom de samme stegene som et utviklingsteam bruker: brief, krav, arkitektur, stories, kodegjennomgang og retro. Elisabeth kalte rammeverket «til uvurderlig hjelp».
+- **Valg med begrunnelse.** KI la fram alternativer med fordeler og ulemper før vi bestemte. Oskar: den «utdyper valg og vurdering, som gjør at man får en forståelse og kan ta valg sammen». Valgene og svarene våre står i `G115_Dilemmas.md`.
+- **Byggfaget.** Da vi utfordret KI på brannkravene for massivtre og stål, lærte vi hvordan brannbeskyttelse påvirker kostnaden for hvert bæresystem (`research-brannregel-2026-11-05/`).
+
+**Kvalitet på koden:** KI skrev testene sammen med koden, og regneeksemplene fra simuleringsreglene ble tester. Da måtte motoren gi de samme tallene som reglene på papiret. Uavhengige KI-reviewere fant feil som den som skrev koden, ikke så. Etter nettlesersjekken 11. desember fant en reviewer for eksempel 9 punkter i rettingen: 4 ble rettet, 2 utsatt og 3 avvist med begrunnelse. En arkitekturtest (`src/architecture.test.ts`) passer på at lagene ikke blandes. *Fakta å bygge på:*
+
 - 1675 enhetstester og 5 Playwright-filer, alle grønne 11. desember
 - lint uten feil eller advarsler
 - kodegjennomgang med KI i hver story
@@ -159,14 +199,29 @@ mal: 01. Admin/reflection-report-template.md
 - et kjent avvik ved 200 % zoom (WCAG 1.4.4/1.4.10), siden spillet er laget for skrivebord
 
 ### 4.2 Begrensninger og ulemper
-**Kvalitet og pålitelighet:** ✍️ (eksemplene i 3.1)
+
+**Kvalitet og pålitelighet:** KI tar feil med stor selvsikkerhet, og den sier sjelden fra når den er usikker. Det kodet og skrev ble pålitelig på grunn av kontrollene vi la rundt KI, ikke fordi KI var pålitelig. Eksempler:
+
+- **Feil påstander om egen kode.** KI hevdet at motoren fra v0.5 kunne gjenbrukes. Kodegjennomgangen viste at den måtte skrives om.
+- **Hull i fagkunnskapen.** KI la 2 MNOK ekstra på massivtre for brannkrav, men glemte at stål også trenger brannbeskyttelse. Feilen ble rettet først da Oskar spurte: «Er ikke massivt tre bedre enn stål ifht bærende evne ved brannkrav?»
+- **Fri KI uten rammer.** I Trond sin tidligere idé, AI_BYGGplant, tegnet KI en boligblokk på 12 etasjer da den ble bedt om en liten hytte. Derfor svarer rådgiveren i *Fra tomt til tak* bare innenfor godkjente fakta.
+- **Snarveier som ingen test fanget.** Retroen etter epic 3 fant kode der KI hadde valgt den enkle løsningen:
+  - Andelen til reserven ble regnet ut på nytt i stedet for å bli lest fra motoren (F4).
+  - Kontrakten mellom app og server var kopiert for hånd, uten en test som sjekket at de var like (F5).
+  - En varselregel manglet kilde, selv om storyen var satt til `done` (F1).
+- **Tester som bare sjekker det KI selv har forstått.** Alle 1675 enhetstestene var grønne. Likevel fant nettlesersjekken 11. desember to feil: en dialog som la seg over et varsel på smale skjermer, og en begrepsboks som lukket seg for tidlig.
+- **Språkmodellen i appen.** Tallkontrollen forkastet først gode svar fordi rådgiveren nevnte riktige tall fra andre steg, som «uke 67» (F-6/F-7). I kvalitetstesten 8. desember ble 0 av 32 svar forkastet. Ett spørsmål fikk likevel ikke svar fordi kallet tok for lang tid, og «Hva er rigg og drift?» ble feilaktig merket som utenfor temaet. Om svarene er *nyttige*, må vi vurdere selv.
+
+*Kilder:* `refleksjon-prd.md`, `epic-3-retro-2026-12-07.md`, `b7-sm5-live-round-2026-12-07.md`, `implementering/adviser-eval/2026-12-08-1705.md`, PR #163
 **Avhengighet og forståelse:** ✍️
 **Kreativitet og problemløsning:** ✍️
 
 ### 4.3 Sammenligning: med og uten KI
+
 ✍️ **SKRIV:** Hva ville vært annerledes? Ville dere klart et spill av dette omfanget?
 
 ### 4.4 Samlet vurdering
+
 ✍️ **SKRIV:** Netto positiv eller negativ? Viktigste lærdom?
 
 ---
@@ -174,15 +229,25 @@ mal: 01. Admin/reflection-report-template.md
 ## 5. Etiske implikasjoner
 
 ### 5.1 Ansvar og eierskap
+
 ✍️ *Vinkel:* gruppa godkjente hver PR. Hvem eier regler KI har foreslått?
+
 ### 5.2 Transparens
+
 ✍️ *Vinkel:* KI-bruken er dokumentert i `.logs/`, `.memlog.md`, `G115_Dilemmas.md` og i commit-meldingene (Co-Authored-By).
+
 ### 5.3 Påvirkning på læring og kompetanse
+
 ✍️
+
 ### 5.4 Arbeidsmarkedet
+
 ✍️
+
 ### 5.5 Datasikkerhet og personvern
+
 *Fakta:*
+
 - **Nøkkelen:**
   - API-nøkkelen (`FTTT_API_KEY`) er lagret som Secret i Vercel, for Production og Preview (avgjort 11. desember, F-3).
   - Den leses bare i `app/api/_lib/adviser.js` og når aldri nettleseren eller repoet. `npm run check:bundle` stopper bygget hvis nøkkelnavnet, SDK-et eller `process.env` havner i `dist/`.
@@ -204,16 +269,22 @@ mal: 01. Admin/reflection-report-template.md
 ## 6. Teknologiske implikasjoner
 
 ### 6.1 Kodekvalitet og vedlikehold
+
 ✍️ *Kandidater:* kontrakten var kopiert for hånd mellom `api/` og `src/` (F5), og ett tall ble regnet ut på nytt i stedet for å lese det fra motoren (F4).
 *Fakta:*
+
 - Arkitekturreglene AD-1 til AD-20 skiller motoren (ren og deterministisk, uten UI-kode) fra visningen. `src/architecture.test.ts` sjekker at importene bare går i de tillatte retningene mellom lagene (motor, innhold, KI, visning, `api`).
 - Utsatte forbedringer fra kodegjennomgangene står i `implementering/deferred-work.md`.
 - Versjonen i `app/package.json` er fortsatt 0.5.0. Story 6.6 skal løfte den.
 
 *Kilder:* `planlegging/architecture/architecture-fra-tomt-til-tak-2026-11-05/ARCHITECTURE-SPINE.md`, `app/package.json`
+
 ### 6.2 Standarder og beste praksis
+
 ✍️
+
 ### 6.3 Fremtidig utvikling
+
 ✍️
 
 ---
@@ -221,6 +292,7 @@ mal: 01. Admin/reflection-report-template.md
 ## 7. Konklusjon og læring
 
 ### 7.1 Viktigste lærdommer
+
 1. ✍️
 2. ✍️
 3. ✍️
@@ -228,11 +300,13 @@ mal: 01. Admin/reflection-report-template.md
 *Forslag fra utkastet i `refleksjon-prd.md`:* «KI er god til å finne hull mot en sjekkliste, men gruppa må spørre om hvert tillegg tjener tesen før det godkjennes, ikke etterpå.»
 
 ### 7.2 Hva ville dere gjort annerledes?
+
 - Tekniske valg: ✍️
 - Bruk av KI: ✍️
 - Samarbeid og organisering: ✍️
 
 ### 7.3 Anbefalinger
+
 ✍️
 
 ### 7.4 Personlig refleksjon (individuelt)
@@ -253,11 +327,51 @@ mal: 01. Admin/reflection-report-template.md
 
 ## 8. Vedlegg
 
+**A. Lenker**
+
 - GitHub: https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad
 - Appen: https://g115-endregaard-haaseth-sandberg-en.vercel.app
-- ✍️ Skjermbilder (planstegene, 3D-byggeplassen, rådgiveren, debriefen). Skjermbildene fra nettlesersjekken 11. desember er tatt uten GPU og viser derfor ikke 3D. Ta nye i en vanlig nettleser.
-- Testresultater: `app/docs/manual-test-plan.md`, `implementering/adviser-eval/`, `implementering/b7-sm5-live-round-2026-12-07.md`
-- Planlegging: `planlegging/` · Stories og retroer: `implementering/` · Prompter og beslutninger: `G115_Dilemmas.md`, `G115_FinalPrompt.md`, `.logs/`
+
+**B. Skjermbilder** ✍️ Ta disse i en vanlig nettleser. Skjermbildene fra nettlesersjekken 11. desember er tatt uten GPU og viser derfor ikke 3D.
+
+1. Startskjermen
+2. Stadium 1: konsept, tidsplan med Gantt-diagram, risiko og reserve, legg frem
+3. 3D-byggeplassen
+4. Rådgiveren med et svar og grunnlaget for det
+5. Stadium 2: en hendelse med valg, og prognosen
+6. Debriefen: budsjettbroen og beslutningene som betydde mest
+
+**C. Testresultater**
+
+| Vedlegg | Hva det viser | Fil |
+| --- | --- | --- |
+| Manuell testplan | Testradene og kjente avvik | `app/docs/manual-test-plan.md` |
+| Kvalitetstest av rådgiveren | 32 spørsmål mot produksjon, 8. desember | `implementering/adviser-eval/2026-12-08-1705.md` |
+| Live-runde SM-5 | Første runde med rådgiveren i produksjon, 7. desember | `implementering/b7-sm5-live-round-2026-12-07.md` |
+| Ytelse og tidsbruk | Protokoll og resultatark for hastighet og lengden på en gjennomspilling | `app/docs/performance-and-timing.md` |
+| Automatiske tester | Enhetstester, nettlesertester og tilgjengelighet | `app/src/**/*.test.ts`, `app/e2e/` |
+
+**D. Planlegging og prosess**
+
+| Vedlegg | Fil |
+| --- | --- |
+| Brief, research, PRD, UX og arkitektur | `planlegging/` |
+| Epics og stories | `planlegging/epics.md` |
+| Story-specs med Review Triage Log | `implementering/spec-*.md` |
+| Sprintstatus | `implementering/sprint-status.yaml` |
+| Retroer | `implementering/epic-1-retro-2026-11-30.md`, `implementering/epic-3-retro-2026-12-07.md` |
+| Utsatte forbedringer | `implementering/deferred-work.md` |
+| Endringslogg | `G115_Changelog.md` |
+
+**E. Dokumentasjon av KI-bruken**
+
+| Vedlegg | Fil |
+| --- | --- |
+| Valg KI la fram, og svarene våre | `G115_Dilemmas.md` |
+| Den samlede prompten | `G115_FinalPrompt.md` |
+| Beslutninger per planleggingsdokument | `.memlog.md`-filene i `planlegging/` |
+| Sesjonslogger per person | `.logs/<navn>/` i roten av repoet |
+| Svar på Bårds PRD-spørsmål og innspillene fra gruppa | `planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/refleksjon-prd.md` |
 
 ---
 
