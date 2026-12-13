@@ -346,11 +346,26 @@ Har man disse tre, kan man utvikle nesten hva som helst. Det er utrolig kraftig,
 
 ### 7.3 Anbefalinger  trond /elisabeth 
 
-**Innspill fra Trond** *(utkast fra Claude Code 13. desember, bygget på Tronds ord i `refleksjon-prd.md`; Trond retter og bekrefter)*:
+**Innspill fra Trond** *(utkast fra Claude Code 13. desember, satt sammen av Tronds egne notater i `refleksjon-prd.md` fra første versjon og fram til 11. desember; Trond retter og bekrefter)*:
 
-- **Råd om effektiv bruk:** Bli enige om hva dere skal lage før dere ber KI om å bygge. Skriv målet og reglene selv, og la KI bygge innenfor dem. Bruk et rammeverk som BMAD og en editor der dere ser filene KI endrer.
-- **Fallgruver:** Ikke start å bygge fordi verktøyet er klart. Vi startet for tidlig, og en brief som i stor grad var skrevet av KI, la føringer for resten av prosjektet. Ikke gi KI frie tøyler uten regler, og ikke flett uten review under tidspress.
-- **Beste praksis vi oppdaget:** Spill gjennom det dere har laget, tidlig og ofte. Én testrunde som spiller fant mer enn alle de automatiske testene. Fordel de tunge oppgavene i gruppa, så ikke én person skriver alt og de andre bare retter småting.
+**Råd om effektiv bruk av KI**
+
+- **Vent med å bygge til dere vet hva dere vil ha.** Vi startet å bygge for tidlig og hadde ikke grunnlag for å gjøre gode valg i starten. Det preget hele perioden. Med en klarere plan fra gruppa tror jeg vi hadde fått et bedre produkt.
+- **Bruk et rammeverk og agenter.** Jeg ble imponert over hva som ble generert, og hvor bra agentene fungerte. BMAD og skills er definitivt en styrke ved Claude.
+- **Bruk et verktøy der dere ser hva KI gjør.** Jeg gikk over til Visual Studio Code, fordi det ga meg lettere og bedre kontroll når jeg kunne se i koden og ha filene oppe.
+
+**Fallgruver å unngå**
+
+- **Ikke la KI ta de første valgene for dere.** Product briefen vår kom tidlig og var bra, men den var i stor grad skrevet av KI. Da ble grunnlaget for hele prosjektet bygget på valg KI hadde tatt.
+- **Ikke gi KI frie tøyler.** I en tidligere app ba jeg om at inputen skulle være KI-generert uten regler. Jeg skulle bygge en liten hytte og fikk et leilighetsbygg på 12 etasjer. KI skal lage det som blir bedt om, ikke mer.
+- **Ikke godta et produkt som bare er tekst.** Første versjon av spillet var altfor kjedelig: masse tekst og ingen visualisering av hva som skjedde. Det samme kom tilbake da jeg testet den ferdige appen i desember. KI lager gjerne tekst og tall, og dere må selv be om det som gjør produktet verdt å bruke.
+- **Ikke mål bidrag i antall commits.** Vi tok beslutningene sammen i ukentlige møter, men det var stort sett én som skrev inn i prosjektet. Filer som KI lager etter felles beslutninger, telles på den som pusher.
+
+**Beste praksis vi oppdaget**
+
+- **Test som bruker.** Jeg ba spillet om et bygg på 5 uker. Det ble bygget på 67 uker, og resultatet sto likevel som OK. Alle testene var grønne. Én gjennomspilling ga tolv forbedringspunkter som ingen automatisk test hadde funnet.
+- **Fordel de tunge oppgavene.** Øktene jeg hadde alene, gikk nesten alltid til små ting som issues, refleksjoner og feilretting. De burde vært brukt til tyngre oppgaver, slik at arbeidet og bruksgrensene ble bedre fordelt.
+- **Møt hverandre fast.** Ukentlige møter i over to måneder gjorde at vi tok beslutningene i fellesskap, også når KI gjorde selve skrivingen.
 
 **Innspill fra Elisabeth:** ✍️
 
