@@ -57,6 +57,8 @@ const FILLER = new Set([
   'mitt',
   'ditt',
   'egentlig',
+  // 2026-12-13: every term chip asks «Hva betyr …?», so «betyr» alone pulled any «Hva betyr X?» to a term.
+  'betyr',
 ]);
 
 /**
@@ -69,8 +71,9 @@ export function isOffTopic(question: string, answers: readonly PreparedAnswer[])
 }
 
 /**
- * The prepared answer whose words overlap most with the question. Answers for the
- * current step win ties and come first; with no overlap, the step's first answer.
+ * The prepared answer whose words overlap most with the question. Words outside FILLER count first; filler
+ * words only break ties (2026-12-13: «Hva betyr målet for kostnad?» got the MNOK term chip on «hva betyr»).
+ * Answers for the current step win remaining ties and come first; with no overlap, the step's first answer.
  * Returns null only when there are no prepared answers at all.
  */
 export function nearestPrepared(
@@ -80,11 +83,13 @@ export function nearestPrepared(
 ): PreparedAnswer | null {
   if (answers.length === 0) return null;
   const q = words(question);
+  const content = new Set([...q].filter(w => !FILLER.has(w)));
   const ordered = [...answers.filter(a => a.step === step), ...answers.filter(a => a.step !== step)];
   let best = ordered[0];
   let bestScore = -1;
   for (const a of ordered) {
-    const score = overlap(q, a);
+    // Content words dominate; a question has far fewer than 1000 words.
+    const score = overlap(content, a) * 1000 + overlap(q, a);
     if (score > bestScore) {
       best = a;
       bestScore = score;
