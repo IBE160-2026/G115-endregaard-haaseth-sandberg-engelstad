@@ -26,6 +26,8 @@ headless) through Playwright at 1440 × 900, seed 115, plan (c). WebGL ran on th
 Graphics, Direct3D 11), not software rendering. The 3D card loaded without console errors; 54 and 38 fps in two runs
 while stage 2 played (both above 30). Rows 6–9 were not rerun.
 
+Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
+
 ## City block (story 2.12)
 
 Open `?ramme`, Start, "Hopp over", then try each system at 3 and 8 floors in Konsept.
@@ -259,6 +261,8 @@ each, the Gantt scrolls in its card; stage 2 fits, "Pause" in reach. Row 5 as a 
 125 % shows the desktop notice. **Follow-up:** in stage 2 at 734 px height the 3D card is very low (about 150 px of
 picture), and the line "Høyde 28 m · grense 28 m · tomt 548 m²" is cut at the bottom of the card. **Not covered:** 150 %.
 
+Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
+
 ## Stage 2 polish (2026-12-08)
 
 Open `?ramme&seed=115`, play plan (c) (7 floors steel, estimates 12/10/7/8/8/4, accept every risk, reserve 4 weeks and
@@ -377,6 +381,8 @@ digger show both in the card and while walking. Row 2 passes at week 52 (interio
 (interior 58 %): about half the windows are warm. Up close a lit window is a flat opaque yellow panel, not a room you
 see into (cosmetic). **Not covered:** row 4, the scripted walk did not reach the door.
 
+Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
+
 ## Accessibility (story 6.4)
 
 Automated: `src/ui/a11y.test.ts` runs axe-core on 13 surfaces of a click flow and fails on any serious or critical
@@ -425,6 +431,8 @@ Record: date, tester, build (commit), results and follow-ups.
 
 Round 1 (part): 2026-12-13, Claude for Elisabeth Sandberg, build `2791e55`, Edge with the real GPU through Playwright
 at 1440 × 900 and at Windows scaling 125 %, seed 115, plan (c).
+
+Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
 
 - **Keyboard row 11 passes.** Every button and dialog control is at least 24 × 24 px. The radios (13 × 13 px) and
   the floors slider (16 px high) are smaller but pass by spacing. Dotted terms such as "MNOK" that sit close together
