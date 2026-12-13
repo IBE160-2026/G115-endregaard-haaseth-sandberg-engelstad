@@ -284,21 +284,19 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 ### 6.1 Kodekvalitet og vedlikehold   TROND 
 
-> **Utkast fra Claude Code 13. desember, bygget på repoet og Tronds registrerte innspill.** Trond leser, retter og skriver om med egne ord. Meningene i 6.3 er hentet fra sitatene hans og må bekreftes av ham.
+> **6.1 er skrevet av Trond 13. desember** og står ordrett slik han skrev den. **6.2 og 6.3 er foreløpig utkast fra Claude Code** og skal erstattes av Tronds egen tekst.
 
-All koden i appen er skrevet av KI, så vedlikehold handler om hvorvidt noen kan ta over en kodebase som ingen i gruppa har skrevet selv. Sammendraget bygger på Tronds notater: kodegjennomgangen hans 11. desember, testrunde 1 og innspillene i `refleksjon-prd.md`.
+Som en gruppe har dette vært utfordenere. vi startet med å la AIen ta mange valg, også de store. Dette la retning for hele priosjektet.
 
-**Langsiktig vedlikehold.** Grunnmuren er god. Gjennomgangen fant én `any`, ingen `TODO`, og arkitekturtester som holder regelmotoren adskilt fra visningen. Men KI skriver mye og rydder lite:
+**Kodekvalitet:** AIen har en enorm kapasitet og skriver mer i sekundet, enn vi klarer om dagen. AIen tar sjeldent feil, men ofte så utfører den oppgaver anderledes enn det vi ser for oss. Selve koden har vært grei å ha oversikten over i Visual Code, som alle gruppemedlemene bruker. Knytninga mot GH gir også en viss oversikt. Vi har hatt utfordringer med at AIen har jobbet i forskjellige brancehes. Dette resulterte at vi jobbet på hver vår bit som avtalt, uten å vite at en jobbet lokalt og en annen jobbet i prosjektet. Dette skjedde selvfølgelig etter vår største revisjon der vi valgte og bytte retning. Vi hadde ca. 8500 linjer med fullgod kode, uten utfordringer å nevne. Vi hadde et "spill" men vi synes ikke vi traff oppgaven godt nok. Vi kjørte tester på koden opp mot Procuct briefen og oppgavetekst, og AIen mente vi var på rett spor, men vi ønsket oss mer interaktiv bruk av AIen i prosjektet.
 
-- **Store filer.** `ui/walk/world.ts` er 1892 linjer, `styles.css` 2601 og `ui/app.ts` 1248. `app.ts` ble delt opp etter epic 3 og har vokst igjen.
-- **To tegnere for samme bygg.** Da vinduene flimret 11. desember, måtte glasset rettes i både `scene/building.ts` og `walk/world.ts`.
-- **Unødvendig arbeid.** Hele kjøringen ble regnet ut på nytt flere ganger per bilde, og gåmodus tegnet hver boks som et eget objekt. Koden virket, så ingen test klaget.
+Da valgte vi å legge hele koden til side, bruke AI til å endre mappe- og filstruktur på vegne av oss. Det var også mye av det vi hadde i første utkast vi likte, så vi valgte å bruke opp en del av dette igjen. Dette ga oss en komplisert struktur i GH og kode. Vi har etter flere runder stadig snevret inn det som har hengt igjen fra første utkast og er fornøyd med det. Med tanke på selve kodekvaliteten så er denne av god kvalitet. Vi følger stadig med på hva den skriver , hva den erstatter og hva som blir brukt. Da koden vår nå har tippet 50.000 linjer så er det utenfor vår rekkevidde og lese og kvalitetssikre alle linjene. Dog, får vi god visualisering av koden vi isolert sett jobber på. Dette håndterer vi fint. For kode vi trenger mer dybde i, bruker vi igjen AI for å hjelpe oss med å tolke og forklare koden.
 
-**Er KI-kode like forståelig?** Hver fil er lesbar, men mengden er for stor til at vi har lest alt. Trond gikk over til Visual Studio Code fordi det «gir meg lettere og bedre kontroll over hva AIen gjør ved å se i koder». Likevel forstår vi koden mest gjennom specene og testene.
+**Vedlikehold:** Dette har gått bra. Dette fordi vi konsekvent bruker AI, og alle har valgt å bruke Claude. Det gir en god sammenkjøring av vedlikeholdet - Både på kode og i repoet. Som nevt så startet vi rett og slett for tidlig, noe som ga oss en del kode og filer i repoet da vi startet på "nytt". Vi synes vi har ryddet godt opp i dette, og har kjørt flere iterasjoner hvor vi flytter og sletter filer som ikke er relevante. Vi har også ryddet opp filer manuelt. Det er jo det som gir raskest progresjon, men koden er bygget opp over flere filer, noe som har gjort at vi har opplevd 404, rett og slett fordi deler av koden har blitt flyttet vekk og/eller slettet. Vi har hatt god kontroll på produktet, så når vi får feil har en av oss satt i gang Claude og rettet fortløpende.
 
-**Feilsøking.** Vi feilsøkte ved å beskrive feilen til KI, ikke ved å lese koden. De viktigste feilene fant vi ved å bruke appen: Trond spilte gjennom spillet 11. desember og fant tolv punkter (F1–F12) som alle testene hadde sluppet gjennom, blant dem at resultatet ble «OK» for et bygg på 67 uker da han hadde bedt om 5. KI rettet dem med sju agenter samme kveld, men da ble det flettet kode ingen hadde sett i en nettleser med skjermkort.
+**Vercel:** Denne har Elisabeth hatt ansvar for, og har dette har vært den delen av prosjektet vi 3 andre har hatt minst innsikt i. Dette fordi det er laget en privat innlogging som vi ikke har delt oss i mellom. Det vi derimot har gjort er at fra oktober har hatt faste ukenlige møte, hvor vi har sittet sammen på TEAMS. Da har vi delt skjerm oss i mellom, delt bilder eller diskutert slik at alle har fått noe innsikt i bruken. Det praktiske med å opprette brukre etc. er vi alle inneforstått med.
 
-*Kilder:* `implementering/a-pluss-plan-2026-12-12.md` (PR #217), `refleksjon-prd.md` (Tronds innspill, PR #208), `app/docs/manual-test-plan.md`, `implementering/epic-3-retro-2026-12-07.md`, `.logs/trond-engelstad/973-…-vindu-flimmer.md`. Linjetallene er talt 13. desember.
+På generell basis synes vi at vi har god kvalitet og vedlikeholdt prosjektet på en god måte.
 
 ### 6.2 Standarder og beste praksis    TROND 
 
