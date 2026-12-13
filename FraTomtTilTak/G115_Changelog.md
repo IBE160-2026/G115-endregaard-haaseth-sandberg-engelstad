@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## AI-veien as the AI's own run, and plan against actual (F7, F9) – 2026-12-13
+
+PR #220 replaces draft PRs #214 and #216 and settles F7 and F9 from test round 1. F9 (simulation rules revision 15): Prosjektering og tillatelse needs at least 12 weeks in the plan, the municipality's processing time under plan- og bygningsloven § 21-7 (S20); a lower value is refused with the reason. The debrief sets the approved plan's finish week, with and without the reserve, against the actual one, and gives estimating advice only when an estimate was under its reference. F7 (revision 16): AI-veien is the AI opponent's own run, the reference plan (7 floors steel) on the same plot and draws with the best option at each event; Rådgiver still follows the student. The debrief shows the AI's plan and choices. Playtest rounds 2–4 clarified the debrief's lines, made the bridge's shown changes add up to the shown result, and let Rådgiver quote those same shown values. Tests: `src/conflictMarkers.test.ts` stops leftover merge-conflict markers. Manual checks: `app/docs/manual-test-plan.md`, section "AI-veien and plan against actual".
+
 ## Prepared answers for «Hva betyr …?» – 2026-12-13
 
 Without a key, «Hva betyr målet for kostnad?» on Oppdrag got the MNOK explanation, and other «Hva betyr X?» questions got the MNOK or %BYA chip, because «hva betyr» matched the term chips. Matching now counts content words first and treats «betyr» as a filler word, so an unknown X steers back to the step. The goals answer and the reserve chip have new keywords (PR #227).
@@ -14,7 +18,7 @@ The window panes stood in the same plane as their frames and flickered (z-fighti
 
 Trond's test round 1 (story 6.3) gave twelve follow-ups, F1–F12. Legg frem says plainly when the whole schedule cannot hold (F1, PR #192); the learning goals show at the start and under «Læringsmål» in the top bar (F11, PR #194); Space pauses the run with focus on a dotted term (F2, PR #202, #212).
 In stage 2 the 3D view has a caption, a "Nå" frame round the part being built and can be turned, zoomed and explored (F3, F4, F6, PR #203). Every event gets a concrete text, and Rådgiver sees the event and its options (F5, F8, PR #204). The debrief compares the result with the student's own plan as well as the targets, in good/bad colours, and the hut reacts (F9, F10, F12, PR #205).
-F7 (what AI-veien starts from) got a third reference path in PR #195, and is still open in draft PRs #216 and #214. Retest of the R1 findings (round 2) has not been run yet. Specs: `implementering/spec-r1-*.md`.
+F7 (what AI-veien starts from) got a third reference path in PR #195 and was settled in PR #220 (see above), together with F9. Retest of the R1 findings (round 2) has not been run yet. Specs: `implementering/spec-r1-*.md`.
 
 ## Fixes before hand-over – 2026-12-11
 

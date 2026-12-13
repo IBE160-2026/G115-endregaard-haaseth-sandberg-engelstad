@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { drawTable } from '../../test/draws';
-import { baseCost, type Concept, constructionWeeks, type Durations } from './concept';
+import { baseCost, type Concept, constructionWeeks, type Durations, referenceDurations } from './concept';
 import { aiPath } from './adviser/aiPath';
+import { aiOwnRun } from './adviser/ownPlan';
 import { bridge } from './debrief/bridge';
 import { goals } from './debrief/goals';
 import { trust } from './debrief/trust';
-import { deriveDebrief, deriveRun } from './derive';
+import { deriveDebrief, derivePaths, deriveRun } from './derive';
 import { selectEvents } from './events';
 import type { OptionId } from './options';
 import type { Playthrough } from './playthrough';
@@ -50,6 +51,20 @@ const finished = (decided = decisions.length, chosen = decisions): Playthrough =
   }) as unknown as Playthrough;
 
 describe('story 5.4 deriveDebrief', () => {
+  it('round 3: estimateBelowReference is true only when an approved estimate is well below its reference (R9, S25)', () => {
+    const reference = referenceDurations(steel7);
+    const withDurations = (durations: Durations) => {
+      const p = finished();
+      return { ...p, approved: { ...p.approved, durations } } as Playthrough;
+    };
+    expect(deriveDebrief(withDurations(reference)).estimateBelowReference).toBe(false);
+    // Well above the reference warns too (R9), but is not "too low".
+    expect(deriveDebrief(withDurations({ ...reference, frame: reference.frame * 3 })).estimateBelowReference).toBe(
+      false,
+    );
+    expect(deriveDebrief(withDurations({ ...reference, ground: 1 })).estimateBelowReference).toBe(true);
+  });
+
   it('R26 example (d): final 174.354, week 69, both Litt over; causes −7.646 and +4.800 first, summing to +3.354', () => {
     const v = deriveDebrief(finished());
     expect(v.final).toEqual({ cost: 174_354_000, week: 69 });
@@ -65,6 +80,7 @@ describe('story 5.4 deriveDebrief', () => {
     const v = deriveDebrief(finished());
     expect(v.planResult).toEqual({
       plan: { week: 53, cost: 166_354_000 },
+      reserve: { weeks: 4, cost: 3_000_000 },
       gap: { weeks: 16, nok: 8_000_000 },
       bands: { cost: 'slightly', week: 'clearly' },
     });
@@ -104,11 +120,52 @@ describe('story 5.4 deriveDebrief', () => {
     expect(v.impact.filter(r => r.decision.kind === 'event').every(r => r.nok === 0 && r.weeks === 0)).toBe(true);
   });
 
-  it('story 5.6 example (d): the AI path ends at week 67 / 173.690 (R26 as coded), På mål and Litt over', () => {
+  it('F7 example (l): AI-veien is the opponent’s own plan, week 65 / 172.830, På mål and Litt over', () => {
     const v = deriveDebrief(finished());
-    expect(v.ai).toEqual({ cost: 173_690_000, week: 67 });
+    expect(v.ai).toEqual({ cost: 172_830_000, week: 65 });
     expect(v.aiBands).toEqual({ cost: 'slightly', week: 'on' });
-    expect(v.ai).toEqual({ cost: aiPath(plan, draws, 'easy').run.cost, week: aiPath(plan, draws, 'easy').run.week });
+  });
+
+  it('round 2: AI-veien’s plan is the reference plan, and its choices are its own run’s R25 picks', () => {
+    const v = deriveDebrief(finished());
+    const t = targets();
+    expect(v.aiPlan.week).toBe(t.week);
+    expect(Math.ceil(v.aiPlan.cost / 1_000_000) * 1_000_000).toBe(t.cost);
+    const own = aiOwnRun(draws);
+    expect(v.aiEvents).toEqual(
+      own.run.events.map((e, i) => ({ id: e.event.id, option: own.records[i].values.option })),
+    );
+    expect(v.aiEvents.length).toBeGreaterThan(0);
+  });
+
+  it('F7: bridge run 3 is still Rådgiver’s run on the student’s plan (173.690), and the bridge still adds up', () => {
+    const v = deriveDebrief(finished());
+    expect(aiPath(plan, draws, 'easy').run.cost).toBe(173_690_000);
+    expect(v.bridge.causes.map(c => c.nok)).toEqual([-7_646_000, 4_800_000, 5_536_000, 664_000]);
+    expect(v.bridge.causes.reduce((sum, c) => sum + c.nok, 0)).toBe(v.final.cost - v.targets.cost);
+    expect(v.ai).not.toEqual({ cost: 173_690_000, week: 67 });
+  });
+
+  it('F7 example (l): after each decision AI-veien is 167.640 / 59, 169.030 / 59, 172.830 / 65; Rådgiver stays on Din vei', () => {
+    // The log of (d) with Rådgiver's R25 picks from the student's state (example (d)'s table).
+    const recommended: OptionId[] = ['overtime', 'alternative', 'now'];
+    const base = finished();
+    const state = {
+      ...base,
+      stage: 'run',
+      log: base.log.map((e, i) => ({ ...e, recommendation: { values: { option: recommended[i] } } })),
+    } as unknown as Playthrough;
+    const at = (i: number) => {
+      const p = derivePaths(state, i);
+      return [p.ai.cost, p.ai.week, p.recommended];
+    };
+    expect([at(0), at(1), at(2)]).toEqual([
+      [167_640_000, 59, 'overtime'],
+      [169_030_000, 59, 'alternative'],
+      [172_830_000, 65, 'now'],
+    ]);
+    // Din vei is unchanged by F7: E1 taken as a delay at week 12 is 165.154 at week 55 (example (h)).
+    expect(derivePaths(state, 0).student).toMatchObject({ cost: 165_154_000, week: 55 });
   });
 
   it('story 5.6 example (d): trust 9 / 1 / 7 / 6 and the goals missed (time, risk, AI), as the engine computes them', () => {

@@ -16,6 +16,14 @@ describe('Legg frem texts (story 2.9)', () => {
     expect([APPROVAL.confirm, APPROVAL.back]).toEqual(['Godkjenn planen', 'Gå tilbake']);
   });
 
+  it('playtest 2026-12-11: the budget warning gives both amounts with the same decimals', () => {
+    const line = (plan: number) =>
+      warningText(record('FR-13', 'cost', { plan, target: 171_000_000, band: 'slightly' }));
+    expect(line(172_714_000)).toBe(`Budsjettet er over målet: 172,7${NBSP}MNOK mot 171,0${NBSP}MNOK.`);
+    // Just over the target: 1 decimal would read as equal, so both get 3.
+    expect(line(171_040_000)).toBe(`Budsjettet er over målet: 171,040${NBSP}MNOK mot 171,000${NBSP}MNOK.`);
+  });
+
   it('writes each open warning from its warn() record, with its figures and no rule id', () => {
     const lines = [
       warningText(record('R4', 'height', { value: 32, max: 28 })),

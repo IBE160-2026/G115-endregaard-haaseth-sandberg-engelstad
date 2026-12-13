@@ -5,10 +5,22 @@ import type { PastWarning } from '../engine/debrief/planActual';
 import { warningLabel } from './decisionLog';
 import { scheduleSourceShort } from './durations';
 import { formatNokAsMnok, formatWeek, formatWeeks } from './format';
+import { PART_NAME } from './parts';
 
 export const PLAN_ACTUAL = {
   title: 'Plan mot faktisk',
-  intro: 'Planen din som omriss, det som skjedde som fylt stolpe.',
+  intro: 'Planen din uten tidsreserve som omriss, det som skjedde som fylt stolpe.',
+  /**
+   * Round 2 (exp): the parts are measured against the plan without the time reserve, Resultat and Konklusjon
+   * against the plan with it. This line gives both weeks once, so the three never seem to disagree.
+   */
+  weeks: (withoutReserve: number, reserveWeeks: number, withReserve: number, final: number) =>
+    reserveWeeks > 0
+      ? `Planen uten tidsreserve: ferdig ${formatWeek(withoutReserve)}. Med tidsreserven på ${formatWeeks(reserveWeeks)}: ${formatWeek(withReserve)}. Bygget ble ferdig ${formatWeek(final)}.`
+      : `Planen din: ferdig ${formatWeek(withoutReserve)}, uten tidsreserve. Bygget ble ferdig ${formatWeek(final)}.`,
+  legendReserve: 'Tidsreserve',
+  /** The last part late against the plan, but done within the time reserve. */
+  withinReserve: (weeks: number) => `${formatWeeks(weeks)} for sent, innenfor tidsreserven`,
   chartName: (week: number, target: number) =>
     `Plan mot faktisk, ferdig ${formatWeek(week)} mot målet ${formatWeek(target)}`,
   legendPlan: 'Plan',
@@ -21,7 +33,7 @@ export const PLAN_ACTUAL = {
   late: (weeks: number) => `${formatWeeks(weeks)} for sent`,
   milestonesTitle: 'Milepæler',
   milestoneLine: (name: string, week: number, finish: number) =>
-    `${name}: ${formatWeek(week)}, ferdig ${formatWeek(finish)}`,
+    `${name}: planlagt ${formatWeek(week)}, faktisk ${formatWeek(finish)}`,
   milestonesHead: ['Milepæl', 'Uke', 'Faktisk ferdig', 'Status'] as const,
   warningsTitle: 'Varsler du godkjente planen med',
   noWarnings: 'Ingen varsler stod åpne da du godkjente planen.',
@@ -30,12 +42,13 @@ export const PLAN_ACTUAL = {
 } as const;
 
 /**
- * One past warning beside what happened, e.g. "Rådgiver advarte: rundt 13 uker (Elvebredden, Byggeindustrien
- * 2025). Du planla 10. Faktisk: 16." An estimate warning names its reference's source (B1).
+ * One past warning beside what happened, e.g. "Grunnarbeid: Rådgiver advarte: rundt 13 uker (Elvebredden,
+ * Byggeindustrien 2025). Du planla 10 uker. Faktisk: 16 uker." An estimate warning names its reference's source (B1).
  */
 export function pastWarningText(w: PastWarning): string {
   if (w.kind === 'estimate') {
-    const line = `Rådgiver advarte: rundt ${w.reference} uker (${scheduleSourceShort(w.source)}). Du planla ${w.estimate}. Faktisk: ${w.actual}.`;
+    // Round 3 (exp): the line names the part and says "uke"/"uker" on both figures.
+    const line = `${PART_NAME[w.part]}: Rådgiver advarte: rundt ${w.reference} uker (${scheduleSourceShort(w.source)}). Du planla ${formatWeeks(w.estimate)}. Faktisk: ${formatWeeks(w.actual)}.`;
     return w.right ? line : `${line} ${PLAN_ACTUAL.wrongEstimate}`;
   }
   const label = `Rådgiver advarte: ${warningLabel(w.key).toLowerCase()}.`;

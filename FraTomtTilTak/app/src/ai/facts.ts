@@ -6,7 +6,7 @@
 
 import { openWarningsPhrase, PLAN_STATUS } from '../content/adviser';
 import { SYSTEM_LABEL } from '../content/concept';
-import { BRIDGE_LABEL, bridgeValue, decisionName, impactWording } from '../content/debrief';
+import { BRIDGE_LABEL, bridgeValue, decisionName, impactWording, shownCauseNok } from '../content/debrief';
 import { BAND_NAME } from '../content/frame';
 import {
   formatInt,
@@ -326,7 +326,15 @@ export function debriefOf(state: Playthrough): DebriefView {
 function debrief(state: Playthrough): Fact[] {
   const view = debriefOf(state);
   // Largest absolute change first; a tie keeps the bridge's order.
-  const [first, second] = [...view.bridge.causes].sort((a, b) => Math.abs(b.nok) - Math.abs(a.nok));
+  // Each cause carries its shown value (shownCauseNok), so Rådgiver quotes the figure the bridge chart shows.
+  const shown = shownCauseNok(
+    view.bridge.causes.map(c => c.nok),
+    view.targets.cost,
+    view.final.cost,
+  );
+  const [first, second] = view.bridge.causes
+    .map((c, i) => ({ ...c, shown: shown[i] }))
+    .sort((a, b) => Math.abs(b.nok) - Math.abs(a.nok));
   const top = view.impact.at(0);
   const t = view.trust;
   const yesNo = (x: boolean) => (x ? 'ja' : 'nei');
@@ -336,9 +344,9 @@ function debrief(state: Playthrough): Fact[] {
     fact('costBand', 'Bånd for sluttkostnaden', BAND_NAME[view.bands.cost]),
     fact('weekBand', 'Bånd for ferdigstillelsen', BAND_NAME[view.bands.week]),
     fact('cause.first.name', 'Årsaken i budsjettbroen med størst utslag', BRIDGE_LABEL[first.cause]),
-    fact('cause.first.value', 'Utslaget for den største årsaken', bridgeValue(first.nok, false)),
+    fact('cause.first.value', 'Utslaget for den største årsaken', bridgeValue(first.shown, false)),
     fact('cause.second.name', 'Årsaken i budsjettbroen med nest størst utslag', BRIDGE_LABEL[second.cause]),
-    fact('cause.second.value', 'Utslaget for den nest største årsaken', bridgeValue(second.nok, false)),
+    fact('cause.second.value', 'Utslaget for den nest største årsaken', bridgeValue(second.shown, false)),
     fact('reserveBudget', 'Reserve i planen, penger', formatNokAsMnok(view.bridge.reserve.budget)),
     fact('reserveUsed', 'Reserve brukt, penger', formatNokAsMnok(view.bridge.reserve.used)),
     fact('impact.any', 'Flyttet en beslutning resultatet', yesNo(top !== undefined)),
