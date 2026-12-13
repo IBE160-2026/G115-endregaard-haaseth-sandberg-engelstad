@@ -174,3 +174,6 @@
 - [x] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — eksperiment-PR #220 (`exp/f7-f9-videre`, F7 + F9 + fem testrunder): gå gjennom og spill selv med Trond; fornøyd → merge #220 og lukk #214/#216, ellers slett grenen (løst 2026-12-13: PR #220 tatt i bruk, se [970-f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md))
 - [x] 2026-12-11 [testfunn-f2-f7-f9](971-2026-12-11-20-59-41-testfunn-f2-f7-f9.md) — `ai/facts.ts` runder broens ledd hver for seg; Rådgiver kan oppgi et tall 0,1 MNOK unna diagrammet (gjelder #220) (løst 2026-12-13: `shownCauseNok` brukes av både diagrammet og faktaene, 4fa8719)
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — testrunde 2: kjør seksjonen «AI-veien and plan against actual» i `app/docs/manual-test-plan.md` (12 sjekker)
+- [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — refleksjonsrapporten: merge `docs/refleksjonsrapport-oskar` til `main`
+- [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — Trond: merge `main` inn i `docs/refleksjonsrapport-trond-punkt-6` og PR #208 og løs konfliktene i rapporten
+- [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — si fra til Elisabeth at Oskars tekst erstatter hennes i 3.3 og 4.1 (hennes versjon ligger i git-historikken)
