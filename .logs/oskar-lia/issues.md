@@ -185,4 +185,4 @@
 - [x] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — refleksjonsrapporten: merge `docs/refleksjonsrapport-oskar` til `main` (løst 2026-12-13)
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — Trond: merge `main` inn i `docs/refleksjonsrapport-trond-punkt-6` og PR #208 og løs konfliktene i rapporten
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — si fra til Elisabeth at Oskars tekst erstatter hennes i 3.3 og 4.1 (hennes versjon ligger i git-historikken)
-- [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — alle fire har krysset av i refleksjon-prd.md; gruppa avgjør om fila skal få `status: final`
+- [x] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — alle fire har krysset av i refleksjon-prd.md; gruppa avgjør om fila skal få `status: final` (løst 2026-12-13: satt til final på Oskars forespørsel)
