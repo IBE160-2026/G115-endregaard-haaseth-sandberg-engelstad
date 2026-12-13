@@ -15,7 +15,7 @@ answers: tilbakemelding-prd.md §7 (2026-11-12)
 | Member | Input added (section "Input from the group") | Read and approved the final answers |
 |---|---|---|
 | Trond Engelstad | [x] | [x] |
-| Oskar Lia | [x] | [ ] |
+| Oskar Lia | [x] | [x] |
 | Hedda Endregaard | [x] | [x] |
 | Elisabeth Sandberg | [x] | [x] |
 
