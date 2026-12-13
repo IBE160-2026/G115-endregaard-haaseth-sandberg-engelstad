@@ -17,8 +17,9 @@ Trond ba om å lukke det som kan lukkes, slik at ingenting står utestående på
 - Refleksjonsrapporten 2.1 og 2.3 sier nå Claude Sonnet 5.5 (Haiku fram til 13. desember), som i `app/api/_lib/adviser.js`.
 - Ingen tester er kjørt; bare dokumenter er endret. Rapporten er ca. 9242 ord.
 
+- Senere samme kveld, etter beskjed fra Trond: språkvasken er tatt helt ut av rapporten. 6.1–6.3 står igjen med ordene hans (med de åtte rettingene han selv ba om i 6.1), 7.4 står ordrett slik han limte den inn, og merknaden om språkvask til slutt er fjernet. Grunnen er at teksten ikke skal kunne oppfattes som skrevet av KI. Trond har sett i nettleser at vinduene ikke flimrer, og lukket de gjenstående testpunktene og story 3.9 fordi prosjektet er ferdig.
+- Oskar, Elisabeth og Hedda er bedt om gjennomgang av PR #247.
+
 ### Åpne punkter
 - Et annet medlem godkjenner PR #247.
-- Trond bekrefter tolkningene i språkvasken av punkt 6, og ser selv i en nettleser med skjermkort på gå rundt-knappen og vindusglasset.
-- Story 3.9 (sene modellsvar etter «Spill igjen») er ikke sjekket mot koden og står åpent.
-- Til gruppa: lengden på rapporten, om `refleksjon-prd.md` settes til final, gjennomgang av #203 og #204, de nye hendelsestekstene, og oppgaveteksten i `01. Admin`.
+- Til gruppa: lengden på rapporten, gjennomgang av #203 og #204, de nye hendelsestekstene, og oppgaveteksten i `01. Admin`.
