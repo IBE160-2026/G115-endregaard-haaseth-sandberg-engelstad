@@ -41,7 +41,7 @@ Revision 13: R30 names the Konsept pair it compares (retro B2, PR #178). Revisio
 ## Epic 6: tests, accessibility and measuring – 2026-12-08 to 2026-12-13
 
 Sara's playthrough (story 6.1, PR #122) and the warned-plan and no-key flows (story 6.2, PR #125) run as DOM click flows from the start screen to the debrief. Story 6.4 runs axe-core on 13 surfaces and adds a manual accessibility plan (PR #127). Story 6.5 adds a measuring panel (`&maaling`) with time per stage and frame rate, and a test protocol (PR #138). Code reviews of 4.13, 6.1, 6.2 and 6.4 in PR #147–#149 and #151.
-Playwright browser tests, axe and screenshots run in CI (PR #81). The landing page now opens the real game (`?spill`), and the old static prototype is deleted (retro A5, PR #137). Stories 6.3 (manual test round) and 6.6 (README and hand-over) are still in progress (draft PR #136, #146).
+Playwright browser tests, axe and screenshots run in CI (PR #81). The landing page now opens the real game (`?spill`), and the old static prototype is deleted (retro A5, PR #137). Story 6.3 (manual test plan and round 1, Trond, 11 Dec) is done in PR #136, with where each R1 follow-up was handled; story 6.6 (README and hand-over) is still in progress (draft PR #146).
 On 13 Dec the manual test plan got the live checks for 3.8 and 3.9 without a key (PR #223, into #136), and a check with a real GPU, 125 % Windows scaling, target size and story 4.13, with 21 screenshots (PR #225, #228). Still open: a screen reader run, 150 % scaling and `vercel dev` with the key.
 
 ## Epic 5: the debrief – 2026-12-07 to 2026-12-11
