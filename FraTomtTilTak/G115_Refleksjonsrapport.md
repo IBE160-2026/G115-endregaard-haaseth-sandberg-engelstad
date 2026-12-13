@@ -282,7 +282,7 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 ## 6. Teknologiske implikasjoner    TROND 
 
-#
+### 6.1 Kodekvalitet og vedlikehold   TROND 
 
 > **Hele punkt 6 er skrevet av Trond 13. desember.** Teksten er språkvasket med Claude Code, se merknaden helt til slutt i rapporten.
 
@@ -298,7 +298,7 @@ Da valgte vi å legge hele koden til side og bruke KI til å endre mappe- og fil
 
 På generell basis synes vi at vi har god kvalitet og har vedlikeholdt prosjektet på en god måte.
 
-#
+### 6.2 Standarder og beste praksis    TROND 
 
 Vi synes vi har fulgt gode standarder og beste praksis. Et konkret eksempel er at vi har lagt inn referanser til kulturminneloven. Dette er en finte for spillerne, men det er også korrekt i henhold til beste praksis om man finner noe i grunnen ved konstruksjonen av en byggegrop. Det fine med en slik referanse er at vi ikke trenger å finlese på Lovdata om loven er korrekt. Vi refererer til en lov som er kvalitetssikret og åpen for publikum.
 
@@ -312,7 +312,7 @@ Vi har ved flere anledninger funnet kode som vi ikke selv ønsker å bruke. Dett
 
 3. Det er helt klart noe av det viktigste vi som utviklere må gjøre. KI-en produserer svar. Den største utfordringen vi har sett med dette, er der vi rett og slett ikke helt har visst hvilken retning vi skulle gå videre. Uten en helt konkret retning har det vært utfordrende å validere forslagene.
 
-#
+### 6.3 Fremtidig utvikling TROND 
 
 1. Dette er fremtiden. KI er så vanvittig sterkt at det er vanskelig å egentlig forstå hvor komplekse de store LLM-ene er. Hastigheten, kvaliteten og mulighetene er så enorme at unge voksne har et utrolig kraftig verktøy til å utvikle hva som helst fremover. Grunnen til at jeg sier unge voksne, er at SSB sier at 9 av 10 mellom 16 og 24 år bruker KI aktivt. Dette er generasjonen som skal ut i arbeidslivet og jobbe som programvareutviklere. Med dette fantastiske verktøyet er det fantasien som er den største utfordringen for de fleste. For ti år siden var det utenkelig at så mange kunne utvikle kompleks programvare med koding, slik vi har gjort i prosjektet, uten faktisk å kunne kode. Vi driver med vibe coding. Det betyr at vi gjennom et studium som IBE160 kan få nok innsikt til å forstå hvordan vi skal strukturere en kode, hvordan vi skal evaluere den, og hvordan vi kan arbeide med den. Dette er et eksempel på hvorfor KI vil være med på å forme programvareutvikling fremover.
 
