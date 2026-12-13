@@ -78,3 +78,6 @@
 - [x] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Punkt 1 i refleksjonsrapporten: Tronds studentnummer og e-post (løst 2026-12-13)
 - [x] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — 7.4: Trond skriver sin personlige refleksjon selv (KI skal ikke skrive den) (løst 2026-12-13: Tronds egen tekst står i 7.4)
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Punkt 6 er språkvasket: Trond bekrefter tolkningene («vibe coding», «kan inneholde uønsket innhold»), sier hva «+ 8000 linjer» gjelder, og gir SSB-tallet kilde
+- [x] 2026-12-11 [r1-ombygging](975-2026-12-11-20-12-01-r1-ombygging.md) — Skriv egen personlig refleksjon i §7.4 i FraTomtTilTak/G115_Refleksjonsrapport.md (sitatene i refleksjon-prd.md kan brukes) (løst 2026-12-13: Tronds refleksjon står i §7.4, PR #247)
+- [ ] 2026-12-13 [pr-208-oppdatert-med-main](969-2026-12-13-23-10-00-pr-208-oppdatert-med-main.md) — Et annet medlem godkjenner PR #208 (refleksjonsinnspill og dilemmaer fra 11. des) før den flettes
+- [ ] 2026-12-13 [pr-208-oppdatert-med-main](969-2026-12-13-23-10-00-pr-208-oppdatert-med-main.md) — Dilemma-oppføring 2 fra 11. des (additiv løsning for F7/F9) ble erstattet av Oskars løsning; vurder en linje som peker videre
