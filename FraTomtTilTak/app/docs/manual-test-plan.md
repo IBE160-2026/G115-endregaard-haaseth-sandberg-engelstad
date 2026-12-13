@@ -59,6 +59,25 @@ automatic step down (row 7), which needs a real GPU to mean anything.
 roof (2 m over the top floor) or the limit line, whichever is higher, and backs off until it is inside the top edge
 with a margin; `city.test.ts` checks this through the 32° lens for 3–8 floors and every sway angle. Rerun row 2.
 
+Round 2: 2026-12-13, Claude for Oskar Lia, build `ba0024b` (`npm run dev`), Edge 159 in a window through Playwright at
+1440 × 900, WebGL on the laptop's own GPU (Intel Arc Graphics, Direct3D 11), `?ramme&seed=115`. Rows 2 and 4 pass;
+row 7 fails. Row 2 (the retest after PR #187): each system at 3 and 8 floors for 60 s, the card shot every 7,5 s (72
+shots): the whole building, the roof and the dashed limit line stay inside the card in every shot; at 8 floors the red
+top floor and the red dashed line at 28 m show under the roof; no neighbour or tree hides the building or the line.
+Row 4: at 4–6 floors in cast and precast about a third of the windows are warm, and at 5 and 6 floors cast the ground
+floor's street side has the same lit bays. The lit windows read as solid ochre panes rather than a faint room, and on
+CLT they are hard to tell from the timber. Row 7 (CDP `Emulation.setCPUThrottlingRate` 6, `&maaling` for the frame
+rate, no `kvalitet`), two runs of two minutes with a switch to 8 floors CLT in the middle: the view steps down by itself
+(high to medium about 11 s after the page loaded, in one run on to low at 17 s), but it does not stay above 30 fps.
+Run 1 (ended on low): median 31 fps, with 17 s in a row at 12–22 fps. Run 2 (ended on medium): median 33 fps, with
+15 s in a row at 12–19 fps. **Follow-up:** the quality sample runs once per card (3 s wait, 4 s sample), so a slow
+stretch after it never steps the view down. Without the slowdown the same happens on high: 61 fps with 5 floors in
+outline, then 9–61 fps (median about 38, a quarter of the seconds under 30) after the switch to 8 floors CLT, still on
+high. **Not covered:** that people and cars go first (row 7) could not be seen in the screenshots; rows 1, 3, 5, 6, 8
+and 9 were not rerun.
+
+Screenshots: [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/README.md).
+
 ## Building step by step (story 2.14)
 
 Open `?ramme`, Start, "Hopp over". Konsept opens with 5 floors cast-in-place preselected.
@@ -85,6 +104,18 @@ Row 8: the drawing has 5 outline floors and 0 filled ones, then 0 and 5 after th
 No page errors. **Not covered:** the wipe itself (row 3) and that it is skipped under reduced motion (row 7):
 with software WebGL a screenshot takes about 9 s, so the 0,4 s wipe is over before one is taken. Unit tests cover
 when it runs (`wipes` in `sceneState.test.ts`); how it looks needs a real GPU.
+
+Round 2: 2026-12-13, Claude for Oskar Lia, build `ba0024b`, Edge 159 in a window through Playwright at 1440 × 900,
+WebGL on the laptop's own GPU (Intel Arc Graphics), `?ramme&seed=115` (no `kvalitet`). The frames come from the CDP
+screencast (every frame the page draws, with its time); one is kept about every 80 ms. Row 3 passes, with a follow-up;
+row 7 passes. Row 3: the timber facade wipes up from the ground floor. Chosen a second time (after steel), the wipe
+runs from about 150 to 490 ms after the click, under half a second; steel wipes up over the timber in about 0,3 s
+(row 4). Row 7 (`reducedMotion: 'reduce'`): the outline at the click, the whole timber facade in the next frame drawn,
+no part-way frame. **Follow-up:** the first CLT choice after the page loads freezes the page: no frame for 916 ms (448
+ms with reduced motion). The wipe then starts about 0,95 s after the click (the first timber at 952 ms, four of five
+floors at 1 168 ms). A second CLT choice and steel have no such pause. **Not covered:** the other rows (not rerun).
+
+Screenshots: [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/README.md).
 
 ## Konsept step (story 2.5)
 
@@ -261,7 +292,20 @@ each, the Gantt scrolls in its card; stage 2 fits, "Pause" in reach. Row 5 as a 
 125 % shows the desktop notice. **Follow-up:** in stage 2 at 734 px height the 3D card is very low (about 150 px of
 picture), and the line "Høyde 28 m · grense 28 m · tomt 548 m²" is cut at the bottom of the card. **Not covered:** 150 %.
 
-Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
+Round 2: 2026-12-13, Claude for Oskar Lia, build `ba0024b`, Edge 159 (real GPU, Intel Arc) through Playwright, seed
+115, plan (c). **150 % for real:** Oskar's laptop screen is 1920 × 1200 at Windows scaling 150 %; the maximised window
+gave 1272 × 668 CSS px at device pixel ratio 1,5. **150 % on a 1920 × 1080 screen:** a stand-in with
+`deviceScaleFactor` 1.5 and 1272 × 588 CSS px (the real window less the 80 px a 1080 px screen lacks). Rows 1, 2 and 4
+pass at both sizes: the start card without the notice; on Konsept, Tidsplan, Risiko and Legg frem no sideways scroll of
+the page, key-figure labels whole, the adviser's chips and input on screen; stage 2 fits, "Pause" in reach, the three
+key figures whole. Row 3 passes in part: "hele uker" and "Bruk forslaget" are on one line each, and the Gantt scrolls
+in its card. **Follow-up:** at 1272 px the "Bruk forslaget" buttons are cut at the right edge of the Tidsplan card
+("Bruk fo"), and the card scrolls sideways to show them. **Follow-up (the 125 % one, also at 150 %):** in stage 2 the 3D
+picture is 139 px high at 1272 × 668, with the line "Høyde 28 m · grense 28 m · tomt 548 m²" whole; at 1272 × 588 it
+is 120 px, "Tilbakestill visning" is cut and the "Høyde 28 m …" line is not shown at all. **Not covered:** row 5.
+
+Screenshots: round 1 [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md), round 2
+[`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/README.md).
 
 ## Stage 2 polish (2026-12-08)
 
@@ -276,6 +320,14 @@ Open `?ramme&seed=115`, play plan (c) (7 floors steel, estimates 12/10/7/8/8/4, 
 | 4   | Look at the panel                       | "Pause" is a dark pill; "Hopp til neste hendelse" an underlined link; Space still pauses                             |
 | 5   | Under the panel, before any event       | "Hendelser så langt" with "Ingen hendelser ennå."                                                                    |
 | 6   | Decide the first event, then "Fortsett" | The card lists "Forurenset grunn", "Du valgte …" and the change, e.g. "+4 uker · +3,2 MNOK"; newest first after more |
+
+R1 F2 retest (`FraTomtTilTak/implementering/spec-r1-f2-space-pause.md`), row 4's Space: 2026-12-13, Claude for Oskar
+Lia, build `ba0024b`, Edge 159 in a window through Playwright at 1440 × 900 (real GPU, Intel Arc), plan (c). Pass.
+After a mouse click on "Start byggingen" focus is on the heading "Byggingen pågår"; Space turned the button to
+"Fortsett" (the week stood still for 2,5 s) and Space again to "Pause". The same after Tab and Enter to "Start
+byggingen" (focus again on the heading), after a click in the 3D card (focus on the 3D stage) and after a click on the
+heading. One Tab further lands on "Pause", where Space presses the button, as story 4.6 decided. No page scroll, no
+console errors.
 
 ## Debrief on real data (story 5.4, 2026-12-08)
 
@@ -311,6 +363,32 @@ Grunnarbeid, and play to the end with the first option at every event.
 | 10  | Rådgiver: «Hvorfor endte jeg der jeg endte?»          | The two causes have the same values as the bars in Budsjettbroen                                                                                                           |
 | 11  | Replay with the suggested estimates (Bruk forslaget)  | No estimating advice in the conclusion                                                                                                                                     |
 | 12  | Window at 1024 px                                     | The debrief figures fit; below 1100 px the columns stack                                                                                                                   |
+
+Round 1: 2026-12-13, Claude for Oskar Lia, build `ba0024b` (`main` after PR #220, `npm run dev`), Edge 159 in a window
+(not headless) through Playwright at 1440 × 900, WebGL on the laptop's own GPU (ANGLE, Intel Arc Graphics, Direct3D 11;
+Lenovo 83DJ, Core Ultra 5 125H), seed 115, plan (c) with 1 week for Grunnarbeid, the first option at every event.
+Rows 1–11 pass; row 12 passes in part. Row 1: the field is marked red (`aria-invalid`), stays empty, and the note
+reads «Du skrev 5. Prosjektering og tillatelse må ha minst 12 uker i planen: kommunen har inntil 12 uker til å
+behandle søknaden om rammetillatelse (plan- og bygningsloven § 21-7) …». Row 2: 12 is kept, the note and the red mark
+go; the other five parts keep 1. Row 3: the first card says «AI-en bygger referanseplanen (7 etasjer i stål) på samme
+tomt og samme trekning som deg, og velger det beste ved hver hendelse. Den kan møte andre hendelser enn deg.», with no
+line about Rådgiver's own plan. Row 4: the later cards have the short note, and the cards have «For delene som ikke er
+startet, bruker Din vei anslagene dine: 27 uker. Referansen for de samme delene er 33 uker …». Row 5: at the first
+event Din vei shows «uke 52 / uke 67 Under referansen» (AI-veien «uke 58 / uke 67 På mål»). Row 6: «Planen uten
+tidsreserve: ferdig uke 40. Med tidsreserven på 4 uker: uke 44. Bygget ble ferdig uke 70.» and «Grunnarbeid: Rådgiver
+advarte: rundt 13 uker (Elvebredden, Byggeindustrien 2025). Du planla 1 uke. Faktisk: 17 uker.» Row 7: a gap of 26
+weeks; the conclusion opens with «Planen din sa ferdig uke 44 med tidsreserven, bygget ble ferdig uke 70.», and «Hold
+anslagene opp mot Rådgivers referanser før du godkjenner planen.» is there. Row 8: «AI-ens plan: ferdig uke 67 til
+170,2 MNOK.» and "AI-ens valg ved hendelsene" with three choices. Row 9: −10,3 + 7,2 + 5,5 + 0,3 = 2,7 MNOK = 173,7 −
+171,0. Row 10: the answer names «Planen» with −10,3 MNOK and «Tidsanslaget» with +7,2 MNOK, as the bars. Row 11: after
+«Bruk alle forslag» (12/13/8/10/10/5) the conclusion has no estimating advice; the bridge (−4,9 + 1,8 + 5,5 + 0,3 = 2,7)
+and the answer («Hendelser» +5,5, «Planen» −4,9) agree again. Row 12: in a 1024 × 768 window from the start the result
+figures fit and the two comparisons stack (side by side at 1440 px). No console errors. **Follow-up:** at 1024 px the
+"Plan mot faktisk" chart (an SVG 600 px wide) is wider than the form column (477 px), so the whole column scrolls
+sideways (638 against 477 px) and the chart is cut after "uke 50" until you scroll; after a resize to 1100 px the column
+has the same sideways scrollbar.
+
+Screenshots: [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/README.md).
 
 ## Deploy and local adviser (story 3.8)
 
@@ -403,6 +481,19 @@ see into (cosmetic). **Not covered:** row 4, the scripted walk did not reach the
 
 Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
 
+Round 2 (row 4): 2026-12-13, Claude for Oskar Lia, build `ba0024b`, Edge 159 in a window (1440 × 1000) driven through
+the DevTools protocol, real GPU (Intel Arc), `?ramme&seed=115&kvalitet=hoy`, plan (c), the first option at every event,
+paused in week 64 (Overlevering 0 %). Row 4 passes in part. The walk was steered from the start pose and the door in
+the code (`doorPose` in `scene/walkMode.ts`, `cardLayout` in `scene/siteState.ts`: start outside the hut door facing
++x, the door in the middle of the street side): W for 12,6 s along the front, a drag of 628 px (90° left), and the open
+doorway was straight ahead. Through it: floor finish, partition walls and the entrance hall, desks and a chair. Turned
+round, W out again, and turned back: the door and the room behind it show from outside. **Not covered:** the lights
+inside (the camera stayed level, so no ceiling was seen) and the floors above (the stairs were not walked). **Note:**
+without `kvalitet` the card in this window had stepped down to low in stage 1, and on low the walk buttons are hidden
+(story 4.12 walks on high and medium only), hence `kvalitet=hoy`.
+
+Screenshots: [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/README.md).
+
 ## Accessibility (story 6.4)
 
 Automated: `src/ui/a11y.test.ts` runs axe-core on 13 surfaces of a click flow and fails on any serious or critical
@@ -415,32 +506,32 @@ Rules that need layout (`color-contrast`, `target-size`) give no answer in jsdom
 
 Keyboard only (no mouse from start to the downloaded log):
 
-| #   | Check                | Expected                                                                                                                 | Result            |
-| --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| 1   | Tab order            | Follows reading order: skip link, top bar, step rail, form, 3D card, Rådgiver; focus ring always visible                 |                   |
-| 2   | Skip link            | The first Tab shows "Hopp til Rådgiver"; Enter moves focus to the adviser                                                |                   |
-| 3   | Floors slider        | Arrow keys move it one floor; 8 floors blocks "Neste"                                                                    |                   |
-| 4   | Radios               | Arrow keys move between systems, risk responses and event options; Space selects                                         |                   |
-| 5   | Term popover         | Tab to a dotted term opens its popover; Esc closes it and focus stays on the term                                        |                   |
-| 6   | Approval dialog      | Focus moves into the dialog and stays there; Esc or "Tilbake" closes it and focus returns to "Godkjenn"                  |                   |
-| 7   | Event card           | When the run stops, focus moves to the event title; the options, the hire stepper (+/−) and "Bekreft valg" are reachable |                   |
-| 8   | Space pauses the run | Space outside fields and buttons pauses and resumes; inside the adviser field it types a space                           |                   |
-| 9   | Decision log         | "Beslutningslogg" opens the dialog; "Last ned" in stage 3 saves the CSV; Esc closes it                                   |                   |
-| 10  | Focus not obscured   | No focused control is hidden behind the Rådgiver panel, the InfoBar or a sticky bar (WCAG 2.4.11)                        |                   |
-| 11  | Target size          | Every button, radio, slider thumb and stepper control is at least 24 × 24 px, or spaced so it counts (WCAG 2.5.8)        | Pass (2026-12-13) |
-| 12  | Focus ring contrast  | The focus ring is at least 3:1 against the surface next to it, on light cards and on the dark frame (WCAG 1.4.11)        |                   |
+| #   | Check                | Expected                                                                                                                 | Result                                                  |
+| --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| 1   | Tab order            | Follows reading order: skip link, top bar, step rail, form, 3D card, Rådgiver; focus ring always visible                 | Pass (2026-12-13, Oskar)                                |
+| 2   | Skip link            | The first Tab shows "Hopp til Rådgiver"; Enter moves focus to the adviser                                                | Pass (2026-12-13, Oskar); the text is "Gå til Rådgiver" |
+| 3   | Floors slider        | Arrow keys move it one floor; 8 floors blocks "Neste"                                                                    | Pass (2026-12-13, Oskar)                                |
+| 4   | Radios               | Arrow keys move between systems, risk responses and event options; Space selects                                         | Pass (2026-12-13, Oskar)                                |
+| 5   | Term popover         | Tab to a dotted term opens its popover; Esc closes it and focus stays on the term                                        | Pass (2026-12-13, Oskar)                                |
+| 6   | Approval dialog      | Focus moves into the dialog and stays there; Esc or "Tilbake" closes it and focus returns to "Godkjenn"                  | Pass (2026-12-13, Oskar)                                |
+| 7   | Event card           | When the run stops, focus moves to the event title; the options, the hire stepper (+/−) and "Bekreft valg" are reachable | Pass (2026-12-13, Oskar)                                |
+| 8   | Space pauses the run | Space outside fields and buttons pauses and resumes; inside the adviser field it types a space                           | Pass (2026-12-13, Oskar)                                |
+| 9   | Decision log         | "Beslutningslogg" opens the dialog; "Last ned" in stage 3 saves the CSV; Esc closes it                                   | Pass (2026-12-13, Oskar)                                |
+| 10  | Focus not obscured   | No focused control is hidden behind the Rådgiver panel, the InfoBar or a sticky bar (WCAG 2.4.11)                        | Pass (2026-12-13, Oskar)                                |
+| 11  | Target size          | Every button, radio, slider thumb and stepper control is at least 24 × 24 px, or spaced so it counts (WCAG 2.5.8)        | Pass (2026-12-13)                                       |
+| 12  | Focus ring contrast  | The focus ring is at least 3:1 against the surface next to it, on light cards and on the dark frame (WCAG 1.4.11)        | Pass (2026-12-13, Oskar), lowest 3,84:1                 |
 
 Screen reader (NVDA on Windows, or VoiceOver on macOS), one full playthrough:
 
-| #   | Check                  | Expected                                                                                                                       | Result |
-| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| 1   | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          |        |
-| 2   | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus |        |
-| 3   | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           |        |
-| 4   | Blocked "Neste"        | On the blocked "Neste" at 8 floors, the reason is read with the button                                                         |        |
-| 5   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   |        |
-| 6   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        |        |
-| 7   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  |        |
+| #   | Check                  | Expected                                                                                                                       | Result                      |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| 1   | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          | Not covered (screen reader) |
+| 2   | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus | Not covered (screen reader) |
+| 3   | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           | Not covered (screen reader) |
+| 4   | Blocked "Neste"        | On the blocked "Neste" at 8 floors, the reason is read with the button                                                         | Not covered (screen reader) |
+| 5   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   | Not covered (screen reader) |
+| 6   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        | Not covered (screen reader) |
+| 7   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  | Not covered (screen reader) |
 
 Known deviation (WCAG 1.4.4 Resize text, 1.4.10 Reflow): at 200 % zoom on a laptop the window is below 1024 px, and
 the frame gives way to the desktop notice, so the game cannot be played. The game is made for desktop only (NFR-7), and
@@ -466,3 +557,35 @@ Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
   cut (row 7). The hire stepper's value was not reached (the first event has none). A full playthrough with NVDA or
   Narrator remains. **Follow-up:** stage 2 has two walk buttons in the 3D region, "Gå rundt på byggeplassen" and "Gå
   rundt på plassen"; a screen reader hears both.
+
+Round 2 (keyboard): 2026-12-13, Claude for Oskar Lia, build `ba0024b`, Edge 159 in a window through Playwright at
+1440 × 900 (real GPU, Intel Arc), seed 115, plan (c). One keyboard-only playthrough from the start screen to the
+downloaded log (Tab, Shift+Tab, arrows, Space, Enter and Esc; 233 focus stops logged), and a short second run for the
+skip link, the risk radios and the hire stepper. At each stop the script checked that a focus ring is drawn, that the
+element at the control's centre is the control itself (row 10) and the ring's contrast against the surface around it
+(row 12). Keyboard rows 1–10 and 12 pass; the screen reader rows are not covered (no screen reader in this round).
+
+- Row 1: skip link, top bar ("MNOK", "Læringsmål", "Beslutningslogg"), step rail, form, 3D card (in stage 2 the 3D
+  stage and "Tilbakestill visning"), Rådgiver (messages, chips, field, "Send"). Every stop had a ring.
+- Row 2: the skip link is the first stop of the frame (after "Send" the next Tab goes to the page, the next to the
+  link); it shows at the top left, and Enter moves focus to Rådgiver. Its text is "Gå til Rådgiver", not "Hopp til
+  Rådgiver" as the row says. On the start screen the first Tab goes to the difficulty radios.
+- Row 3: right 5 → 6, left back to 5, End 8, Home 3, focus stays on the slider; at 8 "Neste: Tidsplan" has
+  `aria-disabled` and «Velg 7 etasjer eller færre for å gå videre.», and Enter on it keeps Konsept.
+- Row 4: arrows select the next system, the next risk response (Aksepter → Reduser → Overfør → Unngå → Aksepter) and
+  the next event option; Space selects.
+- Row 5: Tab to "MNOK" opens «Millioner kroner. 1 MNOK er 1 000 000 kr.»; Esc hides it and focus stays on the term.
+- Row 6: focus lands on "Gå tilbake" inside the dialog; 8 Tabs and 3 Shift+Tabs stay inside; Esc and "Gå tilbake"
+  both close it, and focus returns to "Godkjenn planen".
+- Row 7: at all three events focus lands on the event title; the options, "Færre arbeidere", "Flere arbeidere" (at
+  "Tett bygg tar lengre tid enn du anslo") and "Bekreft valg" are reached by Tab. Enter on + took the stepper from 12
+  to 16, Enter on − back to 12.
+- Row 8: Space on the heading "Byggingen pågår" pauses and resumes; "a b" typed in the adviser field stays "a b" and the
+  run keeps going.
+- Row 9: Enter on "Beslutningslogg" opens the dialog with focus on "Lukk"; Esc closes it and focus returns to the
+  button, in stage 2 and in stage 3. "Last ned beslutningsloggen" in stage 3 saved `beslutningslogg.csv` (10 lines).
+- Row 10: at no stop was another element over the centre of the focused control. The edges were not checked.
+- Row 12: the ring is 2 px. The lowest contrast is 3,84:1 (`#8a6a2f` on the dark frame), then 3,86:1 on the pink result
+  card and 4,05–4,46:1 on the light cards; the light ring on the dark frame gives 7,6–8,6:1.
+
+Screenshots: [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/README.md).
