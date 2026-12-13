@@ -2,6 +2,8 @@
 
 Skrevet av Trond med Claude Code. Ingen kode er endret i denne økten: bare analyse, tester og to prompter.
 
+> **Merknad 2026-12-13: historikk.** Planen viser status 11. desember og er ikke oppdatert etterpå. F7 og F9 kom inn i `main` via PR #220 (regelrevisjon 15 for F9 og 16 for F7), ikke via #214 og #216 som promptene nevner. De ferdige specene er `spec-f7-ai-own-plan.md` og `spec-f9-plan-gap-and-permit-floor.md`. Oskar har tatt opp deler av planen i PR #243 (sporbarhet) og #244 (dekningsmåling).
+
 ## Før promptene brukes
 
 1. **Oskars to utkast må inn først:** PR #216 (F7, AI-veien spiller referanseplanen, regelrevisjon 15) og PR #214 (F9, minstetid for planfasen og plan mot faktisk i konklusjonen). Begge endrer `prd.md`, `epics.md`, `simulation-rules.md` og `EXPERIENCE.md`. Promptene under forutsetter at de er merget.

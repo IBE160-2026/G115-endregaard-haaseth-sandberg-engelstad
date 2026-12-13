@@ -27,7 +27,7 @@ The choices the AI (Claude Code) put to the group, with the group's reply word f
    Result: in `prd.md` FR-32 (PR #169). The proposed debrief line ("weeks early / weeks late") was not approved and stays with the group.
 2. **Split the twelve follow-ups or build all (bmad-build scope check).** Prompt: F1–F12 were seven parts that could each ship alone. The AI recommended splitting, starting with F2 and F1, and leaving F7 (the AI's own plan) and the heavy 3D work to last.
    Reply: "1. fiks 2. fiks 3. fiks. 4. fiks. 5. Fiks 6.fiks. 7. fiks. start nå"
-   Result: seven agents, one PR each (#192, #194, #195, #202–#205). For F9 and F7 the AI chose the additive option (compare with the student's plan too; add "Rådgivers egen plan"), so R28 and FR-22 are unchanged.
+   Result: seven agents, one PR each (#192, #194, #195, #202–#205). For F9 and F7 the AI chose the additive option (compare with the student's plan too; add "Rådgivers egen plan"), so R28 and FR-22 are unchanged. Later replaced: Oskar decided that AI-veien plays the reference plan (see "AI-veien plays its own plan" above, PR #220).
 3. **Review before merge.** Prompt: the AI recommended that Oskar, Hedda and Elisabeth review #203, #204 and #205 first, since no reviewer agents had checked them.
    Reply: "merg alt og push"
    Result: all merged on 2026-12-11. The AI resolved the conflicts and main stayed green (`781897d`, 1845 tests). Test round 2 on a real GPU and with the key has to cover what no one has seen yet.
