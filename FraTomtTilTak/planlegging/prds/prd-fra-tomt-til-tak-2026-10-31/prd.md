@@ -16,6 +16,8 @@ This PRD turns the product brief `../../briefs/brief-G115-tre-stadier-2026-10-29
 
 **Revision 2026-11-25.** FR-17, NFR-2 and open question 1 follow the server function as built: model `claude-haiku-5-5` instead of `claude-sonnet-5-5`, the key in `FTTT_API_KEY` instead of `ANTHROPIC_API_KEY` and `ADVISER_MODEL`, the function in the app's `api/` folder, and the key set for Production and Preview instead of Production only.
 
+**Revision 2026-12-13.** FR-17 and open question 1: the model is `claude-sonnet-5-5` and the server allows 30 s per question (Oskar, after the 3.14 after-run: Haiku 5.5 failed both calculation questions and seven of 32 questions timed out at 7 s).
+
 ## 1. Vision
 
 *Fra tomt til tak* is a 20-minute web simulator in which a newcomer runs a construction project as its project manager: an office building for 100 employees in Oslo, for a fictional client. The student plans the project with an AI adviser, sees the plan tested by unforeseen events, and ends with a debrief that explains why things turned out as they did.
@@ -301,7 +303,7 @@ The student can pick from 3–5 suggested questions per step and get a prepared 
 
 The student can type a question. With a key, a language model answers within the approved facts; without a key, or if the call fails, the nearest prepared answer is shown. Realizes UJ-1 and UJ-2 (the fallback).
 
-**Provider:** Claude (model `claude-haiku-5-5`, fixed in the server function's code), called through a server function on Vercel that holds the key in the environment variable `FTTT_API_KEY` (architecture AD-11 to AD-14, AD-20). Cost per playthrough and response time are measured in the first live test (NFR-10).
+**Provider:** Claude (model `claude-sonnet-5-5`, fixed in the server function's code; `claude-haiku-5-5` until 2026-12-13), called through a server function on Vercel that holds the key in the environment variable `FTTT_API_KEY` (architecture AD-11 to AD-14, AD-20). Cost per playthrough and response time are measured in the first live test (NFR-10).
 
 **Consequences (testable):**
 - **Figure check.** Before a reply is shown, every number in it is checked against the approved facts from the building-block model. If one number does not match, the reply is discarded, the nearest prepared answer is shown instead, and the discard is counted in the session (not logged with the question text).
@@ -595,7 +597,7 @@ Assignment coverage (§13) holds after every cut in this list, because each row 
 
 *Answered on 2026-11-18 and removed:* target values (week 67 and 171 MNOK, simulation rules R14 and example (a)), options per choice (floors, structural systems and the fire-class step, simulation rules §2.3 and §2.4) and the language model provider (FR-17). Also confirmed on 2026-11-18: R31 to R34 and parameter S36 (milestones, site capacity of at most 40 workers, opportunities, visible forecast), epics stories 1.1 to 1.4.
 
-1. **Live language model.** *Answered 2026-11-25:* Elisabeth owns the key. It is set on Vercel as `FTTT_API_KEY` for Production and Preview, the model is `claude-haiku-5-5`, and the cost cap is prepaid credit, topped up by hand. Still open: cost per playthrough and response time, measured in the first live round (NFR-10, SM-5).
+1. **Live language model.** *Answered 2026-11-25:* Elisabeth owns the key. It is set on Vercel as `FTTT_API_KEY` for Production and Preview, the model is `claude-sonnet-5-5` (`claude-haiku-5-5` until 2026-12-13), and the cost cap is prepaid credit, topped up by hand. Still open: cost per playthrough and response time, measured in the first live round (NFR-10, SM-5).
 2. **Phase shares.** The shares of total duration come from one project (Elvebredden); can a better source be found?
 3. **Weak figures.** Land prices and structural-system factors are estimates; can the group find better sources (a current Norsk Prisbok or a broker report)?
 

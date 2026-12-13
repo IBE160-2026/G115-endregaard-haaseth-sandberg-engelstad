@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## Rådgiver on Sonnet 5.5, 30 s per question – 2026-12-13
+
+The after-run for story 3.14 against Production (PR #236, `implementering/adviser-eval/2026-12-13-1943.md`) had seven of 32 answers past the server's 7 s limit and both calculation questions failing. Oskar raised the limit to 30 s and chose a stronger model: Rådgiver now runs on `claude-sonnet-5-5` at effort medium, with the API's server-side fallback if a request is refused. The client waits 31 s, and 45 s with the 3.17 retry, before it shows a prepared answer. Recorded in G115_Dilemmas.md; to be measured again after deploy.
+
 ## AI-veien as the AI's own run, and plan against actual (F7, F9) – 2026-12-13
 
 PR #220 replaces draft PRs #214 and #216 and settles F7 and F9 from test round 1. F9 (simulation rules revision 15): Prosjektering og tillatelse needs at least 12 weeks in the plan, the municipality's processing time under plan- og bygningsloven § 21-7 (S20); a lower value is refused with the reason. The debrief sets the approved plan's finish week, with and without the reserve, against the actual one, and gives estimating advice only when an estimate was under its reference. F7 (revision 16): AI-veien is the AI opponent's own run, the reference plan (7 floors steel) on the same plot and draws with the best option at each event; Rådgiver still follows the student. The debrief shows the AI's plan and choices. Playtest rounds 2–4 clarified the debrief's lines, made the bridge's shown changes add up to the shown result, and let Rådgiver quote those same shown values. Tests: `src/conflictMarkers.test.ts` stops leftover merge-conflict markers. Manual checks: `app/docs/manual-test-plan.md`, section "AI-veien and plan against actual".

@@ -36,8 +36,8 @@ export const LIMITS = Object.freeze({
   callsPerPlaythrough: 20,
   /** Calls per IP address per hour. Best effort: each function instance has its own memory. */
   callsPerIpPerHour: 60,
-  /** SDK timeout. The client aborts at 8 s, so the server must give up first. */
-  modelTimeoutMs: 7000,
+  /** SDK timeout for the whole question (Oskar 2026-12-13: 30 s). The client aborts at 31 s, so the server gives up first. */
+  modelTimeoutMs: 30_000,
   /** Story 3.15: model calls per question (the first and up to two after tool results), and calculations per reply. */
   toolRounds: 3,
   calculations: 10,

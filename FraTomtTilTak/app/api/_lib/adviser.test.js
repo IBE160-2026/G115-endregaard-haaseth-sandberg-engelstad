@@ -1,7 +1,7 @@
 // Server function tests (FR-17, AD-19). No key, no network: the model call is a fake.
 import Anthropic from '@anthropic-ai/sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MODEL, createClient, handleAdviser, handleStatus } from './adviser.js';
+import { MODEL, createClient, echoable, handleAdviser, handleStatus } from './adviser.js';
 import { LIMITS } from './contract.js';
 import { createLimiter } from './ratelimit.js';
 
@@ -35,7 +35,7 @@ function fakeClient(result) {
     if (result instanceof Error) throw result;
     return result;
   });
-  return { create, makeClient: () => ({ messages: { create } }) };
+  return { create, makeClient: () => ({ beta: { messages: { create } } }) };
 }
 
 const okReply = {
@@ -71,21 +71,25 @@ describe('with a key and a fake client', () => {
     expect(text).not.toContain(FAKE_KEY);
   });
 
-  it('returns { answer, basis, onTopic } with 200, using claude-haiku-5-5', async () => {
+  it('returns { answer, basis, onTopic } with 200, using claude-sonnet-5-5 with the default fallback', async () => {
     const fake = fakeClient(modelResponse(okReply));
     const res = await handleAdviser(post(validBody()), { env, makeClient: fake.makeClient, limiter: createLimiter() });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(okReply);
     const params = fake.create.mock.calls[0][0];
-    expect(params.model).toBe('claude-haiku-5-5');
-    expect(MODEL).toBe('claude-haiku-5-5');
+    expect(params.model).toBe('claude-sonnet-5-5');
+    expect(MODEL).toBe('claude-sonnet-5-5');
+    expect(params.betas).toEqual(['server-side-fallback-2026-07-01']);
+    expect(params.fallbacks).toBe('default');
+    expect(params.output_config.effort).toBe('medium');
+    expect(params.max_tokens).toBeGreaterThanOrEqual(8000);
     expect(params.output_config.format.type).toBe('json_schema');
     expect(params.messages[0].content).toContain('18 uker');
   });
 
-  it('the real client is built with a 7 s timeout and no retries', () => {
+  it('the real client is built with a 30 s timeout and no retries', () => {
     const client = createClient(FAKE_KEY);
-    expect(client.timeout).toBe(7000);
+    expect(client.timeout).toBe(30_000);
     expect(client.maxRetries).toBe(0);
   });
 
@@ -197,7 +201,7 @@ describe('POST /api/adviser: the calculate tool (story 3.15)', () => {
   /** A client that answers each call with the next response in turn. */
   function scripted(...responses) {
     const create = vi.fn(async () => responses.shift());
-    return { create, makeClient: () => ({ messages: { create } }) };
+    return { create, makeClient: () => ({ beta: { messages: { create } } }) };
   }
 
   it('runs the calculation, sends the result back, and lists it in the reply', async () => {
@@ -235,7 +239,7 @@ describe('POST /api/adviser: the calculate tool (story 3.15)', () => {
     expect(fake.create).toHaveBeenCalledTimes(LIMITS.toolRounds);
   });
 
-  it('the rounds share the 7 s budget: out of time before the next call gives 504', async () => {
+  it('the rounds share the 30 s budget: out of time before the next call gives 504', async () => {
     let t = 0;
     const now = () => t;
     const create = vi.fn(async () => {
@@ -245,10 +249,63 @@ describe('POST /api/adviser: the calculate tool (story 3.15)', () => {
     const res = await handleAdviser(post(body()), {
       env,
       now,
-      makeClient: () => ({ messages: { create } }),
+      makeClient: () => ({ beta: { messages: { create } } }),
       limiter: createLimiter(),
     });
     expect(res.status).toBe(504);
     expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('after a fallback, only the fallback model’s tool call runs, and the declined turn is not echoed', async () => {
+    const declined = { type: 'tool_use', id: 'old', name: 'calculate', input: { op: 'sum', facts: ['targetCost'] } };
+    const afterFallback = {
+      stop_reason: 'tool_use',
+      content: [
+        { type: 'thinking', thinking: '', signature: 's' },
+        declined,
+        { type: 'fallback', from: { model: 'claude-sonnet-5-5' }, to: { model: 'claude-opus-4-8' } },
+        {
+          type: 'tool_use',
+          id: 'tu2',
+          name: 'calculate',
+          input: { op: 'difference', facts: ['targetCost', 'forecastCost'] },
+        },
+      ],
+    };
+    const fake = scripted(afterFallback, modelResponse(answer));
+    const res = await handleAdviser(post(body()), { env, makeClient: fake.makeClient, limiter: createLimiter() });
+    expect(res.status).toBe(200);
+    const sent = fake.create.mock.calls[1][0].messages;
+    expect(sent.at(-2).content.map(b => b.type)).toEqual(['fallback', 'tool_use']);
+    expect(sent.at(-1).content).toEqual([{ type: 'tool_result', tool_use_id: 'tu2', content: '7,6 MNOK' }]);
+  });
+});
+
+describe('echoable', () => {
+  it('returns the content unchanged when no fallback happened', () => {
+    const content = [{ type: 'thinking' }, { type: 'tool_use', id: 'a' }];
+    expect(echoable(content)).toBe(content);
+  });
+
+  it('drops thinking and tool calls before the last fallback block, and keeps text and everything after it', () => {
+    const content = [
+      { type: 'thinking' },
+      { type: 'text', text: 'før' },
+      { type: 'tool_use', id: 'a' },
+      { type: 'fallback' },
+      { type: 'redacted_thinking' },
+      { type: 'fallback' },
+      { type: 'thinking' },
+      { type: 'tool_use', id: 'b' },
+    ];
+    expect(echoable(content).map(b => b.type)).toEqual(['text', 'fallback', 'fallback', 'thinking', 'tool_use']);
+  });
+});
+
+describe('POST /api/adviser: a refusal', () => {
+  it('a refusal the whole fallback chain declined gives 502 (the prepared answer)', async () => {
+    const fake = fakeClient({ stop_reason: 'refusal', content: [] });
+    const res = await handleAdviser(post(validBody()), { env, makeClient: fake.makeClient, limiter: createLimiter() });
+    expect(res.status).toBe(502);
   });
 });
