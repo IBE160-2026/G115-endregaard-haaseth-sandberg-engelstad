@@ -364,7 +364,13 @@ KI følger beste praksis når den er skrevet ned og blir sjekket. Uten det velge
 
 ### 7.3 Anbefalinger  trond /elisabeth 
 
-✍️
+**Innspill fra Trond** *(utkast fra Claude Code 13. desember, bygget på Tronds ord i `refleksjon-prd.md`; Trond retter og bekrefter)*:
+
+- **Råd om effektiv bruk:** Bli enige om hva dere skal lage før dere ber KI om å bygge. Skriv målet og reglene selv, og la KI bygge innenfor dem. Bruk et rammeverk som BMAD og en editor der dere ser filene KI endrer.
+- **Fallgruver:** Ikke start å bygge fordi verktøyet er klart. Vi startet for tidlig, og en brief som i stor grad var skrevet av KI, la føringer for resten av prosjektet. Ikke gi KI frie tøyler uten regler, og ikke flett uten review under tidspress.
+- **Beste praksis vi oppdaget:** Spill gjennom det dere har laget, tidlig og ofte. Én testrunde som spiller fant mer enn alle de automatiske testene. Fordel de tunge oppgavene i gruppa, så ikke én person skriver alt og de andre bare retter småting.
+
+**Innspill fra Elisabeth:** ✍️
 
 ### 7.4 Personlig refleksjon (individuelt)
 
