@@ -1,6 +1,5 @@
 ---
 title: "Refleksjonsrapport – Programmering med KI (G115)"
-status: skjelett
 created: 2026-12-08
 mal: 01. Admin/reflection-report-template.md
 ---
@@ -18,7 +17,7 @@ mal: 01. Admin/reflection-report-template.md
 
 - Trond Engelstad – 261448, trond.engelstad@himolde.no
 - Oskar Lia – ✍️ 251248, oskar.l.haaseth@himolde.no
-- Hedda Endregaard – ✍️ 241579/hedda.r.endregaard@himolde.no
+- Hedda Endregaard – ✍️ 241579, hedda.r.endregaard@himolde.no
 - Elisabeth Sandberg – 231155, elisabeth.sandberg@himolde.no
 - **Dato:**  Innleveringsfrist 15.12.2026, kl. 15:00
 
@@ -89,7 +88,7 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 - **13. des:** manuell sjekk med ekte skjermkort og 125 % skalering, med skjermbilder (PR #225, #228). Rådgiveren uten nøkkel ble sjekket for story 3.8 og 3.9 (PR #223), og de forberedte svarene ble rettet (PR #227).
 - **Status 13. des:** epic 0–5 er `done`, og 68 av 70 stories er `done`. I epic 6 gjenstår fortsatt 6.3 (manuell test, runde 1) og 6.6 (README og overlevering), med draft-PR #136 og #146. På `main` er 222 PR-er flettet. *Kilder:* `sprint-status.yaml` på `main` (sist endret 11. des, commit `e965158`), GitHub. Sluttdato for byggingen er 13.12.2026.
 
-**Fase 1: Planlegging**   Oskar skrive
+**Fase 1: Planlegging**   
 
 > Bygger på `.memlog.md`-filene i `planlegging/`, git-historikken og Oskars innspill i `refleksjon-prd.md`.
 
@@ -137,25 +136,13 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 
 ## 3. Utfordringer og løsninger
 
-### 3.1 Tekniske utfordringer  
+### 3.1 Tekniske utfordringer
 
 **Utfordringer med installasjon av systemer/programmer,**  her det var spesielt i starten at man møtte disse på utfordringene. Det å få oversikt over hva man faktisk trengte, skulle laste ned og bruke. Installasjonen av Vercel senere i semesteret var også utfordrende.
 
-**Verktøy:** Smart App Control blokkerte Biome lokalt (A7) hos Elisabeth.  
+**Verktøy:** Smart App Control blokkerte Biome lokalt (A7) hos Elisabeth.
 
 **Verktøy:** Vercels grense for antall bygg per døgn ga røde sjekker, og utfordringer for gruppen mot slutten semesteret da det var mye arbeid, og endringer som skulle inn.
-
-*Andre kandidater med kilde:* 
-
-- **Tallkontrollen forkastet gode svar** (F-6/F-7): rådgiveren nevnte tall fra andre steg, som «uke 67» og «171 000 000 kr». Løst i story 3.12, og kvalitetstesten i 3.13 viste 0 forkastede svar. *Kilder:* `implementering/b7-sm5-live-round-2026-12-07.md`, `spec-3-12-…`, `implementering/adviser-eval/`
-- **Brannregelen:** KI la 2 MNOK på tre for brannkrav, men glemte brannbeskyttelse for stål, helt til Oskar spurte. *Kilder:* `planlegging/research/research-brannregel-2026-11-05/`, `refleksjon-prd.md`
-- **Store filer:** `ui/app.ts` og `ui/app.test.ts` vokste i nesten hver commit (F3) og ble delt opp (B3). *Kilde:* `implementering/epic-3-retro-2026-12-07.md`
-- **Feil som enhetstestene ikke fant:**
-
-  - Under 1024 px la godkjenningsdialogen seg over skrivebordsvarselet. Årsaken var rekkefølgen av CSS-regler.
-  - Begrepsboksen lukket seg når pekeren krysset mellomrommet på 6 px opp til den (WCAG 1.4.13).
-
-  Begge ble funnet i nettlesersjekken 11. desember og rettet i PR #163. En uavhengig KI-reviewer fant deretter 9 punkter: 4 ble rettet, 2 utsatt og 3 avvist med begrunnelse. *Kilder:* `implementering/spec-fix-narrow-dialog-and-term-popover-gap.md`, `.logs/elisabeth-sandberg/961-…-status-og-nettlesersjekk.md`
 
 **Utfordring 1:** **Utfordringer med installasjon av systemer/programmer**
 
@@ -183,26 +170,27 @@ Det spiller også inn på samarbeidet at man ikke kjenner hverandre fra start, o
 
 Vi forsøkte ulike løsninger, men landet på beste metode var å diskutere hva vi ønsker å oppnå frem til neste møte, uten å deligere spesefikke oppgaver -nettopp pga alt bygger på et tidligere steg. Eksempelvis med epics, hvor vi tidlig så at ved å eksempelvis tildele Trond epics i 3 og Oskar med epics i 4 hvor Trond venter til siste dagen før møte. Det resluterer da at Oskar enten må vente til han er ferdig, eller bygge noe som kanskje kolliderer med Trond sine ideer. Løsningen ble som da nevnt å bygge en visjon i møte og frem til møste jobbet man videre fra tidligere manns arbeid.
 
-### 3.3 KI-spesifikke utfordringer    Oskar 
-Den største utfordingen med bruken av KI er å forstå hva den gjør, hvordan den jobber og hvordan man tildeler jobber. Det ga oss en enorm læringskurve, nettopp fordi vi fikk erfare hvordan KI jobber best og kanskje dårligst. 
-Vi opplevde at KI er veldig god på å argumentere sin nåværende sak, men at det nødvendigvis ikke var riktig for det store bildet. Det gjorde at vi i starten, med en vag tanke om prosjektrammene ikke klarte å styre KI-en i riktig retning, nettopp fordi alt den sa virket fornuftig. Det kunne også skape misforståelser mellom oss og agenten. Det erfarte vi etterhvert, som gjorde at vi ble mer konsekvent på å beskrive oppgaven tydelig, og spørre ut svarene. Det at den utdypte valgene og ga deg fler alternativer gjorde at vi fikk en faktisk forståelse for valgene våre og kunne styre den riktig.  
-En annen utfordring vi ofte møtte er feilmeldinger, eller konflikter som krevde en dypere forståelse. Her ble vi til tider stolene blindt på anbefalingene til agenten. Der har vi nok også oss selv å skylde. Vi brukte gamle planer og koder vi allerede hadde bygd fra et gammelt prosjekt inn i det nye, nettopp fordi vi ikke hadde tydelige nok linjer. Det tror jeg skapte forvirring i hva sluttmålet faktisk skulle være. For å unngå det burde vi skrotet alt, og startet med blanke ark og en klar plan med mål. 
-I forhold til skoleoppgaven er brukergrensene i abonnomentet et irritasjonsmoment hvor man ønsker å virkelig tygge gjennom oppgaver når man endelig har fri fra en hektisk hverdag. Personlig trives jeg med å sette av eksempelvis 10 timer og jobbe dedikert med kun en oppgave, med grunnabbonomentet satte det grenser. Løsningen her er å jobbe jevnt, men som heltidsstudent ved siden av fulltidsjobb med litt ekstra på siden, kjenner nok alle seg igjen i lange dager. Enkleste løsning er ultraplan. 
+### 3.3 KI-spesifikke utfordringer    
 
-## 4. Kritisk vurdering av KI sin påvirkning   Oskar
+Den største utfordingen med bruken av KI er å forstå hva den gjør, hvordan den jobber og hvordan man tildeler jobber. Det ga oss en enorm læringskurve, nettopp fordi vi fikk erfare hvordan KI jobber best og kanskje dårligst.
+Vi opplevde at KI er veldig god på å argumentere sin nåværende sak, men at det nødvendigvis ikke var riktig for det store bildet. Det gjorde at vi i starten, med en vag tanke om prosjektrammene ikke klarte å styre KI-en i riktig retning, nettopp fordi alt den sa virket fornuftig. Det kunne også skape misforståelser mellom oss og agenten. Det erfarte vi etterhvert, som gjorde at vi ble mer konsekvent på å beskrive oppgaven tydelig, og spørre ut svarene. Det at den utdypte valgene og ga deg fler alternativer gjorde at vi fikk en faktisk forståelse for valgene våre og kunne styre den riktig.
+En annen utfordring vi ofte møtte er feilmeldinger, eller konflikter som krevde en dypere forståelse. Her ble vi til tider stolene blindt på anbefalingene til agenten. Der har vi nok også oss selv å skylde. Vi brukte gamle planer og koder vi allerede hadde bygd fra et gammelt prosjekt inn i det nye, nettopp fordi vi ikke hadde tydelige nok linjer. Det tror jeg skapte forvirring i hva sluttmålet faktisk skulle være. For å unngå det burde vi skrotet alt, og startet med blanke ark og en klar plan med mål.
+I forhold til skoleoppgaven er brukergrensene i abonnomentet et irritasjonsmoment hvor man ønsker å virkelig tygge gjennom oppgaver når man endelig har fri fra en hektisk hverdag. Personlig trives jeg med å sette av eksempelvis 10 timer og jobbe dedikert med kun en oppgave, med grunnabbonomentet satte det grenser. Løsningen her er å jobbe jevnt, men som heltidsstudent ved siden av fulltidsjobb med litt ekstra på siden, kjenner nok alle seg igjen i lange dager. Enkleste løsning er ultraplan.
+
+## 4. Kritisk vurdering av KI sin påvirkning 
 
 Innspillene fra Oskar, Hedda og Elisabeth i `refleksjon-prd.md`
 
 ### 4.1 Fordeler med KI-assistanse
 
-**Effektivitet og produktivitet:** Med KI bygde vi uten programmeringsbakgrunn, et spill i et omfang vi ikke hadde klart alene. KI sørget for ekkeftivitet under planlegging med å stille relevante oppfølgingspørsmål for å avklare og tydeligjøre. Den gjorde også att den ""ikke-verdiskapende" jobben med koding. Det gjorde at vi kunne jobbe mot hva prosjektet skulle inneholde og bygges, ikke å faktisk bruke tid på hver kodelinje. 
-Det gjør også at man effektiviserer arbeiderne. Med KI kan man jobbe med flere agenter, og kun styre dem. Man vil erstatte mange ganger arbeidere. 
+**Effektivitet og produktivitet:** Med KI bygde vi uten programmeringsbakgrunn, et spill i et omfang vi ikke hadde klart alene. KI sørget for ekkeftivitet under planlegging med å stille relevante oppfølgingspørsmål for å avklare og tydeligjøre. Den gjorde også att den ""ikke-verdiskapende" jobben med koding. Det gjorde at vi kunne jobbe mot hva prosjektet skulle inneholde og bygges, ikke å faktisk bruke tid på hver kodelinje.
+Det gjør også at man effektiviserer arbeiderne. Med KI kan man jobbe med flere agenter, og kun styre dem. Man vil erstatte mange ganger arbeidere.
 
-**Læring og forståelse:** KI fungerte som en veileder underveis. Ved å kunne spørre opp feks hva begreper betyr, hvorfor man gjør xx valg gir det oss enorm læring innen faget. 
-Vi lærte eksempelvis BMAD som profesjonnelle jobber etter, nettopp gjennom KI. KI bidro nettopp her med forståelse for hva som krevdes i hvert steg, og hjalp oss med valgene i hvert steg. Uten bakgrunn med IT kunne vi gjøre komplekse oppgaver, på lik linje med profesjonne programerer gjorde for svært kort tid siden. 
+**Læring og forståelse:** KI fungerte som en veileder underveis. Ved å kunne spørre opp feks hva begreper betyr, hvorfor man gjør xx valg gir det oss enorm læring innen faget.
+Vi lærte eksempelvis BMAD som profesjonnelle jobber etter, nettopp gjennom KI. KI bidro nettopp her med forståelse for hva som krevdes i hvert steg, og hjalp oss med valgene i hvert steg. Uten bakgrunn med IT kunne vi gjøre komplekse oppgaver, på lik linje med profesjonne programerer gjorde for svært kort tid siden.
 
 **Kvalitet på koden:** vi tror at KI påvirker kodekvaliteten til en svært positiv grad. Våres opplevelse ga inntrykk at KI gjorde en idè om til en kode. Noe annet svært viktig som vi la merke til er at den holder god styr på regler vi har etablert tidligere i prosessen som kan kollidere med nye tanker.
-KI kjører uttallige tester for oss. Den gjør det mulig å enkelt lokalisere hvor feilen ligger. Uten for god kjennskap til hvordan programering er, antar jeg at det ville vært svært mye mer jobb hvis man skal lese gjennom tusenvis av linjer selv og lete etter en kommafeil. 
+KI kjører uttallige tester for oss. Den gjør det mulig å enkelt lokalisere hvor feilen ligger. Uten for god kjennskap til hvordan programering er, antar jeg at det ville vært svært mye mer jobb hvis man skal lese gjennom tusenvis av linjer selv og lete etter en kommafeil.
 
 ### 4.2 Begrensninger og ulemper
 
@@ -219,52 +207,52 @@ KI kjører uttallige tester for oss. Den gjør det mulig å enkelt lokalisere hv
 - **Språkmodellen i appen.** Tallkontrollen forkastet først gode svar fordi rådgiveren nevnte riktige tall fra andre steg, som «uke 67» (F-6/F-7). I kvalitetstesten 8. desember ble 0 av 32 svar forkastet. Ett spørsmål fikk likevel ikke svar fordi kallet tok for lang tid, og «Hva er rigg og drift?» ble feilaktig merket som utenfor temaet. Om svarene er *nyttige*, må vi vurdere selv.
 
 *Kilder:* `refleksjon-prd.md`, `epic-3-retro-2026-12-07.md`, `b7-sm5-live-round-2026-12-07.md`, `implementering/adviser-eval/2026-12-08-1705.md`, PR #163
-**Avhengighet og forståelse:** I starte var vi alt for avhengige av KI: vi fulgte den helt ut, nettopp fordi vi ikke forstod hverken prosjektoppgaven, hvordan man programerte eller KI sin rolle. Når vi fikk dypere forståelse torr jeg vi klarte å se forbi KI sin isloerte alternativ og fokusere på hvordan hver enkel ting påvirket det store bildet. Vi forstod at alt er byggsteiner, så legger man inn godt grunnlag vil den til større grad ta riktige vurderinger. Her bommet vi med å ikke sette riktig etning helt i starten, ved å i senere tid forsøke å rette det inn, her skulle vi slettet alt og startet på nytt. Tilbake til spørsmålet var vi likevell alltid avhengig av KI, vi ville aldri kunne løst en sånnn oppgave på noen måneder uten KI. Jeg tror ikke KI på noe som helst måte hindret læring, heller at den skapte læring om man interesserte seg. 
-**Kreativitet og problemløsning:** Jeg tror faktisk KI ikke hindret kvalitet, heller skapt det. Den lot de kreative tankene jeg normalt ville forkastet pga gjennomføringsmulighet til faktisk mulig, ved å bruke dens verktøy. Jeg tror ikke vi har eksempler hvor den begrenset kreativiteten, begrensingene kom nok heller fra andre plan, feks tidspaerspektiv, prosjektomfang osv.  
+**Avhengighet og forståelse:** I starte var vi alt for avhengige av KI: vi fulgte den helt ut, nettopp fordi vi ikke forstod hverken prosjektoppgaven, hvordan man programerte eller KI sin rolle. Når vi fikk dypere forståelse torr jeg vi klarte å se forbi KI sin isloerte alternativ og fokusere på hvordan hver enkel ting påvirket det store bildet. Vi forstod at alt er byggsteiner, så legger man inn godt grunnlag vil den til større grad ta riktige vurderinger. Her bommet vi med å ikke sette riktig etning helt i starten, ved å i senere tid forsøke å rette det inn, her skulle vi slettet alt og startet på nytt. Tilbake til spørsmålet var vi likevell alltid avhengig av KI, vi ville aldri kunne løst en sånnn oppgave på noen måneder uten KI. Jeg tror ikke KI på noe som helst måte hindret læring, heller at den skapte læring om man interesserte seg.
+**Kreativitet og problemløsning:** Jeg tror faktisk KI ikke hindret kvalitet, heller skapt det. Den lot de kreative tankene jeg normalt ville forkastet pga gjennomføringsmulighet til faktisk mulig, ved å bruke dens verktøy. Jeg tror ikke vi har eksempler hvor den begrenset kreativiteten, begrensingene kom nok heller fra andre plan, feks tidspaerspektiv, prosjektomfang osv.
 
 ### 4.3 Sammenligning: med og uten KI
 
 KI ga oss veldig mye hjelp og gjorde at vi kunne lage et prosjekt uten å ha så mye forkunnskaper i programmering eller i byggeprosjekt. Vi hadde ikke klart å lage dette prosjektet uten KI innenfor denne tidsfristen og med nåværende kunnskap innenfor programmering.
 
-### 4.4 Samlet vurdering     
+### 4.4 Samlet vurdering
 
-Samlet sett mener vi at KI har hatt en positiv påvirkning på sluttresultatet. KI har gjort det mulig for oss å utvikle et mer omfattende prosjekt enn vi ville klart på egen hånd, med tanke på våre forkunnskaper og tiden vi hadde til rådighet. Samtidig har bruken av KI ført til enkelte utfordringer knyttet til kontroll og kvalitetssikring av arbeidet. 
+Samlet sett mener vi at KI har hatt en positiv påvirkning på sluttresultatet. KI har gjort det mulig for oss å utvikle et mer omfattende prosjekt enn vi ville klart på egen hånd, med tanke på våre forkunnskaper og tiden vi hadde til rådighet. Samtidig har bruken av KI ført til enkelte utfordringer knyttet til kontroll og kvalitetssikring av arbeidet.
 
-Den viktigste lærdommen er at KI ikke nødvendigvis erstatter behovet for egen kunnskap og kritisk tenkning. Selv om KI effektiviserer utviklingsprosessen, er det fortsatt viktig å stille spørsmål, vurdere forslagene og teste løsningene som blir utviklet. Vi har derfor erfart at KI fungerer best som et hjelpemiddel, der vi selv beholder kontrollen og tar ansvar for beslutningene og sluttresultatet. 
+Den viktigste lærdommen er at KI ikke nødvendigvis erstatter behovet for egen kunnskap og kritisk tenkning. Selv om KI effektiviserer utviklingsprosessen, er det fortsatt viktig å stille spørsmål, vurdere forslagene og teste løsningene som blir utviklet. Vi har derfor erfart at KI fungerer best som et hjelpemiddel, der vi selv beholder kontrollen og tar ansvar for beslutningene og sluttresultatet.
 
 ---
 
 ## 5. Etiske implikasjoner
 
-### 5.1 Ansvar og eierskap 
+### 5.1 Ansvar og eierskap
 
-Selv om KI har bidratt til å generere store deler av koden i prosjektet, er det fortsatt vi som gruppe som har ansvaret for koden og sluttresultatet. Det er vi som godkjenner forslagene fra KI, og vi har derfor også ansvar for eventuelle feil eller mangler som oppstår. 
+Selv om KI har bidratt til å generere store deler av koden i prosjektet, er det fortsatt vi som gruppe som har ansvaret for koden og sluttresultatet. Det er vi som godkjenner forslagene fra KI, og vi har derfor også ansvar for eventuelle feil eller mangler som oppstår.
 
-For å sikre kvaliteten på koden har vi benyttet pull requests, automatiske kontroller (CI) og manuell testing. Det har vært viktig å kontrollere at endringene fungerer som ønsket, og at de ikke påvirker andre deler av prosjeketet negativt. 
+For å sikre kvaliteten på koden har vi benyttet pull requests, automatiske kontroller (CI) og manuell testing. Det har vært viktig å kontrollere at endringene fungerer som ønsket, og at de ikke påvirker andre deler av prosjeketet negativt.
 
-Bruken av KI reiser også spørsmål om opphavsrett og eierskap. Selv om KI har foreslått kode, regler og løsninger, er det gruppen som har vurdert og tatt beslutninger om hva som skal brukes i prosjeketet. Samtidig kan det være vanskelig å vite om KI-generert kode bygger på eksisterende kode som er beskyttet av opphavsrett. Det er derfor viktig å være bevisst på hvilke rettigheter og lisensvilkår som kan gjelde for koden man tar i bruk. 
+Bruken av KI reiser også spørsmål om opphavsrett og eierskap. Selv om KI har foreslått kode, regler og løsninger, er det gruppen som har vurdert og tatt beslutninger om hva som skal brukes i prosjeketet. Samtidig kan det være vanskelig å vite om KI-generert kode bygger på eksisterende kode som er beskyttet av opphavsrett. Det er derfor viktig å være bevisst på hvilke rettigheter og lisensvilkår som kan gjelde for koden man tar i bruk.
 
-### 5.2 Transparens 
+### 5.2 Transparens
 
 Vi mener det bør være åpenhet om bruk av KI i utviklingsprosessen, slik at det er forståelig for hvordan prosjektet og sluttresultatet ble produsert. Ved å dokumentere KI bidragene, blir det transparent og det blir enklere å skillle mellom hva som er gjort av mennesker og hva som er produsert av KI. Ved at alt logges og dokumenteres underveis i prosessen i prosjektet vårt, får vi denne åpenheten.
 
-### 5.3 Påvirkning på læring og kompetanse 
+### 5.3 Påvirkning på læring og kompetanse
 
-Bruken av KI har gitt oss muligheten til gjennomføre et prosjekt som vi i utgangspunktet ikke hadde tilstrekkelig kompetanse til å gjennomføre på egenhånd. Samtidig kan det å bli for avhengig av KI føre til at man ikke utvikler nødvendige ferdigheter innen programmering, feilsøking og selvstendig problemløsning. 
+Bruken av KI har gitt oss muligheten til gjennomføre et prosjekt som vi i utgangspunktet ikke hadde tilstrekkelig kompetanse til å gjennomføre på egenhånd. Samtidig kan det å bli for avhengig av KI føre til at man ikke utvikler nødvendige ferdigheter innen programmering, feilsøking og selvstendig problemløsning.
 
 Gjennom prosjeketet har vi opplevd at KI kan gi gode forklaringer og bidra til økt forståelse, men også at det er lett å godkjenne forslag uten å forstå hva som faktisk blir gjort. Dette kan føre til utfordringer i fremtiden dersom man skal løse lignende oppgaver uten tilgang til KI.
 
-Det er derfor viktig å finne en balanse mellom effektivitet og læring. Selv om det ofte er raskere å la KI løse en oppgave, bør man også bruke tid på å forstå løsningen og hvorfor den fungerer. På denne måten kan KI bidra til å utvikle egen kompetanse, fremfor å erstatte den. 
+Det er derfor viktig å finne en balanse mellom effektivitet og læring. Selv om det ofte er raskere å la KI løse en oppgave, bør man også bruke tid på å forstå løsningen og hvorfor den fungerer. På denne måten kan KI bidra til å utvikle egen kompetanse, fremfor å erstatte den.
 
-### 5.4 Arbeidsmarkedet     
+### 5.4 Arbeidsmarkedet
 
-Økt bruk av KI kan redusere behovet for enkelte programmeringsoppgaver, samtidig som roller innen kvalitetssikring, sikkerhet og problemløsning kan bli viktigere. 
+Økt bruk av KI kan redusere behovet for enkelte programmeringsoppgaver, samtidig som roller innen kvalitetssikring, sikkerhet og problemløsning kan bli viktigere.
 
-Gjennom prosjektet har vi sett hvordan personer med begrensede forkunnskaper innen programmering kan utvikle en digital løsning ved hjelp av KI. Vi tror derfor at evnen til å kommunisere med KI, stille gode spørsmål og vurdere resultatene kritisk vil bli viktig i fremtidens arbeidsmarked. 
+Gjennom prosjektet har vi sett hvordan personer med begrensede forkunnskaper innen programmering kan utvikle en digital løsning ved hjelp av KI. Vi tror derfor at evnen til å kommunisere med KI, stille gode spørsmål og vurdere resultatene kritisk vil bli viktig i fremtidens arbeidsmarked.
 
-For vår egen fremtidige karriere ser vi på KI som et verktøy som kan gi oss flere muligheter, også utenfor IT-bransjen. Samtidig mener vi at det er viktig å holde seg oppdatert på den teknologiske utviklingen og fortsette å utvikle egen kompetanse. 
+For vår egen fremtidige karriere ser vi på KI som et verktøy som kan gi oss flere muligheter, også utenfor IT-bransjen. Samtidig mener vi at det er viktig å holde seg oppdatert på den teknologiske utviklingen og fortsette å utvikle egen kompetanse.
 
-### 5.5 Datasikkerhet og personvern   
+### 5.5 Datasikkerhet og personvern
 
 *Fakta:*
 
@@ -291,11 +279,9 @@ API-nøkkelen til prosjektet vil bli avsluttet etter semesteret/sensuren, men bl
 
 ---
 
-## 6. Teknologiske implikasjoner    TROND
+## 6. Teknologiske implikasjoner   
 
-### 6.1 Kodekvalitet og vedlikehold   TROND 
-
-> **Hele punkt 6 er skrevet av Trond 13. desember.**
+### 6.1 Kodekvalitet og vedlikehold   
 
 Som en gruppe har dette vært utfordenere. vi startet med å la AIen ta mange valg, også de store. Dette la retning for hele priosjektet.
 
@@ -309,26 +295,22 @@ Da valgte vi å legge hele koden til side, bruke AI til å endre mappe- og filst
 
 På generell basis synes vi at vi har god kvalitet og har vedlikeholdt prosjektet på en god måte.
 
-### 6.2 Standarder og beste praksis    TROND 
+### 6.2 Standarder og beste praksis 
 
 vi synes vi har fulgt gode standarder og beste praksis. Et konkret eksempel at vi har lagt inn referanser til kulturminneloven. Dette som en finte for spillerene, men også fordi det er korrekt ihht. beste praksis om man finner noe i grunnen ved konstruksjonen av en byggegrop. Det fine med en slik referanse, er at vi ikke trenger å finlese i lovdata om loven er korrekt. Vi refererer til en lov som er kvalitetssikret og åpen for publikum.
 
 Vi har ved flere andlednigner funnet kode som vi ikke selv  ønsker å bruke. Dette har vi revidert fortløpende. Da vi har 49 000 + 8000 linjer med kode så er vi inneforstått med at all kode ikke er perfekt optimalisert, ikke inneholde uønsket innhold, men vi har god kontroll på det ferdige produktet. Det er sluttproduktet som teller, å ved dette prosjektet har vi en akseptert risiko. Kode som har laget utfordringer i byggingen av appen er allerede slettet.
 
 1. Nei. KIen gjør ikke alltid det. Det er vårt ansvar og sikre at KIen ikke lager hallusinasjoner. KIen er programert til å lage et svar. Om vårt prosjekt hadde vært å lage en håndbok for selvhjelp ved blodpropp ville vi hatt et mye større ansvar for at innholdet faktisk er kvalittessikret av oss som utviklere. Da vi har en simulator som utfordrer spilleren til å slå KI basert på valg og hjelp fra en rådgiver så har produktet 2 forskjellige funksjoner. Det er selvfølgelig ønsket at vår applikasjon også følger alle de beste byggestandarder, men skal det være noe underholdningsverdi så må vi akseptere noen snarveier.
-
 2. en av vår første inputer var at vi ønsket et skjema til å se ut som det var windows generert. Det fikk vi, bare med windows 3.1 grafikk. Dette handler om vår context som ikke var klar nok, nettopp fordi vi regnet med mer moderne grafikk.
 
    Videre så har vi hatt løsninger som vi har ønsket å forbedre. Det handler i stor grad om oss som gir prompt som kan tolkes. Vi har prøvd å vært kort og presis med konkrete oppgaver. Her har vi ofte sett at KIen selv foreslår ganske godt. Hver ord som kommer opp har en verdi. Det er utfordrende for oss å hele tiden gi så konkrete prompts. Dessuten, sjansen for at det ikke blir helt som tenkt er uansett til stede, derfor har vi prioritert å gi god input på ramma for oppgaven vi skal løse, og deretter kjørt iterasjoner av koden for å oppnå ønsket resultat. Dette har fungert godt.
-
 3. Det er helt klart noe av det viktigte vi som utviklere må gjøre. KIen produserer svar. Den største utfordringen vi har sett ved dette er hvor vi rett og slett ikke har helt vist hvilken retning vi skal bruke videre. Uten en helt konkret retning har det vært utfordrende og validere forslagene.
 
-### 6.3 Fremtidig utvikling TROND 
+### 6.3 Fremtidig utvikling 
 
 1. Dette er fremtiden. KI er så vannvittig sterkt at det er vansklig å egentlig forstå hvor komplekst de store LLM egentlig er. Hastigheten, kvaliteten, mulighetene er så enorme at unge voksne har et så utrolig kraftig verktøy til å utvilke hva som helst fremover. Grunnen til at jeg sier unge voksene er at SSB sier at 9 av 10 mellom 16-24 bruker KI aktivt. Dette er generasjonen som skal ut i arbeidslivet og jobbe som programvare utviklere. Med dette fantastiske verktøyet så er det fantasien som er den største utfordringen for de fleste. For 10 år siden så er utenkelig at så mange kunne utvikle komplekse programvare med kodeing - slik vi har gjort i prosjektet - uten og faktisk kunne koding. vi driver med white coding. Det betyr at gjennom et studie som IBE160 kan vi få nok innsikt til å forstå hvordan vi skal strukturere en kode, hvordan vi skal evaulere den og hvordan vi kan arbeide på den. Dette er et eksempel på hvorfor KI vil være med å forme programutvikling fremover.
-
 2. IT ferdigheter er forstsatt viktig. Det er så mange programvarer, integrering mot forkjellige løsninger, forkjellige måter å bruke KI på at dette kommer man ikke utenom. Man må kunne bruke disse verktøyene. Vi vil også trekke frem personlige ferdigheter som å være nyrsjerrige, tørre å prøve og tilegne seg kunnskap. I dette feltet så tenker vi at KI er et fantastisk verktøy. Det norske skolevesene har andre bekymringer, uten at vi går nærmere inn på dette nå.
-
 3. Struktur er noe av det vi må trekke frem. Vi har fått innføring i GitHub. Dette er en av flere løsninger, men en slik løsning tillater flere brukere å jobbe på samme kode samtidig.
 
    Sette seg inn i rammeverk. Det er et utprøvd verktøy som hjelper brukerene og holde seg innenfor visse rammer. Til vårt bruk har Bmad fungert godt.
@@ -341,49 +323,41 @@ Har man disse 3 så kan man utvikle nesten hva som helst. Det er utrolig kraftig
 
 ## 7. Konklusjon og læring
 
-### 7.1 Viktigste lærdommer  
+### 7.1 Viktigste lærdommer
 
 1. For å få et best mulig resultat bør man ha en god plan for hva man ser for seg og målet man ønsker å nå. Det vil gi en ryddigere og raskere vei til målet. Det bør derfor legges mer tid på en god plan i starten. Vi synes at vi startet kanskje litt for tidlig med product briefen, det burde vært satt av litt mer tid med forelesninger og støtte for å kunne komme opp med en god plan/mål for product briefen. Det burde kanskje vært en annen obligatorisk innlevering for å luke ut de som ikke tenkte å ta faget videre.
-2. En viktig lærdom er at man ikke bør godkjenne alle forslag fra KI uten å vurdere dem selv. KI kan komme med gode forslag, men også foreslå løsninger og funksjoner som ikke nødvendigvis er relevante for prosjektets mål. Det er derfor viktig å stille spørsmål, forstå endringene og kontrollere at løsningene fungerer som ønsket. 
-3. God kommunikasjon og organisering innad i gruppen er spesielt viktig når alle jobber med hver sin KI-agent. Vi har lært betydningen av å dokumentere arbeidet, holde hverandre oppdatert og ha en felles forståelse av hvordan man kan samarbeide om utviklingen av en felles løsning. 
+2. En viktig lærdom er at man ikke bør godkjenne alle forslag fra KI uten å vurdere dem selv. KI kan komme med gode forslag, men også foreslå løsninger og funksjoner som ikke nødvendigvis er relevante for prosjektets mål. Det er derfor viktig å stille spørsmål, forstå endringene og kontrollere at løsningene fungerer som ønsket.
+3. God kommunikasjon og organisering innad i gruppen er spesielt viktig når alle jobber med hver sin KI-agent. Vi har lært betydningen av å dokumentere arbeidet, holde hverandre oppdatert og ha en felles forståelse av hvordan man kan samarbeide om utviklingen av en felles løsning.
 
-### 7.2 Hva ville dere gjort annerledes?  OSKAR
+### 7.2 Hva ville dere gjort annerledes?  
 
-- Tekniske valg: Vi ville brukt svært mye tid på å skape et godt grunnlag. Vi tror at ved et godt grunnlag ville vi sluppet å brukt mye tid på nye ideer hvor det påvirker det som allerede er gjort. Eksempelvis bestemte vi oss for forhåndsgenererte svar fra rådgivere, vi så siden at det ikke ga mening, og forkastet tidsbruken på å danne 20 svar. 
-- Bruk av KI: Turt å utfordret KI, med andre ideer enn den selv foreslår. Ikke fulgt den til så sterk grad. Dens oppgave er å utføre ideen og konseptet, og gjøre dine tanker om til koding. 
-- Samarbeid og organisering: Vi skulle prioritert godt samarbeid i startfasen, hvor vi virkelig ble enige om målet, og hvordan vi ønsker å komme dit. Det hadde bygd tydelige rammer, hvor man kanskje hadde ulike ideer underveis som skapte tvedyeldighet for hvilke valg man tar som igjen påvirker hva KI leser og foreslår til nestemann.
+- **Tekniske valg:** Vi ville brukt svært mye tid på å skape et godt grunnlag. Vi tror at ved et godt grunnlag ville vi sluppet å brukt mye tid på nye ideer hvor det påvirker det som allerede er gjort. Eksempelvis bestemte vi oss for forhåndsgenererte svar fra rådgivere, vi så siden at det ikke ga mening, og forkastet tidsbruken på å danne 20 svar.
+- **Bruk av KI:** Turt å utfordret KI, med andre ideer enn den selv foreslår. Ikke fulgt den til så sterk grad. Dens oppgave er å utføre ideen og konseptet, og gjøre dine tanker om til koding.
+- **Samarbeid og organisering:** Vi skulle prioritert godt samarbeid i startfasen, hvor vi virkelig ble enige om målet, og hvordan vi ønsker å komme dit. Det hadde bygd tydelige rammer, hvor man kanskje hadde ulike ideer underveis som skapte tvedyeldighet for hvilke valg man tar som igjen påvirker hva KI leser og foreslår til nestemann.
 
-### 7.3 Anbefalinger   
-
-* Ha en god plan ved oppstart
-* Benytt et godt rammeverk som BMAD
-* Ha en god dialog underveis i prosjektet, slik at an er enig om at man er på rett/samme vei.
-* Bruk KI agenten aktivit til å sjekke ut hva som blir resultatet og test underveis at kodingen samsvarer med det man ønsker.
-* Unngå å lage ekstra jobb, med at andre skal sjekke jobben du har gjort. Det stjeler mye tid.
-* Sett av tid til testing og kvalitetsikring
-* Hver oppmerksom på at selvom KI agenten gjør det meste av jobben, tar prosjektet forsatt tid
-* Et sted må man sette slutt-strek, selvom prosjektet alltid kan utvikles mer og videre.
-
-**Innspill fra Trond** *(satt sammen av Claude Code fra Tronds egne notater i `refleksjon-prd.md`, lest og godkjent av Trond 13. desember)*:
+### 7.3 Anbefalinger
 
 **Råd om effektiv bruk av KI**
 
 - **Vent med å bygge til dere vet hva dere vil ha.** Vi startet å bygge for tidlig og hadde ikke grunnlag for å gjøre gode valg i starten. Det preget hele perioden. Med en klarere plan fra gruppa tror jeg vi hadde fått et bedre produkt.
 - **Bruk et rammeverk og agenter.** Jeg ble imponert over hva som ble generert, og hvor bra agentene fungerte. BMAD og skills er definitivt en styrke ved Claude.
 - **Bruk et verktøy der dere ser hva KI gjør.** Jeg gikk over til Visual Studio Code, fordi det ga meg lettere og bedre kontroll når jeg kunne se i koden og ha filene oppe.
+- 
 
 **Fallgruver å unngå**
 
-- **Ikke la KI ta de første valgene for dere.** Product briefen vår kom tidlig og var bra, men den var i stor grad skrevet av KI. Da ble grunnlaget for hele prosjektet bygget på valg KI hadde tatt.
+- **Ikke la KI ta de første valgene for dere.** Product briefen vår kom tidlig og var bra, men den var i stor grad skrevet av KI. Da ble grunnlaget for hele prosjektet bygget på valg KI hadde tatt. 
 - **Ikke gi KI frie tøyler.** I en tidligere app ba jeg om at inputen skulle være KI-generert uten regler. Jeg skulle bygge en liten hytte og fikk et leilighetsbygg på 12 etasjer. KI skal lage det som blir bedt om, ikke mer.
 - **Ikke godta et produkt som bare er tekst.** Første versjon av spillet var altfor kjedelig: masse tekst og ingen visualisering av hva som skjedde. Det samme kom tilbake da jeg testet den ferdige appen i desember. KI lager gjerne tekst og tall, og dere må selv be om det som gjør produktet verdt å bruke.
 - **Ikke mål bidrag i antall commits.** Vi tok beslutningene sammen i ukentlige møter, men det var stort sett én som skrev inn i prosjektet. Filer som KI lager etter felles beslutninger, telles på den som pusher.
 
 **Beste praksis vi oppdaget**
 
-- **Test som bruker.** Jeg ba spillet om et bygg på 5 uker. Det ble bygget på 67 uker, og resultatet sto likevel som OK. Alle testene var grønne. Én gjennomspilling ga tolv forbedringspunkter som ingen automatisk test hadde funnet.
+- **Test som bruker.** Jeg ba spillet om et bygg på 5 uker. Det ble bygget på 67 uker, og resultatet sto likevel som OK. Alle testene var grønne. Én gjennomspilling ga tolv forbedringspunkter som ingen automatisk test hadde funnet. Sett av god tid til testing og kvalitetsikring,
 - **Fordel de tunge oppgavene.** Øktene jeg hadde alene, gikk nesten alltid til små ting som issues, refleksjoner og feilretting. De burde vært brukt til tyngre oppgaver, slik at arbeidet og bruksgrensene ble bedre fordelt.
-- **Møt hverandre fast.** Ukentlige møter i over to måneder gjorde at vi tok beslutningene i fellesskap, også når KI gjorde selve skrivingen.
+- **Møt hverandre fast.** Ukentlige møter i over to måneder gjorde at vi tok beslutningene i fellesskap, også når KI gjorde selve skrivingen. Ha en god dialog underveis i prosjektet, slik at man er enig om at man er på rett/samme vei.
+- **Tester.** Bruk KI agenten aktivit til å sjekke ut hva som blir resultatet og test underveis at kodingen samsvarer med det man ønsker.
+- **Reduser tidstyver**. Unngå å lage ekstra jobb med at andre skal sjekke jobben du har gjort. Det stjeler mye tid.
 
 ### 7.4 Personlig refleksjon (individuelt)
 
@@ -410,23 +384,23 @@ Personlig trives jeg best med å sette av en lang økt og jobbe med én oppgave.
 
 Spillet treffer ikke helt det jeg så for meg. Min tanke var en universell side som kan brukes i ekte prosjekter: hente inn priser på materialer, sette opp forslag, la KI fortelle om kjente fallgruver og hjelpe til med løsninger når problemer oppstår. Oppgaven var å lage et spill, og det forstår jeg.
 
-Det jeg har lært i faget, har jeg likevel tatt i bruk i langt større grad i jobb og privat. Eksempelvis i firmaet jobber vi med å bygge en ny plattform for Planday og Arkon til vakter under den mest hektiske perioden under sommeren, som har nærmere 1000 ansatte. 
+Det jeg har lært i faget, har jeg likevel tatt i bruk i langt større grad i jobb og privat. Eksempelvis i firmaet jobber vi med å bygge en ny plattform for Planday og Arkon til vakter under den mest hektiske perioden under sommeren, som har nærmere 1000 ansatte.
 
 For meg er det den viktigste læringen i faget. Jeg har sett hvor langt man kommer med KI på kort tid, og jeg bruker det allerede i hverdagen.
 
 **Hedda Endregaard:**
-Jeg synes det har vært interessant og lærerikt å jobbe med KI i dette prosjektet. KI har gjort det mulig for meg å jobbe med oppgaver som jeg i utgangspunktet ikke hadde nok kunnskap til å gjennomføre på egen hånd. Jeg synes spesielt KI har vært et nyttig verktøy for å strukturere arbeidet, utarbeide dokumentasjon og effektivisere arbeidsprosessen. 
+Jeg synes det har vært interessant og lærerikt å jobbe med KI i dette prosjektet. KI har gjort det mulig for meg å jobbe med oppgaver som jeg i utgangspunktet ikke hadde nok kunnskap til å gjennomføre på egen hånd. Jeg synes spesielt KI har vært et nyttig verktøy for å strukturere arbeidet, utarbeide dokumentasjon og effektivisere arbeidsprosessen.
 
-Samtidig har jeg opplevd det som utfordrende å holde oversikt over prosjektet og forstå alt KI har gjort underveis. Det har ikke alltid vært like lett å vite hva jeg skulle godkjenne, eller hvilke konsekvenser en endring kunne ha. Jeg har derfor stilt mange spørsmål underveis og bedt KI om å forklare ting på en enklere måte. Selv om KI har gjort arbeidet mer effektivt, har jeg også brukt mye tid på å forstå det som blir gjort. 
+Samtidig har jeg opplevd det som utfordrende å holde oversikt over prosjektet og forstå alt KI har gjort underveis. Det har ikke alltid vært like lett å vite hva jeg skulle godkjenne, eller hvilke konsekvenser en endring kunne ha. Jeg har derfor stilt mange spørsmål underveis og bedt KI om å forklare ting på en enklere måte. Selv om KI har gjort arbeidet mer effektivt, har jeg også brukt mye tid på å forstå det som blir gjort.
 
-Jeg har også opplevd at det kan være vanskelig å vite hvor mye man kan stole på KI. Selv om KI sier at en oppgave er løst, betyr det ikke nødvendigvis at alt fungerer som det skal. Dette erfarte jeg blant annet gjennom testingen av skjermleseren. Jeg har derfor lært hvor viktig det er å kontrollere og teste løsningene selv, fremfor å bare godkjenne det KI foreslår. 
+Jeg har også opplevd at det kan være vanskelig å vite hvor mye man kan stole på KI. Selv om KI sier at en oppgave er løst, betyr det ikke nødvendigvis at alt fungerer som det skal. Dette erfarte jeg blant annet gjennom testingen av skjermleseren. Jeg har derfor lært hvor viktig det er å kontrollere og teste løsningene selv, fremfor å bare godkjenne det KI foreslår.
 
 Jeg synes også at prosjektet har vært mer tidkrevende enn jeg først hadde forventet, til tross for at KI har gjort store deler av det tekniske arbeidet. Når man tar faget ved siden av jobb, kan det være utfordrende å sette av nok tid til å gjennomføre oppgavene og forstå arbeidet som blir gjort.
 
-Jeg sitter igjen med mye ny kunnskap om bruk av KI og hvordan man kan samarbeide om utviklingen av en digital løsning. Jeg har blitt tryggere på å bruke KI, men samtidig mer bevisst på begrensningene ved teknologien. Jeg mener at KI er et godt hjelpemiddel, men at det er viktig å ikke bli så avhengig av det man mister forståelsen og kontrollen over eget arbeid. 
+Jeg sitter igjen med mye ny kunnskap om bruk av KI og hvordan man kan samarbeide om utviklingen av en digital løsning. Jeg har blitt tryggere på å bruke KI, men samtidig mer bevisst på begrensningene ved teknologien. Jeg mener at KI er et godt hjelpemiddel, men at det er viktig å ikke bli så avhengig av det man mister forståelsen og kontrollen over eget arbeid.
 
 **Elisabeth Sandberg:**
-Jeg synes det har vært interessant og lærerrikt å jobbe med KI i faget og i prosjektet. KI har bidratt til at man kan jobbe med et prosjekt som man i utgangspunktet mangler kunnskap til å kunne gjøre på egenhånd. Det har gått mye raskere enn om man skal lære seg alle programmer og fagfelt selv. KI er et svært godt verktøy til å kunne håndtere de store mengdene som må til for et slikt prosjekt, og det har spart oss for veldig mye tid. Jeg opplevde at KI ga støtte underveis med forklaringer, og at BMAD-rammeverket var til uvurderlig hjelp. Var det noe jeg lurte på underveis, var det bare å spørre KI, og man fikk god forklaring.
+Jeg synes det har vært veldig interessant og lærerrikt å jobbe med KI faget og i prosjektet. KI har bidratt til at man kan jobbe med et prosjekt som man i utgangspunktet mangler kunnskap til å kunne gjøre på egenhånd. Det har gått mye raskere enn om man skal lære seg alle programmer og fagfelt selv. KI er et svært godt verktøy til å kunne håndtere de store mengdene som må til for et slikt prosjekt, og det har spart oss for veldig mye tid. Jeg opplevde at KI ga støtte underveis med forklaringer, og at BMAD-rammeverket var til uvurderlig hjelp. Var det noe jeg lurte på underveis, var det bare å spørre KI, og man fikk god forklaring.
 
 Samtidig opplevde jeg at det var vanskelig å få full oversikt over prosjektet. KI tok mange avgjørelser underveis, og mengden informasjon og data som ble produsert var stor: dokumenter, regler, tester, logger etc. Det gjorde at jeg noen ganger var usikker på om jeg kunne stole på beslutninger og vurderinger, siden de ikke var direkte valgt selv og de ble litt "borte i mengden". Det var dessverre også ikke alltid like lett å forstå hva man egentlig skulle godkjenne eller vurdere underveis. Det var også litt utfordrende å holde oversikt over hva de andre i gruppen hadde gjort, eller hva "deres KI" hadde avgjort. Når flere i gruppen jobber med hver sin KI-agent, kan arbeidet og beslutninger gå i "flere retninger" uten at alle vet om det. Det kan også være utfordrende å enes helt om hvilken vei man skal gå, siden det er så mange avgjørelser som skal tas på veien, og man kanskje ikke har helt bilde av hvordan målet skal se ut, eller kanskje ikke ser for seg helt det samme målet heller.
 
@@ -437,22 +411,23 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 
 ---
 
-## 8. Vedlegg   
+## 8. Vedlegg
 
 **A. Lenker**
 
 - GitHub: https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad
 - Appen: https://g115-endregaard-haaseth-sandberg-en.vercel.app
 
-**B. Skjermbilder** Tatt 13. desember i Edge med laptopens eget skjermkort, så 3D vises. Alle bildene, med forklaring, ligger i [`app/docs/skjermbilder/2026-12-13/`](app/docs/skjermbilder/2026-12-13/README.md). Skjermbildene fra nettlesersjekken 11. desember er tatt uten GPU og viser derfor ikke 3D.
+**B. Skjermbilder** Tatt 13. desember i Edge med laptopens eget skjermkort, så 3D vises. Bildene fra Elisabeths sjekk ligger med forklaring i [`app/docs/skjermbilder/2026-12-13/`](app/docs/skjermbilder/2026-12-13/README.md), og bildene fra Oskars sjekk ligger i [`app/docs/skjermbilder/2026-12-13-oskar/`](app/docs/skjermbilder/2026-12-13-oskar/README.md). Skjermbildene fra nettlesersjekken 11. desember er tatt uten GPU og viser derfor ikke 3D.
 
 1. Startskjermen: `1440-start.png`
 2. Stadium 1: konsept, tidsplan med Gantt-diagram og legg frem: `1440-konsept.png`, `1440-tidsplan.png`, `1440-leggfrem.png`, og de samme stegene ved 125 % skalering (`skalering-125-*.png`). Risiko og reserve: `1440-risiko.png`.
 3. 3D-byggeplassen: `gpu-3d-godkjent-plan.png`, `gpu-3d-uke39.png`, `gpu-3d-uke52.png`, og byggegropen, lysene og de innredede rommene mens man går (`4-13-*.png`)
-4. Rådgiveren med et varsel og grunnlaget for det: `skalering-125-tidsplan.png`
+4. Rådgiveren med et varsel og grunnlaget for det: `skalering-125-tidsplan.png`. Uten nøkkel gir rådgiveren forberedte svar: `oppdrag-forberedte-svar.png`.
 5. Stadium 2: `skalering-125-stadium2.png` viser prognosen, og `1440-hendelse.png` viser en hendelse med valg.
 6. Debriefen: `1440-resultat.png` viser resultatet og starten på budsjettbroen, og `1440-viktigst.png` viser beslutningene som betydde mest.
-7. Skalering 150 % og rettingene etter den manuelle sjekken: `skalering-150-*.png` (før) og `skalering-*-hendelse-etter-fiks.png` (etter).
+7. Skalering 150 % og rettingene etter den manuelle sjekken: `skalering-150-*.png` (før) og `skalering-*-hendelse-etter-fiks.png` (etter). Etter rettingen ligger gå-knappen over snakkeboblen, og ingenting på 3D-kortet kappes.
+8. Fra Oskars sjekk: AI-veien og plan mot faktisk (`f7f9-*.png`), byblokken (`byblokk-*.png`), bygget steg for steg (`2-14-*.png`), inn og ut inngangsdøra (`4-13-*.png`), tastaturet (`6-4-hopp-til-radgiver.png`) og ytelsesmålingen (`ytelse-maaling.png`).
 
 **C. Testresultater**
 
@@ -460,6 +435,7 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 | ---------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------- |
 | Manuell testplan             | Testradene og kjente avvik                                               | `app/docs/manual-test-plan.md`                   |
 | Kvalitetstest av rådgiveren | 32 spørsmål mot produksjon, 8. desember                                | `implementering/adviser-eval/2026-12-08-1705.md` |
+| Kvalitetstest, siste kjøring | De samme 32 spørsmålene, 13. desember: 30 besvart, 2 uten svar           | `implementering/adviser-eval/2026-12-13-2026.md` |
 | Live-runde SM-5              | Første runde med rådgiveren i produksjon, 7. desember                  | `implementering/b7-sm5-live-round-2026-12-07.md` |
 | Ytelse og tidsbruk           | Protokoll og resultatark for hastighet og lengden på en gjennomspilling | `app/docs/performance-and-timing.md`             |
 | Automatiske tester           | Enhetstester, nettlesertester og tilgjengelighet                         | `app/src/**/*.test.ts`, `app/e2e/`             |
