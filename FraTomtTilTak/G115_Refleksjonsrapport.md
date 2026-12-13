@@ -234,7 +234,9 @@ KI ga oss veldig mye hjelp og gjorde at vi kunne lage et prosjekt uten å ha så
 
 ### 4.4 Samlet vurdering    Hedda  
 
-✍️ **SKRIV:** Netto positiv eller negativ? Viktigste lærdom?
+Samlet sett mener vi at KI har hatt en positiv påvirkning på sluttresultatet. KI har gjort det mulig for oss å utvikle et mer omfattende prosjekt enn vi ville klart på egen hånd, med tanke på våre forkunnskaper og tiden vi hadde til rådighet. Samtidig har bruken av KI før til enkelte utfordringer knyttet til kontroll og kvalitetssikring av arbeidet. 
+
+Den viktigste lærdommen er at KI ikke nødvendigvis erstatter behovet for egen kunnskap og kritisk tenkning. Selv om KI effektiviserer utviklingsprosessen, er det fortsatt vikti gå stille spørsmål, vurdere forslagene og teste løsningene som blir utviklet. Vi har derfor erfart at KI fungerer best som et hjelpemiddel, der vi selv beholder kontrollen og tar ansvar for beslutningene og sluttresultatet. 
 
 ---
 
@@ -242,7 +244,11 @@ KI ga oss veldig mye hjelp og gjorde at vi kunne lage et prosjekt uten å ha så
 
 ### 5.1 Ansvar og eierskap  hedda 
 
-✍️ *Vinkel:* gruppa godkjente hver PR. Hvem eier regler KI har foreslått?
+Selv om KI har bidratt til å generere store deler av koden i prosjektet, er det fortsatt vi som gruppe som har ansvaret for koden og sluttresultatet. Det er vi som gruppe som godkjenner forslagene fra KI, og vi har derfor også ansvar for eventuelle feil eller mangler som oppstår. 
+
+For å sikre kvaliteten på koden har vi benyttet pull request, automatisk kontroller (CI) og manuell testing. Det har vært viktig å kontrollere at endringene fungerer som ønsket, og at de ikke påvirker andre deler av prosjketet negativt. 
+
+Bruken av Ki reiser også spørsmål om opphavsrett og eierskap. Selv om KI har foreslått kode, regelr og løsninger, er det gruppen som har vurdert og tatt beslutninger om hva som skal brukes i prosjketet. Samtidig kan det være vanskelig å vite om KI-generert kode bygger på eksisterende kode som er beskyttet av opphavsrett. Det er derfor viktig å være bevisst på hvilke rettigheter og lisensvilkår som kan gjelde for koden man tar i bruk. 
 
 ### 5.2 Transparens   elisabeth 
 
@@ -250,11 +256,19 @@ KI ga oss veldig mye hjelp og gjorde at vi kunne lage et prosjekt uten å ha så
 
 ### 5.3 Påvirkning på læring og kompetanse   hedda 
 
-✍️
+Bruken av KI har gitt oss muligheten til gjennomføre et prosjekt som vi i utgangspunktet ikke hadde tilstrekkelig kompetanse til å gjennomføre på egenhånd. Samtidig kan det å bli avhengig av KI føre til at man ikke utvikler nødvendige ferdigheter innen programmering, feilsøking og selvstendig problemløsning. 
+
+Gjennom prosjketet har vi opplevs at KI kan gi gode forklaringer og bidra til økt forståelse, men også at det er lett å godkjenne forslag uten å forstå hva som faktisk blir gjort. Dette kan føre til utfordringer i fremtiden dersom man skal løse lignende oppgaver uten tilgang til KI.
+
+Det er derfor viktig å finne en balanse mellom effektivitet og læring. Selv om det ofte er raskere å la KI løse en oppgave, bør man også bruke tid på å forstå løsningen og hvorfor den fungerer. På denne måten kan KI bidra til å utvikle egen kompetanse, fremfor å erstatte den. 
 
 ### 5.4 Arbeidsmarkedet     hedda 
 
-✍️
+Økt bruk av Ki kan redusere behovet for enkelte programmeringsoppgaver, samtidig som roller innen kvalitetssikring, sikkerhet og problemlløsning kan bli viktigere. 
+
+Gjennom prosjektet har vi sett hvordan personer med begrensede forkunnskaper innen programmering kan utvikle en digital løsning ved hjelp av KI. Vi tror derfor at evnen til å kommunisere med KI, stille gode spørsmål og vurdere resultatene kritisk vil bli viktig i fremtidens arbeidsmarked. 
+
+For vår egen fremtidige karriere ser vi på KI som et verktøy som kan gi oss flere muligheter, også utenfor IT-bransjen. Samtidig mener vi at det er viktig å holde seg oppdatert på den teknologiske utviklingen og fortsette å utvikle egen kompetanse. 
 
 ### 5.5 Datasikkerhet og personvern    elisabeth 
 
@@ -308,8 +322,8 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 ### 7.1 Viktigste lærdommer   HEDDA 
 
 1. For å få et best mulig resultat bør man ha en god plan på hva man ser for seg og målet man ønsker å nå. Det vil gi en ryddigere, og raskere vei til målet. Det bør derfor legges mer tid på en god plan i starten. Syntes vi startet kanskje litt for tidlig med product briefen, det burde vært satt av litt mer tid med forelesninger og støtte for å kunne komme opp med en god plan/mål for product briefen. Det burde kanskje vært en annen obligatorisk innlevering for å luke ut de som ikke tenkte å ta faget videre.
-2. 
-3. 
+2. En viktig lærdom er at man ikke bør godkjenne alle forslag av KI uten å vurdere dem selv. KI kan komme med gode forslag, men også foreslå løsninger og funksjoner som ikke nødvendigvis er relevante for prosjektets mål. Det er derfor vitkig å stille spørsmål, forstå endringene og kontrollere at løsningene fungerer som ønsket. 
+3. God kommunikasjon og organisering innad i gruppen er spesielt viktig når alle jobber med hver sin KI-agent. Vi har lært betydningen av å dokumentere arbeidet, holde hverandre oppdatert og ha en felles forståelse for hvordan man kan samarbeide om utviklingen av en felles løsning. 
 
 *Forslag fra utkastet i `refleksjon-prd.md`:* «KI er god til å finne hull mot en sjekkliste, men gruppa må spørre om hvert tillegg tjener tesen før det godkjennes, ikke etterpå.»
 
@@ -369,13 +383,15 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 - **Prisen på innleid arbeidskraft (7. des, da KI foreslo å endre den):** «behold det som idg, i refleksjonen begrunner vi det med hoteller og overnattinger, verktøy og utstyr osv, du ser tegningen»
 
 **Hedda Endregaard:**
-✍️ *(skrives av Hedda, gjerne med utgangspunkt i innspillet i `refleksjon-prd.md`)*
+Jeg synes det har vært interessant og lærerikt å jobbe med KI i dette prosjektet. KI har gjort det mulig for meg å jobbe med oppgaver som jeg i utgangspunktet ikke hadde nok kunnskap til å gjennomføre på egen hånd. Jeg synes spesielt KI har vært et nyttig verktøy for å strukturee arbeidet, utarbeide dokumentasjon og effektivisere arbeidsprosessen. 
 
-> **Grunnlag, ikke ferdig tekst.** Under står Heddas egne ord ordrett fra «Input from the group» i `refleksjon-prd.md` (gitt i en Claude Code-økt 24. nov). Overskriftene er lagt til.
+Samtidig har jeg opplevd det som utfordrende å holde oversikt over prosjektet og forstå alt Ki har gjort underveid. Det har ikke alltid vært like lett å vite hva jeg skulle godkjenne, eller hvilke konsekvenser en endring kunne ha. Jeg har derfor stilt mange spørsmål underveis og bedt KI om å forklare ting på en enklere måte. Selv om KI har gjort arbeidet mer effektivt, har jeg også brukt mye tid på å forstå det som blir gjort. 
 
-- **KI sin rolle:** «Jeg synes KI har vært et nyttig verktøy i prosjektet, spesielt til å strukturere arbeidet, utarbeide dokumentasjon og effektivisere arbeidsprosessen. Samtidig har det vært utfordrende å forstå enkelte tekniske begreper og kommandoer. Derfor har jeg stilt spørsmål underveis for å forstå hva KI-en gjør, og for å beholde kontrollen over endringene.»
-- **Kontroll over KI (instruksjoner hun ga):** «sjekk git status før du kjører git pull, slik at ingen lokale endringer går tapt», og «ja, commit lokat, men ikke push».
-- **Om utkastene til svar på Bårds spørsmål:** «Jeg synes begge utkastene er rimelige. Jeg er enig i at KI bør brukes som et hjelpemiddel, men at gruppen må kontrollere og vurdere forslagene før de godkjennes. Jeg synes også det er viktig å presisere at R31–R34 kun dekker FR-32 til FR-35.»
+Jeg har også opplevd at det kan være vanskelig å vite hvor mye man kan stole på KI. Selv om KI sier at en oppgave er løst, betyr det ikke nødvendigvis at alt fungerer som det skal. Dette erfarte jeg blant annet gjennom testingen av skjermleseren. Jeg har derfor lært hvor viktig det er å kontollere og teste løsningene selv, fremfor å bare godkjenne det KI foreslår. 
+
+Jeg synes også at prosjektet har vørt mer tidkrevende enn jeg først hadde forventet, til tross for at KI har gjort store deler av det tekniske arbeidet. Når man tar faget ved siden av jobb, kan det være utfordrende å sette av nok tid til å gjennomføre oppgavene og forstå arbeidet som blir gjort.
+
+Jeg sitter igjen med mye ny kunnskap om bruk av KI og hvordan man kan samarbiede om utviklingen av en digital løsning. Jeg har blitt trygger på å bruke KI, men samtidig mer bevisst på begrensningene ved teknologien. Jeg mener at Ki er et godt hjelpemiddel, emn at det er viktig å ikke bli så avhengig av det man mister forståelsen og kontrollen over eget arbeid. 
 
 **Elisabeth Sandberg:**
 Jeg synes det har vært interessant og lærerrikt å jobbe med KI i faget og i prosjektet. KI har bidratt til at man kan jobbe med et prosjekt som man i utgangspunktet mangler kunnskap til å kunne gjøre på egenhånd. Det har gått mye raskere enn om man skal lære seg alle programmer og fagfelt selv. KI er et svært godt verktøy til å kunne håndtere de store mengdene som må til for et slikt prosjekt, og det har spart oss for veldig mye tid. Jeg opplevde at KI ga støtte underveis med forklaringer, og at BMAD-rammeverket var til uvurderlig hjelp. Var det noe jeg lurte på underveis, var det bare å spørre KI, og man fikk god forklaring.
