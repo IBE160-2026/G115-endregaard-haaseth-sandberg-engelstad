@@ -1,7 +1,7 @@
 // Client tests with a fake fetch (AD-19). No key, no network.
 import { describe, expect, it, vi } from 'vitest';
 import { createAdviser, preparedAnswer, type Question } from './ask';
-import type { Fact } from './contract';
+import { CLIENT_LIMITS, type Fact } from './contract';
 import { NO_PREPARED_ANSWER, PREPARED_CAPTION } from '../content/adviser';
 import { start } from '../engine/playthrough';
 import { factsFor } from './facts';
@@ -411,7 +411,8 @@ describe('story 3.17: Rådgiver corrects itself once', () => {
   it('little time left after the first call: no retry', async () => {
     let t = 0;
     const f = replies(() => {
-      t = 14_000; // the first call took 14 s of the 15
+      // The first call left less than the retry needs of the whole question's time.
+      t = CLIENT_LIMITS.totalMs - CLIENT_LIMITS.retryMinMs + 1;
       return json(bad);
     });
     const adviser = createAdviser({ fetch: f, prepared, playthroughId: 'p', now: () => t });

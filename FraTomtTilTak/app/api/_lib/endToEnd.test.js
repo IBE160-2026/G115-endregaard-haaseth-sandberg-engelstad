@@ -21,7 +21,9 @@ const prepared = [
 function wire(env, modelText) {
   const limiter = createLimiter();
   const makeClient = () => ({
-    messages: { create: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: modelText }] }) },
+    beta: {
+      messages: { create: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: modelText }] }) },
+    },
   });
   /** @type {typeof fetch} */
   const f = async (url, init) => {

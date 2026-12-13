@@ -2,6 +2,12 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## Rådgiver's model and time limit (3.14 after-run) – 2026-12-13
+
+1. **Time limit and model.** Prompt: the after-run against Production (`implementering/adviser-eval/2026-12-13-1943.md`) had seven of 32 answers at 504 (the server's 7 s limit), both calculation questions at 502, and a median of 5,7 s, against 3,8 s on 2026-12-08. Oskar asked whether to undo the choice; the AI answered that F7/F9 (#220) did not cause it and recommended fixing the time limit and the calculations instead.
+   Reply: «La oss oppgradere tiden for serveren til 30 sekunder. I forhold til regnefuksjon, vi benytter Haiku 5.5 tror jeg. Kan vi sette opp en sterkere modell eksempelvis?» Then, asked to choose between Sonnet 5.5 (recommended), Opus 5.5 and keeping Haiku 5.5 at a higher effort: «Sonnet 5.5 (anbefalt)».
+   Result: `claude-sonnet-5-5` at effort medium with the server-side fallback on a refusal; the server allows 30 s per question and the client 31 s (45 s with the retry). It costs about 20 times more per token than Haiku 5.5, from Elisabeth's prepaid credit. To be measured again after deploy.
+
 ## AI-veien plays its own plan (manual test round 1, F7) – 2026-12-11
 
 1. **Whose plan AI-veien plays (FR-22, FR-26).** Prompt: the manual test found AI-veien equal to Din vei when the student followed the recommendation, because both started from the student's plan. Trond held that the AI should not start from an unrealistic plan, and PR #195 added a third line, *Rådgivers egen plan* (the student's concept, the student's difficulty). The AI offered options for which plan AI-veien plays and how it chooses.
