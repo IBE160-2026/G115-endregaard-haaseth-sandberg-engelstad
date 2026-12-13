@@ -81,7 +81,7 @@ Review run inline by the implementing session (no reviewer subagents were spawne
 
 | Finding | Verdict | Evidence |
 |---|---|---|
-| During the 1.5 s call-out, before the card resets `ui.hire`, the facts may use the previous event's stepper value for the hire option | low | `app.ts` resets `hire` only when the card opens; the card is not visible yet, and the other options and the recommendation do not depend on `hire`. Not fixed. |
+| During the 1.5 s call-out, before the card resets `ui.hire`, the facts may use the previous event's stepper value for the hire option | low | `app.ts` resets `hire` only when the card opens; the card is not visible yet, and the other options and the recommendation do not depend on `hire`. Not fixed. Fixed 2026-12-13 (spec-fix-final-code-points.md): «Bekreft valg» resets hire to S32's start. |
 | A plan approved with a zero reserve gets "Reserven blir brukt opp" on every option | low | True by R13 (nothing is left); the same wording the top bar uses. Not fixed. |
 | A milestone already missed before the event is named under every option | low | Correct per R31 and the same for all options, so it does not mislead the comparison. Not fixed. |
 | `waitingEvent` duplicates `isWaiting` | low | Layer rule (ai cannot import ui); both are one line over `timeline.waitingFor`. Noted in Implementation Notes. |

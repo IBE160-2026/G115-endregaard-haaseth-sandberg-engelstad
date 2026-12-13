@@ -248,6 +248,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
   const lines = meetingLines({ workplaces: fixed.workplaces.value, ...derive(store.get()).targets });
   const lastLine = lines.length - 1;
   const region = (name: string) => root.querySelector<HTMLElement>(`[data-region="${name}"]`);
+  /** True while a dialog (approval, decision log, learning goals) is shown over the inert frame. */
+  const dialogShown = () => region('dialog')?.hidden === false;
   // Story 3.3–3.9: the adviser window's messages, chips, free text and live session (ui/adviser.ts).
   const adviser = wireAdviser(root, store, deps.adviser?.() ?? null);
   let openStep: Step | null = null;
@@ -608,7 +610,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const comparing = state.stage === 'run' ? ui.comparing : null;
     // Story 4.11 part B: a new event's card waits for its call-out (1.5 s); until then the panel stays.
     const waiting = comparing === null && state.stage === 'run' && isWaiting(f) ? deriveCard(state, ui.hire) : null;
-    const card = waiting && callOutDone(waiting.pending.index) ? waiting : null;
+    // A shown dialog keeps a new card back (its call-out may finish behind it); closing the dialog renders again.
+    const shown = waiting !== null && ui.cardFor === waiting.pending.index;
+    const card = waiting && (shown || (!dialogShown() && callOutDone(waiting.pending.index))) ? waiting : null;
     if (card && ui.cardFor !== card.pending.index) {
       store.setUi({
         cardFor: card.pending.index,
@@ -656,7 +660,19 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     }
     // Terms on the new cards (Reserve, MNOK) are marked as on stage 1's (story 2.10).
     markCards();
-    const shouldRun = state.stage === 'run' && ui.playing && comparing === null && !isWaiting(f) && !isFinished(f);
+    syncClock(f);
+  }
+
+  /**
+   * Starts or stops the week clock: it runs only in stage 2 while playing, with no path comparison, no waiting
+   * event, not finished and no dialog shown. A dialog stops it without changing Pause/Fortsett.
+   */
+  function syncClock(f?: RunFigures): void {
+    const state = store.get();
+    const ui = store.getUi();
+    const live = state.stage === 'run' && ui.playing && ui.comparing === null && !dialogShown();
+    const figures = live ? (f ?? runFigures()) : null;
+    const shouldRun = figures !== null && !isWaiting(figures) && !isFinished(figures);
     if (shouldRun && !stopClock && deps.clock) stopClock = deps.clock.every(WEEK_MS, tick);
     if (!shouldRun && stopClock) {
       stopClock();
@@ -976,6 +992,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     dialogOpener = opener;
     dialogFirst = firstFocus;
     dialogButton(firstFocus)?.focus();
+    // Stage 2: no week passes behind the dialog.
+    syncClock();
   }
 
   /** Closes the dialog; `returnFocus` puts focus back on the button that opened it. */
@@ -990,6 +1008,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     terms.hide();
     if (returnFocus) dialogOpener?.()?.focus();
     dialogOpener = null;
+    // Stages 2 and 3: the clock goes on, and a card whose call-out finished behind the dialog opens now.
+    if (store.get().stage === 'plan') syncClock();
+    else render();
   }
 
   const handlers: ActionHandlers = {
@@ -1061,7 +1082,9 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
         ...(ui.chosen === 'hire' ? { h: ui.hire } : {}),
       });
       // Story 4.8: the path comparison shows, and the run stays paused until "Fortsett byggingen".
-      if (store.get() !== before) store.setUi({ chosen: null, playing: false, comparing: card.pending.index });
+      // The stepper starts again at S32's start, so the next event's call-out never uses this one's value.
+      if (store.get() !== before)
+        store.setUi({ chosen: null, hire: params.S32.value.start, playing: false, comparing: card.pending.index });
     },
     continueRun: () => {
       if (store.get().stage !== 'run' || store.getUi().comparing === null) return;
@@ -1284,7 +1307,8 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       document.removeEventListener('keydown', onSpace);
       return;
     }
-    if (e.key !== ' ' || store.get().stage !== 'run') return;
+    // Nor while a dialog is shown, wherever focus is (on the body after a click on its text): the run is held.
+    if (e.key !== ' ' || store.get().stage !== 'run' || dialogShown()) return;
     const target = e.target as Element | null;
     // Nor inside an open dialog (the decision log): the frame behind it is inert.
     if (target?.closest?.('input, select, textarea, button, [contenteditable], [data-region="dialog"]')) return;

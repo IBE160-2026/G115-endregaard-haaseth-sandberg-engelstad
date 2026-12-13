@@ -57,6 +57,7 @@
   evidence: Review of story 1.9 showed a wrong unit conversion would pass; the §2.1 Value column is prose, so story 1.11's worked-example tests should pin each value they use.
   owner: Oskar (retro A9)
   target: story 6.3, or an own PR before it: a value check in `params.test.ts` for each free-text S-value
+  status: resolved 2026-12-13 (spec-fix-final-code-points.md): `params.test.ts` pins each S-value's text in §2.1 to its value in `params.ts`, S1–S44
 - source_spec: `FraTomtTilTak/implementering/spec-1-9-units-parameter-file-and-references.md`
   summary: `references.ts` lacks citation metadata the adviser needs: the floor size behind Elvebredden's 3 weeks per floor (~1,400 m²), and whether `areaM2` is BRA or gross.
   evidence: Research [R2] §D rule 3 says per-floor figures must be scaled when sizes differ; settle it in the adviser citation story.
@@ -285,6 +286,7 @@
 - source_spec: `FraTomtTilTak/implementering/spec-r1-learning-goals-start.md`
   summary: A dialog opened during stage 2 (Beslutningslogg, and now Læringsmål) does not pause the run; weeks advance and an event card can arrive behind the inert frame.
   evidence: `openDialog` in `app/src/ui/app.ts` does not touch the run clock and `shouldRun` never looks at the dialog layer; pre-existing for the decision log, found by the F11 review.
+  status: resolved 2026-12-13 (spec-fix-final-code-points.md): a shown dialog stops the run clock and closing it restarts the clock if the run was playing; Pause/Fortsett does not change
 
 - source_spec: `FraTomtTilTak/implementering/spec-debrief-own-chips.md`
   summary: `api/_lib/prompt.js` describes the stage 1 steps and "bygging" to the live model, but not the debrief step, so a live question in stage 3 gets the facts without a description of what stage 3 is.
@@ -301,3 +303,9 @@
   owner: Trond
   target: a PRD pull request before submission
   status: superseded 2026-12-11: Oskar decided AI-veien itself plays its own plan (the reference plan, R14), so the third line is replaced and the PRD, rules (revision 16, example (l)) and epics say so (`spec-f7-ai-own-plan.md`, branch feat/f7-ai-own-plan). That branch's PR is the PRD pull request this entry asked for; Trond, the owner, reviews it.
+
+## Deferred from: code review of spec-fix-final-code-points (2026-12-13)
+
+- source_spec: `FraTomtTilTak/implementering/spec-fix-final-code-points.md`
+  summary: At 1024 × 600 with WebGL on, the stage 2 3D card's footer is still cut off, though `e2e/adviser-layout.spec.ts` calls 1024 × 600 the smallest supported window.
+  evidence: Measured by the implementation run of this spec; its fixes cover 1280 × 680 and up. `adviser-layout.spec.ts` runs with `--disable-3d-apis`, so the walk bar never shows there.
