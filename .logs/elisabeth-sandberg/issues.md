@@ -131,3 +131,4 @@
 - [ ] 2026-12-13 [issues-rydding](954-2026-12-13-13-48-44-issues-rydding.md) — PR #222 (changeloggen) ble flettet uten godkjenning fra et annet medlem; noen i gruppa ser over G115_Changelog.md i etterkant
 - [ ] 2026-12-13 [livesjekk-3-8-3-9](954-2026-12-13-13-46-06-livesjekk-3-8-3-9.md) — 3.8 rad 4: `vercel dev` med nøkkelen lagt inn for hånd i `.env.local`, sjekke `{"live":true}`, og fjerne nøkkelen etterpå
 - [x] 2026-12-13 [livesjekk-3-8-3-9](954-2026-12-13-13-46-06-livesjekk-3-8-3-9.md) — få PR #223 (livesjekkene i testplanen) gjennomgått og flettet etter #136 (løst 2026-12-13: #223 flettet inn i grenen til #136; #136 venter på Oskar)
+- [ ] 2026-12-13 [oppdrag-forberedt-svar](954-2026-12-13-13-40-36-oppdrag-forberedt-svar.md) — sjekke i nettleseren uten nøkkel at «Hva betyr målet for kostnad?» på Oppdrag gir målsvaret og «Hva betyr margin?» gir styringslinja, etter fletting
