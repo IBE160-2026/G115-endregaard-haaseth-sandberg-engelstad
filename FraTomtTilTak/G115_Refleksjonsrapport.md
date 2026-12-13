@@ -447,11 +447,12 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 **B. Skjermbilder** Tatt 13. desember i Edge med laptopens eget skjermkort, så 3D vises. Alle bildene, med forklaring, ligger i [`app/docs/skjermbilder/2026-12-13/`](app/docs/skjermbilder/2026-12-13/README.md). Skjermbildene fra nettlesersjekken 11. desember er tatt uten GPU og viser derfor ikke 3D.
 
 1. Startskjermen: `1440-start.png`
-2. Stadium 1: konsept, tidsplan med Gantt-diagram og legg frem: `1440-konsept.png`, `1440-tidsplan.png`, `1440-leggfrem.png`, og de samme stegene ved 125 % skalering (`skalering-125-*.png`). ✍️ Risiko og reserve mangler.
-3. 3D-byggeplassen: `gpu-3d-godkjent-plan.png`, `gpu-3d-uke39.png`, `gpu-3d-uke52.png`, og byggegropen og lysene mens man går (`4-13-*.png`)
+2. Stadium 1: konsept, tidsplan med Gantt-diagram og legg frem: `1440-konsept.png`, `1440-tidsplan.png`, `1440-leggfrem.png`, og de samme stegene ved 125 % skalering (`skalering-125-*.png`). Risiko og reserve: `1440-risiko.png`.
+3. 3D-byggeplassen: `gpu-3d-godkjent-plan.png`, `gpu-3d-uke39.png`, `gpu-3d-uke52.png`, og byggegropen, lysene og de innredede rommene mens man går (`4-13-*.png`)
 4. Rådgiveren med et varsel og grunnlaget for det: `skalering-125-tidsplan.png`
-5. Stadium 2: `skalering-125-stadium2.png` viser prognosen. ✍️ En hendelse med valg mangler.
-6. Debriefen: `1440-resultat.png` viser resultatet og starten på budsjettbroen. ✍️ Beslutningene som betydde mest mangler.
+5. Stadium 2: `skalering-125-stadium2.png` viser prognosen, og `1440-hendelse.png` viser en hendelse med valg.
+6. Debriefen: `1440-resultat.png` viser resultatet og starten på budsjettbroen, og `1440-viktigst.png` viser beslutningene som betydde mest.
+7. Skalering 150 % og rettingene etter den manuelle sjekken: `skalering-150-*.png` (før) og `skalering-*-hendelse-etter-fiks.png` (etter).
 
 **C. Testresultater**
 

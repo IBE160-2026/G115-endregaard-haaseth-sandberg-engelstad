@@ -368,7 +368,23 @@ in its card. **Follow-up:** at 1272 px the "Bruk forslaget" buttons are cut at t
 picture is 139 px high at 1272 × 668, with the line "Høyde 28 m · grense 28 m · tomt 548 m²" whole; at 1272 × 588 it
 is 120 px, "Tilbakestill visning" is cut and the "Høyde 28 m …" line is not shown at all. **Not covered:** row 5.
 
-Screenshots: round 1 [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md), round 2
+Round 3: 2026-12-13, Claude for Elisabeth Sandberg, build `1a24b90`, Edge (real GPU) through Playwright with
+**150 % emulated**: device pixel ratio 1.5 and a 1280 × 610 CSS px window (a maximised window on a 1920 × 1080 screen
+at 150 %); Windows' own setting was not changed. Rows 1–4 pass: start card without the notice; no sideways scroll on
+any step; the key-figure labels wrap to two lines but are whole; the adviser's chips and input on screen; "Bruk
+forslaget" on one line on every row, "hele uker" on one line except "hele uker, minst 12" (two lines, whole); the
+Gantt scrolls in its card; stage 2 fits with no page scroll, "Pause" in reach. 125 % again on the same build: the
+follow-up from round 1 is still there (3D picture 120 px high once the run starts, the "Høyde …" line cut by 11 px).
+**Follow-up at 150 %:** the 3D picture is 120 px high and the "Høyde …" line is cut (40 px in stage 1, 105 px in
+stage 2); at an event the call-out bubble covers the "Gå rundt på byggeplassen" button on the card. Row 5 not run again.
+
+Fixed the same day (branch `fiks/dor-boble-3d-kort`), measured again in Edge with the same windows: the walk
+button lies over the call-out bubble at both scalings. 125 %: the footer gives way while the walk bar shows, and the
+3D picture is 141 px (was 120), nothing cut. 150 %: the footer gives way, the walk bar sits on the picture's bottom
+left on a dark backing (the caption gives way), and the picture is 112 px with nothing cut. 1440 × 900 is unchanged. Round 2's 1272 × 588 stand-in, measured the same way: the picture is 166 px (was 120) and the walk bar sits on it, nothing cut (the footer was cut by 51 px before). There the page scrolls 12 px down, with and without the fix: **open**.
+`e2e/adviser-layout.spec.ts` now checks that the footer is never cut (`toBeVisible` passed it cut by 20 px at 1280 × 600).
+
+Screenshots: rounds 1 and 3 [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md), round 2
 [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/README.md).
 
 ## Stage 2 polish (2026-12-08)
@@ -539,6 +555,15 @@ the POST body's `facts` in Network).
 Record: date, testers, build (commit), results and follow-ups. Rows 18 and 19 pass when the answer steers back to
 the step without new figures.
 
+## Prepared answers without a key (2026-12-13)
+
+Open `?ramme` with no key (`npm run dev`), press Start and ask on Oppdrag.
+
+| #   | Question                     | Expected                                                    | Result                      |
+| --- | ---------------------------- | ----------------------------------------------------------- | --------------------------- |
+| 1   | Hva betyr målet for kostnad? | The goals answer (100 arbeidsplasser, uke 67, 171,0 MNOK)   | Pass, 2026-12-13, `1a24b90` |
+| 2   | Hva betyr margin?            | The steer back to Oppdrag ("Det kan jeg ikke svare på her") | Pass, 2026-12-13, `1a24b90` |
+
 ## Prototype building while walking (story 4.13)
 
 Open `?ramme&seed=115`, play plan (c) (as `e2e/helpers.ts` `approvePlanC`), start the run and use "Hopp til neste
@@ -556,6 +581,13 @@ Playwright at 1440 × 900. Row 1 passes: at week 12 (groundworks 0 %) the pit wi
 digger show both in the card and while walking. Row 2 passes at week 52 (interior 0 %). Row 3 passes at week 59
 (interior 58 %): about half the windows are warm. Up close a lit window is a flat opaque yellow panel, not a room you
 see into (cosmetic). **Not covered:** row 4, the scripted walk did not reach the door.
+
+Round 2: 2026-12-13, Claude for Elisabeth Sandberg, build `1a24b90`, the same setup (45–52 fps while walking). Row 4
+passes: from the hut door along the facade to the front door and in, at week 54 (interior 17 %) and week 64 (handover
+0 %). Inside are rooms with parquet, partition walls, a door with frame to the corridor and a ceiling light; at week 64
+also desks with chairs. **Follow-up (minor):** a column (0.4 m) stands in the middle of the 2.4 m front door, so
+walking straight in stops at it and the student has to step round it. Fixed the same day: the column is left out of
+the front door (`src/ui/walk/site.ts`, test in `site.test.ts` for 1–8 floors and every structural system).
 
 Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
 

@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## 3D card at display scaling, walk button and front door – 2026-12-13
+
+The manual check round 2 found three faults. At Windows scaling 125 % and 150 % the 3D card was too low, and the line «Høyde … · tomt …» was cut. Now the line gives way only where it does not fit, and in a very low card the walk bar sits on the picture. The call-out bubble covered the «Gå rundt på byggeplassen» button, which now lies above it. A column stood in the middle of the front door while walking; it is gone. Manual checks: `app/docs/manual-test-plan.md`.
+
 ## The PRD says what is delivered – 2026-12-13
 
 Before hand-in, three agents checked every requirement in the PRD against the code on `main`. All 38 FRs are built; where the PRD text lagged behind, it now says what the app does (FR-2, FR-4, FR-10 to FR-15, FR-17, FR-18, FR-27, UJ-2, §7 and §8.3, including the walking mode as an optional view). FR-33's decision-log record, NFR-3, NFR-4 and the success metrics stay as written, because the app or the measurements do not meet them yet.

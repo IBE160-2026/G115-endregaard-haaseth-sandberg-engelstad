@@ -731,6 +731,60 @@ body:has(.app-frame) {
   flex-direction: column;
   overflow: hidden;
   padding: 0;
+  /* Its height comes from the main grid, never from its content, so it can be a size container (below). */
+  position: relative;
+  container: view-card / size;
+}
+
+/* Manual check 2026-12-13: at Windows scaling 125 % and 150 % the card is too low for the header, the stage, the
+   walk bar and the footer, and the footer ("Høyde … · tomt …") was cut. The footer goes only where it no longer
+   fits (the same measures are in the text alternative): header 31 + stage 120 + walk bar 65 + footer 33 px, or
+   184 px without the walk bar (182 inside the border; 180 leaves a pixel to round). The drawing (no WebGL) shows
+   the text alternative itself, so there the footer goes with the walk bar's threshold. A very low card puts the
+   walk bar on the stage, where the caption was, so the picture keeps the card's height and the walk button stays
+   in reach. */
+@container view-card (height < 250px) {
+  .app-frame .view-card:has(> .view-walk:not([hidden])) .view-footer,
+  .app-frame .view-card:has(> .view-text:not(.visually-hidden)) .view-footer {
+    display: none;
+  }
+}
+
+@container view-card (height < 180px) {
+  .app-frame .view-card .view-footer {
+    display: none;
+  }
+}
+
+@container view-card (height < 220px) {
+  .app-frame .view-card .view-stage {
+    min-height: 0;
+  }
+
+  .app-frame .view-card .view-walk {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 4;
+    padding: 2px var(--space-2);
+    /* The caption's backing, so the buttons read on sky, concrete and the call-out bubble alike. */
+    background: rgb(15 14 12 / 88%);
+    border-top: 0;
+    border-top-right-radius: var(--radius-sm);
+  }
+
+  .app-frame .view-card .view-walk-help {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .app-frame .view-card .view-caption {
+    display: none;
+  }
 }
 
 .view-header,
@@ -2679,12 +2733,13 @@ body:has(.start-screen) {
   color: var(--ink-secondary);
 }
 
-/* The large walk button on the view itself, top right, so a student sees that walking is possible. */
+/* The large walk button on the view itself, top right, so a student sees that walking is possible. Above the
+   call-out bubble (z-index 3): a control must not be hidden by a picture (WCAG 2.4.11; manual check 2026-12-13). */
 .view-card .view-walk-cta {
   position: absolute;
   top: 10px;
   right: 10px;
-  z-index: 2;
+  z-index: 4;
   display: inline-flex;
   align-items: center;
   gap: 8px;

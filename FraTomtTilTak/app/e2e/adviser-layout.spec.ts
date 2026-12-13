@@ -18,6 +18,23 @@ async function expectPageFits(page: Page): Promise<void> {
   expect(size.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0);
 }
 
+/**
+ * The 3D card's footer is never cut: whole when shown, and shown in a card of 250 px or more. Below that it gives
+ * way when it does not fit (styles.css, `@container view-card`; here the drawing, as WebGL is off). `toBeVisible` alone passed with the footer cut by 20 px at 1280 × 600
+ * (manual check 2026-12-13).
+ */
+async function expectFooterWhole(page: Page): Promise<void> {
+  const { card, footer, shown } = await page.evaluate(() => {
+    const c = document.querySelector('[data-region="view3d"]') as HTMLElement;
+    const f = c.querySelector('.view-footer') as HTMLElement;
+    const cr = c.getBoundingClientRect();
+    const fr = f.getBoundingClientRect();
+    return { card: cr, footer: { bottom: fr.bottom }, shown: getComputedStyle(f).display !== 'none' };
+  });
+  if (card.height >= 250) expect(shown).toBe(true);
+  if (shown) expect(footer.bottom).toBeLessThanOrEqual(card.bottom);
+}
+
 /** The adviser's chips and input are in the viewport, and the page fits the window. */
 async function expectAdviserOnScreen(page: Page): Promise<void> {
   await expect(page.locator('[data-region="adviser-chips"] .adviser-chip').first()).toBeInViewport();
@@ -41,8 +58,9 @@ for (const [width, height] of [
       await page.locator('[data-action="start"]').click();
       await page.locator('[data-action="meetingSkip"]').click();
 
-      // Konsept: the 3D card with its footer above the adviser.
-      await expect(page.locator('[data-region="view3d"] .view-footer')).toBeVisible();
+      // Konsept: the 3D card above the adviser, its footer whole where it fits.
+      await expect(page.locator('[data-region="view3d"]')).toBeVisible();
+      await expectFooterWhole(page);
       await expectAdviserOnScreen(page);
 
       // Tidsplan: the Gantt card takes the 3D card's place.

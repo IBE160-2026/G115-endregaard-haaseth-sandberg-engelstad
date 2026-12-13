@@ -52,6 +52,8 @@ export interface Layout {
 }
 
 const rect = (x0: number, x1: number, z0: number, z1: number): Rect => ({ x0, x1, z0, z1 });
+/** The front door's width, metres. */
+const FRONT_DOOR = 2.4;
 export const inside = (r: Rect, x: number, z: number, margin = 0): boolean =>
   x >= r.x0 - margin && x <= r.x1 + margin && z >= r.z0 - margin && z <= r.z1 + margin;
 
@@ -79,7 +81,9 @@ export function siteLayout(concept: Concept = CONCEPT): Layout {
     for (let k = 0; k <= nz; k++) {
       const x = building.x0 + 0.3 + (i * (w - 0.6)) / nx;
       const z = building.z0 + 0.3 + (k * (d - 0.6)) / nz;
-      if (!inside(core, x, z)) columns.push([x, z]);
+      // No column in the front door (2026-12-13, manual check): the front row's middle column stood in it.
+      const inDoor = k === nz && Math.abs(x - bx) < FRONT_DOOR / 2 + 0.2;
+      if (!inside(core, x, z) && !inDoor) columns.push([x, z]);
     }
   }
   return {
@@ -98,7 +102,7 @@ export function siteLayout(concept: Concept = CONCEPT): Layout {
     lift,
     columns,
     crane: { x: building.x1 + 4, z: building.z0 - 3, height: concept.floors * params.S4.value + 14, jib: 34 },
-    doorWidth: 2.4,
+    doorWidth: FRONT_DOOR,
   };
 }
 
