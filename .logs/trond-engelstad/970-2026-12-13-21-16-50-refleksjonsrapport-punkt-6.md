@@ -17,6 +17,7 @@ Gruppa satte Trond på punkt 6 (Teknologiske implikasjoner) i `FraTomtTilTak/G11
 - Påstandene om ytelse (hele kjøringen regnes på nytt, 126 `block()`-kall) er datert til gjennomgangen 11. desember og er ikke sjekket på nytt mot dagens kode.
 - Hele rapporten er nå 6971 ord, medregnet vedlegg, sitater og skjelettmerknader.
 - Etter at Trond limte inn avtalen fra gruppemøtet (Trond har hele punkt 6, innspill til 7.3, egen del i punkt 1 og 7.4): utkast til «Innspill fra Trond» i 7.3 er lagt inn, med plass til Elisabeths innspill. Punkt 1 og 7.4 er ikke rørt.
+- Trond ba om at 6.1 ble oppsummert fra hans tidligere notater: 6.1 er skrevet om til et sammendrag på ca. 330 ord (var ca. 480), bygget på kodegjennomgangen i `a-pluss-plan-2026-12-12.md`, innspillene i `refleksjon-prd.md`, testrunde 1 og loggen om vindusflimmer. Seksjon 6 er da ca. 920 ord.
 - Ingen tester er kjørt; bare et dokument er endret.
 
 ### Åpne punkter
