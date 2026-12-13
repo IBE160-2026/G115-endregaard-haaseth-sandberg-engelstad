@@ -14,8 +14,14 @@ Vurdere de forberedte svarene på Oppdrag: «Hva betyr målet for kostnad?» ga 
 - Rettet: `oppdrag-maal` har fått nøkkelordene `målet`, `kostnad`, `kostnadsmålet`, `tid` og `tidsmålet`. Spørsmålet gir nå målsvaret (3–2).
 - Nye tester i `app/src/ai/prepared.test.ts`: målspørsmål på Oppdrag gir `oppdrag-maal`, «Hva betyr MNOK?» og «Hva skal jeg gjøre i stage 1?» gir fortsatt sine svar, og «Hva er forventet kostnad?» på Risiko og «Hvor lang tid tar råbygget?» på Tidsplan blir på sitt eget steg.
 - `npm test` består (1859), `npm run lint` er grønn.
-- Gren `fiks/oppdrag-forberedt-svar-maal`. Kodeendringen er ikke committet ennå.
 - Gjennomgikk de andre Oppdrag-svarene: «Hva skal jeg gjøre i stage 1?» og MNOK-chipen treffer riktig. Feilen gjaldt bare forberedte svar (uten nøkkel); med nøkkel svarer modellen ut fra faktaene.
+- Sjekk av 14 «Hva betyr X?»-spørsmål på alle fem stegene viste at feilen var generell: ukjente X (margin, fristen, omfang, tiltak, jerntriangelet …) fikk MNOK på Oppdrag/Tidsplan/Risiko og %BYA på Konsept. «Hva betyr reserven?» traff ikke reserve-chipen.
+- Rettet generelt (etter ja fra Elisabeth):
+  - `app/src/ai/prepared.ts`: `betyr` er fyllord, og `nearestPrepared` teller innholdsord først; fyllord avgjør bare likt antall. Et ukjent X er nå utenfor tema, og Rådgiver styrer tilbake til steget.
+  - `app/src/content/prepared.ts`: reserve-chipen har nøkkelordet `reserven`.
+  - Flere tester i `app/src/ai/prepared.test.ts`. `npm test` består (1868), lint og bygg er grønne.
+- `G115_Changelog.md`: ny oppføring 2026-12-13.
+- Arbeidet ble flyttet til worktree `../wt-oppdrag-svar`, fordi en annen økt byttet gren i hovedarbeidskopien midt i arbeidet.
 
 ### Åpne punkter
-Ingen.
+- Sjekke i nettleseren uten nøkkel at «Hva betyr målet for kostnad?» på Oppdrag gir målsvaret og «Hva betyr margin?» gir styringslinja, etter fletting.
