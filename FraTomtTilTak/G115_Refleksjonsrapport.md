@@ -96,9 +96,25 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 
 **Fase 1: Planlegging**   Oskar skrive 
 
-- *Fakta:* BMAD-flyten brief → research → PRD → UX → arkitektur → epics og stories. Simuleringsreglene (R1–R34) med regneeksempler ble skrevet før koden etter Bårds tilbakemelding om at simuleringsmodellen manglet.
-- *Prompter:* beslutninger og prompter står i `.memlog.md`-filene i `planlegging/` og i `G115_Dilemmas.md`. Den samlede prompten er i `G115_FinalPrompt.md`.
-- ✍️ **SKRIV:** Hvordan brukte dere KI her? Malen krever *alle* stegene, så vis til filene over og oppsummer.
+> Bygger på `.memlog.md`-filene i `planlegging/`, git-historikken og Oskars innspill i `refleksjon-prd.md`.
+
+*Hva vi gjorde:*
+
+1. **Første idé (okt.):** Vi installerte BMAD 2. oktober og skrev en første brief med scenarioet «Regjeringskvartalet Light». Bård ga tilbakemelding på briefen 6. oktober. Trond bygde prototypen ByggAPP v0.1–v0.5 med tre testrunder (22.–27. okt.), og den ga oss noe konkret å diskutere.
+2. **Ny brief med tre stadier (29. okt.):** Vi skrev en ny brief der spillet har tre stadier: planlegge, gjennomføre og debriefe. Studenten er prosjektleder med siste ord, og vi satte rammen til om lag 120 timer for gruppa.
+3. **Research (31. okt.):** Vi samlet tallene spillet bygger på, for eksempel 23 m² BTA per ansatt, prisindeksen fra 2017 til 2026 og overtidstillegget. Vi fant også norske referanseprosjekter (Valle Wood, HasleTre, Elvebredden og Statens hus) og kommunens 12-ukersfrist for byggesak.
+4. **PRD, simuleringsregler, UX og arkitektur (31. okt.–5. nov.):** Vi beskrev brukeren (Sara, 22 år, økonomistudent), åpningen (et møte i brakka) og rådgiveren (med ansikt og navn). Arkitekturen fikk tre lag: en ren regelmotor, et KI-lag og en visning, og spillet skal kunne kjøres uten nøkler.
+5. **Revisjon etter Bårds tilbakemelding (12.–18. nov.):** Bård påpekte at simuleringsmodellen manglet. Vi skrev derfor simuleringsreglene R1–R34 med regneeksempler før koden, reviderte PRD-en og arkiverte de gamle planene (v0.x og AI_BYGGplant).
+6. **Epics, stories og sprintplan (22. nov.):** Planen ble delt opp i epics og stories, og sprintstatusen ble satt opp.
+
+*Hvordan vi brukte KI:*
+
+- Hvert dokument ble laget med BMAD-flyten i Claude Code. KI skrev utkast, merket egne antakelser med «[ASSUMPTION]» og stilte spørsmål tilbake. Gruppa svarte og tok beslutningene.
+- Beslutningene ble logget fortløpende i `.memlog.md` ved hvert dokument, med hvem som bestemte (for eksempel «Source: Oskar»).
+- I research-stegene søkte KI på nettet og oppga kilder. Svake tall ble merket som anslag.
+- Promptene og beslutningene står i `.memlog.md`-filene i `planlegging/`, i `G115_Dilemmas.md`, i `G115_FinalPrompt.md` og i øktloggene i `.logs/`.
+
+*Erfaring:* Mye kom fra KI i starten, fordi vi manglet inngangsverdier og måtte ta valg før vi visste hva de innebar. Mengden dokumenter gjorde det også vanskelig å vite hva vi faktisk godkjente. Etter Bårds tilbakemelding ble linja klarere: reglene og regneeksemplene ble skrevet først, og vi endret store deler av tanken bak spillet.
 
 **Fase 2: Utvikling**
 
@@ -162,23 +178,17 @@ Arbeidsgruppen består av studenter som jobber fulltid ved siden av studiet, og 
 
 Det spiller også inn på samarbeidet at man ikke kjenner hverandre fra start, og det kan være litt utfordringer med å finne gruppedynamikken, få til en god kommunkasjon og samarbeidsform.  Slikt går seg gjerne litt mer til når man blir mer trygg og kjent med de man er på gruppe med.
 
-(Kan utfylles)
+Vi forsøkte ulike løsninger, men landet på beste metode var å diskutere hva vi ønsker å oppnå frem til neste møte, uten å deligere spesefikke oppgaver -nettopp pga alt bygger på et tidligere steg. Eksempelvis med epics, hvor vi tidlig så at ved å eksempelvis tildele Trond epics i 3 og Oskar med epics i 4 hvor Trond venter til siste dagen før møte. Det resluterer da at Oskar enten må vente til han er ferdig, eller bygge noe som kanskje kolliderer med Trond sine ideer. Løsningen ble som da nevnt å bygge en visjon i møte og frem til møste jobbet man videre fra tidligere manns arbeid.
+
+
 
 
 ### 3.3 KI-spesifikke utfordringer    Oskar 
+Den største utfordingen med bruken av KI er å forstå hva den gjør, hvordan den jobber og hvordan man tildeler jobber. Det ga oss en enorm læringskurve, nettopp fordi vi fikk erfare hvordan KI jobber best og kanskje dårligst. 
+Vi opplevde at KI er veldig god på å argumentere sin nåværende sak, men at det nødvendigvis ikke var riktig for det store bildet. Det gjorde at vi i starten, med en vag tanke om prosjektrammene ikke klarte å styre KI-en i riktig retning, nettopp fordi alt den sa virket fornuftig. Det kunne også skape misforståelser mellom oss og agenten. Det erfarte vi etterhvert, som gjorde at vi ble mer konsekvent på å beskrive oppgaven tydelig, og spørre ut svarene. Det at den utdypte valgene og ga deg fler alternativer gjorde at vi fikk en faktisk forståelse for valgene våre og kunne styre den riktig.  
+En annen utfordring vi ofte møtte er feilmeldinger, eller konflikter som krevde en dypere forståelse. Her ble vi til tider stolene blindt på anbefalingene til agenten. Der har vi nok også oss selv å skylde. Vi brukte gamle planer og koder vi allerede hadde bygd fra et gammelt prosjekt inn i det nye, nettopp fordi vi ikke hadde tydelige nok linjer. Det tror jeg skapte forvirring i hva sluttmålet faktisk skulle være. For å unngå det burde vi skrotet alt, og startet med blanke ark og en klar plan med mål. 
+I forhold til skoleoppgaven er brukergrensene i abonnomentet et irritasjonsmoment hvor man ønsker å virkelig tygge gjennom oppgaver når man endelig har fri fra en hektisk hverdag. Personlig trives jeg med å sette av eksempelvis 10 timer og jobbe dedikert med kun en oppgave, med grunnabbonomentet satte det grenser. Løsningen her er å jobbe jevnt, men som heltidsstudent ved siden av fulltidsjobb med litt ekstra på siden, kjenner nok alle seg igjen i lange dager. Enkleste løsning er ultraplan. 
 
-1. KI tok mange valg tidlig fordi gruppa manglet inngangsverdier.
-1. Mengden dokumenter og informasjon gjorde det vanskelig å vite hva man faktisk godkjente til tider.
-1. Feilmeldingene fra CI var vanskelige å forstå.
-1. Bruksgrensene i Claude-abonnementet la en demper.
-1. Tekniske begreper og kommandoer var utfordrende.
-
-
-Hvordan håndterte dere dette?
-
-For punktene 2 og 3 ble dette løst med at man tilslutt bare måtte stole på KI og hva agenten avgjorde. Man kunne jo korrigere på avgjørelsene senere om man så at det burde vært valgt anderledes. CI meldingen var det uansett agenten som rettet opp i.
-
-Brukergrensene (4) måtte man bare tilpasse seg, selvom det ikke alltid var like enkelt med tanke på jobb og annen fritid. En av gruppedeltakerne valgt å kjøpe et større abonnement for å kunne få dekket sitt behov.
 
 ## 4. Kritisk vurdering av KI sin påvirkning   Oskar 
 
@@ -186,32 +196,21 @@ Innspillene fra Oskar, Hedda og Elisabeth i `refleksjon-prd.md`
 
 ### 4.1 Fordeler med KI-assistanse
 
-**Effektivitet og produktivitet:** Med KI bygde fire deltidsstudenter, de fleste uten programmeringsbakgrunn, et spill i et omfang vi ikke hadde klart alene. Eksempler:
+**Effektivitet og produktivitet:** Med KI bygde vi uten programmeringsbakgrunn, et spill i et omfang vi ikke hadde klart alene. KI sørget for ekkeftivitet under planlegging med å stille relevante oppfølgingspørsmål for å avklare og tydeligjøre. Den gjorde også att den ""ikke-verdiskapende" jobben med koding. Det gjorde at vi kunne jobbe mot hva prosjektet skulle inneholde og bygges, ikke å faktisk bruke tid på hver kodelinje. 
+Det gjør også at man effektiviserer arbeiderne. Med KI kan man jobbe med flere agenter, og kun styre dem. Man vil erstatte mange ganger arbeidere. 
 
-- **Planleggingen tok under fire uker.** Brief, research, PRD, UX, arkitektur og epics ble laget fra 29. oktober til 22. november, sammen med 34 simuleringsregler med regneeksempler.
-- **Byggingen har tatt 19 dager.** Fra første story-PR 25. november til 13. desember ble 222 PR-er flettet, og 68 av 70 stories er ferdige.
-- **KI tok de tunge jobbene.** Den skrev spec, kode, tester og kodegjennomgang innen én story. Den oppsummerte også store mengder tekst, som git-historikken bak retroene.
-- Elisabeth: «Det har gått mye raskere enn om man skal lære seg alle programmer og fagfelt selv.» Hedda trakk fram at KI hjalp med å «strukturere arbeidet, utarbeide dokumentasjon og effektivisere arbeidsprosessen».
 
-**Læring og forståelse:** KI fungerte som en lærer vi kunne spørre når som helst. Eksempler:
+**Læring og forståelse:** KI fungerte som en veileder underveis. Ved å kunne spørre opp feks hva begreper betyr, hvorfor man gjør xx valg gir det oss enorm læring innen faget. 
+Vi lærte eksempelvis BMAD som profesjonnelle jobber etter, nettopp gjennom KI. KI bidro nettopp her med forståelse for hva som krevdes i hvert steg, og hjalp oss med valgene i hvert steg. Uten bakgrunn med IT kunne vi gjøre komplekse oppgaver, på lik linje med profesjonne programerer gjorde for svært kort tid siden. 
 
-- **Begreper og kommandoer.** Hedda spurte underveis om det hun ikke forsto, «for å forstå hva KI-en gjør, og for å beholde kontrollen over endringene». Elisabeth: «Var det noe jeg lurte på underveis, var det bare å spørre KI, og man fikk god forklaring.»
-- **Arbeidsgangen i et programvareprosjekt.** BMAD førte oss gjennom de samme stegene som et utviklingsteam bruker: brief, krav, arkitektur, stories, kodegjennomgang og retro. Elisabeth kalte rammeverket «til uvurderlig hjelp».
-- **Valg med begrunnelse.** KI la fram alternativer med fordeler og ulemper før vi bestemte. Oskar: den «utdyper valg og vurdering, som gjør at man får en forståelse og kan ta valg sammen». Valgene og svarene våre står i `G115_Dilemmas.md`.
-- **Byggfaget.** Da vi utfordret KI på brannkravene for massivtre og stål, lærte vi hvordan brannbeskyttelse påvirker kostnaden for hvert bæresystem (`research-brannregel-2026-11-05/`).
 
-**Kvalitet på koden:** KI skrev testene sammen med koden, og regneeksemplene fra simuleringsreglene ble tester. Da måtte motoren gi de samme tallene som reglene på papiret. Uavhengige KI-reviewere fant feil som den som skrev koden, ikke så. Etter nettlesersjekken 11. desember fant en reviewer for eksempel 9 punkter i rettingen: 4 ble rettet, 2 utsatt og 3 avvist med begrunnelse. En arkitekturtest (`src/architecture.test.ts`) passer på at lagene ikke blandes. *Fakta å bygge på:*
+**Kvalitet på koden:** vi tror at KI påvirker kodekvaliteten til en svært positiv grad. Våres opplevelse ga inntrykk at KI gjorde en idè om til en kode. Noe annet svært viktig som vi la merke til er at den holder god styr på regler vi har etablert tidligere i prosessen som kan kollidere med nye tanker.
+KI kjører uttallige tester for oss. Den gjør det mulig å enkelt lokalisere hvor feilen ligger. Uten for god kjennskap til hvordan programering er, antar jeg at det ville vært svært mye mer jobb hvis man skal lese gjennom tusenvis av linjer selv og lete etter en kommafeil. 
 
-- 1868 enhetstester og 6 Playwright-filer; enhetstestene er alle grønne 13. desember
-- lint uten feil eller advarsler
-- kodegjennomgang med KI i hver story
-- axe-core uten alvorlige funn på 13 skjermer
-- to kjente moderate avvik, ført i `manual-test-plan.md`
-- et kjent avvik ved 200 % zoom (WCAG 1.4.4/1.4.10), siden spillet er laget for skrivebord
 
 ### 4.2 Begrensninger og ulemper
 
-**Kvalitet og pålitelighet:** KI tar feil med stor selvsikkerhet, og den sier sjelden i fra når den er usikker. Det kodet og skrev ble pålitelig på grunn av kontrollene vi la rundt KI, ikke fordi KI var pålitelig. Eksempler:
+**Kvalitet og pålitelighet:** KI tar feil med stor selvsikkerhet, og den sier sjelden i fra når den er usikker.Det kan oppleves at KI alltid skal ha et svar, og svaret blir valgt etter størst sannsynelighet, selv om det er større sannsynelighet for at det er feil, enn riktig. Det kodet og skrev ble pålitelig på grunn av kontrollene vi la rundt KI, ikke fordi KI var pålitelig. Eksempler:
 
 - **Feil påstander om egen kode.** KI hevdet at motoren fra v0.5 kunne gjenbrukes. Kodegjennomgangen viste at den måtte skrives om.
 - **Hull i fagkunnskapen.** KI la 2 MNOK ekstra på massivtre for brannkrav, men glemte at stål også trenger brannbeskyttelse. Feilen ble rettet først da Oskar spurte: «Er ikke massivt tre bedre enn stål ifht bærende evne ved brannkrav?»
@@ -224,12 +223,12 @@ Innspillene fra Oskar, Hedda og Elisabeth i `refleksjon-prd.md`
 - **Språkmodellen i appen.** Tallkontrollen forkastet først gode svar fordi rådgiveren nevnte riktige tall fra andre steg, som «uke 67» (F-6/F-7). I kvalitetstesten 8. desember ble 0 av 32 svar forkastet. Ett spørsmål fikk likevel ikke svar fordi kallet tok for lang tid, og «Hva er rigg og drift?» ble feilaktig merket som utenfor temaet. Om svarene er *nyttige*, må vi vurdere selv.
 
 *Kilder:* `refleksjon-prd.md`, `epic-3-retro-2026-12-07.md`, `b7-sm5-live-round-2026-12-07.md`, `implementering/adviser-eval/2026-12-08-1705.md`, PR #163
-**Avhengighet og forståelse:** ✍️
-**Kreativitet og problemløsning:** ✍️
+**Avhengighet og forståelse:** I starte var vi alt for avhengige av KI: vi fulgte den helt ut, nettopp fordi vi ikke forstod hverken prosjektoppgaven, hvordan man programerte eller KI sin rolle. Når vi fikk dypere forståelse torr jeg vi klarte å se forbi KI sin isloerte alternativ og fokusere på hvordan hver enkel ting påvirket det store bildet. Vi forstod at alt er byggsteiner, så legger man inn godt grunnlag vil den til større grad ta riktige vurderinger. Her bommet vi med å ikke sette riktig etning helt i starten, ved å i senere tid forsøke å rette det inn, her skulle vi slettet alt og startet på nytt. Tilbake til spørsmålet var vi likevell alltid avhengig av KI, vi ville aldri kunne løst en sånnn oppgave på noen måneder uten KI. Jeg tror ikke KI på noe som helst måte hindret læring, heller at den skapte læring om man interesserte seg. 
+**Kreativitet og problemløsning:** Jeg tror faktisk KI ikke hindret kvalitet, heller skapt det. Den lot de kreative tankene jeg normalt ville forkastet pga gjennomføringsmulighet til faktisk mulig, ved å bruke dens verktøy. Jeg tror ikke vi har eksempler hvor den begrenset kreativiteten, begrensingene kom nok heller fra andre plan, feks tidspaerspektiv, prosjektomfang osv.  
 
 ### 4.3 Sammenligning: med og uten KI
 
-KI ga oss veldig mye hjelp og gjorde at vi kunne lage et prosjekt uten å ha så mye forkunnskaper i programmering eller i byggeprosjekt. Vi hadde ikke klart å lage dette prosjektet uten KI, iallefall ikke innenfor denne tidsfristen og med nåværende kunnskap innenfor feks programmering.
+KI ga oss veldig mye hjelp og gjorde at vi kunne lage et prosjekt uten å ha så mye forkunnskaper i programmering eller i byggeprosjekt. Vi hadde ikke klart å lage dette prosjektet uten KI innenfor denne tidsfristen og med nåværende kunnskap innenfor programmering.
 
 
 ### 4.4 Samlet vurdering    Hedda  
@@ -315,9 +314,10 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 ### 7.2 Hva ville dere gjort annerledes?  OSKAR 
 
-- Tekniske valg: ✍️
-- Bruk av KI: ✍️
-- Samarbeid og organisering: Brukt mer tid i startfasen med å sette et klart mål tidlig, hva ønsker vi at resultatet skal bli.  ✍️
+- Tekniske valg: Vi ville brukt svært mye tid på å skape et godt grunnlag. Vi tror at ved et godt grunnlag ville vi sluppet å brukt mye tid på nye ideer hvor det påvirker det som allerede er gjort. Eksempelvis bestemte vi oss for forhåndsgenererte svar fra rådgivere, vi så siden at det ikke ga mening, og forkastet tidsbruken på å danne 20 svar. 
+- Bruk av KI: Turt å utfordret KI, med andre ideer enn den selv foreslår. Ikke fulgt den til så sterk grad. Dens oppgave er å utføre ideen og konseptet, og gjøre dine tanker om til koding. 
+- Samarbeid og organisering: Vi skulle prioritert godt samarbeid i startfasen, hvor vi virkelig ble enige om målet, og hvordan vi ønsker å komme dit. Det hadde bygd tydelige rammer, hvor man kanskje hadde ulike ideer underveis som skapte tvedyeldighet for hvilke valg man tar som igjen påvirker hva KI leser og foreslår til nestemann.
+
 
 ### 7.3 Anbefalinger  trond /elisabeth 
 
