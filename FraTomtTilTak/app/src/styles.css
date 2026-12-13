@@ -1577,6 +1577,19 @@ body:has(.start-screen) {
   display: none;
 }
 
+/* The permit phase's floor note (R1 F1): why a value below 12 weeks was refused. A live region, so it stays in the
+   accessibility tree while empty; out of the grid flow then, so the empty note adds no gap. */
+.app-frame .duration-floor {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--warning-text);
+}
+
+.app-frame .duration-floor:empty {
+  position: absolute;
+}
+
 .app-frame .use-all-suggestions {
   margin-top: var(--space-2);
 }
@@ -2666,6 +2679,58 @@ body:has(.start-screen) {
   color: var(--ink-secondary);
 }
 
+/* The large walk button on the view itself, top right, so a student sees that walking is possible. */
+.view-card .view-walk-cta {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px 8px 12px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 600 15px / 20px var(--font-text);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 45%);
+  cursor: pointer;
+}
+
+.view-card .view-walk-cta:hover {
+  filter: brightness(1.08);
+}
+
+.view-card .view-walk-cta:focus-visible {
+  outline: var(--focus-ring-width) solid var(--ink-frame);
+  outline-offset: 2px;
+}
+
+.view-card .view-walk-cta[hidden] {
+  display: none;
+}
+
+.view-walk-cta-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .view-card .view-walk-cta:not([hidden]) {
+    animation: walk-cta-in 0.4s ease-out;
+  }
+}
+
+@keyframes walk-cta-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
 /* R1 follow-up F4: the overview in stage 2 also takes the drag and the pinch, not the browser. */
 .view-card[data-walking] .view-stage,
 .view-card[data-orbit] .view-stage {
@@ -2700,6 +2765,24 @@ body:has(.start-screen) {
 
 .app-frame.is-walking .main-grid:has(.event-card, .paths-panel) .form-column {
   display: flex;
+}
+
+/* Review of 4.12: between events the run's panel (status, Pause/Fortsett, Hopp til neste hendelse) stays in a
+   narrow column beside the walk, so the student can pause or skip without leaving it. "Hendelser så langt" and
+   the adviser come back with the overview. */
+.app-frame.is-walking .main-grid:has(.run-panel) {
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  grid-template-areas:
+    "form view"
+    "form view";
+}
+
+.app-frame.is-walking .main-grid:has(.run-panel) .form-column {
+  display: flex;
+}
+
+.app-frame.is-walking .main-grid:has(.run-panel) .consequence-card {
+  display: none;
 }
 
 /* Debrief sections 5–8 (story 5.6): Risikoer, Din vei mot AI-veien, AI-tillit and Konklusjon. Status is
@@ -2898,4 +2981,78 @@ body:has(.start-screen) {
 
 .app-frame .gantt .g-status-ok {
   fill: var(--good);
+}
+
+/* ---- Playtest 2026-12-11 fixes (exp/f7-f9-videre); kept as one block to ease merging ---- */
+
+/* A refused estimate (below the permit floor) marks its field: a --bad border and a 2px --bad outline
+   (no layout shift), about 5.6:1 against --surface-sunken and the cream card (WCAG 1.4.11 asks 3:1);
+   the note under the field says why in words. */
+.app-frame .duration-field[aria-invalid="true"] {
+  border-color: var(--bad);
+  outline: 2px solid var(--bad);
+  outline-offset: 0;
+}
+
+/* Why Din vei can look ahead of AI-veien mid-run: one line under the two path cards. */
+.app-frame .paths-remaining {
+  font: var(--type-caption);
+  color: var(--ink-body-muted);
+}
+
+/* ==========================================================================
+   Debrief round 2 (exp/f7-f9-debrief): the time reserve in Plan mot faktisk, result figures that fit at
+   1024 px, and AI-veien's decisions. Kept as its own block so parallel work on other surfaces does not collide.
+   ========================================================================== */
+
+.app-frame .gantt .g-reserve {
+  fill: var(--good-subtle);
+  stroke: var(--good);
+  stroke-dasharray: 2 2;
+}
+
+.app-frame .plan-actual-legend .key-reserve {
+  border: 1px dashed var(--good);
+  background: var(--good-subtle);
+}
+
+.app-frame .plan-actual-weeks {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-primary);
+  font: var(--type-body);
+}
+
+/* The big figures shrink with the viewport, so "173,4 MNOK" stays inside its card. */
+.app-frame .debrief-result-item .debrief-figure {
+  font-size: clamp(28px, 3.4vw, 52px);
+  overflow-wrap: anywhere;
+}
+
+.app-frame .debrief-ai-decisions {
+  margin-top: var(--space-3);
+}
+
+.app-frame .debrief-ai-plan {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-primary);
+  font: var(--type-body);
+}
+
+.app-frame .debrief-ai-decisions .debrief-subtitle {
+  margin: 0 0 var(--space-1);
+  font: var(--type-card-title);
+}
+
+.app-frame .debrief-ai-choices {
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--ink-primary);
+  font: var(--type-body);
+}
+
+/* Below ~1100 px the two comparisons stack, so each card has the full width. */
+@media (max-width: 1100px) {
+  .app-frame .debrief-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

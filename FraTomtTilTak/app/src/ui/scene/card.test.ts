@@ -246,6 +246,33 @@ describe('story 4.12 walking on the site and the meetings in the hut', () => {
     expect(view.key).toHaveBeenLastCalledWith('KeyW', false);
   });
 
+  it('the large button on the view also starts walking, and hides while walking; the bar button stays', async () => {
+    const el = framed();
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    const cta = part(el, 'walk-cta');
+    expect(cta.hidden).toBe(false);
+    expect(cta.textContent).toContain('Gå rundt på byggeplassen');
+    expect(part(el, 'walk-toggle').hidden).toBe(false);
+    cta.click();
+    expect(view.walk).toHaveBeenLastCalledWith(true);
+    expect(cta.hidden).toBe(true);
+    expect(part(el, 'walk-toggle').getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(el.querySelector('.view-stage'));
+    keydown(el.querySelector<HTMLElement>('.view-stage')!, 'Escape');
+    expect(cta.hidden).toBe(false);
+  });
+
+  it('the large button is gone where walking cannot start', async () => {
+    const el = framed();
+    const view = walkingView();
+    view.canWalk.mockReturnValue(false);
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    expect(part(el, 'walk-cta').hidden).toBe(true);
+  });
+
   it('Esc returns to the overview and focus goes back to the button', async () => {
     const el = framed();
     const view = walkingView();
@@ -434,6 +461,39 @@ describe('story 4.12 walking on the site and the meetings in the hut', () => {
     el.querySelector('[data-region="view3d-host"]')!.dispatchEvent(new CustomEvent(WALK_END));
     expect(document.activeElement?.textContent).toBe('Uke 12');
     expect(part(el, 'walk-status').textContent).toBe(WALK.ended);
+  });
+
+  it('when the run reaches stage 3 and the app then replaces the form, focus lands on the new title, not on body', async () => {
+    document.body.innerHTML =
+      '<div class="app-frame"><section data-region="form"><h2 class="step-title" tabindex="-1">Uke 66</h2></section><section data-region="view3d"></section></div>';
+    const el = document.querySelector<HTMLElement>('[data-region="view3d"]')!;
+    const form = document.querySelector<HTMLElement>('[data-region="form"]')!;
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    view.canWalk.mockReturnValue(false);
+    // The app's order in renderRun: the card first (the view ends walking), then the debrief replaces the form.
+    el.querySelector('[data-region="view3d-host"]')!.dispatchEvent(new CustomEvent(WALK_END));
+    form.innerHTML = '<h2 class="debrief-title" tabindex="-1">Resultat</h2>';
+    expect(document.activeElement).toBe(document.body);
+    await flush();
+    expect(document.activeElement?.textContent).toBe('Resultat');
+  });
+
+  it('a focus the app has already placed after walking ends is left where it is', async () => {
+    document.body.innerHTML =
+      '<div class="app-frame"><section data-region="form"><h2 class="step-title" tabindex="-1">Uke 66</h2><button type="button">Neste</button></section><section data-region="view3d"></section></div>';
+    const el = document.querySelector<HTMLElement>('[data-region="view3d"]')!;
+    const view = walkingView();
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    view.canWalk.mockReturnValue(false);
+    el.querySelector('[data-region="view3d-host"]')!.dispatchEvent(new CustomEvent(WALK_END));
+    document.querySelector<HTMLElement>('[data-region="form"] button')!.focus();
+    await flush();
+    expect(document.activeElement?.textContent).toBe('Neste');
   });
 
   it('a quality drop while not walking hides the button at once', async () => {

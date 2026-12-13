@@ -7,6 +7,8 @@ import {
   baseCost,
   buildingCost,
   constructionWeeks,
+  type Durations,
+  estimateWarning,
   footprint,
   PARTS,
   planCost,
@@ -27,7 +29,7 @@ import { trust } from './debrief/trust';
 import { selectEvents } from './events';
 import { type ImpactRow as EngineImpactRow, impact } from './debrief/impact';
 import type { BridgeCause, DebriefView, Decision, ImpactRow as DebriefImpactRow, EventId } from './debrief/types';
-import { adviserAt, adviserFinal } from './adviser/ownPlan';
+import { aiOwnAt, aiOwnRun } from './adviser/ownPlan';
 import { type Recommendation, recommend } from './adviser/recommend';
 import {
   type CapacityRecord,
@@ -42,7 +44,7 @@ import {
 import { decisionsOf, type PendingEvent, type Playthrough, pendingEvent } from './playthrough';
 import { type Effect, type ReplayPlan, type Run, replay, reserveUse, type Timeline, timelineAt } from './replay';
 import { type Exposure, exposure, knownRisks } from './risks';
-import { type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
+import { aiOwnPlan, type Band, costBand, type Plan, type Targets, targets, weekBand } from './targets';
 
 /** A warning the engine raises; the UI names it. Zoning breaches block approval, missed targets only warn. */
 export type WarningCode = 'heightLimit' | 'footprintLimit' | 'costTarget' | 'weekTarget';
@@ -354,18 +356,32 @@ export interface PathFigures {
 
 export interface PathsFigures {
   readonly student: PathFigures;
+  /** AI-veien (F7, revision 16): the AI opponent's own plan through its own events, visible at the same week (R34). */
   readonly ai: PathFigures;
-  /** The AI's option id (R25), for the AI card's wording. */
-  readonly aiOption: string;
-  /** Rådgivers egen plan (F7): the adviser's plan through its own events, visible at the same week (R34). */
-  readonly adviser: PathFigures;
+  /** Rådgiver's recommended option id at this event (R25, from the student's state), for Din vei's wording. */
+  readonly recommended: OptionId;
   readonly targets: Targets;
+  /**
+   * Playtest 2026-12-11: the parts not started at the comparison week, summed as Din vei counts them (the
+   * student's estimates) and by their R12 references for the plan's concept, when the estimates are the lower;
+   * null otherwise. Din vei's forecast is only as good as those estimates; AI-veien counts at the references.
+   */
+  readonly remaining: Readonly<{ estimate: number; reference: number }> | null;
+  /**
+   * `remaining` is set and the approved schedule as a whole fails the F1 test (`unrealisticSchedule`, S25):
+   * Din vei's week band then rests on estimates that hardly hold, so the UI shows no green band for it.
+   */
+  readonly optimistic: boolean;
+  /** No decision before this one in the run: the first comparison, where the AI-veien note is shown in full. */
+  readonly first: boolean;
 }
 
 /**
- * Story 4.8: "Din vei" and "AI-veien" after the decision on event `index`, from the same state. The student's
- * path is the replay with the decisions before it, the student's effect and no later events, visible at the
- * event's week; the AI's is the R25 record's visible forecast, computed at commit. Read from the log only.
+ * Story 4.8: "Din vei" and "AI-veien" after the decision on event `index`. The student's path is the replay
+ * with the decisions before it, the student's effect and no later events, visible at the event's week.
+ * AI-veien is the opponent's own run (F7, `aiOwnAt`) at the same week, cut at the parts the student has
+ * started and at as many events in that week as the student has met. Rådgiver's recommendation is the R25
+ * record logged at commit. Read from the log only.
  */
 export function derivePaths(state: Playthrough, index: number): PathsFigures {
   const plan = state.approved;
@@ -384,15 +400,24 @@ export function derivePaths(state: Playthrough, index: number): PathsFigures {
     costBand: costBand(cost, target),
     weekBand: weekBand(week, target),
   });
-  const { values } = entry.recommendation;
   const started = PARTS.filter(p => mine.parts[p].start <= visibleAt).length;
-  const adviser = adviserAt(plan.concept, state.draws, state.difficulty, visibleAt, started);
+  const decidedAtWeek = earlier.events.slice(0, index + 1).filter(e => e.week === visibleAt).length;
+  const ai = aiOwnAt(state.draws, visibleAt, started, decidedAtWeek);
+  const reference = referenceDurations(plan.concept);
+  const waiting = PARTS.filter(p => mine.parts[p].start > visibleAt);
+  const sum = (d: Durations) => waiting.reduce((total, p) => total + d[p], 0);
+  const remaining =
+    sum(plan.durations) < sum(reference) ? { estimate: sum(plan.durations), reference: sum(reference) } : null;
+  const total = totalWeeks(plan.durations);
+  const all = totalWeeks(reference);
   return {
     student: path(mine.cost, mine.week),
-    ai: path(Number(values.visibleCost), Number(values.visibleWeek)),
-    aiOption: String(values.option),
-    adviser: path(adviser.cost, adviser.week),
+    ai: path(ai.cost, ai.week),
+    recommended: entry.recommendation.values.option as OptionId,
     targets: target,
+    remaining,
+    optimistic: remaining !== null && total < all && estimateWarning(total, all),
+    first: !state.log.some(e => e.kind === 'eventDecided' && e.index < index),
   };
 }
 
@@ -425,7 +450,7 @@ function impactRow(row: EngineImpactRow): DebriefImpactRow {
 
 /**
  * Story 5.4: what the debrief shows of a finished playthrough, from the bridge (R26, story 5.1) and the
- * decision impact (R30, story 5.3), and for story 5.6 the AI path (the bridge's run 3), trust (R27), the
+ * decision impact (R30, story 5.3), and for story 5.6 AI-veien (the opponent's own run, F7), trust (R27), the
  * learning goals (R28), the known risks and the decided events (FR-25). Every figure is a replay of plan,
  * draws and log (AD-9); nothing here adds a rule. Throws before
  * every event is decided: the debrief has no result until the run is over.
@@ -447,28 +472,37 @@ export function deriveDebrief(state: Playthrough): DebriefView {
     cost: costBand(r.cost, target),
     week: weekBand(r.week, target),
   });
-  const { final, ai } = b.runs;
+  const { final } = b.runs;
   const fired = new Set<string>(selectEvents(plan, state.draws).events.map(e => e.id));
   // R1 follow-up F9: the same result against the approved plan (week and cost incl. reserve, as presented).
-  const againstPlan = planResult({ week: plan.week, cost: plan.cost }, final);
-  const adviser = adviserFinal(plan.concept, state.draws, state.difficulty);
+  const againstPlan = planResult({ week: plan.week, cost: plan.cost }, final, plan.reserve);
+  // F7 (revision 16): AI-veien is the opponent's own run on the same draws, not bridge run 3 (Rådgiver's run).
+  const aiOwn = aiOwnRun(state.draws);
+  const ai = { cost: aiOwn.run.cost, week: aiOwn.run.week };
+  const aiOwnPlanned = aiOwnPlan();
+  const reference = referenceDurations(plan.concept);
+  const below = PARTS.some(p => plan.durations[p] < reference[p] && estimateWarning(plan.durations[p], reference[p]));
   return deepFreeze({
     targets: target,
     final: { cost: final.cost, week: final.week },
     bands: bands(final),
     planResult: againstPlan,
+    estimateBelowReference: below,
     outcome: outcomeOf(bands(final), againstPlan.bands),
     bridge: {
       causes: [cause('plan'), cause('estimate'), cause('events'), cause('decisions')],
       reserve: { budget: plan.reserve.cost, used: b.reserve.cost },
     },
     impact: [...impact(plan, state.draws, state.difficulty, decided)].sort((x, y) => x.rank - y.rank).map(impactRow),
-    // Story 5.6: the AI path is the bridge's run 3; trust and goals take the same choices as the impact.
-    ai: { cost: ai.cost, week: ai.week },
+    // Story 5.6: trust and goals take the same choices as the impact.
+    ai,
     aiBands: bands(ai),
-    // F7: Rådgivers egen plan, its own run from the same seed (spec-r1-ai-own-plan.md).
-    adviser,
-    adviserBands: bands(adviser),
+    // Round 2 (exp): what AI-veien planned and chose, from the same pure run (AD-10); hiring is ranked at h = 12.
+    aiPlan: { cost: aiOwnPlanned.cost, week: aiOwnPlanned.week },
+    aiEvents: aiOwn.run.events.map((e, i) => ({
+      id: e.event.id,
+      option: aiOwn.records[i]?.values.option as OptionId,
+    })),
     trust: trust(plan, state.draws, state.difficulty, decided),
     goals: goals(plan, state.draws, state.difficulty, decided),
     risks: knownRisks(plan.concept).map(({ risk }) => ({

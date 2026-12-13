@@ -9,12 +9,13 @@ import {
   conclusionSentences,
   eventChoice,
   GOAL_TEXT,
+  PLAN_NEXT,
+  planGapLarge,
   RISKS,
   TRUST,
 } from '../../content/debriefClose';
 import { PATHS } from '../../content/execution';
 import { formatNokAsMnok, formatWeek } from '../../content/format';
-import { BAND_NAME } from '../../content/frame';
 import { RESPONSE_NAME, RISK_NAME } from '../../content/risk';
 import type { DebriefView } from '../../engine/debrief/types';
 import { bandBadge } from './concept';
@@ -80,9 +81,22 @@ function aiHtml(view: DebriefView): string {
     `
   <p class="debrief-intro">${AI_PATH.intro}</p>
   <div class="path-cards">${pathCardHtml('mine', view.final, view.bands, view.targets)}${pathCardHtml('ai', view.ai, view.aiBands, view.targets)}
-  </div>
-  <p class="debrief-note" data-path="adviser">${AI_PATH.adviser(`<span data-cell="week">${formatWeek(view.adviser.week)} (${BAND_NAME[view.adviserBands.week]}, ${targetWeek(view.targets.week)})</span>`, `<span data-cell="cost">${formatNokAsMnok(view.adviser.cost)} (${BAND_NAME[view.adviserBands.cost]}, ${targetCost(view.targets.cost)})</span>`)}</p>`,
+  </div>${aiDecisionsHtml(view)}`,
   );
+}
+
+/** Round 2 (exp): AI-veien's plan in one line and its choice at each of its events, compactly. */
+function aiDecisionsHtml(view: DebriefView): string {
+  const choices = view.aiEvents.length
+    ? `<ul class="debrief-ai-choices">${view.aiEvents
+        .map(e => `<li data-event="${e.id}">${EVENT_NAME[e.id]}: ${eventChoice(e)}</li>`)
+        .join('')}</ul>`
+    : `<p class="debrief-empty" data-empty="ai-events">${AI_PATH.noEvents}</p>`;
+  return `
+  <div class="debrief-ai-decisions" data-ai-decisions>
+    <p class="debrief-ai-plan">${AI_PATH.plan(view.aiPlan.week, view.aiPlan.cost)}</p>
+    <h3 class="debrief-subtitle">${AI_PATH.choicesTitle}</h3>${choices}
+  </div>`;
 }
 
 /** AI-tillit: the four counts R27 gives; counts only, so no share and no division. */
@@ -100,19 +114,35 @@ function trustHtml(view: DebriefView): string {
   );
 }
 
-/** Konklusjon: 2–3 sentences, then one "Neste gang" per missed goal in §4.10 order. */
+/** Konklusjon: 3–4 sentences, then one "Neste gang" per missed goal in §4.10 order. */
 function conclusionHtml(view: DebriefView): string {
+  const weeks = {
+    plan: view.planResult.plan.week,
+    final: view.final.week,
+    reserveWeeks: view.planResult.reserve.weeks,
+    reserveCost: view.bridge.reserve.budget,
+  };
+  // Round 2 (exp): a large plan gap adds the estimating advice under "Tid koster penger" (PLAN_NEXT says why).
+  // Round 3: only when an approved estimate was well below its reference; a player who used the suggestions
+  // gets no advice to compare them with the references.
+  const planAdvice = planGapLarge(weeks.plan, weeks.final) && view.estimateBelowReference;
+  const timeMissed = view.goals.some(g => g.id === 'time' && g.missed);
   const next = view.goals
     .filter(g => g.missed)
     .map(
       g =>
-        `<li data-goal="${g.id}"><strong>${GOAL_TEXT[g.id].name}.</strong> ${CONCLUSION.next} ${GOAL_TEXT[g.id].next}</li>`,
+        `<li data-goal="${g.id}"><strong>${GOAL_TEXT[g.id].name}.</strong> ${CONCLUSION.next} ${GOAL_TEXT[g.id].next}${g.id === 'time' && planAdvice ? ` ${PLAN_NEXT}` : ''}</li>`,
     )
     .join('');
+  const planOnly =
+    planAdvice && !timeMissed
+      ? `<li data-goal="time" data-next="plan"><strong>${CONCLUSION.estimates}</strong> ${CONCLUSION.next} ${PLAN_NEXT}</li>`
+      : '';
+  const items = planOnly + next;
   return section(
     'konklusjon',
     `
-  <p class="debrief-conclusion">${conclusionSentences(view.bands, view.goals).join(' ')}</p>${next ? `<ul class="debrief-next">${next}</ul>` : ''}`,
+  <p class="debrief-conclusion">${conclusionSentences(view.bands, view.goals, weeks).join(' ')}</p>${items ? `<ul class="debrief-next">${items}</ul>` : ''}`,
   );
 }
 

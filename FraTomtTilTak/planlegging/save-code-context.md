@@ -38,7 +38,7 @@ So the code stores only what the student **chose**, plus the seed. Everything el
 | `stage` | Where the student stopped: site office, a stage 1 step, stage 2, debrief | Where to reopen. |
 | `floors` | 3–8 | Concept (FR-4). |
 | `system` | cast-in-place, precast, steel, CLT | Concept (FR-5). |
-| `estimate[1..6]` | Whole weeks ≥ 1 per main part | Schedule (FR-8). |
+| `estimate[1..6]` | Whole weeks ≥ 12 for the permit (S20), ≥ 1 for the other five main parts | Schedule (FR-8). |
 | Milestones | 2–3, each a main part or week | FR-32 (rule pending, story 1.1). |
 | `response[risk]` | accept, reduce, transfer, avoid, per known risk (4) | FR-11. |
 | `reserveWeeks` | Whole weeks ≥ 0 | FR-12. |

@@ -140,7 +140,7 @@ All money is in MNOK excl. VAT at 2026 prices, rounded once per rule to 3 decima
   - *Tid koster penger*
   - *Ressurser har grenser*
   - *Risiko kan styres*
-  - *KI-råd bør veies*
+  - *AI-råd bør veies*
 
 ### Worked examples (run as tests)
 

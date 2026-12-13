@@ -2,7 +2,7 @@
 title: "PRD: Fra tomt til tak"
 status: final
 created: 2026-10-31
-updated: 2026-11-25
+updated: 2026-12-11
 ---
 
 # PRD: Fra tomt til tak
@@ -15,6 +15,8 @@ This PRD turns the product brief `../../briefs/brief-G115-tre-stadier-2026-10-29
 **Revision 2026-11-18.** Revised after the instructor's feedback (`tilbakemelding-prd.md` in this folder): FR-17 has testable consequences and a decided provider, FR-32 to FR-36 and NFR-10 have testable consequences and sit in the sections they belong to, every requirement has a priority with a cut order (§8), the Glossary has Norwegian display names and the missing terms, and UJ-2 covers the examiner. Open questions 1 and 2 are answered by the simulation rules and removed.
 
 **Revision 2026-11-25.** FR-17, NFR-2 and open question 1 follow the server function as built: model `claude-haiku-5-5` instead of `claude-sonnet-5-5`, the key in `FTTT_API_KEY` instead of `ANTHROPIC_API_KEY` and `ADVISER_MODEL`, the function in the app's `api/` folder, and the key set for Production and Preview instead of Production only.
+
+**Revision 2026-12-13.** FR-17 and open question 1: the model is `claude-sonnet-5-5` and the server allows 30 s per question (Oskar, after the 3.14 after-run: Haiku 5.5 failed both calculation questions and seven of 32 questions timed out at 7 s).
 
 ## 1. Vision
 
@@ -89,7 +91,7 @@ The interface is in Norwegian (NFR-6). The middle column is the name the student
 | **Site capacity** | maks på byggeplassen † | The largest number of workers the central site holds at once (FR-33). |
 | **Adviser** | Rådgiver | The AI in its own window. Gives suggestions, warnings and answers. Never changes the student's choices. |
 | **Suggestion** | *Forslag* | The adviser's proposed choice for a step in **stage 1**, with a reason. |
-| **Recommendation** | anbefaling † | The option the AI would choose for an event in **stage 2** (FR-22). The AI path follows the recommendations. A suggestion and a recommendation are both counted in FR-28. |
+| **Recommendation** | anbefaling † | The option the adviser recommends for an event in **stage 2**, from the student's state (FR-22). It is shown with the student's own path; the AI path does not follow it. A suggestion and a recommendation are both counted in FR-28. |
 | **Warning** | *Varsel* | A rule-based message when a choice is far outside reasonable bounds or breaks a limit. |
 | **Prepared answer** | *Forberedt svar* | A fixed answer to a question, filled from the engine's figures; works without a key. |
 | **Known risk** | kjent risiko † | A risk listed in stage 1, with probability and impact, that depends on the concept. |
@@ -103,12 +105,12 @@ The interface is in Norwegian (NFR-6). The middle column is the name the student
 | **Change request** | endringsønske † | An event where the client asks for a change; approving it later costs more. |
 | **Opportunity** | mulighet † | A positive event that saves money, usually at the cost of time (FR-35). |
 | **Forecast** | *Prognose sluttkostnad*, *Prognose ferdig* | The final cost and completion week the student sees during stage 2 (FR-34). |
-| **AI path** | KI-ens vei † | The outcome had the student followed the AI's recommendations, calculated from the same state. |
+| **AI path** | KI-ens vei †; *AI-veien* in the app | The AI opponent's own outcome: the reference plan (R14) on the same plot and the same draws, taking the best option at every event. It does not follow the student; the adviser does (decided 2026-12-11, rules revision 16). |
 | **Result band** | *På mål*, *Litt over*, *Klart over* | How a final cost or week is judged against the targets (R29). |
 | **Budget bridge** | *Budsjettbroen* | A debrief chart that splits the difference between targets and result by cause. |
 | **Decision log** | *Beslutningslogg* | The record of every choice, with time and what the adviser recommended. |
 | **Seed** | – (not shown) | The number that decides which events occur, so the same seed and choices always give the same result. |
-| **Difficulty** | vanskelighetsgrad † | Easy, medium or hard: how often the AI's stage 2 recommendation is the best option (FR-1). |
+| **Difficulty** | vanskelighetsgrad † | Easy, medium or hard: how often the adviser's stage 2 recommendation is the best option (FR-1). The AI path always takes the best option. |
 | **Learning goal** | læringsmål | One of four: time costs money; resources have limits; risk is managed, not just suffered; AI advice is worth weighing. |
 
 **Two thresholds, on purpose (group decision 2026-11-18).** The adviser's "the choice matters little" (FR-14) is 2 % of the target cost (S42, 3.420 MNOK), because concept options differ by several MNOK. The debrief's "small" (FR-38) is under 0.900 MNOK, three weeks of site overhead, and under 3 weeks (S43); with 2 % nearly every decision in a playthrough would be called small. So a choice the adviser called close in stage 1 can still show in the debrief: CLT instead of steel at 7 floors is about 1 MNOK dearer and 2 weeks faster, and the student should see that trade-off.
@@ -127,7 +129,7 @@ The student can start a new playthrough. Realizes UJ-1.
 - A new playthrough gets a seed; starting with the same seed and making the same choices gives the same result (see FR-30).
 - The order shows 100 workplaces, Oslo, the target week and the target cost.
 - The targets are set from the building-block model so that a good plan just meets them. They are a guide, not an exact answer: results are judged in bands (FR-38).
-- The student can choose a difficulty (easy, medium, hard) that sets how often the AI's stage 2 recommendation is the best option, as in v0.5. The best option is the one with the lowest forecast final cost, where every week of delay is priced in as site overhead; on a tie, the earlier completion wins.
+- The student can choose a difficulty (easy, medium, hard) that sets how often the adviser's stage 2 recommendation is the best option, as in v0.5. The best option is the one with the lowest forecast final cost, where every week of delay is priced in as site overhead; on a tie, the earlier completion wins.
 
 #### FR-2: Meeting in the site office
 
@@ -196,6 +198,7 @@ The student can set a duration in weeks for each main part. Realizes UJ-1.
 **Consequences (testable):**
 - The Gantt chart shows the main parts with the critical path marked, and updates after every change.
 - The completion week is compared with the target week.
+- The design and permit estimate is at least 12 weeks: the municipality has up to 12 weeks to process the application (pbl § 21-7 sets a maximum), and a plan must allow for the whole period being used (simulation rules §1.1). The field shows the minimum beside it; a lower value is refused, and a message under the field says why. The other five parts accept any whole number of weeks from 1, so an optimistic estimate stays possible (decided by Oskar 2026-12-11, test round 1 F1).
 
 #### FR-9: Reference shares from the adviser
 
@@ -300,7 +303,7 @@ The student can pick from 3–5 suggested questions per step and get a prepared 
 
 The student can type a question. With a key, a language model answers within the approved facts; without a key, or if the call fails, the nearest prepared answer is shown. Realizes UJ-1 and UJ-2 (the fallback).
 
-**Provider:** Claude (model `claude-haiku-5-5`, fixed in the server function's code), called through a server function on Vercel that holds the key in the environment variable `FTTT_API_KEY` (architecture AD-11 to AD-14, AD-20). Cost per playthrough and response time are measured in the first live test (NFR-10).
+**Provider:** Claude (model `claude-sonnet-5-5`, fixed in the server function's code; `claude-haiku-5-5` until 2026-12-13), called through a server function on Vercel that holds the key in the environment variable `FTTT_API_KEY` (architecture AD-11 to AD-14, AD-20). Cost per playthrough and response time are measured in the first live test (NFR-10).
 
 **Consequences (testable):**
 - **Figure check.** Before a reply is shown, every number in it is checked against the approved facts from the building-block model. If one number does not match, the reply is discarded, the nearest prepared answer is shown instead, and the discard is counted in the session (not logged with the question text).
@@ -317,7 +320,7 @@ The student can type a question. With a key, a language model answers within the
 
 ### 4.7 Execution
 
-**Description:** The project runs from the approved plan, with the 3D view showing construction progressing. Three or four events occur and each requires a decision. After every decision the student sees their path next to the AI's, both calculated from the same state. Overtime and hired crews are offered as responses to delays, reusing the v0.5 rules for work modes, crowding and cost factors. Realizes UJ-1.
+**Description:** The project runs from the approved plan, with the 3D view showing construction progressing. Three or four events occur and each requires a decision. After every decision the student sees their path, with what the adviser recommended, next to the AI path: the AI's own plan at the same week (FR-22). Overtime and hired crews are offered as responses to delays, reusing the v0.5 rules for work modes, crowding and cost factors. Realizes UJ-1.
 
 #### FR-18: Run the plan
 
@@ -359,11 +362,12 @@ When a known risk occurs and the student chose a response in stage 1, the respon
 
 #### FR-22: Compare with the AI's path
 
-After every decision, the student sees their own outcome next to the AI path, both calculated from the same state. Realizes UJ-1.
+After every decision, the student sees their own outcome next to the AI path at the same week of the build, and what the adviser recommended. Realizes UJ-1.
 
 **Consequences (testable):**
 - Both outcomes show completion week and cost against the targets.
-- The AI's recommendation is chosen by rules from the same options the student had.
+- The adviser's recommendation is chosen by rules from the same options the student had, and is shown with the student's outcome.
+- The AI path is the AI opponent's own plan (the reference plan, R14) on the same plot and the same draws. It takes the best option at every event and does not depend on the student's plan, choices or difficulty (rules R25, revision 16). *Moved in from §8.3 on 2026-12-11 (manual test round 1, F7; decided by Oskar).*
 
 #### FR-33: Site capacity
 
@@ -411,7 +415,7 @@ The student sees the plan's Gantt chart overlaid with what actually happened, wi
 The student sees a budget bridge that splits the difference between target cost and final cost into causes, computed by re-running the deterministic engine in a fixed order. Realizes UJ-1.
 
 **Consequences (testable):**
-- The causes are calculated in this order, each as the change in final cost from the step before: (1) **the plan** — the approved plan's cost against the target; (2) **the schedule estimate** — the plan run with actual durations and no events; (3) **events** — the events added, each handled as the AI recommended; (4) **the student's decisions** — the student's own choices instead of the AI's.
+- The causes are calculated in this order, each as the change in final cost from the step before: (1) **the plan** — the approved plan's cost against the target; (2) **the schedule estimate** — the plan run with actual durations and no events; (3) **events** — the events added, each handled as the adviser recommended (the adviser's run on the student's plan, not the AI path); (4) **the student's decisions** — the student's own choices instead of the adviser's.
 - The four causes add up exactly to the difference between target cost and final cost.
 - The reserve is shown as a separate line (how much of it was used), not as a cause.
 
@@ -424,14 +428,15 @@ The student sees which known risks were prepared for, and which events actually 
 
 #### FR-26: Own result against the AI path
 
-The student sees their final result next to the AI path through the same events. Realizes UJ-1.
+The student sees their final result next to the AI path: the AI opponent's own plan on the same plot and the same draws. Realizes UJ-1.
 
 **Consequences (testable):**
-- Both show final week and final cost against the targets, from the same seed and plan.
+- Both show final week and final cost against the targets, from the same seed.
+- The AI path runs the reference plan (R14) through its own events, which can differ from the student's, and takes the best option at each (rules R25, revision 16). *Moved in from §8.3 on 2026-12-11.*
 
 #### FR-27: Conclusion and next-time advice
 
-The debrief ends in a conclusion of 2–3 sentences that names the learning goals the student's choices touched, with one piece of next-time advice for each goal the student missed. Realizes UJ-1.
+The debrief ends in a conclusion of 3–4 sentences that states the approved plan's finish week against the actual one (R1 F9, simulation rules note under R29) and names the learning goals the student's choices touched, with one piece of next-time advice for each goal the student missed. Realizes UJ-1.
 
 **Consequences (testable):**
 - A learning goal counts as missed by the condition in §4.10; the conclusion names exactly the missed goals.
@@ -554,7 +559,7 @@ Assignment coverage (§13) holds after every cut in this list, because each row 
 
 ### 8.3 Out of Scope for MVP
 
-- The AI's own plan from stage 1 run through the same events (should have; FR-26 compares with the AI path from stage 2 decisions).
+- *Moved into scope on 2026-12-11:* the AI's own plan run through the seed. Manual test round 1 (F7) showed the AI path equal to the student's when the student followed the adviser, so Oskar decided the AI path plays its own plan (FR-22, FR-26, rules revision 16).
 - A scaled-down HMS check (could have).
 - Saving and resuming (could have).
 - Detailed staffing planning, including lodging for hired workers (later extension).
@@ -592,7 +597,7 @@ Assignment coverage (§13) holds after every cut in this list, because each row 
 
 *Answered on 2026-11-18 and removed:* target values (week 67 and 171 MNOK, simulation rules R14 and example (a)), options per choice (floors, structural systems and the fire-class step, simulation rules §2.3 and §2.4) and the language model provider (FR-17). Also confirmed on 2026-11-18: R31 to R34 and parameter S36 (milestones, site capacity of at most 40 workers, opportunities, visible forecast), epics stories 1.1 to 1.4.
 
-1. **Live language model.** *Answered 2026-11-25:* Elisabeth owns the key. It is set on Vercel as `FTTT_API_KEY` for Production and Preview, the model is `claude-haiku-5-5`, and the cost cap is prepaid credit, topped up by hand. Still open: cost per playthrough and response time, measured in the first live round (NFR-10, SM-5).
+1. **Live language model.** *Answered 2026-11-25:* Elisabeth owns the key. It is set on Vercel as `FTTT_API_KEY` for Production and Preview, the model is `claude-sonnet-5-5` (`claude-haiku-5-5` until 2026-12-13), and the cost cap is prepaid credit, topped up by hand. Still open: cost per playthrough and response time, measured in the first live round (NFR-10, SM-5).
 2. **Phase shares.** The shares of total duration come from one project (Elvebredden); can a better source be found?
 3. **Weak figures.** Land prices and structural-system factors are estimates; can the group find better sources (a current Norsk Prisbok or a broker report)?
 

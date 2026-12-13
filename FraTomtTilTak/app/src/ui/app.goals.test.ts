@@ -41,7 +41,7 @@ afterEach(() => {
 describe('R1 F11 the learning goals: one source for start and end', () => {
   it('names the four goals in R28 order with the debrief names, and no exclamation marks', () => {
     expect(GOAL_ORDER).toEqual(['time', 'resources', 'risk', 'ai']);
-    const names = ['Tid koster penger', 'Ressurser har grenser', 'Risiko kan styres', 'KI-råd bør veies'];
+    const names = ['Tid koster penger', 'Ressurser har grenser', 'Risiko kan styres', 'AI-råd bør veies'];
     expect(GOAL_ORDER.map(id => LEARNING_GOALS[id].name)).toEqual(names);
     expect(GOAL_ORDER.map(id => GOAL_TEXT[id].name)).toEqual(names);
     expect(Object.keys(LEARNING_GOALS).sort()).toEqual([...GOAL_ORDER].sort());
@@ -54,10 +54,13 @@ describe('R1 F11 the learning goals: one source for start and end', () => {
     expect(all.join(' ')).not.toContain('!');
   });
 
-  it('leaves the conclusion word for word as before', () => {
+  it('leaves the goal sentence word for word as before, now after the plan-against-actual sentence (R1 F9)', () => {
     const goals = GOAL_ORDER.map(id => ({ id, missed: true, evidence: [] }));
-    expect(conclusionSentences({ cost: 'on', week: 'slightly' }, goals)[1]).toBe(
-      'Du bommet på fire læringsmål: tid koster penger, ressurser har grenser, risiko kan styres og KI-råd bør veies.',
+    const s = conclusionSentences({ cost: 'on', week: 'slightly' }, goals, { plan: 17, final: 67 });
+    // A 50-week gap is large, so the plan sentence leads (round 2, exp).
+    expect(s[0]).toBe('Planen din sa ferdig uke 17, bygget ble ferdig uke 67.');
+    expect(s[2]).toBe(
+      'Du bommet på fire læringsmål: tid koster penger, ressurser har grenser, risiko kan styres og AI-råd bør veies.',
     );
   });
 });

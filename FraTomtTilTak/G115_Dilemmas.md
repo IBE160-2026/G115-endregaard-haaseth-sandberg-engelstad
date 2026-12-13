@@ -2,6 +2,24 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## Rådgiver's model and time limit (3.14 after-run) – 2026-12-13
+
+1. **Time limit and model.** Prompt: the after-run against Production (`implementering/adviser-eval/2026-12-13-1943.md`) had seven of 32 answers at 504 (the server's 7 s limit), both calculation questions at 502, and a median of 5,7 s, against 3,8 s on 2026-12-08. Oskar asked whether to undo the choice; the AI answered that F7/F9 (#220) did not cause it and recommended fixing the time limit and the calculations instead.
+   Reply: «La oss oppgradere tiden for serveren til 30 sekunder. I forhold til regnefuksjon, vi benytter Haiku 5.5 tror jeg. Kan vi sette opp en sterkere modell eksempelvis?» Then, asked to choose between Sonnet 5.5 (recommended), Opus 5.5 and keeping Haiku 5.5 at a higher effort: «Sonnet 5.5 (anbefalt)».
+   Result: `claude-sonnet-5-5` at effort medium with the server-side fallback on a refusal; the server allows 30 s per question and the client 31 s (45 s with the retry). It costs about 20 times more per token than Haiku 5.5, from Elisabeth's prepaid credit. To be measured again after deploy.
+
+## AI-veien plays its own plan (manual test round 1, F7) – 2026-12-11
+
+1. **Whose plan AI-veien plays (FR-22, FR-26).** Prompt: the manual test found AI-veien equal to Din vei when the student followed the recommendation, because both started from the student's plan. Trond held that the AI should not start from an unrealistic plan, and PR #195 added a third line, *Rådgivers egen plan* (the student's concept, the student's difficulty). The AI offered options for which plan AI-veien plays and how it chooses.
+   Reply: «Trond har rett, ai-en som spiller mot eleven skal velge beste vei, ikke følge eleven. Rådgiveren derimot skal følge eleven og hjelpe den i beslutninger den har tatt og fremtidige beslutninger den skal ta.» Chosen option: «AI-veien bruker referanseplanen og velger alltid best, både i spillet og i debriefen».
+   Result: rules revision 16 and example (l). AI-veien plays the reference plan (R14) on the same draws and always takes the best option; Rådgiver's recommendation moves to Din vei; the bridge (run 3) is unchanged; #195's third line is replaced (`spec-f7-ai-own-plan.md`). Oskar decided this. The agent (Claude Code) chose the rest, for review: the same-week rule (only as many of AI-veien's events in the student's decision week count as the student has met), the student texts, and example (l)'s layout.
+
+## Plan gap and permit floor (test round 1, F1 and F9) – 2026-12-11
+
+1. **A minimum time per part, or a visible gap.** Prompt: in manual test round 1 a plan of about 5 weeks against week 67 could be approved, and the debrief read as good because the building finished within week 67. Oskar asked: "burde det ikke legges inn at hver del skal ta x antall uker, feks tar plan 12 uker pga behandlingstid?" The AI offered A, a minimum duration for each part, and B, free estimates with the gap between plan and result made visible; the A floor could also be kept for the permit phase alone.
+   Reply: «B + minstetid planfase»
+   Result: rules revision 15. The permit estimate is at least 12 weeks (S20: pbl § 21-7 gives the municipality up to 12 weeks, and a plan must allow for all of them), with a message under the field; parts 2–6 keep a floor of 1 week, since underestimating is the lesson. Konklusjon says "Planen din sa ferdig uke X, bygget ble ferdig uke Y." (`spec-f9-plan-gap-and-permit-floor.md`). Oskar decided.
+
 ## Manual test round 1 and the rebuild (Trond) – 2026-12-11
 
 1. **FR-32 *Ikke nådd* (retro A1).** Prompt: the PRD said only "when the week passes first", so a part that finished late could read as *Nådd*. The AI proposed new wording that matches R31 and the code.

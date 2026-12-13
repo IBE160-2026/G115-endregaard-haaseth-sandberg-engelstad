@@ -37,7 +37,13 @@ export class Palette {
   readonly inner = new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.9 });
   readonly floor = new THREE.MeshStandardMaterial({ color: 0x6f6a62, roughness: 0.9 });
   readonly wood = new THREE.MeshStandardMaterial({ color: 0xa47b4f, roughness: 0.7 });
-  readonly glass = new THREE.MeshPhysicalMaterial({ color: 0x223040, roughness: 0.05, metalness: 0.1, clearcoat: 1 });
+  // Clear blue glass with a soft reflection, as on the building in the 3D card (a mirror clearcoat glared).
+  readonly glass = new THREE.MeshPhysicalMaterial({
+    color: 0x4a7fae,
+    roughness: 0.18,
+    metalness: 0,
+    envMapIntensity: 0.5,
+  });
   readonly room = new THREE.MeshStandardMaterial({ color: 0x3d3529, emissive: 0xffc070, emissiveIntensity: 0.9 });
   readonly frame = new THREE.MeshStandardMaterial({ color: 0x5c6166, roughness: 0.4, metalness: 0.6 });
   readonly crane = new THREE.MeshStandardMaterial({ color: 0xf2b632, roughness: 0.5, metalness: 0.3 });

@@ -1,6 +1,66 @@
 # Changelog – G115 simulator
 
-Major iterations of the *Regjeringskvartalet Light* project management simulator. Each entry has a summary of at most four lines.
+Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
+
+## Rådgiver on Sonnet 5.5, 30 s per question – 2026-12-13
+
+The after-run for story 3.14 against Production (PR #236, `implementering/adviser-eval/2026-12-13-1943.md`) had seven of 32 answers past the server's 7 s limit and both calculation questions failing. Oskar raised the limit to 30 s and chose a stronger model: Rådgiver now runs on `claude-sonnet-5-5` at effort medium, with the API's server-side fallback if a request is refused. The client waits 31 s, and 45 s with the 3.17 retry, before it shows a prepared answer. Recorded in G115_Dilemmas.md; to be measured again after deploy.
+
+## AI-veien as the AI's own run, and plan against actual (F7, F9) – 2026-12-13
+
+PR #220 replaces draft PRs #214 and #216 and settles F7 and F9 from test round 1. F9 (simulation rules revision 15): Prosjektering og tillatelse needs at least 12 weeks in the plan, the municipality's processing time under plan- og bygningsloven § 21-7 (S20); a lower value is refused with the reason. The debrief sets the approved plan's finish week, with and without the reserve, against the actual one, and gives estimating advice only when an estimate was under its reference. F7 (revision 16): AI-veien is the AI opponent's own run, the reference plan (7 floors steel) on the same plot and draws with the best option at each event; Rådgiver still follows the student. The debrief shows the AI's plan and choices. Playtest rounds 2–4 clarified the debrief's lines, made the bridge's shown changes add up to the shown result, and let Rådgiver quote those same shown values. Tests: `src/conflictMarkers.test.ts` stops leftover merge-conflict markers. Manual checks: `app/docs/manual-test-plan.md`, section "AI-veien and plan against actual".
+
+## Prepared answers for «Hva betyr …?» – 2026-12-13
+
+Without a key, «Hva betyr målet for kostnad?» on Oppdrag got the MNOK explanation, and other «Hva betyr X?» questions got the MNOK or %BYA chip, because «hva betyr» matched the term chips. Matching now counts content words first and treats «betyr» as a filler word, so an unknown X steers back to the step. The goals answer and the reserve chip have new keywords (PR #227).
+
+## 3D fixes from test round 1 – 2026-12-11
+
+The window panes stood in the same plane as their frames and flickered (z-fighting); they now sit in front of the frames, in clear blue glass (PR #213). A large gold "Gå rundt på byggeplassen" button on the 3D view shows that walking is possible (PR #215). Not yet checked in a browser with a real GPU.
+
+## Rebuild after manual test round 1 (R1) – 2026-12-11
+
+Trond's test round 1 (story 6.3) gave twelve follow-ups, F1–F12. Legg frem says plainly when the whole schedule cannot hold (F1, PR #192); the learning goals show at the start and under «Læringsmål» in the top bar (F11, PR #194); Space pauses the run with focus on a dotted term (F2, PR #202, #212).
+In stage 2 the 3D view has a caption, a "Nå" frame round the part being built and can be turned, zoomed and explored (F3, F4, F6, PR #203). Every event gets a concrete text, and Rådgiver sees the event and its options (F5, F8, PR #204). The debrief compares the result with the student's own plan as well as the targets, in good/bad colours, and the hut reacts (F9, F10, F12, PR #205).
+F7 (what AI-veien starts from) got a third reference path in PR #195 and was settled in PR #220 (see above), together with F9. Retest of the R1 findings (round 2) has not been run yet. Specs: `implementering/spec-r1-*.md`.
+
+## Fixes before hand-over – 2026-12-11
+
+Six small fixes (PR #176): shadows, the adviser history cut at the server's 2000-character limit, one line under a prepared answer saying why it was used (FR-17), landmarks and dialog focus. The approval dialog below 1024 px and the term popover across its gap (PR #163), walking drag and focus (PR #168, #211), `aria-disabled` and one derive per state (PR #198).
+The live test in Production found that Rådgiver did not see the student's own estimates; the facts now include them and the plan against the targets (PR #197, #193). The R9 warning cites its sources (retro B1, PR #172), the six part names come from one source (PR #186), and the 3D card frames the roof at every height (PR #187).
+
+## Simulation rules revisions 10–14 – 2026-12-07 to 2026-12-11
+
+Revision 10: "the reserve ran out" is judged once, on the final result (R13, PR #64). Revision 11: the cost of hiring is kept, and the AI ranks hiring at 12 workers (R21, R27, PR #68). Revision 12: a height premium of 2 % per floor above the 2nd (S44), with targets unchanged at 171 MNOK and week 67 (story 2.13, PR #91).
+Revision 13: R30 names the Konsept pair it compares (retro B2, PR #178). Revision 14: the epic 5 readings of R26, R27 and R30, so the rules say what the code does (PR #185). All decided by Oskar; the decisions are in `G115_Dilemmas.md`.
+
+## Epic 6: tests, accessibility and measuring – 2026-12-08 to 2026-12-13
+
+Sara's playthrough (story 6.1, PR #122) and the warned-plan and no-key flows (story 6.2, PR #125) run as DOM click flows from the start screen to the debrief. Story 6.4 runs axe-core on 13 surfaces and adds a manual accessibility plan (PR #127). Story 6.5 adds a measuring panel (`&maaling`) with time per stage and frame rate, and a test protocol (PR #138). Code reviews of 4.13, 6.1, 6.2 and 6.4 in PR #147–#149 and #151.
+Playwright browser tests, axe and screenshots run in CI (PR #81). The landing page now opens the real game (`?spill`), and the old static prototype is deleted (retro A5, PR #137). Story 6.3 (manual test plan and round 1, Trond, 11 Dec) is done in PR #136, with where each R1 follow-up was handled; story 6.6 (README and hand-over) is still in progress (draft PR #146).
+On 13 Dec the manual test plan got the live checks for 3.8 and 3.9 without a key (PR #223, into #136), and a check with a real GPU, 125 % Windows scaling, target size and story 4.13, with 21 screenshots (PR #225, #228). Still open: a screen reader run, 150 % scaling and `vercel dev` with the key.
+
+## Epic 5: the debrief – 2026-12-07 to 2026-12-11
+
+The engine computes the budget bridge (R26) and AI-veien (story 5.1, PR #76), AI trust (R27) and the learning goals (R28) (story 5.2, PR #77), and which decisions mattered most (R30) (story 5.3, PR #78).
+Stage 3 shows Resultat, Budsjettbroen and Det som betydde mest (story 5.4, PR #121), Plan mot faktisk with a Gantt overlay and past warnings (story 5.5, PR #112), and the risks, Din vei against AI-veien, trust and a conclusion (story 5.6, PR #142). The decision log can be read in every stage and downloaded as CSV (story 5.7, PR #110). Rådgiver has its own chips in the debrief (PR #188).
+
+## Epic 4: execution – 2026-12-07 to 2026-12-09
+
+The engine selects events from the plan and seed (story 4.1, PR #63), replays the six parts into the full and the visible forecast (story 4.2, PR #66), and prices overtime, heavy overtime and hiring (story 4.3, PR #71), the options at risks, change requests and opportunities (story 4.4, PR #72), and the AI's recommendation and AI-veien (story 4.5, PR #75).
+Stage 2 plays the build week by week with forecasts in the top bar (story 4.6, PR #79), an event card with the decision (story 4.7, PR #82), Din vei against AI-veien (story 4.8, PR #92) and milestone states (story 4.9, PR #97); with 4.9 every rule has a running test. Rådgiver speaks about the build, and "Hendelser så langt" lists the decided events (PR #114).
+The 3D card follows the run (story 4.10, PR #104) with a working site: crane, excavator, scaffolding and workers (story 4.11, PR #113, #116, #117). The student can walk round the site, and the meetings are held in the site hut (story 4.12, PR #101, #139), inside the prototype's building with stairs and offices (story 4.13, PR #143).
+
+## Epic 3: Rådgiver – 2026-12-02 to 2026-12-09
+
+Rules suggest (story 3.1, PR #36) and warn with reference values (story 3.2, PR #38). The adviser window shows the greeting, suggestions and warnings from one source (story 3.3, PR #53, #54); «Bruk forslaget» fills in the schedule (story 3.4, PR #59), with suggested questions and prepared answers (story 3.5, PR #58) and free text without a server (story 3.6, PR #60).
+The live adviser client calls the server function from story 3.7 when a key exists, and falls back to a prepared answer (story 3.9, PR #61). Deploy tests and a bundle scan check that the key never reaches the browser (story 3.8, PR #56).
+After Oskar's testing, Rådgiver argues for each duration (story 3.10, PR #96) and teaches in a larger window (story 3.11, PR #99). It gets the targets as facts (3.12, PR #109), a quality test with the 20 SM-5 questions (3.13, PR #115), the whole plan (3.14, PR #120), a calculator (3.15, PR #126), the game's intent and terms (3.16, PR #124), and one self-correction when the figure check fails (3.17, PR #134).
+
+## Epic 2: the plan stage and the look – 2026-11-29 to 2026-12-08
+
+One playthrough state changed only by commands, with a decision log (story 2.1, PR #32); the frame, design tokens and app shell (story 2.2, PR #20); the start screen and the meeting in the site hut (story 2.3, PR #34). The plan steps: Konsept (2.5, PR #41), Tidsplan with a Gantt chart (2.6, PR #43), milestones (2.7, PR #45), Risiko og reserve (2.8, PR #47), and Legg frem with approval (2.9, PR #49). Eight terms are explained in plain Norwegian (2.10, PR #51).
+The app is restyled to the dark and gold "Filmisk" direction (2.11, PR #67, #80). The 3D card shows a real-looking building and city block (2.12, PR #88), and the building takes shape step by step, from an outline to the chosen system (2.14, PR #103). Floors above the 2nd cost more, and Rådgiver works out whether one more floor pays (2.13, PR #91). The app works on laptops with display scaling, down to 1024 × 600 (PR #111).
 
 ## 3D card with a parametric building, story 2.4 – 2026-11-30
 
@@ -31,6 +91,14 @@ Two scans run as tests: purity over `src/engine` (AD-1, incl. performance, crypt
 
 The engine gets its base in `app/src/engine`. `units.ts` has `roundDiv` (half away from zero) and `floorDiv`, the only rounding helpers (rules §0, AD-3). `data/params.ts` holds S1–S43 and the R10 risk table in integer units, each with source and flag.
 `data/references.ts` holds the six addendum §2 projects with figure, source and year. Tests read `simulation-rules.md` and the addendum, so a new S-id or project fails until the code follows. No rule or figure changes.
+
+## Linter and continuous integration, stories 1.7 and 1.8 – 2026-11-29
+
+Biome checks lint and format, and the code was reformatted once (story 1.7, PR #15). GitHub Actions runs lint, tests and build on every pull request and push to `main`; a deliberately broken commit proved that CI turns red (story 1.8, PR #16, #18). Lint tests are skipped locally when Windows blocks Biome (retro A7, PR #33), and line endings are LF on Windows (PR #23).
+
+## Adviser server function, story 3.7 – 2026-11-25
+
+Rådgiver can answer free-text questions with Claude (`claude-haiku-5-5`) through `POST /api/adviser` on Vercel (FR-17). The key is read only from `FTTT_API_KEY` on the server and is never sent to the browser. Every figure in a reply is checked against the engine's facts, and the game still works fully without a key, with prepared answers (PR #14).
 
 ## Rule gaps closed, story 1.5 – 2026-11-25
 
@@ -105,6 +173,7 @@ Second test round: Oskar walks his rounds in the background and tells off the cr
 Third round (space, progression, people, consequences, camera, light, performance): a minimap you can click to walk, a marked driving road and walkways, signs at the gate, the site offices, the stores and the pit; nobody walks through the pit, huts, stores or machines (routes go round them); each floor is cast slab first, then the columns; workers keep a place in their work area and work in the manner of their trade; machines have marked working zones; the task tags give the cause of a stop, the floor or facade reached, and overtime, hired workers or a changed crew; the camera never hides the player behind the building, comes back behind the player facing the site after a meeting, and shows the work area during a dilemma; the scene panel can be folded; brighter nights and winter, closer fog for depth, fewer shadows, and an automatic low-quality mode on a weak PC (or `?kvalitet=lav`). 187 tests.
 `G115_FinalPrompt.md` describes the whole game in text: the people, the scenario, the simulation rules, the challenges, a full game step by step, the screen, the 3D site, the technology and how it was made. It can be read as the specification of v0.5, or used as a prompt to rebuild it.
 Published for testers as a Claude Artifact (https://claude.ai/artifact/Nh9p4q3T5mbQaphKD9iSdY; it works, and it is shared from the Share menu). The GitHub Pages workflow is in place (https://ibe160-2026.github.io/G115-endregaard-haaseth-sandberg-engelstad/), but the repo admins (bipa, TesAgi-HiMolde) must turn Pages on first. Local development (npm run dev) is unchanged.
+
 ## v0.4 – 2026-10-27
 
 Makeover: the 3D site now fills the whole screen and is the game. The HUD sits on top as glass panels in the Fluent colours (week and gauges for money and time, a panel rail, the message feed, a play dock). The Windows desktop, window frame and taskbar are gone.

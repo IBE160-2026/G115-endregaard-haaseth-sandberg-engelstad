@@ -20,7 +20,7 @@ import {
   STAGE_LABELS,
 } from '../content/execution';
 import { CALL_OUT, callOutText } from '../content/callOut';
-import { CARD, consequenceText, EVENT_DETAIL, eventText } from '../content/events';
+import { CARD, consequenceText, EVENT_DETAIL, eventText, OPTION_NAME } from '../content/events';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { PLAN_ACTUAL } from '../content/debriefPlan';
 import { progressSentence } from '../content/scene';
@@ -29,7 +29,8 @@ import { BAND_NAME, withTarget } from '../content/frame';
 import { PARTS } from '../engine/concept';
 import type { Part } from '../engine/data/params';
 import { deriveCard, derivePaths, deriveRun, type PathFigures } from '../engine/derive';
-import { eventOptions, forecastOptions, maxHire, type Option } from '../engine/options';
+import { eventOptions, forecastOptions, maxHire, type Option, type OptionId } from '../engine/options';
+import { aiOwnAt } from '../engine/adviser/ownPlan';
 import { type Command, type Playthrough, pendingEvent, reduce, start } from '../engine/playthrough';
 import { knownRisks } from '../engine/risks';
 import { type AppDeps, CALL_OUT_MS, mountApp } from './app';
@@ -539,36 +540,35 @@ describe('story 4.8 path comparison', () => {
     const paths = derivePaths(current(), card.pending.index);
     shows(root, 'mine', paths.student);
     shows(root, 'ai', paths.ai);
-    // Din vei is the card's "Senere" for the committed option; AI-veien is the R25 record.
+    // Din vei is the card's "Senere" for the committed option. AI-veien is the opponent's own run (F7) at the
+    // same week, with the parts up to the event's part started and one event met at this week (the first card).
     const row = card.rows.find(r => r.option.id === id)!;
     expect([paths.student.cost, paths.student.week]).toEqual([row.later.cost, row.later.week]);
-    expect([paths.ai.cost, paths.ai.week]).toEqual([
-      card.recommendation.values.visibleCost,
-      card.recommendation.values.visibleWeek,
-    ]);
+    expect(card.pending.index).toBe(0);
+    const started = PARTS.indexOf(card.pending.event.part) + 1;
+    const own = aiOwnAt(current().draws, card.pending.week, started, 1);
+    expect([paths.ai.cost, paths.ai.week]).toEqual([own.cost, own.week]);
     expect(current().log).toHaveLength(entries);
   });
 
-  it('R25 when the student chooses as the AI did, both cards show the same figures', () => {
+  it('R25 when the student chooses as Rådgiver recommended, Din vei says so; AI-veien plays its own plan', () => {
     const { root } = running();
-    commit(root, (_ids, recommended) => recommended);
-    expect(cell(root, 'mine', 'week')).toBe(cell(root, 'ai', 'week'));
-    expect(cell(root, 'mine', 'cost')).toBe(cell(root, 'ai', 'cost'));
-    expect(q(root, '[data-path="mine"] .path-note').textContent).toBe(PATHS.same);
+    const { id } = commit(root, (_ids, recommended) => recommended);
+    expect(q(root, '[data-path="mine"] .path-note').textContent).toBe(PATHS.same(OPTION_NAME[id as OptionId]));
+    expect(q(root, '[data-path="ai"] .path-note').textContent).toBe(PATHS.aiNote);
+    expect(PATHS.aiNote).toContain('samme tomt og samme trekning');
+    expect(PATHS.aiNote).toContain('7 etasjer i stål');
   });
 
-  it('F7: one line under the cards shows Rådgivers egen plan, week and cost against the targets with bands', () => {
+  it('F7: another choice names both the option chosen and what Rådgiver recommended, on Din vei', () => {
     const { root } = running();
-    const { card } = commit(root, ids => ids[0]);
-    const { adviser, targets } = derivePaths(current(), card.pending.index);
-    const line = q(root, '.paths-panel [data-path="adviser"]');
-    expect(line.textContent).toContain('Rådgivers egen plan');
-    expect(cell(root, 'adviser', 'week')).toBe(
-      `${withTarget(formatWeek(adviser.week), formatWeek(targets.week))} (${BAND_NAME[adviser.weekBand]})`,
+    const { card, id } = commit(root, (ids, recommended) => ids.find(i => i !== recommended)!);
+    const recommended = String(card.recommendation.values.option) as OptionId;
+    expect(id).not.toBe(recommended);
+    expect(q(root, '[data-path="mine"] .path-note').textContent).toBe(
+      `${PATHS.youChose(OPTION_NAME[id as OptionId])} ${PATHS.adviserChose(OPTION_NAME[recommended])}`,
     );
-    expect(cell(root, 'adviser', 'cost')).toBe(
-      `${withTarget(formatNokAsMnok(adviser.cost), formatNokAsMnok(targets.cost))} (${BAND_NAME[adviser.costBand]})`,
-    );
+    expect(root.querySelector('.paths-panel [data-path="adviser"]')).toBeNull();
   });
 
   it('Space does nothing while comparing; "Fortsett byggingen" resumes playback', () => {

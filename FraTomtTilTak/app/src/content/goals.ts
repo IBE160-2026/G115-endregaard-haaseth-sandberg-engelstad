@@ -31,8 +31,8 @@ export const LEARNING_GOALS: Record<
     practise: 'Du velger tiltak for de kjente risikoene ut fra forventet kostnad, og setter av nok reserve.',
   },
   ai: {
-    name: 'KI-råd bør veies',
-    inline: 'KI-råd bør veies',
+    name: 'AI-råd bør veies',
+    inline: 'AI-råd bør veies',
     practise:
       'Rådgiver har ikke alltid rett. Du følger rådet når begrunnelsen holder, og overstyrer når den ikke gjør det.',
   },

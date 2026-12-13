@@ -71,7 +71,7 @@ baseline_commit: 'b45addfc2a89012ba0323447dc510777d8bdd3d0'
 - `contextFactsFor` gives 59 facts on every stage 1 step and 66 in stage 2 for seed 115 (about 5–6 kB of JSON), under `LIMITS.facts`.
 - The eval keeps the step's own facts on each row (`stepFacts`) so `shownText` renders the fallback as the app does; the judge gets the facts sent.
 - The prompt's stage two line now says "Its own facts" so it does not contradict the whole-plan line.
-- No "after" run was made: that needs a deploy of this branch.
+- No "after" run was made in this story: that needed a deploy of this branch. It was made on 2026-12-13 against Production at `ba0024b`, with 3.15–3.17 also live: `implementering/adviser-eval/2026-12-13-1943.md`. 23 of 32 answered, 0 guard discards, seven 504s (3, 10, 21, 27, 29, 31, 32), two 502s (22, 23); median answer time 5,7 s, against 3,8 s before. One run, no judge.
 
 ## Review Triage Log
 

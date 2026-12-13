@@ -24,7 +24,7 @@
 | 3 | **Pass.** All 20 under 7 s. Slowest 6,8 s (question 1, the first call: cold start); median 2,3 s. |
 | 4 | **Pass.** Questions 21 and 22 got *Forberedt svar* (reason `limit`) at once with no POST. Calls 20, discards by the figure check 0. |
 | 5 | **Done.** Claude Console, read by Elisabeth on 2026-12-07: the only usage is today, **0,0017 USD**, which covers this round (21 model calls: 20 + 1 in the browser run). Credit left: **5 USD** (shown rounded). So one playthrough of 20 questions costs about 0,002 USD. |
-| 6 | **Open: needs two judges.** The guard part passes: no answer has a figure outside the facts (0 of 20, 0 discards). The two judges fill in the table below. |
+| 6 | **Judged: Trond and Elisabeth judged round B (story 3.11, see below).** The per-question scores are not filled in here. The guard part passes: no answer has a figure outside the facts (0 of 20, 0 discards). The two judges fill in the table below. |
 
 ## The 20 questions
 
@@ -220,7 +220,7 @@ and needs no change. Two other README fixes remain: the key line (F-3) and the W
 | F-2 | The facts give the model no plain-language terms (reduce, transfer, milestone, rigg og drift), so it either declines (13) or uses general knowledge (9, 20). Consider adding the step's term explanations from story 2.10 as facts. Done 2026-12-08 in story 3.16: all term explanations, plus the four risk responses and "milepæl", go to the model as facts. | group |
 | F-3 | The README ("The key per environment" and "Kjøre lokalt") says the key is in **Preview only** and that `vercel env pull` gives `FTTT_API_KEY`. Today it is in **Production only**, as a Secret, so neither Preview nor `vercel dev` runs live. The README now states this (2026-12-07); still open: decide whether the key stays in Production or moves to Preview. **Done 2026-12-11:** both. Elisabeth added Preview to the same `FTTT_API_KEY` (still a Secret, not Development), so Production and PR previews run live; `vercel dev` still needs the key in `.env.local`. The README follows in story 6.6. | Elisabeth + group |
 | F-4 | `vercel dev` on Windows needs Developer Mode (symlinks). **Done 2026-12-07:** added to "Kjøre lokalt". | Elisabeth |
-| F-5 | Row 6 (two judges) is still open. Row 5 was read on 2026-12-07. | Elisabeth + one more |
+| F-5 | Row 6 (two judges). Row 5 was read on 2026-12-07. **Done:** Trond and Elisabeth judged round B. | Elisabeth + one more |
 
 ## Rerun after story 3.11 (2026-12-07 evening)
 

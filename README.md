@@ -20,6 +20,8 @@ Building projects run on average 32 % over schedule and 62 % over cost. Project 
 
 The group chose this direction after comparing three proposals. **The app is built:** all three stages can be played from the start screen to the debrief, with or without a Claude key. Epics 0 to 5 are done. In epic 6 (quality and hand-over), the manual test plan with its first round (story 6.3) and this README with the hand-over (story 6.6) are still in progress; see `FraTomtTilTak/implementering/sprint-status.yaml`. The previous game (v0.5, *Regjeringskvartalet Light*) was removed in story 1.6 and is kept as the git tag `v0.5`. The published app is at <https://g115-endregaard-haaseth-sandberg-en.vercel.app>.
 
+**Known gap: zoom at 200 %** (WCAG 1.4.4 Resize text, 1.4.10 Reflow). The game is made for desktop (NFR-7), and its layout needs at least 1024 px (UX-DR25). At 200 % zoom on a laptop the window is narrower than that, so the game shows a notice asking for a wider window, and it cannot be played. A narrow layout is out of scope; see the accessibility part of `FraTomtTilTak/app/docs/manual-test-plan.md`.
+
 ## Run locally
 
 Requires [Node.js](https://nodejs.org/) 22.12 or newer. No API keys or accounts are needed.
