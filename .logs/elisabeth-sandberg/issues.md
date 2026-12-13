@@ -104,7 +104,7 @@
 - [x] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — rette at godkjenningsdialogen vises over skrivebordsvarselet under 1024 px (`.dialog-layer` i `styles.css:1682` overstyrer media-regelen på linje 607) (løst 2026-12-11 i PR #163, venter på fletting)
 - [x] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — rette at begrepsboksen lukkes i mellomrommet på 6 px mellom begrep og boks (WCAG 1.4.13, `ui/terms.ts`) (løst 2026-12-11 i PR #163, venter på fletting)
 - [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — føre nettlesersjekk runde 1 og de utdaterte forventningene (2.9 rad 4, 3.8 rad 5, 6.4 rad 2) i `manual-test-plan.md` (PR #136)
-- [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — sjekke for hånd: skjermleser, ekte GPU og 3D, Windows-skalering og målstørrelse (6.4 rad 11)
+- [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — sjekke for hånd: skjermleser, ekte GPU og 3D, Windows-skalering og målstørrelse (6.4 rad 11) (delvis 2026-12-13: ekte GPU, 125 % og målstørrelse bestått, se [manuell-sjekk-gpu-skalering](953-2026-12-13-13-47-30-manuell-sjekk-gpu-skalering.md); skjermleser og 150 % gjenstår, se nye linjer)
 - [ ] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — vurdere forberedte svar på Oppdrag («Hva betyr målet for kostnad?» ga MNOK-forklaringen)
 - [x] 2026-12-11 [status-og-nettlesersjekk](961-2026-12-11-15-15-00-status-og-nettlesersjekk.md) — få PR #163 (dialog under 1024 px og mellomrommet i begrepsboksen) gjennomgått og flettet (løst 2026-12-11: PR #163 flettet)
 - [ ] 2026-12-11 [refleksjonsrapport-fakta](960-2026-12-11-17-31-12-refleksjonsrapport-fakta.md) — gruppa sjekker egne fakta i PR #164 og skriver ✍️-delene; sluttdato i 2.4; skjermbilder med GPU til vedlegget
@@ -123,3 +123,8 @@
 - [x] 2026-12-11 [review-4-12-ga-rundt](956-2026-12-11-19-16-23-review-4-12-ga-rundt.md) — pushe `fix/4-12-review-rest`, åpne PR og se at e2e-testen for gåing holder tiden i CI (løst 2026-12-11: PR #211, CI grønn, e2e 2,3 min)
 - [ ] 2026-12-13 [changelog-desember](955-2026-12-13-13-25-10-changelog-desember.md) — PR for `docs/changelog-dec` (G115_Changelog.md til 11. desember) må godkjennes av et annet medlem
 - [ ] 2026-12-13 [changelog-desember](955-2026-12-13-13-25-10-changelog-desember.md) — G115_Changelog.md: oppføring for F7/F9 når PR #216 og #214 flettes, og for 1.0.0 ved levering
+- [ ] 2026-12-13 [manuell-sjekk-gpu-skalering](953-2026-12-13-13-47-30-manuell-sjekk-gpu-skalering.md) — full gjennomspilling med NVDA eller Forteller (skjermleserradene i 6.4)
+- [ ] 2026-12-13 [manuell-sjekk-gpu-skalering](953-2026-12-13-13-47-30-manuell-sjekk-gpu-skalering.md) — Windows-skalering 150 % (testplanen, «Laptops with display scaling»)
+- [ ] 2026-12-13 [manuell-sjekk-gpu-skalering](953-2026-12-13-13-47-30-manuell-sjekk-gpu-skalering.md) — 125 %: 3D-kortet i stadium 2 er svært lavt, og linja «Høyde … tomt 548 m²» kappes nederst
+- [ ] 2026-12-13 [manuell-sjekk-gpu-skalering](953-2026-12-13-13-47-30-manuell-sjekk-gpu-skalering.md) — stadium 2 har to gå-knapper i 3D-regionen; avklare om begge skal være der (skjermleseren hører begge)
+- [ ] 2026-12-13 [manuell-sjekk-gpu-skalering](953-2026-12-13-13-47-30-manuell-sjekk-gpu-skalering.md) — 4.13 rad 4: gå inn døra og se rom, lys og pulter
