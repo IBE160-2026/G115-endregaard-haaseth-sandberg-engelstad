@@ -286,24 +286,19 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 > **Utkast fra Claude Code 13. desember, bygget på repoet og Tronds registrerte innspill.** Trond leser, retter og skriver om med egne ord. Meningene i 6.3 er hentet fra sitatene hans og må bekreftes av ham.
 
-All koden i appen er skrevet av KI. Spørsmålet om vedlikehold er derfor om noen kan ta over en kodebase som ingen i gruppa har skrevet selv.
+All koden i appen er skrevet av KI, så vedlikehold handler om hvorvidt noen kan ta over en kodebase som ingen i gruppa har skrevet selv. Sammendraget bygger på Tronds notater: kodegjennomgangen hans 11. desember, testrunde 1 og innspillene i `refleksjon-prd.md`.
 
-**Det som hjelper vedlikeholdet.** Koden er lettere å ta over enn vi ventet, fordi rammene ble satt før koden:
+**Langsiktig vedlikehold.** Grunnmuren er god. Gjennomgangen fant én `any`, ingen `TODO`, og arkitekturtester som holder regelmotoren adskilt fra visningen. Men KI skriver mye og rydder lite:
 
-- **Lagdeling som testes.** De 20 arkitekturbeslutningene (AD-1 til AD-20) skiller en ren regelmotor fra visningen. `src/architecture.test.ts` feiler i CI hvis en fil importerer på tvers av lagene.
-- **Like mye testkode som kode.** Appen har omtrent 20 500 linjer kode og 19 700 linjer tester (13. desember). Regneeksemplene fra simuleringsreglene er tester, så den som endrer en regel, ser med en gang hva som brytes.
-- **Streng TypeScript og lint.** Koden har én `any`, ingen `TODO` og ingen unntak fra lint-reglene.
-- **Hver endring har en spec.** Den som lurer på hvorfor koden er som den er, finner begrunnelsen i `implementering/spec-*.md` og utsatte punkter i `deferred-work.md`. Versjonen i `app/package.json` er fortsatt 0.5.0, og story 6.6 skal løfte den.
+- **Store filer.** `ui/walk/world.ts` er 1892 linjer, `styles.css` 2601 og `ui/app.ts` 1248. `app.ts` ble delt opp etter epic 3 og har vokst igjen.
+- **To tegnere for samme bygg.** Da vinduene flimret 11. desember, måtte glasset rettes i både `scene/building.ts` og `walk/world.ts`.
+- **Unødvendig arbeid.** Hele kjøringen ble regnet ut på nytt flere ganger per bilde, og gåmodus tegnet hver boks som et eget objekt. Koden virket, så ingen test klaget.
 
-**Det som gjør vedlikeholdet tyngre.** KI skriver mer kode enn et menneske ville gjort, og den rydder ikke av seg selv:
+**Er KI-kode like forståelig?** Hver fil er lesbar, men mengden er for stor til at vi har lest alt. Trond gikk over til Visual Studio Code fordi det «gir meg lettere og bedre kontroll over hva AIen gjør ved å se i koder». Likevel forstår vi koden mest gjennom specene og testene.
 
-- **Filene vokser.** `ui/app.ts` var 933 linjer da retroen etter epic 3 delte den opp (F3). Den er nå 1248 linjer igjen. `ui/walk/world.ts` er 1892 linjer og `styles.css` 2601.
-- **Samme ting to steder.** Bygget tegnes av to moduler, `scene/building.ts` og `walk/world.ts`. Da vinduene ble rettet 11. desember, måtte glasset endres begge steder. Retroen fant også en kontrakt som var kopiert for hånd mellom `api/` og `src/` (F5), og et tall som ble regnet ut på nytt i stedet for å bli lest fra motoren (F4). Begge ble rettet.
-- **Mengden er større enn vi rekker å lese.** Ingen av oss har lest alle de 113 kodefilene. Vi forstår den gjennom specene og testene, ikke gjennom koden selv.
+**Feilsøking.** Vi feilsøkte ved å beskrive feilen til KI, ikke ved å lese koden. De viktigste feilene fant vi ved å bruke appen: Trond spilte gjennom spillet 11. desember og fant tolv punkter (F1–F12) som alle testene hadde sluppet gjennom, blant dem at resultatet ble «OK» for et bygg på 67 uker da han hadde bedt om 5. KI rettet dem med sju agenter samme kveld, men da ble det flettet kode ingen hadde sett i en nettleser med skjermkort.
 
-**Feilsøking.** Vi feilsøkte ved å beskrive feilen til KI, ikke ved å lese koden selv. Det gikk fort, men det ga lite læring. Elisabeth skriver at feilene fra CI «gikk greit å rette med KI», men at hun ble «litt skeptisk til om jeg kunne stole på resultatene». De feilene som betydde mest, fant vi ved å bruke appen. Nettlesersjekken 11. desember fant to feil som alle enhetstestene slapp gjennom. Samme kveld spilte Trond gjennom spillet og fant tolv punkter (F1–F12), blant dem at resultatet ble «OK» for en plan på 67 uker da han hadde bedt om 5.
-
-*Kilder:* `ARCHITECTURE-SPINE.md`, `implementering/epic-3-retro-2026-12-07.md`, `implementering/a-pluss-plan-2026-12-12.md` (PR #217), `app/docs/manual-test-plan.md`, PR #163 og #213. Linjetallene er talt i `app/src` og `app/api` 13. desember.
+*Kilder:* `implementering/a-pluss-plan-2026-12-12.md` (PR #217), `refleksjon-prd.md` (Tronds innspill, PR #208), `app/docs/manual-test-plan.md`, `implementering/epic-3-retro-2026-12-07.md`, `.logs/trond-engelstad/973-…-vindu-flimmer.md`. Linjetallene er talt 13. desember.
 
 ### 6.2 Standarder og beste praksis    TROND 
 
