@@ -92,7 +92,20 @@ export const PREPARED: readonly PreparedAnswer[] = [
     id: 'oppdrag-maal',
     step: 'oppdrag',
     question: 'Hva er målene?',
-    keywords: ['mål', 'budsjett', 'ferdig', 'byggherren', 'bestilling'],
+    // 'målet', 'kostnad' and 'tid' (2026-12-13): «Hva betyr målet for kostnad?» shared only «hva» with this
+    // answer and «hva betyr» with the MNOK term chip, so it got the MNOK explanation.
+    keywords: [
+      'mål',
+      'målet',
+      'budsjett',
+      'ferdig',
+      'byggherren',
+      'bestilling',
+      'kostnad',
+      'kostnadsmålet',
+      'tid',
+      'tidsmålet',
+    ],
     render: f =>
       [
         `Byggherren vil ha et kontorbygg med plass til ${factValue(f, 'workplaces')} arbeidsplasser, ferdig innen ${factValue(f, 'targetWeek')} og innenfor ${factValue(f, 'targetCost')}.`,
@@ -261,7 +274,8 @@ export const PREPARED: readonly PreparedAnswer[] = [
       ].join(' '),
     basis: BASIS.reserve,
   },
-  term('reserve', 'risiko', 'Hva er en reserve?'),
+  // «reserven» (2026-12-13): matching is word for word, so «Hva betyr reserven?» missed this chip.
+  { ...term('reserve', 'risiko', 'Hva er en reserve?'), keywords: ['Reserve', 'reserve', 'reserven'] },
   term('riggOgDrift', 'risiko', 'Hva er rigg og drift?'),
 
   // Legg frem

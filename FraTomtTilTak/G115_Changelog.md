@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## Prepared answers for «Hva betyr …?» – 2026-12-13
+
+Without a key, «Hva betyr målet for kostnad?» on Oppdrag got the MNOK explanation, and other «Hva betyr X?» questions got the MNOK or %BYA chip, because «hva betyr» matched the term chips. Matching now counts content words first and treats «betyr» as a filler word, so an unknown X steers back to the step. The goals answer and the reserve chip have new keywords (PR #227).
+
 ## 3D fixes from test round 1 – 2026-12-11
 
 The window panes stood in the same plane as their frames and flickered (z-fighting); they now sit in front of the frames, in clear blue glass (PR #213). A large gold "Gå rundt på byggeplassen" button on the 3D view shows that walking is possible (PR #215). Not yet checked in a browser with a real GPU.
