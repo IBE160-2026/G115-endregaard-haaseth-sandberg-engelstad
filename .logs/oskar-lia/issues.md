@@ -182,3 +182,6 @@
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — Ved 150 % (1272 px) kuttes «Bruk forslaget» i Tidsplan-kortet, og 3D-bildet i stadium 2 er bare 120–139 px høyt
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — 4.13: se lys inne og de øvre etasjene mens du går
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — Testplanen sier «Hopp til Rådgiver», men appen sier «Gå til Rådgiver»; teksten i «Debrief on real data» rad 6 er utdatert (3D-kortet viser brakka)
+- [x] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — refleksjonsrapporten: merge `docs/refleksjonsrapport-oskar` til `main` (løst 2026-12-13)
+- [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — Trond: merge `main` inn i `docs/refleksjonsrapport-trond-punkt-6` og PR #208 og løs konfliktene i rapporten
+- [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — si fra til Elisabeth at Oskars tekst erstatter hennes i 3.3 og 4.1 (hennes versjon ligger i git-historikken)
