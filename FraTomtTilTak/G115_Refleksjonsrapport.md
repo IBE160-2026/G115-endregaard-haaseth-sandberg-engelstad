@@ -10,19 +10,6 @@ mal: 01. Admin/reflection-report-template.md
 >
 > Forventet lengde: 3000–5000 ord. Råstoff finnes i `refleksjon-prd.md` (svar på Bårds PRD-spørsmål og innspill fra Oskar, Hedda og Elisabeth), `G115_Dilemmas.md`, `G115_Changelog.md`, retroene i `implementering/` og `.logs/<navn>/`.
 
-## Hvem skriver hva
-
-| Del                            | Ansvarlig   | Ferdig                                               |
-| ------------------------------ | ----------- | ---------------------------------------------------- |
-| 1 Gruppeinformasjon            | ✍️ avklar | [ ]                                                  |
-| 2 Utviklingsprosessen          | ✍️ avklar | [ ]                                                  |
-| 3 Utfordringer og løsninger   | ✍️ avklar | [ ]                                                  |
-| 4 Kritisk vurdering av KI      | ✍️ avklar | [ ]                                                  |
-| 5 Etiske implikasjoner         | ✍️ avklar | [ ]                                                  |
-| 6 Teknologiske implikasjoner   | ✍️ avklar | [ ]                                                  |
-| 7.1–7.3 Konklusjon og læring | ✍️ avklar | [ ]                                                  |
-| 7.4 Personlig refleksjon       | hver enkelt | Trond [ ] · Oskar [ ] · Hedda [ ] · Elisabeth [ ] |
-
 ---
 
 ## 1. Gruppeinformasjon
@@ -32,7 +19,7 @@ mal: 01. Admin/reflection-report-template.md
 **Gruppemedlemmer:**
 
 - Trond Engelstad – ✍️ student-ID/e-post
-- Oskar Lia – ✍️ student-ID/e-post
+- Oskar Lia – ✍️ 251248, oskar.l.haaseth@himolde.no
 - Hedda Endregaard – ✍️ student-ID/e-post
 - Elisabeth Sandberg – 231155, elisabeth.sandberg@himolde.no
 - **Dato:**  Innleveringsfrist 15.12.2026, kl. 15:00
@@ -107,7 +94,7 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 - **13. des:** manuell sjekk med ekte skjermkort og 125 % skalering, med skjermbilder (PR #225, #228). Rådgiveren uten nøkkel ble sjekket for story 3.8 og 3.9 (PR #223), og de forberedte svarene ble rettet (PR #227).
 - **Status 13. des:** epic 0–5 er `done`, og 68 av 70 stories er `done`. I epic 6 gjenstår fortsatt 6.3 (manuell test, runde 1) og 6.6 (README og overlevering), med draft-PR #136 og #146. På `main` er 222 PR-er flettet. *Kilder:* `sprint-status.yaml` på `main` (sist endret 11. des, commit `e965158`), GitHub. ✍️ Sluttdato for byggingen.
 
-**Fase 1: Planlegging**
+**Fase 1: Planlegging**   Oskar skrive 
 
 - *Fakta:* BMAD-flyten brief → research → PRD → UX → arkitektur → epics og stories. Simuleringsreglene (R1–R34) med regneeksempler ble skrevet før koden etter Bårds tilbakemelding om at simuleringsmodellen manglet.
 - *Prompter:* beslutninger og prompter står i `.memlog.md`-filene i `planlegging/` og i `G115_Dilemmas.md`. Den samlede prompten er i `G115_FinalPrompt.md`.
@@ -139,7 +126,7 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 
 ## 3. Utfordringer og løsninger
 
-### 3.1 Tekniske utfordringer
+### 3.1 Tekniske utfordringer   Elisabeth 
 
 **Utfordringer med installasjon av systemer/programmer,**  her det var spesielt i starten at man møtte disse på utfordringene. Det å få oversikt over hva man faktisk trengte, skulle laste ned og bruke. Installasjonen av Vercel senere i semesteret var også utfordrende.
 
@@ -175,12 +162,10 @@ Arbeidsgruppen består av studenter som jobber fulltid ved siden av studiet, og 
 
 Det spiller også inn på samarbeidet at man ikke kjenner hverandre fra start, og det kan være litt utfordringer med å finne gruppedynamikken, få til en god kommunkasjon og samarbeidsform.  Slikt går seg gjerne litt mer til når man blir mer trygg og kjent med de man er på gruppe med.
 
+(Kan utfylles)
 
 
-*Kandidater:* story 3.3 ble bygget to ganger samtidig (F6, regel B5). Sprintstatus hang etter mergene (F7, regel B6). Gruppebeslutninger kom etter storyene som trengte dem (A8/B2). Det var vanskelig å se hva de andres KI-agenter hadde bestemt (Elisabeths innspill). Sprintstatus og `issues.md` måtte ryddes for hånd flere ganger (for eksempel PR #155 og #161–#162, 11. desember), og 11. desember hadde repoet 105 greiner som måtte ryddes før overleveringen. Per 13. desember er det 33 igjen. *Kilder:* `epic-3-retro-2026-12-07.md`, `sprint-status.yaml`, GitHub
-✍️ **SKRIV:** Hva skjedde, og hvordan løste dere det?
-
-### 3.3 KI-spesifikke utfordringer
+### 3.3 KI-spesifikke utfordringer    Oskar 
 
 1. KI tok mange valg tidlig fordi gruppa manglet inngangsverdier.
 1. Mengden dokumenter og informasjon gjorde det vanskelig å vite hva man faktisk godkjente til tider.
@@ -195,7 +180,7 @@ For punktene 2 og 3 ble dette løst med at man tilslutt bare måtte stole på KI
 
 Brukergrensene (4) måtte man bare tilpasse seg, selvom det ikke alltid var like enkelt med tanke på jobb og annen fritid. En av gruppedeltakerne valgt å kjøpe et større abonnement for å kunne få dekket sitt behov.
 
-## 4. Kritisk vurdering av KI sin påvirkning
+## 4. Kritisk vurdering av KI sin påvirkning   Oskar 
 
 Innspillene fra Oskar, Hedda og Elisabeth i `refleksjon-prd.md`
 
@@ -247,31 +232,31 @@ Innspillene fra Oskar, Hedda og Elisabeth i `refleksjon-prd.md`
 KI ga oss veldig mye hjelp og gjorde at vi kunne lage et prosjekt uten å ha så mye forkunnskaper i programmering eller i byggeprosjekt. Vi hadde ikke klart å lage dette prosjektet uten KI, iallefall ikke innenfor denne tidsfristen og med nåværende kunnskap innenfor feks programmering.
 
 
-### 4.4 Samlet vurdering
+### 4.4 Samlet vurdering    Hedda  
 
 ✍️ **SKRIV:** Netto positiv eller negativ? Viktigste lærdom?
 
 ---
 
-## 5. Etiske implikasjoner
+## 5. Etiske implikasjoner 
 
-### 5.1 Ansvar og eierskap
+### 5.1 Ansvar og eierskap  hedda 
 
 ✍️ *Vinkel:* gruppa godkjente hver PR. Hvem eier regler KI har foreslått?
 
-### 5.2 Transparens
+### 5.2 Transparens   elisabeth 
 
 ✍️ *Vinkel:* KI-bruken er dokumentert i `.logs/`, `.memlog.md`, `G115_Dilemmas.md` og i commit-meldingene (Co-Authored-By).
 
-### 5.3 Påvirkning på læring og kompetanse
+### 5.3 Påvirkning på læring og kompetanse   hedda 
 
 ✍️
 
-### 5.4 Arbeidsmarkedet
+### 5.4 Arbeidsmarkedet     hedda 
 
 ✍️
 
-### 5.5 Datasikkerhet og personvern
+### 5.5 Datasikkerhet og personvern    elisabeth 
 
 *Fakta:*
 
@@ -295,9 +280,9 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 ---
 
-## 6. Teknologiske implikasjoner
+## 6. Teknologiske implikasjoner    TROND 
 
-### 6.1 Kodekvalitet og vedlikehold
+### 6.1 Kodekvalitet og vedlikehold   TROND 
 
 ✍️ *Kandidater:* kontrakten var kopiert for hånd mellom `api/` og `src/` (F5), og ett tall ble regnet ut på nytt i stedet for å lese det fra motoren (F4).
 *Fakta:*
@@ -308,11 +293,11 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 *Kilder:* `planlegging/architecture/architecture-fra-tomt-til-tak-2026-11-05/ARCHITECTURE-SPINE.md`, `app/package.json`
 
-### 6.2 Standarder og beste praksis
+### 6.2 Standarder og beste praksis    TROND 
 
 ✍️
 
-### 6.3 Fremtidig utvikling
+### 6.3 Fremtidig utvikling TROND 
 
 ✍️
 
@@ -320,7 +305,7 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 ## 7. Konklusjon og læring
 
-### 7.1 Viktigste lærdommer
+### 7.1 Viktigste lærdommer   HEDDA 
 
 1. For å få et best mulig resultat bør man ha en god plan på hva man ser for seg og målet man ønsker å nå. Det vil gi en ryddigere, og raskere vei til målet. Det bør derfor legges mer tid på en god plan i starten. Syntes vi startet kanskje litt for tidlig med product briefen, det burde vært satt av litt mer tid med forelesninger og støtte for å kunne komme opp med en god plan/mål for product briefen. Det burde kanskje vært en annen obligatorisk innlevering for å luke ut de som ikke tenkte å ta faget videre.
 2. 
@@ -328,13 +313,13 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 *Forslag fra utkastet i `refleksjon-prd.md`:* «KI er god til å finne hull mot en sjekkliste, men gruppa må spørre om hvert tillegg tjener tesen før det godkjennes, ikke etterpå.»
 
-### 7.2 Hva ville dere gjort annerledes?
+### 7.2 Hva ville dere gjort annerledes?  OSKAR 
 
 - Tekniske valg: ✍️
 - Bruk av KI: ✍️
 - Samarbeid og organisering: Brukt mer tid i startfasen med å sette et klart mål tidlig, hva ønsker vi at resultatet skal bli.  ✍️
 
-### 7.3 Anbefalinger
+### 7.3 Anbefalinger  trond /elisabeth 
 
 ✍️
 
@@ -372,15 +357,14 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 - **Ombyggingen med agenter (11. des):** «ta alle forbedringsforslag og sett i gang med skills og agenter og bygg om. Avklart med oskar.», og senere «merg alt og push».
 
 **Oskar Lia:**
-✍️ *(skrives av Oskar, gjerne med utgangspunkt i innspillet i `refleksjon-prd.md`)*
 
 > **Grunnlag, ikke ferdig tekst.** Under står Oskars egne ord ordrett fra «Input from the group» i `refleksjon-prd.md` (gitt i Claude Code-økter 22. nov og 7. des). Overskriftene er lagt til.
 
 - **Om arbeidsfordelingen:** «Nei vi gjorde det gjennom møter og jeg utførte bare.»
-- **Hvem som tok beslutningene:** «ja alle er med i øtene ukentlig og tar beslutninger ssmmen.»
+- **Hvem som tok beslutningene:** «ja alle er med i øktene ukentlig og tar beslutninger sammen.»
 - **KI sin rolle:** «Fordeler og ulemper, i starten visste vi ikke noen ting om faget eller hvordan det skulle gjøres før vi bestemte oppgave og startet arbeidet. Det skapte derfor mye kløning for oss og kommunikasjon med KI. Det positive med ki-rns rolle er at den utypder valg og vurdering, som gjør at man får en fortåelse og kan ta valg sammen.»
-- **Hvorfor fritekst til KI ble et må-krav:** «For å ha klar linje, hele hensikten med KI er jo å bruke det, derfor er det et must å kunne bruke det i spillet. Grunnen til vi rotet med dette i starten, var for det var dårøig beskrevet i oppgaven og vi trodde det var negativt, fremofor positivt.»
-- **Hva som kom fra KI (7. des):** «ja mye kom fra Ki, enkelt på grunn av at vi ikke hadde inngangsverdier til prosjektet. Jeg følte at vi måtte gjøre en hel masse valg, lenge før vi visste hva det gikk ut på. Det gjorde at KI sto for mange valg i starten. Senere fikk vi en klar linje hva vi tenker, og hvordan det skal gjøres. Derav endret vi store deler av tanken bak spillet, men måtte likevell holde oss til noen av rammene.»
+- **Hvorfor fritekst til KI ble et må-krav:** «For å ha klar linje, hele hensikten med KI er jo å bruke det, derfor er det et must å kunne bruke det i spillet. Grunnen til vi rotet med dette i starten, var for det var dårlig beskrevet i oppgaven og vi trodde det var negativt, fremofor positivt.»
+- **Hva som kom fra KI (7. des):** «ja mye kom fra Ki, enkelt på grunn av at vi ikke hadde inngangsverdier til prosjektet. Jeg følte at vi måtte gjøre en hel masse valg, lenge før vi visste hva det gikk ut på. Det gjorde at KI sto for mange valg i starten. Senere fikk vi en klar linje hva vi tenker, og hvordan det skal gjøres. Derav endret vi store deler av tanken bak spillet, men måtte likevell holde oss til noen av rammene vi satt fra start.»
 - **Hvordan vi vurderte KI-forslagene mot tesen:** «Vi vurderte de ut fra hvilke læring vi ønsker at man sitter igjen med, hva som er tanken at "spillet" skal gjøre tydeligere. Likevel har vi nok ikke truffet 100% av hva jeg kanskje så for meg, men det har med at vi måtte lage et spill, kontra min tanke på å lage en universell side som kan brukes til å holde i ulike prosjekter. Feks hente inn priser på materialer, sette opp forslag,at ai forteller om kjente fallgruver, ai kan hjelpe oss til løsninger, når problemer skjer osv.»
 - **Prisen på innleid arbeidskraft (7. des, da KI foreslo å endre den):** «behold det som idg, i refleksjonen begrunner vi det med hoteller og overnattinger, verktøy og utstyr osv, du ser tegningen»
 
@@ -405,7 +389,7 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 
 ---
 
-## 8. Vedlegg
+## 8. Vedlegg   elisabeth har gjort mye 
 
 **A. Lenker**
 
