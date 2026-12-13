@@ -4,7 +4,7 @@ Major iterations of G115's project management simulator, newest first. Up to 202
 
 ## Prepared answers for «Hva betyr …?» – 2026-12-13
 
-Without a key, «Hva betyr målet for kostnad?» on Oppdrag got the MNOK explanation, and other «Hva betyr X?» questions got the MNOK or %BYA chip, because «hva betyr» matched the term chips. Matching now counts content words first and treats «betyr» as a filler word, so an unknown X steers back to the step. The goals answer and the reserve chip have new keywords (PR pending).
+Without a key, «Hva betyr målet for kostnad?» on Oppdrag got the MNOK explanation, and other «Hva betyr X?» questions got the MNOK or %BYA chip, because «hva betyr» matched the term chips. Matching now counts content words first and treats «betyr» as a filler word, so an unknown X steers back to the step. The goals answer and the reserve chip have new keywords (PR #227).
 
 ## 3D fixes from test round 1 – 2026-12-11
 
