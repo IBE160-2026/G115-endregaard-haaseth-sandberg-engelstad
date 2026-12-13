@@ -284,7 +284,7 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 ### 6.1 Kodekvalitet og vedlikehold   TROND 
 
-> **6.1 og 6.2 er skrevet av Trond 13. desember.** **6.3 er foreløpig utkast fra Claude Code** og skal erstattes av Tronds egen tekst.
+> **Hele punkt 6 er skrevet av Trond 13. desember.**
 
 Som en gruppe har dette vært utfordenere. vi startet med å la AIen ta mange valg, også de store. Dette la retning for hele priosjektet.
 
@@ -314,23 +314,17 @@ Vi har ved flere andlednigner funnet kode som vi ikke selv  ønsker å bruke. De
 
 ### 6.3 Fremtidig utvikling TROND 
 
-**Hvordan KI vil påvirke programvareutvikling.** Fire deltidsstudenter bygde en app med 3D, regelmotor og KI-rådgiver på 19 dager. Selve kodingen er ikke lenger flaskehalsen. Flaskehalsen er å vite hva som skal bygges, og å kontrollere det som kommer ut. Trond skrev 22. november at han «ble imponert over hva som ble generert og hvor bra agentene fungerte». Den 11. desember bygde sju agenter om tolv punkter på én kveld. Vi tror utviklere vil skrive mindre kode og styre mer.
+1. Dette er fremtiden. KI er så vannvittig sterkt at det er vansklig å egentlig forstå hvor komplekst de store LLM egentlig er. Hastigheten, kvaliteten, mulighetene er så enorme at unge voksne har et så utrolig kraftig verktøy til å utvilke hva som helst fremover. Grunnen til at jeg sier unge voksene er at SSB sier at 9 av 10 mellom 16-24 bruker KI aktivt. Dette er generasjonen som skal ut i arbeidslivet og jobbe som programvare utviklere. Med dette fantastiske verktøyet så er det fantasien som er den største utfordringen for de fleste. For 10 år siden så er utenkelig at så mange kunne utvikle komplekse programvare med kodeing - slik vi har gjort i prosjektet - uten og faktisk kunne koding. vi driver med white coding. Det betyr at gjennom et studie som IBE160 kan vi få nok innsikt til å forstå hvordan vi skal strukturere en kode, hvordan vi skal evaulere den og hvordan vi kan arbeide på den. Dette er et eksempel på hvorfor KI vil være med å forme programutvikling fremover.
 
-**Ferdigheter som blir viktigere:**
+2. IT ferdigheter er forstsatt viktig. Det er så mange programvarer, integrering mot forkjellige løsninger, forkjellige måter å bruke KI på at dette kommer man ikke utenom. Man må kunne bruke disse verktøyene. Vi vil også trekke frem personlige ferdigheter som å være nyrsjerrige, tørre å prøve og tilegne seg kunnskap. I dette feltet så tenker vi at KI er et fantastisk verktøy. Det norske skolevesene har andre bekymringer, uten at vi går nærmere inn på dette nå.
 
-- **Å spesifisere.** Det beste vi gjorde, var å skrive simuleringsreglene med regneeksempler før koden. Det dårligste var å starte uten en klar plan. Trond: «Vi startet og bygge for tidlig. Vi hadde ikke grunnlag til å gjøre gode valg i starten.»
-- **Fagkunnskap.** KI rettet brannregelen først da Oskar, som kan byggfaget, stilte spørsmålet. Den som ikke kan faget, ser ikke feilen.
-- **Å lese og kontrollere.** Trond gikk over til Visual Studio Code fordi det «gir meg lettere og bedre kontroll over hva AIen gjør ved å se i koder».
-- **Å teste som bruker.** Testrunde 1 fant det ingen av de automatiske testene fant: at spillet var kjedelig å se på, og at resultatet ikke ga mening.
+3. Struktur er noe av det vi må trekke frem. Vi har fått innføring i GitHub. Dette er en av flere løsninger, men en slik løsning tillater flere brukere å jobbe på samme kode samtidig.
 
-**Anbefalinger:**
+   Sette seg inn i rammeverk. Det er et utprøvd verktøy som hjelper brukerene og holde seg innenfor visse rammer. Til vårt bruk har Bmad fungert godt.
 
-1. Skriv reglene og målet før koden, og la KI bygge innenfor dem. Fri KI ga en boligblokk på 12 etasjer da Trond ba om en hytte.
-2. La noe annet enn KI være fasit: regneeksempler, et menneske som tester, og review fra en som ikke har laget endringen.
-3. Hold endringene små, og ikke flett uten review, heller ikke under tidspress.
-4. Bruk tid på å forstå det KI lager. Ellers eier man en kodebase man ikke kan vedlikeholde.
+   KI. Det er flere. Vi har valgt å bruke Claude code. Under semesteret har ChatGPT Codex sluppet en ny modell som har mange nye styrker. GROK og en haug andre er gode store LLM. vi har hatt litt nytte av å støtte oss på chatGPT, men i prosjektet og utvilkingen av prosjektet så har Claude fungert utmerket. Det viktigste er å finne en man selv liker å jobbe med.
 
-*Kilder:* `refleksjon-prd.md` («Input from the group»), `app/docs/manual-test-plan.md`, `G115_Dilemmas.md`
+Har man disse 3 så kan man utvikle nesten hva som helst. Det er utrolig kraftig, innoativt og moro å holde på med. Anbefales.
 
 ---
 
