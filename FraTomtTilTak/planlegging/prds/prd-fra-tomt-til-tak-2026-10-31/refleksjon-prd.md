@@ -1,6 +1,6 @@
 ---
 title: "Reflection: answers to Bård's PRD feedback, §7"
-status: draft
+status: final
 created: 2026-11-18
 updated: 2026-12-13
 answers: tilbakemelding-prd.md §7 (2026-11-12)
@@ -8,14 +8,14 @@ answers: tilbakemelding-prd.md §7 (2026-11-12)
 
 # Reflection on the PRD: answers to Bård's two questions
 
-> **DRAFT — not the group's answer yet.** Claude Code wrote this draft on 2026-11-18 from the group's logs (`.logs/`, the `.memlog.md` files in `FraTomtTilTak/planlegging/` and `FraTomtTilTak/G115_Dilemmas.md`). Bård asked the group directly, so **every member adds their own input below before submission**, and the answers are rewritten in the group's own words. Then `status` becomes `final`.
+> **FINAL (2026-12-13).** Claude Code wrote the first draft on 2026-11-18 from the group's logs (`.logs/`, the `.memlog.md` files in `FraTomtTilTak/planlegging/` and `FraTomtTilTak/G115_Dilemmas.md`). All four members added their input below and approved the answers, and `status` was set to `final` on 2026-12-13 at Oskar's request.
 
 ## Before submission: everyone adds their input
 
 | Member | Input added (section "Input from the group") | Read and approved the final answers |
 |---|---|---|
 | Trond Engelstad | [x] | [x] |
-| Oskar Lia | [x] | [ ] |
+| Oskar Lia | [x] | [x] |
 | Hedda Endregaard | [x] | [x] |
 | Elisabeth Sandberg | [x] | [x] |
 
@@ -25,7 +25,7 @@ answers: tilbakemelding-prd.md §7 (2026-11-12)
 
 | Input about … | Goes into |
 |---|---|
-| How we used or corrected the AI (answer 1 or 2) | The draft answers below, in the group's words |
+| How we used or corrected the AI (answer 1 or 2) | The answers below, in the group's words |
 | A choice the AI put to us, and our reply | `FraTomtTilTak/G115_Dilemmas.md`, prompt + reply word for word + result |
 | A decision that changes a requirement | `prd.md` (and its `.memlog.md`), via a pull request |
 | Something still to do | The member's own `.logs/<name>/issues.md` |
@@ -48,7 +48,7 @@ Facts for both answers. Check that your own row is right.
 
 ---
 
-## Draft answer 1
+## Answer 1
 
 **Bård's question:** *The adviser's suggestions and warnings are rule-based, while free text goes to a language model. How did you decide what the AI could phrase freely, and what would you have done if a reply stated a wrong figure in a test?*
 
@@ -60,7 +60,7 @@ Facts for both answers. Check that your own row is right.
 >
 > We do not trust the AI's figures blindly because it has been wrong with us before. It claimed the v0.5 engine could be reused, and the code review showed it had to be rewritten. It charged timber 2 MNOK extra for fire until Oskar asked "Er ikke massivt tre bedre enn stål ifht bærende evne ved brannkrav?", and a source check showed steel's fire protection had been left out. In Trond's earlier AI_BYGGplant, a free-form AI drew a 12-storey apartment block when asked for a small cabin, which is exactly why the AI here answers only within approved facts.
 
-## Draft answer 2
+## Answer 2
 
 **Bård's question:** *FR-32 to FR-37 were added after a review against the assignment text. What in them came from you and what from the AI, and how did you check that they serve the thesis and do not just cover the assignment?*
 
