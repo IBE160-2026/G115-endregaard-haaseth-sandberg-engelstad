@@ -22,6 +22,19 @@ The group chose this direction after comparing three proposals. **The app is bui
 
 **Known gap: zoom at 200 %** (WCAG 1.4.4 Resize text, 1.4.10 Reflow). The game is made for desktop (NFR-7), and its layout needs at least 1024 px (UX-DR25). At 200 % zoom on a laptop the window is narrower than that, so the game shows a notice asking for a wider window, and it cannot be played. A narrow layout is out of scope; see the accessibility part of `FraTomtTilTak/app/docs/manual-test-plan.md`.
 
+## With or without a live adviser
+
+The game runs in two modes. They differ only in how Rådgiver answers a question the student writes in free text; suggestions, warnings, events and the debrief come from the rules in the engine and are the same in both.
+
+|                          | Without a key (the default)                                                                    | With a key (live Rådgiver)                                                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Where                    | `npm run dev`, `vercel dev` without `.env.local`, and any deploy without `FTTT_API_KEY` | The published app (Production), pull-request previews, and `vercel dev` with `FTTT_API_KEY` in `.env.local`                   |
+| What you need            | Node.js                                                                                        | A Claude API key (`FTTT_API_KEY`) on the server. The group's key is stored in Vercel and is not shared                           |
+| A free-text question     | A prepared answer, marked *Forberedt svar*                                                     | Claude (`claude-sonnet-5-5`) answers freely about the student's own plan. Every number in the reply is checked against the engine |
+| When something goes wrong | Nothing can: no call is made                                                                 | An error, a timeout or a figure that does not match gives the prepared answer instead                                            |
+
+**For the examiner.** To see the live adviser, open the published app at <https://g115-endregaard-haaseth-sandberg-en.vercel.app>; the key is set in Production. A clone of this repository has no key, so `npm run dev` answers free-text questions with prepared answers, and the rest of the game is the same. To run the live adviser locally, you need your own Claude API key: copy `FraTomtTilTak/app/.env.example` to `FraTomtTilTak/app/.env.local`, set `FTTT_API_KEY`, and run `npx vercel dev` (this needs a Vercel login; see *Kjøre lokalt* below).
+
 ## Run locally
 
 Requires [Node.js](https://nodejs.org/) 22.12 or newer. No API keys or accounts are needed.
@@ -81,9 +94,9 @@ The simulation engine lives in `FraTomtTilTak/app/src/engine/` (built from story
 
 **Data flow.** The student's choice becomes a command. The command changes the one playthrough state, and the engine recalculates everything from that state. The view and the 3D site only read the state; they never change figures. Every choice is recorded in the decision log.
 
-**Where Claude is called, and how the key is protected.** Only free-text questions to the adviser go to Claude (FR-17). The browser sends the question and the approved facts to `/api/adviser` on Vercel. The server function adds the key from a Vercel environment variable and calls Claude (`claude-haiku-5-5`). The key is never in the repository or the browser; the repository has only `.env.example` without values. The function limits calls per playthrough and per IP address, and a spend limit on the Claude account is the hard cap. Before a reply is shown, every number in it is checked against the engine's figures; if one does not match, the reply is discarded.
+**Where Claude is called, and how the key is protected.** Only free-text questions to the adviser go to Claude (FR-17). The browser sends the question and the approved facts to `/api/adviser` on Vercel. The server function adds the key from a Vercel environment variable and calls Claude (`claude-sonnet-5-5`). The key is never in the repository or the browser; the repository has only `.env.example` without values. The function limits calls per playthrough and per IP address, and a spend limit on the Claude account is the hard cap. Before a reply is shown, every number in it is checked against the engine's figures; if one does not match, the reply is discarded.
 
-**Without a key.** The whole game works with no key, no account and no server: suggestions and warnings are rules, and every question gets a prepared answer, marked *Forberedt svar*. This is the default with `npm run dev` and `vercel dev`; Production and pull-request previews have the key (see *Kjøre lokalt*). With a key, a failed or slow call (8 seconds) also falls back to a prepared answer.
+**Without a key.** The whole game works with no key, no account and no server: suggestions and warnings are rules, and every question gets a prepared answer, marked *Forberedt svar*. This is the default with `npm run dev` and `vercel dev`; Production and pull-request previews have the key (see *Kjøre lokalt*). With a key, a failed or slow call also falls back to a prepared answer: the server gives the model 30 seconds, and the whole question, one retry included, takes at most 45 seconds.
 
 ```mermaid
 graph LR
