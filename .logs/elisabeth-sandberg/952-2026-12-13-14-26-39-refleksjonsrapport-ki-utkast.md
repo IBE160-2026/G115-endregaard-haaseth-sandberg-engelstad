@@ -21,5 +21,7 @@ Endret `FraTomtTilTak/G115_Refleksjonsrapport.md` (ukommittert, på grenen `chor
 
 Tall per 13. desember: 210 flettede PR-er på `main`; 85 av 87 specs har «Review Triage Log».
 
+Committet på grenen `docs/refleksjonsrapport-elisabeth` (`bf30bf1`), `main` flettet inn (konflikt i `issues.md` løst ved å beholde begge linjene), og PR #229 åpnet mot `main`.
+
 ### Åpne punkter
 - Gruppa leser KI-utkastene i 2.1, 2.3, 2.4 fase 2, 4.1, 4.2 og 8 og justerer dem til egne ord før innlevering.
