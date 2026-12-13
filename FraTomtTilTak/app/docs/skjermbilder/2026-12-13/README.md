@@ -1,6 +1,6 @@
 # Skjermbilder fra manuell sjekk 13. desember 2026
 
-Skjermbildene fra sjekkene for hånd: ekte GPU og 3D, Windows-skalering 125 %, målstørrelse og story 4.13. Resultatene
+Skjermbildene fra sjekkene for hånd: ekte GPU og 3D, Windows-skalering 125 % og 150 %, målstørrelse, story 4.13 og rettingene etterpå. Resultatene
 står i [testplanen](../../manual-test-plan.md), og økta er logget i
 [manuell-sjekk-gpu-skalering](../../../../../.logs/elisabeth-sandberg/953-2026-12-13-13-47-30-manuell-sjekk-gpu-skalering.md).
 
@@ -80,3 +80,18 @@ snakkeboblen gå-knappen på kortet.
 Bestått: «Hva betyr målet for kostnad?» gir målsvaret, «Hva betyr margin?» gir styringslinja.
 
 ![Oppdrag, to forberedte svar](oppdrag-forberedte-svar.png)
+
+### Etter rettingen (gren `fiks/dor-boble-3d-kort`)
+
+Gå-knappen ligger over snakkeboblen. Ved 125 % viker målelinja, og bildet er 141 px. Ved 150 % ligger gå-raden på
+bildet med mørk bakgrunn, og ingenting kappes. Se testplanen, seksjon «Laptops with display scaling».
+
+| 125 %, hendelse                                                         | 150 % (emulert), hendelse                                               |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| ![Hendelse ved 125 % etter fiks](skalering-125-hendelse-etter-fiks.png) | ![Hendelse ved 150 % etter fiks](skalering-150-hendelse-etter-fiks.png) |
+
+### 1440 × 900: risiko, hendelse og debrief
+
+| Risiko og reserve                     | Hendelse med valg («Forurenset grunn»)  | Debrief: «Det som betydde mest»            |
+| ------------------------------------- | --------------------------------------- | ------------------------------------------ |
+| ![Risiko og reserve](1440-risiko.png) | ![Hendelse med valg](1440-hendelse.png) | ![Det som betydde mest](1440-viktigst.png) |
