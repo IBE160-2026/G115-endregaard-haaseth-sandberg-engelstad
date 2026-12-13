@@ -6,9 +6,7 @@ mal: 01. Admin/reflection-report-template.md
 ---
 # Refleksjonsrapport – Programmering med KI
 
-> **SKJELETT, ikke ferdig tekst.** Claude Code laget dette 2026-12-08 etter malen i `01. Admin/reflection-report-template.md`, og oppdaterte faktadelene 2026-12-11 fra `main` (commit `1f05d8d`), GitHub og Vercel. Fakta som står her er hentet fra repoet, og kilden står ved siden av. Alt merket **✍️ SKRIV** må gruppa eller den som er nevnt skrive selv. Ikke la KI skrive de personlige refleksjonene (7.4).
->
-> Forventet lengde: 3000–5000 ord. Råstoff finnes i `refleksjon-prd.md` (svar på Bårds PRD-spørsmål og innspill fra Oskar, Hedda og Elisabeth), `G115_Dilemmas.md`, `G115_Changelog.md`, retroene i `implementering/` og `.logs/<navn>/`.
+> Gruppe: G115-endregaard-haaseth-sandberg-engelstad
 
 ---
 
@@ -62,8 +60,6 @@ Noen av oppgavene fordelte vi i arbeidsmøtene, noe avklarte vi chattene, eller 
 
 Alle i gruppen kjøpte claude abonnement, som ble benyttet i prosjekt arbeidet. KI agenten ble benyttet til å utføre oppgaven etter BMAD rammeverket, samt var et viktig verktøy for å kunne holde seg oppdatert i hva de andre gruppen hadde gjort og hvor man skulle jobbe videre i prosjektet. Det var enkelt å sjekke hva som var blitt gjort, hva som gjensto, og hva som måtte sjekkes, kontrolleres, følges opp etc.
 
-
-
 ### 2.3 Teknologi og verktøy
 
 Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en visning. Motoren og alle beregninger kjører i nettleseren, så spillet virker uten server og uten nøkkel. Serveren har bare én oppgave: å sende spørsmål til Claude og kontrollere svaret. Det gjorde appen billig å drifte og lett å teste, og ingen personopplysninger blir lagret. *Kilder:* `app/package.json`, `README.md`, `ARCHITECTURE-SPINE.md`
@@ -72,9 +68,8 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 - **Backend:** serverfunksjoner på Vercel (`app/api/`) som kaller Claude gjennom Anthropic SDK (`@anthropic-ai/sdk` 1.14). Hvert tall i svaret kontrolleres mot fakta fra regelmotoren, og et svar med tall som ikke finnes der, blir forkastet. Motoren og alle beregninger kjører i nettleseren.
 - **Database:** ingen. Én gjennomspilling ligger i nettleserens minne og forsvinner når siden lukkes (appen ber om bekreftelse først). Beslutningsloggen lastes ned som CSV. Kallgrensene i serverfunksjonen holdes i minnet. *Kilder:* `app/package.json` (ingen database-pakke), `app/src` (ingen bruk av `localStorage`), `app/api/_lib/ratelimit.js`
 - **KI-verktøy:** Claude Code (utvikling), Claude Haiku (rådgiveren i appen)
-- **Andre verktøy:** BMAD, GitHub og GitHub Actions (CI), Vercel, Vitest og jsdom (enhetstester), Playwright og axe-core (nettlesertester og tilgjengelighet), Biome (lint og format), Node.js 22. Editor: Trond bruker Visual Studio Code (`refleksjon-prd.md`); ✍️ de andre fyller inn sin
+- **Andre verktøy:** BMAD, GitHub og GitHub Actions (CI), Vercel, Vitest og jsdom (enhetstester), Playwright og axe-core (nettlesertester og tilgjengelighet), Biome (lint og format), Node.js 22. Editor: Trond bruker Visual Studio Code (`refleksjon-prd.md`).
 - **CI på hver PR** (`.github/workflows/ci.yml`): lint, enhetstester, bygg og `check:bundle` (at nøkkelen ikke havner i appen), og i en egen jobb nettlesertestene i Playwright.
-
 
 ### 2.4 Utviklingsfaser
 
@@ -92,13 +87,13 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 - **11. des, ettermiddag:** retrotiltakene A1 (FR-32–FR-35 i PRD-en, PR #169), A8/B2 (R30-nærhetsparet, PR #166) og B1 (kilden for R9-advarselen, PR #172) ble lukket. *Kilde:* `sprint-status.yaml` (action_items)
 - **11. des, kveld:** Trond kjørte manuell testrunde 1 som spiller (PR #183) og fikk tolv oppfølgingspunkter (F1–F12). Claude Code bygde dem om med sju agenter i parallell (PR #192–#205), og alt ble flettet samme kveld. Oskar flettet de siste rettingene før overleveringen (PR #176, #186–#188).
 - **13. des:** manuell sjekk med ekte skjermkort og 125 % skalering, med skjermbilder (PR #225, #228). Rådgiveren uten nøkkel ble sjekket for story 3.8 og 3.9 (PR #223), og de forberedte svarene ble rettet (PR #227).
-- **Status 13. des:** epic 0–5 er `done`, og 68 av 70 stories er `done`. I epic 6 gjenstår fortsatt 6.3 (manuell test, runde 1) og 6.6 (README og overlevering), med draft-PR #136 og #146. På `main` er 222 PR-er flettet. *Kilder:* `sprint-status.yaml` på `main` (sist endret 11. des, commit `e965158`), GitHub. ✍️ Sluttdato for byggingen.
+- **Status 13. des:** epic 0–5 er `done`, og 68 av 70 stories er `done`. I epic 6 gjenstår fortsatt 6.3 (manuell test, runde 1) og 6.6 (README og overlevering), med draft-PR #136 og #146. På `main` er 222 PR-er flettet. *Kilder:* `sprint-status.yaml` på `main` (sist endret 11. des, commit `e965158`), GitHub. Sluttdato for byggingen er 13.12.2026.
 
-**Fase 1: Planlegging**   Oskar skrive 
+**Fase 1: Planlegging**   Oskar skrive
 
 - *Fakta:* BMAD-flyten brief → research → PRD → UX → arkitektur → epics og stories. Simuleringsreglene (R1–R34) med regneeksempler ble skrevet før koden etter Bårds tilbakemelding om at simuleringsmodellen manglet.
 - *Prompter:* beslutninger og prompter står i `.memlog.md`-filene i `planlegging/` og i `G115_Dilemmas.md`. Den samlede prompten er i `G115_FinalPrompt.md`.
-- ✍️ **SKRIV:** Hvordan brukte dere KI her? Malen krever *alle* stegene, så vis til filene over og oppsummer.
+- ✍️ **SKRIV:** Hvordan brukte dere KI her? Malen krever *alle* stegene, så vis til filene over og oppsummer. Oscar
 
 **Fase 2: Utvikling**
 
@@ -126,16 +121,19 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 
 ## 3. Utfordringer og løsninger
 
-### 3.1 Tekniske utfordringer   Elisabeth 
+### 3.1 Tekniske utfordringer  
 
 **Utfordringer med installasjon av systemer/programmer,**  her det var spesielt i starten at man møtte disse på utfordringene. Det å få oversikt over hva man faktisk trengte, skulle laste ned og bruke. Installasjonen av Vercel senere i semesteret var også utfordrende.
 
-*Andre kandidater med kilde. Velg 2–3:*
+**Verktøy:** Smart App Control blokkerte Biome lokalt (A7) hos Elisabeth.  
+
+**Verktøy:** Vercels grense for antall bygg per døgn ga røde sjekker, og utfordringer for gruppen mot slutten semesteret da det var mye arbeid, og endringer som skulle inn.
+
+*Andre kandidater med kilde:* 
 
 - **Tallkontrollen forkastet gode svar** (F-6/F-7): rådgiveren nevnte tall fra andre steg, som «uke 67» og «171 000 000 kr». Løst i story 3.12, og kvalitetstesten i 3.13 viste 0 forkastede svar. *Kilder:* `implementering/b7-sm5-live-round-2026-12-07.md`, `spec-3-12-…`, `implementering/adviser-eval/`
 - **Brannregelen:** KI la 2 MNOK på tre for brannkrav, men glemte brannbeskyttelse for stål, helt til Oskar spurte. *Kilder:* `planlegging/research/research-brannregel-2026-11-05/`, `refleksjon-prd.md`
 - **Store filer:** `ui/app.ts` og `ui/app.test.ts` vokste i nesten hver commit (F3) og ble delt opp (B3). *Kilde:* `implementering/epic-3-retro-2026-12-07.md`
-- **Verktøy:** Smart App Control blokkerte Biome lokalt (A7), og Vercels grense for antall bygg per døgn ga røde sjekker.
 - **Feil som enhetstestene ikke fant:**
 
   - Under 1024 px la godkjenningsdialogen seg over skrivebordsvarselet. Årsaken var rekkefølgen av CSS-regler.
@@ -144,17 +142,26 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
   Begge ble funnet i nettlesersjekken 11. desember og rettet i PR #163. En uavhengig KI-reviewer fant deretter 9 punkter: 4 ble rettet, 2 utsatt og 3 avvist med begrunnelse. *Kilder:* `implementering/spec-fix-narrow-dialog-and-term-popover-gap.md`, `.logs/elisabeth-sandberg/961-…-status-og-nettlesersjekk.md`
 
 
+
 **Utfordring 1:** **Utfordringer med installasjon av systemer/programmer**
 
 - Problem: Alle systemer/programmer som ble lagt frem i forelesningene og som vi beskjed om å benytte, installerte vi. Skulle gjerne hatt videoer tilgjengelig som viste installasjonene steg for steg slik det ble forespeilet, så det ble litt midre knot. Når mye av dette er nytt og ukjent, var dette en unødvendig forsinkelse og hindring. Feks var oppsettet av Vercel et lite kapitel for seg. Der var det ingen video fra forelesning tilgjengelig.
 - Løsning: Ble en del prøving og feiling, forsøkte saktefilm av forelsningene der de var tilgjengelig og brukte KI på det som manglet.
 - KI sin rolle: Forsøkte å støtte seg på KI der man stoppet opp, brukte skjermdumper lastet inn i KI for veiledning. Med tanke på Vercel var det KI som hjalp til så det ble satt slik det skulle.
 
-**Utfordring 2:** ✍️ tittel
 
-- Problem: ✍️
-- Løsning: ✍️
-- KI sin rolle: ✍️
+
+**Utfordring 2: Smart App Control blokkerte Biome**
+
+- Problem: Smart App Control blokkerte Biome lokalt (A7) hos Elisabeth, dette ga feilmeldinger veldig ofte ved tester eller oppdateringer.
+- Løsning: KI agenten omgikk problemet og valgte andre løsninger for å få ønsket endring , test etc gjennomført.
+- KI sin rolle: Forsøkte å få KI agentene til å løse problemstillingen flere ganger, men fikk i hovedsak bare beskjed om at det windows 11 oppsettet måtte endres, og at 11 måtte installeres på nytt om det var ønskelig å endre tilbake igjen seinere. Men som nevnt under løsning så klarte Ki agenten å omgå utfordringen med å velge andre løsninger
+
+**Utfordring 3: Vercel dags grense**
+
+- Problem: Vercels grense for antall bygg per døgn ga røde sjekker, og utfordringer for gruppen mot slutten semesteret da det var mye arbeid, og endringer som skulle inn. Dette medførte utfordringer med merge og oppdateringer.
+- Løsning: Måtte bare merge uten at Vercel tok i mot oppdateringen, siden det var å utvide abonnementet hos Vercel og betalingsløsning som var løsningen for å utvide grensen. Det ønsket vi ikke å benytte oss av.
+- KI sin rolle: Spurte Ki om Vercel grensen ville skape utfordringer, og det fikk vi tilbakemelding om at det ikke skulle gjøre. Men det medførte dat endringer på siden ikke oppdaterte seg eller kom over til Vercel og kunne sjekkes der.
 
 ### 3.2 Samarbeidsutfordringer
 
@@ -164,15 +171,13 @@ Det spiller også inn på samarbeidet at man ikke kjenner hverandre fra start, o
 
 (Kan utfylles)
 
-
-### 3.3 KI-spesifikke utfordringer    Oskar 
+### 3.3 KI-spesifikke utfordringer    Oskar
 
 1. KI tok mange valg tidlig fordi gruppa manglet inngangsverdier.
-1. Mengden dokumenter og informasjon gjorde det vanskelig å vite hva man faktisk godkjente til tider.
-1. Feilmeldingene fra CI var vanskelige å forstå.
-1. Bruksgrensene i Claude-abonnementet la en demper.
-1. Tekniske begreper og kommandoer var utfordrende.
-
+2. Mengden dokumenter og informasjon gjorde det vanskelig å vite hva man faktisk godkjente til tider.
+3. Feilmeldingene fra CI var vanskelige å forstå.
+4. Bruksgrensene i Claude-abonnementet la en demper.
+5. Tekniske begreper og kommandoer var utfordrende.
 
 Hvordan håndterte dere dette?
 
@@ -180,11 +185,13 @@ For punktene 2 og 3 ble dette løst med at man tilslutt bare måtte stole på KI
 
 Brukergrensene (4) måtte man bare tilpasse seg, selvom det ikke alltid var like enkelt med tanke på jobb og annen fritid. En av gruppedeltakerne valgt å kjøpe et større abonnement for å kunne få dekket sitt behov.
 
-## 4. Kritisk vurdering av KI sin påvirkning   Oskar 
+## 4. Kritisk vurdering av KI sin påvirkning   Oskar
 
 Innspillene fra Oskar, Hedda og Elisabeth i `refleksjon-prd.md`
 
 ### 4.1 Fordeler med KI-assistanse
+
+Oscar skriver mer
 
 **Effektivitet og produktivitet:** Med KI bygde fire deltidsstudenter, de fleste uten programmeringsbakgrunn, et spill i et omfang vi ikke hadde klart alene. Eksempler:
 
@@ -240,7 +247,7 @@ Den viktigste lærdommen er at KI ikke nødvendigvis erstatter behovet for egen 
 
 ---
 
-## 5. Etiske implikasjoner 
+## 5. Etiske implikasjoner
 
 ### 5.1 Ansvar og eierskap 
 
@@ -250,9 +257,9 @@ For å sikre kvaliteten på koden har vi benyttet pull requests, automatiske kon
 
 Bruken av KI reiser også spørsmål om opphavsrett og eierskap. Selv om KI har foreslått kode, regler og løsninger, er det gruppen som har vurdert og tatt beslutninger om hva som skal brukes i prosjeketet. Samtidig kan det være vanskelig å vite om KI-generert kode bygger på eksisterende kode som er beskyttet av opphavsrett. Det er derfor viktig å være bevisst på hvilke rettigheter og lisensvilkår som kan gjelde for koden man tar i bruk. 
 
-### 5.2 Transparens   elisabeth 
+### 5.2 Transparens 
 
-✍️ *Vinkel:* KI-bruken er dokumentert i `.logs/`, `.memlog.md`, `G115_Dilemmas.md` og i commit-meldingene (Co-Authored-By).
+Vi mener det bør være åpenhet om bruk av KI i utviklingsprosessen, slik at det er forståelig for hvordan prosjektet og sluttresultatet ble produsert. Ved å dokumentere KI bidragene, blir det transparent og det blir enklere å skillle mellom hva som er gjort av mennesker og hva som er produsert av KI. Ved at alt logges og dokumenteres underveis i prosessen i prosjektet vårt, får vi denne åpenheten.
 
 ### 5.3 Påvirkning på læring og kompetanse 
 
@@ -270,7 +277,7 @@ Gjennom prosjektet har vi sett hvordan personer med begrensede forkunnskaper inn
 
 For vår egen fremtidige karriere ser vi på KI som et verktøy som kan gi oss flere muligheter, også utenfor IT-bransjen. Samtidig mener vi at det er viktig å holde seg oppdatert på den teknologiske utviklingen og fortsette å utvikle egen kompetanse. 
 
-### 5.5 Datasikkerhet og personvern    elisabeth 
+### 5.5 Datasikkerhet og personvern   
 
 *Fakta:*
 
@@ -285,18 +292,21 @@ For vår egen fremtidige karriere ser vi på KI som et verktøy som kan gi oss f
 - **Kostnad:**
   - Taket er en forhåndsbetalt kreditt på 5 USD, med automatisk påfyll slått av. Elisabeth eier nøkkelen.
   - Målt kostnad var 0,0017 USD per gjennomspilling (7. desember).
+  - Pr 13.12.2026 var gjenstående kreditt 4,89 $.
 
 *Kilder:* `README.md`, `app/api/_lib/contract.js`, `app/api/_lib/adviser.js`, `implementering/b7-sm5-live-round-2026-12-07.md`, `.logs/elisabeth-sandberg/issues.md`
 
-✍️ **SKRIV:** Hvilke data delte dere med Claude Code under utviklingen (kode, dokumenter, ingen personopplysninger?), og hva gjør dere med nøkkelen etter sensuren?
+Når man benytter KI agent er det viktig å huske på at dataene sendes eksternt, og at man mister kontrollene over hvor datene blir av. Det er veldig viktig å være oppmerksom på at det ikke deles sensistiv informasjon, API nøkler, passord etc i kodene, som også kan bli liggende åpent og tilgjengelig for eksterne i feks GitHub.
 
-Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i semesteret. Elisabeth valgt å sette opp en egen pc kun til dette faget for å unngå en sammenblanding/tilgang til private data siden agenten er installert på roten. Nøkkelen vil bli avsluttet etter semesteret/sensuren, og har uansett satt med utgang 01. mars 2027.
+Forsøkte å være bevist på hva som ble delt med Claude under utviklingen/prosjektet i løpet av semesteret.
+Elisabeth valgt også å sette opp en egen pc kun til dette faget for å unngå en sammenblanding/tilgang til private data siden agenten er installert på roten.
+API-nøkkelen til prosjektet vil bli avsluttet etter semesteret/sensuren, men ble uansett satt med utgang  den 01. mars 2027 ved oppsett.
 
 ---
 
-## 6. Teknologiske implikasjoner    TROND 
+## 6. Teknologiske implikasjoner    TROND
 
-### 6.1 Kodekvalitet og vedlikehold   TROND 
+### 6.1 Kodekvalitet og vedlikehold   TROND
 
 ✍️ *Kandidater:* kontrakten var kopiert for hånd mellom `api/` og `src/` (F5), og ett tall ble regnet ut på nytt i stedet for å lese det fra motoren (F4).
 *Fakta:*
@@ -307,11 +317,11 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 *Kilder:* `planlegging/architecture/architecture-fra-tomt-til-tak-2026-11-05/ARCHITECTURE-SPINE.md`, `app/package.json`
 
-### 6.2 Standarder og beste praksis    TROND 
+### 6.2 Standarder og beste praksis    TROND
 
 ✍️
 
-### 6.3 Fremtidig utvikling TROND 
+### 6.3 Fremtidig utvikling TROND
 
 ✍️
 
@@ -326,15 +336,22 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 3. God kommunikasjon og organisering innad i gruppen er spesielt viktig når alle jobber med hver sin KI-agent. Vi har lært betydningen av å dokumentere arbeidet, holde hverandre oppdatert og ha en felles forståelse av hvordan man kan samarbeide om utviklingen av en felles løsning. 
 
 
-### 7.2 Hva ville dere gjort annerledes?  OSKAR 
+### 7.2 Hva ville dere gjort annerledes?  OSKAR
 
 - Tekniske valg: ✍️
 - Bruk av KI: ✍️
 - Samarbeid og organisering: Brukt mer tid i startfasen med å sette et klart mål tidlig, hva ønsker vi at resultatet skal bli.  ✍️
 
-### 7.3 Anbefalinger  trond /elisabeth 
+### 7.3 Anbefalinger   
 
-✍️
+* Ha en god plan ved oppstart
+* Benytt et godt rammeverk som BMAD
+* Ha en god dialog underveis i prosjektet, slik at an er enig om at man er på rett/samme vei.
+* Bruk KI agenten aktivit til å sjekke ut hva som blir resultatet og test underveis at kodingen samsvarer med det man ønsker.
+* Unngå å lage ekstra jobb, med at andre skal sjekke jobben du har gjort. Det stjeler mye tid.
+* Sett av tid til testing og kvalitetsikring
+* Hver oppmerksom på at selvom KI agenten gjør det meste av jobben, tar prosjektet forsatt tid
+* Et sted må man sette slutt-strek, selvom prosjektet alltid kan utvikles mer og videre.
 
 ### 7.4 Personlig refleksjon (individuelt)
 
@@ -404,7 +421,7 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 
 ---
 
-## 8. Vedlegg   elisabeth har gjort mye 
+## 8. Vedlegg   
 
 **A. Lenker**
 
@@ -422,34 +439,34 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 
 **C. Testresultater**
 
-| Vedlegg | Hva det viser | Fil |
-| --- | --- | --- |
-| Manuell testplan | Testradene og kjente avvik | `app/docs/manual-test-plan.md` |
-| Kvalitetstest av rådgiveren | 32 spørsmål mot produksjon, 8. desember | `implementering/adviser-eval/2026-12-08-1705.md` |
-| Live-runde SM-5 | Første runde med rådgiveren i produksjon, 7. desember | `implementering/b7-sm5-live-round-2026-12-07.md` |
-| Ytelse og tidsbruk | Protokoll og resultatark for hastighet og lengden på en gjennomspilling | `app/docs/performance-and-timing.md` |
-| Automatiske tester | Enhetstester, nettlesertester og tilgjengelighet | `app/src/**/*.test.ts`, `app/e2e/` |
+| Vedlegg                      | Hva det viser                                                            | Fil                                                |
+| ---------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------- |
+| Manuell testplan             | Testradene og kjente avvik                                               | `app/docs/manual-test-plan.md`                   |
+| Kvalitetstest av rådgiveren | 32 spørsmål mot produksjon, 8. desember                                | `implementering/adviser-eval/2026-12-08-1705.md` |
+| Live-runde SM-5              | Første runde med rådgiveren i produksjon, 7. desember                  | `implementering/b7-sm5-live-round-2026-12-07.md` |
+| Ytelse og tidsbruk           | Protokoll og resultatark for hastighet og lengden på en gjennomspilling | `app/docs/performance-and-timing.md`             |
+| Automatiske tester           | Enhetstester, nettlesertester og tilgjengelighet                         | `app/src/**/*.test.ts`, `app/e2e/`             |
 
 **D. Planlegging og prosess**
 
-| Vedlegg | Fil |
-| --- | --- |
-| Brief, research, PRD, UX og arkitektur | `planlegging/` |
-| Epics og stories | `planlegging/epics.md` |
-| Story-specs med Review Triage Log | `implementering/spec-*.md` |
-| Sprintstatus | `implementering/sprint-status.yaml` |
-| Retroer | `implementering/epic-1-retro-2026-11-30.md`, `implementering/epic-3-retro-2026-12-07.md` |
-| Utsatte forbedringer | `implementering/deferred-work.md` |
-| Endringslogg | `G115_Changelog.md` |
+| Vedlegg                                | Fil                                                                                          |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Brief, research, PRD, UX og arkitektur | `planlegging/`                                                                             |
+| Epics og stories                       | `planlegging/epics.md`                                                                     |
+| Story-specs med Review Triage Log      | `implementering/spec-*.md`                                                                 |
+| Sprintstatus                           | `implementering/sprint-status.yaml`                                                        |
+| Retroer                                | `implementering/epic-1-retro-2026-11-30.md`, `implementering/epic-3-retro-2026-12-07.md` |
+| Utsatte forbedringer                   | `implementering/deferred-work.md`                                                          |
+| Endringslogg                           | `G115_Changelog.md`                                                                        |
 
 **E. Dokumentasjon av KI-bruken**
 
-| Vedlegg | Fil |
-| --- | --- |
-| Valg KI la fram, og svarene våre | `G115_Dilemmas.md` |
-| Den samlede prompten | `G115_FinalPrompt.md` |
-| Beslutninger per planleggingsdokument | `.memlog.md`-filene i `planlegging/` |
-| Sesjonslogger per person | `.logs/<navn>/` i roten av repoet |
+| Vedlegg                                                  | Fil                                                                    |
+| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Valg KI la fram, og svarene våre                        | `G115_Dilemmas.md`                                                   |
+| Den samlede prompten                                     | `G115_FinalPrompt.md`                                                |
+| Beslutninger per planleggingsdokument                    | `.memlog.md`-filene i `planlegging/`                               |
+| Sesjonslogger per person                                 | `.logs/<navn>/` i roten av repoet                                    |
 | Svar på Bårds PRD-spørsmål og innspillene fra gruppa | `planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/refleksjon-prd.md` |
 
 ---
