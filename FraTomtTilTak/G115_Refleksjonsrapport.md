@@ -346,26 +346,17 @@ Har man disse tre, kan man utvikle nesten hva som helst. Det er utrolig kraftig,
 
 ### 7.3 Anbefalinger  trond /elisabeth 
 
-**Innspill fra Trond** *(utkast fra Claude Code 13. desember, satt sammen av Tronds egne notater i `refleksjon-prd.md` fra første versjon og fram til 11. desember; Trond retter og bekrefter)*:
+**Innspill fra Trond** *(skrevet av Trond 13. desember, språkvasket)*:
 
-**Råd om effektiv bruk av KI**
+Skulle jeg startet på dette prosjektet igjen, ville jeg brukt mer tid i starten på å finne ut hva vi faktisk ønsket å lage. Vi startet rett og slett å bygge for tidlig. Vi hadde en product brief som vi syntes var bra, og denne fikk vi på plass relativt tidlig i prosjektet. Utfordringen med den var at den i stor grad var skrevet av KI-en. Det betyr jo at en del av valgene som la grunnlaget for hele prosjektet vårt, allerede var tatt av KI-en. Med en klarere plan fra oss som gruppe tror jeg vi hadde fått et bedre produkt.
 
-- **Vent med å bygge til dere vet hva dere vil ha.** Vi startet å bygge for tidlig og hadde ikke grunnlag for å gjøre gode valg i starten. Det preget hele perioden. Med en klarere plan fra gruppa tror jeg vi hadde fått et bedre produkt.
-- **Bruk et rammeverk og agenter.** Jeg ble imponert over hva som ble generert, og hvor bra agentene fungerte. BMAD og skills er definitivt en styrke ved Claude.
-- **Bruk et verktøy der dere ser hva KI gjør.** Jeg gikk over til Visual Studio Code, fordi det ga meg lettere og bedre kontroll når jeg kunne se i koden og ha filene oppe.
+Som nevnt tidligere vil jeg anbefale å sette seg inn i et rammeverk. Jeg ble imponert over hva som ble generert, og hvor bra agentene fungerte. BMAD og skills er definitivt en styrke ved Claude. Jeg valgte også å gå over til Visual Studio Code, da jeg syntes det var lettere å ha kontroll på hva KI-en gjorde når jeg kunne ha filene oppe og se i selve koden.
 
-**Fallgruver å unngå**
+En av fallgruvene jeg selv har gått i, er å gi KI-en frie tøyler. I en av de tidligere versjonene av appen ønsket jeg at inputen skulle være KI-generert, uten at jeg la noen regler for dette. Jeg skulle bygge en liten hytte og fikk et leilighetsbygg på 12 etasjer. Det er jo en viss forskjell på disse to byggene.
 
-- **Ikke la KI ta de første valgene for dere.** Product briefen vår kom tidlig og var bra, men den var i stor grad skrevet av KI. Da ble grunnlaget for hele prosjektet bygget på valg KI hadde tatt.
-- **Ikke gi KI frie tøyler.** I en tidligere app ba jeg om at inputen skulle være KI-generert uten regler. Jeg skulle bygge en liten hytte og fikk et leilighetsbygg på 12 etasjer. KI skal lage det som blir bedt om, ikke mer.
-- **Ikke godta et produkt som bare er tekst.** Første versjon av spillet var altfor kjedelig: masse tekst og ingen visualisering av hva som skjedde. Det samme kom tilbake da jeg testet den ferdige appen i desember. KI lager gjerne tekst og tall, og dere må selv be om det som gjør produktet verdt å bruke.
-- **Ikke mål bidrag i antall commits.** Vi tok beslutningene sammen i ukentlige møter, men det var stort sett én som skrev inn i prosjektet. Filer som KI lager etter felles beslutninger, telles på den som pusher.
+Videre vil jeg anbefale å bruke produktet man selv har laget. Da jeg spilte gjennom spillet vårt, ba jeg om et bygg som skulle stå ferdig på 5 uker. Bygget sto ferdig etter 67 uker, og jeg fikk OK på dette. Vi hadde da kjørt tester på koden, og alle var grønne. Etter én gjennomspilling av spillet satt jeg igjen med 12 forbedringspunkter som ingen av testene hadde fanget opp.
 
-**Beste praksis vi oppdaget**
-
-- **Test som bruker.** Jeg ba spillet om et bygg på 5 uker. Det ble bygget på 67 uker, og resultatet sto likevel som OK. Alle testene var grønne. Én gjennomspilling ga tolv forbedringspunkter som ingen automatisk test hadde funnet.
-- **Fordel de tunge oppgavene.** Øktene jeg hadde alene, gikk nesten alltid til små ting som issues, refleksjoner og feilretting. De burde vært brukt til tyngre oppgaver, slik at arbeidet og bruksgrensene ble bedre fordelt.
-- **Møt hverandre fast.** Ukentlige møter i over to måneder gjorde at vi tok beslutningene i fellesskap, også når KI gjorde selve skrivingen.
+Når det gjelder gruppearbeidet, har vi hatt faste ukentlige møter i over to måneder. Dette synes jeg har fungert godt. Det jeg derimot ville gjort annerledes, er å bruke de øktene jeg satt alene, til å ta tak i litt tyngre oppgaver. Det ble stort sett til at jeg jobbet med issues, refleksjoner og feilretting. På den måten kunne vi også fått fordelt bruken av KI-en og bruksgrensene bedre oss imellom.
 
 **Innspill fra Elisabeth:** ✍️
 
@@ -489,4 +480,4 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 
 ---
 
-> **Språkvask.** Tekst som gruppemedlemmene har skrevet selv, er språkvasket med Claude Code: rettskriving, tegnsetting og setningsbygning. All tekst er beholdt, og innholdet og meningene er forfatterens egne. Per 13. desember gjelder dette punkt 6 (Trond).
+> **Språkvask.** Tekst som gruppemedlemmene har skrevet selv, er språkvasket med Claude Code: rettskriving, tegnsetting og setningsbygning. All tekst er beholdt, og innholdet og meningene er forfatterens egne. Per 13. desember gjelder dette punkt 6 og Tronds innspill i 7.3.
