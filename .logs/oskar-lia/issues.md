@@ -187,3 +187,6 @@
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — si fra til Elisabeth at Oskars tekst erstatter hennes i 3.3 og 4.1 (hennes versjon ligger i git-historikken)
 - [x] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — alle fire har krysset av i refleksjon-prd.md; gruppa avgjør om fila skal få `status: final` (løst 2026-12-13: satt til final på Oskars forespørsel)
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — README-endringen i PR #248 (modell, tidsgrense, med/uten live Rådgiver) kan krasje med story 6.6 (#146)
+- [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — FR-33: når byggeplassen når kapasiteten, føres det ikke i beslutningsloggen (PRD-sjekken)
+- [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — NFR-4: kvalitetsnedtrappingen i 3D-kortet måler bare én gang (`view3d.ts:61-64`), så den slår ikke inn i stadium 2
+- [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — testplanen markerer Tronds 30 min som «Pass» mot SM-1 (krever ≤ 25 min og testere utenfor gruppa); SM-1, SM-2, NFR-3 og SM-4 er ikke målt
