@@ -2,7 +2,7 @@
 title: 'Test: coverage measurement with a floor for the engine'
 type: 'chore'
 created: '2026-12-13'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '69bfe64129961b385138277ff377411f016443b8'
 review_loop_iteration: 0
@@ -56,7 +56,7 @@ context: []
 
 - Measured 2026-12-13 on `69bfe64` with the config: whole app 89.21 % lines, 88.34 % statements, 85.02 % branches, 93.19 % functions. `src/engine/**`: 99.55 % lines, 99.00 % statements, 96.82 % branches, 100 % functions.
 - Thresholds 3 points below, rounded down: lines 96, statements 96, branches 93, functions 97. Checked: with branches set to 99, `vitest run src/engine --coverage` exits 1.
-- Coverage about doubles test time (`app.run.test.ts`: 22 s to 41 s alone). One full local run under load timed out one test at 20 s; the rerun passed.
+- Coverage about doubles test time (`app.run.test.ts`: 22 s to 41 s alone). Locally, 2 of 5 full runs (other test runs in parallel) failed one slow jsdom test, a different one each time (`app.run.test.ts` timed out at 20 s; `a11y.test.ts` takes 3–4 s alone); the other runs passed with the same figures.
 - `api/adviser/index.js` and `status.js` show 0 %: six-line wrappers around `api/_lib/adviser.js`, which is tested.
 
 ## Verification
