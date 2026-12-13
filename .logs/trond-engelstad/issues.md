@@ -85,3 +85,4 @@
 - [x] 2026-11-18 [branch-arbeidsflyt](987-2026-11-18-21-05-20-branch-arbeidsflyt.md) — The group approves and merges the PR with the branch rule in CLAUDE.md (løst 2026-12-11: PR #209 merget)
 - [x] 2026-12-11 [grener-og-arbeidsflyt](974-2026-12-11-22-30-00-grener-og-arbeidsflyt.md) — Finn de to stashene (story 1.2 og package-lock): ingen stasher i klonene på denne maskinen (lukket 2026-12-13: ingen stasher finnes i klonen på denne maskinen 13. des; lukket uten funn)
 - [ ] 2026-12-13 [issues-og-pr-opprydding](968-2026-12-13-23-45-00-issues-og-pr-opprydding.md) — Et annet medlem godkjenner PR #247, som nå samler alt Trond har åpent (rapporten, refleksjonsinnspill, dilemmaer, planen og logger)
+- [ ] 2026-12-13 [a-pluss-plan](971-2026-12-11-23-55-00-a-pluss-plan.md) — avgjøre om arbeidet skal sjekkes mot gjennomføringsplanen i Canvas før innleveringen 15.12 (Trond må lime inn teksten fra siden)
