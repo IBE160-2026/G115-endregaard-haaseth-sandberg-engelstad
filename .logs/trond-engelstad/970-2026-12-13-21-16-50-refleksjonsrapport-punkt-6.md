@@ -37,4 +37,4 @@ Gruppa satte Trond på punkt 6 (Teknologiske implikasjoner) i `FraTomtTilTak/G11
 - 6.1 og 6.2 viser til `a-pluss-plan-2026-12-12.md` (PR #217) og oppføringen i `G115_Dilemmas.md` fra PR #208. Begge PR-ene må flettes, ellers peker kildene på filer som ikke finnes på `main`.
 - Til gruppa: 2.1 og 2.3 sier at rådgiveren er Claude Haiku, men `app/api/_lib/adviser.js` bruker `claude-sonnet-5-5` etter PR #237.
 - 7.3: Elisabeths innspill mangler (Tronds er ferdig).
-- Punkt 1: Tronds student-ID mangler (e-posten er lagt inn, PR #247).
+- Punkt 1: Trond oppga «Treng4382» som student-ID. De tre andre har sekssifret studentnummer, så Trond bør sjekke om det er studentnummeret som skal stå.
