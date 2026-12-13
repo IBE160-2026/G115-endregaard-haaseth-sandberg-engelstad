@@ -22,10 +22,11 @@ Gruppa satte Trond på punkt 6 (Teknologiske implikasjoner) i `FraTomtTilTak/G11
 - Sjekk av to tall i Tronds 6.1: appen har 49 293 linjer kode medregnet blanke linjer (45 203 uten) i 245 filer; arkivet `02. Arkiv/AI_BYGGplant` har ca. 8700 linjer.
 - Trond skrev også 6.2 og 6.3 i chatten. Begge er lagt inn ordrett og erstatter KI-utkastene, så hele punkt 6 er nå Tronds egen tekst (ca. 1500 ord; rapporten er 7580 ord). Åtte skrivefeil i 6.1 ble rettet etter Tronds liste. Grenen ble pushet etter 6.1; 6.2 og 6.3 er bare committet lokalt.
 - Sjekket for 6.2 og 6.3: hendelse E4 viser til kulturminneloven (`app/src/content/events.ts`), og SSB skriver at 9 av 10 unge (16–24 år) har brukt generativ KI i 2026 («Kunstig intelligens i nesten alle hjem», 25. sep 2026).
+- Trond ba om språkvask av punkt 6 med all tekst beholdt, og en merknad om det helt til slutt i rapporten. Gjort: rettskriving, tegnsetting og setningsbygning i 6.1–6.3, «AI/AIen» er skrevet «KI/KI-en» som i resten av rapporten, og merknaden «Språkvask» står sist i fila. Tre steder er en tolkning og ikke ren språkvask: «white coding» → «vibe coding», «ikke inneholde uønsket innhold» → «og at den kan inneholde uønsket innhold», og «all kode ikke er» → «ikke all kode er».
 - Ingen tester er kjørt; bare et dokument er endret.
 
 ### Åpne punkter
-- Språkvask av Tronds tekst i punkt 6: lister over skrivefeil er gitt i chatten, og Trond retter selv. I 6.3 står «white coding», som trolig skal være «vibe coding».
+- Trond bekrefter de tre tolkningene i språkvasken (se Resultat).
 - 6.2: «49 000 + 8000 linjer» bør si hva de 8000 gjelder, og «ikke inneholde uønsket innhold» sier trolig det motsatte av det som er ment.
 - 6.3: SSB-tallet bør få kilde i teksten.
 - 6.1 sier at alle bruker Visual Studio Code; rapportens 2.3 har bare Trond bekreftet. De andre bør bekrefte.

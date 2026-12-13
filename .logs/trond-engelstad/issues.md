@@ -77,4 +77,4 @@
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Trond leser og bekrefter utkastet til sitt innspill i 7.3 (Elisabeths innspill mangler)
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Punkt 1 i refleksjonsrapporten: Tronds student-ID og e-post mangler
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — 7.4: Trond skriver sin personlige refleksjon selv (KI skal ikke skrive den)
-- [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Punkt 6: Trond retter skrivefeilene (lister gitt i chatten), «white coding» i 6.3, de to uklare setningene i 6.2, og gir SSB-tallet kilde
+- [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Punkt 6 er språkvasket: Trond bekrefter tolkningene («vibe coding», «kan inneholde uønsket innhold»), sier hva «+ 8000 linjer» gjelder, og gir SSB-tallet kilde
