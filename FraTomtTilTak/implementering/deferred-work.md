@@ -281,7 +281,7 @@
   evidence: `app/docs/manual-test-plan.md` is also edited by PR #136 (story 6.3), so the rows belong there to avoid a conflict.
   owner: Oskar
   target: story 6.3 (PR #136)
-  status: resolved 2026-12-13 (branch docs/traceability-r1): the section "Fallback reason and dialog focus" in `app/docs/manual-test-plan.md` has four rows with an empty Result column. It is a new section outside the lines PR #136 changes, so the two do not conflict.
+  status: resolved 2026-12-13 (branch docs/traceability-r1): the section "Fallback reason and dialog focus" in `app/docs/manual-test-plan.md` has four rows with an empty Result column. It is a new section, before "Laptops with display scaling", outside the lines the open PRs #136 and #240 change, so they do not conflict.
 
 - source_spec: `FraTomtTilTak/implementering/spec-r1-learning-goals-start.md`
   summary: A dialog opened during stage 2 (Beslutningslogg, and now Læringsmål) does not pause the run; weeks advance and an event card can arrive behind the inert frame.
