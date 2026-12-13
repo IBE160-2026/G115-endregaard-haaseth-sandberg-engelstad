@@ -358,34 +358,34 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 
 **C. Testresultater**
 
-| Vedlegg                      | Hva det viser                                                            | Fil                                                |
-| ---------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------- |
-| Manuell testplan             | Testradene og kjente avvik                                               | `app/docs/manual-test-plan.md`                   |
-| Kvalitetstest av rådgiveren | 32 spørsmål mot produksjon, 8. desember                                | `implementering/adviser-eval/2026-12-08-1705.md` |
-| Live-runde SM-5              | Første runde med rådgiveren i produksjon, 7. desember                  | `implementering/b7-sm5-live-round-2026-12-07.md` |
-| Ytelse og tidsbruk           | Protokoll og resultatark for hastighet og lengden på en gjennomspilling | `app/docs/performance-and-timing.md`             |
-| Automatiske tester           | Enhetstester, nettlesertester og tilgjengelighet                         | `app/src/**/*.test.ts`, `app/e2e/`             |
+| Vedlegg | Hva det viser | Fil |
+| --- | --- | --- |
+| Manuell testplan | Testradene og kjente avvik | `app/docs/manual-test-plan.md` |
+| Kvalitetstest av rådgiveren | 32 spørsmål mot produksjon, 8. desember | `implementering/adviser-eval/2026-12-08-1705.md` |
+| Live-runde SM-5 | Første runde med rådgiveren i produksjon, 7. desember | `implementering/b7-sm5-live-round-2026-12-07.md` |
+| Ytelse og tidsbruk | Protokoll og resultatark for hastighet og lengden på en gjennomspilling | `app/docs/performance-and-timing.md` |
+| Automatiske tester | Enhetstester, nettlesertester og tilgjengelighet | `app/src/**/*.test.ts`, `app/e2e/` |
 
 **D. Planlegging og prosess**
 
-| Vedlegg                                | Fil                                                                                          |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Brief, research, PRD, UX og arkitektur | `planlegging/`                                                                             |
-| Epics og stories                       | `planlegging/epics.md`                                                                     |
-| Story-specs med Review Triage Log      | `implementering/spec-*.md`                                                                 |
-| Sprintstatus                           | `implementering/sprint-status.yaml`                                                        |
-| Retroer                                | `implementering/epic-1-retro-2026-11-30.md`, `implementering/epic-3-retro-2026-12-07.md` |
-| Utsatte forbedringer                   | `implementering/deferred-work.md`                                                          |
-| Endringslogg                           | `G115_Changelog.md`                                                                        |
+| Vedlegg | Fil |
+| --- | --- |
+| Brief, research, PRD, UX og arkitektur | `planlegging/` |
+| Epics og stories | `planlegging/epics.md` |
+| Story-specs med Review Triage Log | `implementering/spec-*.md` |
+| Sprintstatus | `implementering/sprint-status.yaml` |
+| Retroer | `implementering/epic-1-retro-2026-11-30.md`, `implementering/epic-3-retro-2026-12-07.md` |
+| Utsatte forbedringer | `implementering/deferred-work.md` |
+| Endringslogg | `G115_Changelog.md` |
 
 **E. Dokumentasjon av KI-bruken**
 
-| Vedlegg                                                  | Fil                                                                    |
-| -------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Valg KI la fram, og svarene våre                        | `G115_Dilemmas.md`                                                   |
-| Den samlede prompten                                     | `G115_FinalPrompt.md`                                                |
-| Beslutninger per planleggingsdokument                    | `.memlog.md`-filene i `planlegging/`                               |
-| Sesjonslogger per person                                 | `.logs/<navn>/` i roten av repoet                                    |
+| Vedlegg | Fil |
+| --- | --- |
+| Valg KI la fram, og svarene våre | `G115_Dilemmas.md` |
+| Den samlede prompten | `G115_FinalPrompt.md` |
+| Beslutninger per planleggingsdokument | `.memlog.md`-filene i `planlegging/` |
+| Sesjonslogger per person | `.logs/<navn>/` i roten av repoet |
 | Svar på Bårds PRD-spørsmål og innspillene fra gruppa | `planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/refleksjon-prd.md` |
 
 ---
