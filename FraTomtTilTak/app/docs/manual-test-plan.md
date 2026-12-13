@@ -271,6 +271,12 @@ follow-up from round 1 is still there (3D picture 120 px high once the run start
 **Follow-up at 150 %:** the 3D picture is 120 px high and the "Høyde …" line is cut (40 px in stage 1, 105 px in
 stage 2); at an event the call-out bubble covers the "Gå rundt på byggeplassen" button on the card. Row 5 not run again.
 
+Fixed the same day (branch `fiks/dor-boble-3d-kort`), measured again in Edge with the same windows: the walk
+button lies over the call-out bubble at both scalings. 125 %: the footer gives way while the walk bar shows, and the
+3D picture is 141 px (was 120), nothing cut. 150 %: the footer gives way, the walk bar sits on the picture's bottom
+left on a dark backing (the caption gives way), and the picture is 112 px with nothing cut. 1440 × 900 is unchanged.
+`e2e/adviser-layout.spec.ts` now checks that the footer is never cut (`toBeVisible` passed it cut by 20 px at 1280 × 600).
+
 Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
 
 ## Stage 2 polish (2026-12-08)
@@ -424,7 +430,8 @@ Round 2: 2026-12-13, Claude for Elisabeth Sandberg, build `1a24b90`, the same se
 passes: from the hut door along the facade to the front door and in, at week 54 (interior 17 %) and week 64 (handover
 0 %). Inside are rooms with parquet, partition walls, a door with frame to the corridor and a ceiling light; at week 64
 also desks with chairs. **Follow-up (minor):** a column (0.4 m) stands in the middle of the 2.4 m front door, so
-walking straight in stops at it and the student has to step round it.
+walking straight in stops at it and the student has to step round it. Fixed the same day: the column is left out of
+the front door (`src/ui/walk/site.ts`, test in `site.test.ts` for 1–8 floors and every structural system).
 
 Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
 

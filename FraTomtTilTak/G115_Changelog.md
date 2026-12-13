@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## 3D card at display scaling, walk button and front door – 2026-12-13
+
+The manual check round 2 found three faults. At Windows scaling 125 % and 150 % the 3D card was too low, and the line «Høyde … · tomt …» was cut. Now the line gives way only where it does not fit, and in a very low card the walk bar sits on the picture. The call-out bubble covered the «Gå rundt på byggeplassen» button, which now lies above it. A column stood in the middle of the front door while walking; it is gone. Manual checks: `app/docs/manual-test-plan.md`.
+
 ## Rådgiver on Sonnet 5.5, 30 s per question – 2026-12-13
 
 The after-run for story 3.14 against Production (PR #236, `implementering/adviser-eval/2026-12-13-1943.md`) had seven of 32 answers past the server's 7 s limit and both calculation questions failing. Oskar raised the limit to 30 s and chose a stronger model: Rådgiver now runs on `claude-sonnet-5-5` at effort medium, with the API's server-side fallback if a request is refused. The client waits 31 s, and 45 s with the 3.17 retry, before it shows a prepared answer. Recorded in G115_Dilemmas.md; to be measured again after deploy.

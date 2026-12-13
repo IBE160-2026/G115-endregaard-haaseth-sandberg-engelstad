@@ -66,6 +66,24 @@ describe('the walk-around site (story 4.12 prototype)', () => {
     expect(l.fh).toBe(params.S4.value);
   });
 
+  // Plan (c) (7 floors, steel) put the front row's middle column in the door; the manual check (2026-12-13) found it.
+  it.each(
+    [1, 3, 5, 7, 8].flatMap(floors =>
+      (['cast', 'precast', 'steel', 'clt'] as const).map(system => ({ floors, system })),
+    ),
+  )('leaves the front door free of columns ($floors floors, $system)', concept => {
+    const s = siteLayout(concept);
+    const cx = (s.building.x0 + s.building.x1) / 2;
+    const door = {
+      x0: cx - s.doorWidth / 2 - 0.2,
+      x1: cx + s.doorWidth / 2 + 0.2,
+      z0: s.building.z1 - 1,
+      z1: s.building.z1,
+    };
+    expect(s.columns.filter(([x, z]) => inside(door, x, z))).toEqual([]);
+    expect(s.columns.length).toBeGreaterThan(0);
+  });
+
   it('runs the five construction parts back to back after the permit phase', () => {
     const d = planDurations();
     expect(t.start).toBe(d.permit);
