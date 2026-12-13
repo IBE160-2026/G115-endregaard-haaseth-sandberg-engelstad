@@ -43,11 +43,13 @@ mal: 01. Admin/reflection-report-template.md
 
 ### 2.1 Oversikt over prosjektet
 
-*Fakta:* *Fra tomt til tak* er et nettbasert læringsspill i prosjektstyring for byggeprosjekter, i tre stadier: planlegge, gjennomføre og debrief. Studenten lager en plan (konsept, tidsplan, milepæler, risiko og reserve), kjører prosjektet gjennom hendelser og beslutninger, og får til slutt en debrief som forklarer hvorfor resultatet ble som det ble. En KI-rådgiver (Claude Haiku, `claude-haiku-5-5`) forklarer og gir råd innenfor godkjente fakta fra regelmotoren. Forslag og varsler regnes ut av regler, ikke av språkmodellen. Uten nøkkel svarer rådgiveren med forberedte svar, og hele spillet virker. Appen kjører på https://g115-endregaard-haaseth-sandberg-en.vercel.app.
-*Kilder:* `README.md` («Architecture at a glance»), `app/api/_lib/adviser.js`
-*Kilder (prosjektet):* `planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/prd.md` §1, `planlegging/briefs/brief-G115-tre-stadier-2026-10-29/`
+Gruppen valgte alternativ 3 "AI‑styrt simulering av prosjektledelse (byggeprosjekt)" i fra prosjektforslagene som var tilgjengelig i faget. Vi hadde noen forsøk, og litt forskjellige prosjekter i startfasen (ByggAPP, AI_BYGGplant, FraTomtTilTak), før vi i gruppen landet på at vi ønsket å bygge videre på FraTomtTilTak.
 
-**Hovedmål:** Studenten skal oppleve *hvorfor* byggeprosjekter går over tid og budsjett, ikke bare lese om det. Det er tesen i PRD-en. Derfor lar spillet studenten ta valgene selv og møte følgene av dem, i stedet for å forklare teorien på forhånd.
+*Fra tomt til tak* er et nettbasert læringsspill i prosjektstyring for byggeprosjekter, i tre stadier: planlegge, gjennomføre og debrief. Studenten lager en plan (konsept, tidsplan, milepæler, risiko og reserve), kjører prosjektet gjennom hendelser og beslutninger, og får til slutt en debrief som forklarer hvorfor resultatet ble som det ble. Vi kjøpte og la til en KI-rådgiver (Claude Haiku) som forklarer og gir råd innenfor godkjente fakta fra regelmotoren. Forslag og varsler regnes ut av regler, ikke av språkmodellen.
+Uten nøkkel svarer rådgiveren med forberedte svar, og hele spillet skal fortsatt virke.
+Appen kjører på https://g115-endregaard-haaseth-sandberg-en.vercel.app.
+
+Hovedmålet er at studenten skal oppleve hvorfor byggeprosjekter går over tid og budsjett, ikke bare lese om det. Det er tesen i PRD-en. Derfor lar spillet studenten ta valgene selv og møte følgene av dem, i stedet for å forklare teorien på forhånd. Studenten har også mulighet til å få støtte med funksjonene "bruk forslaget" på flere av valgene.
 
 Studenten skal sitte igjen med fire sammenhenger, som er læringsmålene i PRD-en:
 
@@ -56,19 +58,23 @@ Studenten skal sitte igjen med fire sammenhenger, som er læringsmålene i PRD-e
 - **Risiko styres, den skjer ikke bare:** en reserve og tiltak lagt i planen avgjør hva en hendelse koster.
 - **KI-råd er verdt å veie:** rådgiveren forklarer og foreslår, men studenten bestemmer og må selv vurdere rådet.
 
-Debriefen knytter resultatet til de fire målene og gir ett råd til neste gang for hvert mål studenten bommet på. *Kilde:* `prd.md` (ordlisten og §4.10)
+Debriefen knytter resultatet til de fire målene og gir ett råd til neste gang for hvert mål studenten bommet på. 
 
 ### 2.2 Arbeidsmetodikk
 
 *Fakta:*
 
-- **Oppgavefordeling:** Gruppa møttes ukentlig og tok beslutningene sammen. Oskar gjennomførte planleggingen med Claude Code. Fra 22. november ble arbeidet delt opp i stories fra `epics.md`, og hver person bygde sine egne. Hvem som gjorde hva står i tabellen «Who did what» i `refleksjon-prd.md`.
+- **Oppgavefordeling:** Gruppa møttes ukentlig og tok beslutningene sammen. Fra 22. november ble arbeidet delt opp i stories fra `epics.md`, og hver person bygde sine egne. Hvem som gjorde hva står i tabellen «Who did what» i `refleksjon-prd.md`.
 - **Samarbeid:** GitHub med én gren og én pull request per story, CI på alle PR-er, sprintstatus i `implementering/sprint-status.yaml`, retroer etter epic 1 (30. november) og epic 3 (7. desember). Hver person logget KI-øktene sine i `.logs/<navn>/`.
 - **Omfang per 11. desember:** 160 flettede PR-er, 814 commits på `main`, 75 story-specs i `implementering/` og 66 av 70 stories satt til `done`. Commits uten merge per person: Oskar 266, Elisabeth 154, Trond 77, Hedda 73. Antallet commits måler ikke innsats, fordi folk committer i ulik størrelse. *Kilder:* `gh pr list`, `git shortlog -sn --no-merges`, `sprint-status.yaml`
 - **Arbeidsregler som kom underveis:** B5 (merk en story som din før du bygger den), B6 (sett story til `done` i PR-en som fletter den) og «ikke flett med rød CI», som erstattet A6 (krav om grønn CI i GitHub) 8. desember. *Kilder:* `epic-3-retro-2026-12-07.md`, `sprint-status.yaml` (action_items)
 - **KI i prosessen:** Claude Code med BMAD-rammeverket gjennom hele løpet, fra brief via PRD, UX, arkitektur, epics og sprintplanlegging til bygging, kodegjennomgang og retroer.
 
-✍️ **SKRIV:** Hvordan fungerte dette i praksis? (Teams/møter, tilfeller der arbeidet krysset hverandre, som story 3.3 som ble bygget to ganger, og arbeidsreglene B5/B6 dere innførte etterpå.)
+Gruppen møttes på teams minst en gang i uken og benyttet chatten i teams for å avklare eller informere om hva man jobbet med ved behov.
+Noen av oppgavene fordelte vi i arbeidsmøtene, noe avklarte vi chattene, eller så benyttet vi BMAD help for å se hvor vi var i løypen og hvilke oppgaver man kunne fortsette på. Vi benyttet også Gitub for å sjekke status, hva som ble jobbet med og hva som var ferdig (feks logger, pull requests).
+
+Alle i gruppen kjøpte claude abonnement, som ble benyttet i prosjekt arbeidet. KI agenten ble benyttet til å utføre oppgaven etter BMAD rammeverket, samt var et viktig verktøy for å kunne holde seg oppdatert i hva de andre gruppen hadde gjort og hvor man skulle jobbe videre i prosjektet. Det var enkelt å sjekke hva som var blitt gjort, hva som gjensto, og hva som måtte sjekkes, kontrolleres, følges opp etc.
+
 
 ### 2.3 Teknologi og verktøy
 
@@ -118,12 +124,13 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
   *Kilder:* `npm test` 11. des, `app/e2e/`, `app/src/ui/a11y.test.ts`
 - **Slik brukte vi KI:** Hver story ble bygget med Claude Code i samme løp. KI leste storyen i `epics.md` og skrev en spec med akseptkriterier og en plan. Så skrev den koden og testene. Til slutt gikk uavhengige KI-reviewere gjennom endringen, og KI åpnet en pull request. Vi leste specen før byggingen startet, og PR-en før den ble flettet. Et annet gruppemedlem godkjente PR-en.
 - **Slik kontrollerte vi det KI laget:** Vi stolte ikke på at koden var riktig fordi KI sa det. Kontrollen skjedde i flere lag:
+
   1. **Regneeksemplene som fasit.** Simuleringsreglene (R1–R34) ble skrevet med regneeksempler før koden. Eksemplene ble tester, så motoren må gi de samme tallene som reglene på papiret.
   2. **Reviewere med egen kontekst.** Reviewerne så bare endringen, ikke samtalen som laget den. Hvert funn ble rettet, utsatt eller avvist med begrunnelse i specens «Review Triage Log» (85 av 87 specs har en slik logg). Trond fikk for eksempel 18 funn på story 5.4 og rettet 9.
   3. **CI på hver PR.** En PR med rød CI ble ikke flettet.
   4. **Retroer mot historikken.** Etter epic 1 og epic 3 sammenlignet KI git-historikken med specene. Retroen etter epic 3 fant ni avvik (F1–F9), blant dem at en varselregel manglet kilde selv om storyen var satt til `done`. Hvert avvik ble et tiltak med eier.
   5. **Test i ekte nettleser og mot produksjon.** Kvalitetstesten av rådgiveren stilte 32 spørsmål til appen i produksjon. Nettlesersjekken 11. desember fant to feil som alle enhetstestene hadde latt passere (se 3.1).
-  *Kilder:* `implementering/spec-*.md`, `epic-3-retro-2026-12-07.md`, `implementering/adviser-eval/2026-12-08-1705.md`, `.github/workflows/ci.yml`
+     *Kilder:* `implementering/spec-*.md`, `epic-3-retro-2026-12-07.md`, `implementering/adviser-eval/2026-12-08-1705.md`, `.github/workflows/ci.yml`
 
 ---
 
@@ -293,9 +300,9 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 
 ### 7.1 Viktigste lærdommer
 
-1. ✍️
+1. For å få et best mulig resultat bør man ha en god plan på hva man ser for seg og målet man ønsker å nå. Det vil gi en ryddigere, og raskere vei til målet. Det bør derfor legges mer tid på en god plan i starten. Syntes vi startet kanskje litt for tidlig med product briefen, det burde vært satt av litt mer tid med forelesninger og støtte for å kunne komme opp med en god plan/mål for product briefen. Det burde kanskje vært en annen obligatorisk innlevering for å luke ut de som ikke tenkte å ta faget videre.
 2. ✍️
-3. ✍️
+3. 
 
 *Forslag fra utkastet i `refleksjon-prd.md`:* «KI er god til å finne hull mot en sjekkliste, men gruppa må spørre om hvert tillegg tjener tesen før det godkjennes, ikke etterpå.»
 
@@ -321,9 +328,17 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 ✍️ *(skrives av Hedda, gjerne med utgangspunkt i innspillet i `refleksjon-prd.md`)*
 
 **Elisabeth Sandberg:**
-✍️ *(skrives av Elisabeth, gjerne med utgangspunkt i innspillet i `refleksjon-prd.md`)*
+Jeg synes det har vært interessant og lærerrikt å jobbe med KI i faget og i prosjektet. KI har bidratt til at man kan jobbe med et prosjekt som man i utgangspunktet mangler kunnskap til å kunne gjøre på egenhånd. Det har gått mye raskere enn om man skal lære seg alle programmer og fagfelt selv. KI er et svært godt verktøy til å kunne håndtere de store mengdene som må til for et slikt prosjekt, og det har spart oss for veldig mye tid. Jeg opplevde at KI ga støtte underveis med forklaringer, og at BMAD-rammeverket var til uvurderlig hjelp. Var det noe jeg lurte på underveis, var det bare å spørre KI, og man fikk god forklaring.
+
+Samtidig opplevde jeg at det var vanskelig å få full oversikt over prosjektet. KI tok mange avgjørelser underveis, og mengden informasjon og data som ble produsert var stor: dokumenter, regler, tester, logger etc. Det gjorde at jeg noen ganger var usikker på om jeg kunne stole på beslutninger og vurderinger, siden de ikke var direkte valgt selv og de ble litt "borte i mengden". Det var dessverre også ikke alltid like lett å forstå hva man egentlig skulle godkjenne eller vurdere underveis. Det var også litt utfordrende å holde oversikt over hva de andre i gruppen hadde gjort, eller hva "deres KI" hadde avgjort. Når flere i gruppen jobber med hver sin KI-agent, kan arbeidet og beslutninger gå i "flere retninger" uten at alle vet om det. Det kan også være utfordrende å enes helt om hvilken vei man skal gå, siden det er så mange avgjørelser som skal tas på veien, og man kanskje ikke har helt bilde av hvordan målet skal se ut, eller kanskje ikke ser for seg helt det samme målet heller.
+
+Feilmeldingene fra de automatiske kontrollene / CI var en annen utfordring. Det var vanskelig å forstå hvorfor de oppsto. De gikk greit å rette med KI, men det gjorde at jeg ble litt skeptisk til om jeg kunne stole på resultatene. Jeg liker også best å forsøke og forstå hvorfor ting/feil skjer, slik at man kan ta lærdom av det videre og evt unngå at slikt oppstår igjen.  Det synes jeg var utfordrende med KI, siden så mye gikk "over mitt hodet".
+
+Brukergrensen i Claude-abonnementet, med tokens og f.eks. 5-timersgrensen, kunne tidvis være utfordrende. Når man tar faget ved siden av jobb, må det gjerne jobbes litt i bolker, og man kan ikke sitte med det hver dag. Det var litt uheldig når slikt legger begrensninger på tiden man har til rådighet.
+Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, selvom KI gjorde det aller meste av prosjektoppgaven.
 
 ---
+
 
 ## 8. Vedlegg
 
@@ -343,34 +358,34 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 
 **C. Testresultater**
 
-| Vedlegg | Hva det viser | Fil |
-| --- | --- | --- |
-| Manuell testplan | Testradene og kjente avvik | `app/docs/manual-test-plan.md` |
-| Kvalitetstest av rådgiveren | 32 spørsmål mot produksjon, 8. desember | `implementering/adviser-eval/2026-12-08-1705.md` |
-| Live-runde SM-5 | Første runde med rådgiveren i produksjon, 7. desember | `implementering/b7-sm5-live-round-2026-12-07.md` |
-| Ytelse og tidsbruk | Protokoll og resultatark for hastighet og lengden på en gjennomspilling | `app/docs/performance-and-timing.md` |
-| Automatiske tester | Enhetstester, nettlesertester og tilgjengelighet | `app/src/**/*.test.ts`, `app/e2e/` |
+| Vedlegg                      | Hva det viser                                                            | Fil                                                |
+| ---------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------- |
+| Manuell testplan             | Testradene og kjente avvik                                               | `app/docs/manual-test-plan.md`                   |
+| Kvalitetstest av rådgiveren | 32 spørsmål mot produksjon, 8. desember                                | `implementering/adviser-eval/2026-12-08-1705.md` |
+| Live-runde SM-5              | Første runde med rådgiveren i produksjon, 7. desember                  | `implementering/b7-sm5-live-round-2026-12-07.md` |
+| Ytelse og tidsbruk           | Protokoll og resultatark for hastighet og lengden på en gjennomspilling | `app/docs/performance-and-timing.md`             |
+| Automatiske tester           | Enhetstester, nettlesertester og tilgjengelighet                         | `app/src/**/*.test.ts`, `app/e2e/`             |
 
 **D. Planlegging og prosess**
 
-| Vedlegg | Fil |
-| --- | --- |
-| Brief, research, PRD, UX og arkitektur | `planlegging/` |
-| Epics og stories | `planlegging/epics.md` |
-| Story-specs med Review Triage Log | `implementering/spec-*.md` |
-| Sprintstatus | `implementering/sprint-status.yaml` |
-| Retroer | `implementering/epic-1-retro-2026-11-30.md`, `implementering/epic-3-retro-2026-12-07.md` |
-| Utsatte forbedringer | `implementering/deferred-work.md` |
-| Endringslogg | `G115_Changelog.md` |
+| Vedlegg                                | Fil                                                                                          |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Brief, research, PRD, UX og arkitektur | `planlegging/`                                                                             |
+| Epics og stories                       | `planlegging/epics.md`                                                                     |
+| Story-specs med Review Triage Log      | `implementering/spec-*.md`                                                                 |
+| Sprintstatus                           | `implementering/sprint-status.yaml`                                                        |
+| Retroer                                | `implementering/epic-1-retro-2026-11-30.md`, `implementering/epic-3-retro-2026-12-07.md` |
+| Utsatte forbedringer                   | `implementering/deferred-work.md`                                                          |
+| Endringslogg                           | `G115_Changelog.md`                                                                        |
 
 **E. Dokumentasjon av KI-bruken**
 
-| Vedlegg | Fil |
-| --- | --- |
-| Valg KI la fram, og svarene våre | `G115_Dilemmas.md` |
-| Den samlede prompten | `G115_FinalPrompt.md` |
-| Beslutninger per planleggingsdokument | `.memlog.md`-filene i `planlegging/` |
-| Sesjonslogger per person | `.logs/<navn>/` i roten av repoet |
+| Vedlegg                                                  | Fil                                                                    |
+| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Valg KI la fram, og svarene våre                        | `G115_Dilemmas.md`                                                   |
+| Den samlede prompten                                     | `G115_FinalPrompt.md`                                                |
+| Beslutninger per planleggingsdokument                    | `.memlog.md`-filene i `planlegging/`                               |
+| Sesjonslogger per person                                 | `.logs/<navn>/` i roten av repoet                                    |
 | Svar på Bårds PRD-spørsmål og innspillene fra gruppa | `planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/refleksjon-prd.md` |
 
 ---
