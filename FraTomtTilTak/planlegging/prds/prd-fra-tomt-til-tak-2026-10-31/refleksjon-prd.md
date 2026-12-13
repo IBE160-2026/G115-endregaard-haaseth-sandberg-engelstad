@@ -2,7 +2,7 @@
 title: "Reflection: answers to Bård's PRD feedback, §7"
 status: draft
 created: 2026-11-18
-updated: 2026-12-08
+updated: 2026-12-13
 answers: tilbakemelding-prd.md §7 (2026-11-12)
 ---
 
@@ -17,7 +17,7 @@ answers: tilbakemelding-prd.md §7 (2026-11-12)
 | Trond Engelstad | [x] | [x] |
 | Oskar Lia | [x] | [ ] |
 | Hedda Endregaard | [x] | [x] |
-| Elisabeth Sandberg | [x] | [ ] |
+| Elisabeth Sandberg | [x] | [x] |
 
 **How:** write a few lines under your name in "Input from the group" (Norwegian or English, rough notes are fine) and tick your box. Or tell Claude Code "legg inn mitt refleksjonsinnspill" in a session; `CLAUDE.md` tells it what to do with the input.
 
