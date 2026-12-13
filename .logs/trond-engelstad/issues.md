@@ -75,6 +75,6 @@
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — PR #217 og #208 må flettes: 6.1 og 6.2 bruker a-pluss-plan-2026-12-12.md og Dilemmas-oppføringen derfra som kilder
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Til gruppa: rapporten (2.1, 2.3) sier Claude Haiku, men rådgiveren bruker claude-sonnet-5-5 etter PR #237
 - [x] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Trond leser og bekrefter utkastet til sitt innspill i 7.3 (Elisabeths innspill mangler) (løst 2026-12-13: Trond skrev innspillet selv; Elisabeths del er hennes)
-- [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Punkt 1 i refleksjonsrapporten: Tronds student-ID og e-post mangler
+- [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Punkt 1 i refleksjonsrapporten: Tronds student-ID mangler (e-posten er lagt inn)
 - [x] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — 7.4: Trond skriver sin personlige refleksjon selv (KI skal ikke skrive den) (løst 2026-12-13: Tronds egen tekst står i 7.4)
 - [ ] 2026-12-13 [refleksjonsrapport-punkt-6](970-2026-12-13-21-16-50-refleksjonsrapport-punkt-6.md) — Punkt 6 er språkvasket: Trond bekrefter tolkningene («vibe coding», «kan inneholde uønsket innhold»), sier hva «+ 8000 linjer» gjelder, og gir SSB-tallet kilde
