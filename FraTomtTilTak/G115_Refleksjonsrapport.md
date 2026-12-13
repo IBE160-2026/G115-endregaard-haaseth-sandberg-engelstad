@@ -400,15 +400,19 @@ Når det gjelder gruppearbeidet, har vi hatt faste ukentlige møter i over to m�
 
 **Oskar Lia:**
 
-> **Grunnlag, ikke ferdig tekst.** Under står Oskars egne ord ordrett fra «Input from the group» i `refleksjon-prd.md` (gitt i Claude Code-økter 22. nov og 7. des). Overskriftene er lagt til.
+Da vi startet, visste jeg lite om faget og om hvordan man jobber med en KI-agent. Vi måtte ta mange valg før vi visste hva de gikk ut på, og derfor sto KI for mange av valgene i starten. Det er der jeg har lært mest. KI er god til å argumentere for det den foreslår, og når man selv mangler en klar plan, virker alt den sier fornuftig. Etter hvert lærte jeg å beskrive oppgaven tydeligere, be KI forklare valgene og gi meg flere alternativer, og stille spørsmål ved svarene før jeg godkjente dem. Da fikk jeg en faktisk forståelse for valgene, og KI ble et verktøy for mine tanker i stedet for omvendt.
 
-- **Om arbeidsfordelingen:** «Nei vi gjorde det gjennom møter og jeg utførte bare.»
-- **Hvem som tok beslutningene:** «ja alle er med i øktene ukentlig og tar beslutninger sammen.»
-- **KI sin rolle:** «Fordeler og ulemper, i starten visste vi ikke noen ting om faget eller hvordan det skulle gjøres før vi bestemte oppgave og startet arbeidet. Det skapte derfor mye kløning for oss og kommunikasjon med KI. Det positive med ki-rns rolle er at den utypder valg og vurdering, som gjør at man får en fortåelse og kan ta valg sammen.»
-- **Hvorfor fritekst til KI ble et må-krav:** «For å ha klar linje, hele hensikten med KI er jo å bruke det, derfor er det et must å kunne bruke det i spillet. Grunnen til vi rotet med dette i starten, var for det var dårlig beskrevet i oppgaven og vi trodde det var negativt, fremofor positivt.»
-- **Hva som kom fra KI (7. des):** «ja mye kom fra Ki, enkelt på grunn av at vi ikke hadde inngangsverdier til prosjektet. Jeg følte at vi måtte gjøre en hel masse valg, lenge før vi visste hva det gikk ut på. Det gjorde at KI sto for mange valg i starten. Senere fikk vi en klar linje hva vi tenker, og hvordan det skal gjøres. Derav endret vi store deler av tanken bak spillet, men måtte likevell holde oss til noen av rammene vi satt fra start.»
-- **Hvordan vi vurderte KI-forslagene mot tesen:** «Vi vurderte de ut fra hvilke læring vi ønsker at man sitter igjen med, hva som er tanken at "spillet" skal gjøre tydeligere. Likevel har vi nok ikke truffet 100% av hva jeg kanskje så for meg, men det har med at vi måtte lage et spill, kontra min tanke på å lage en universell side som kan brukes til å holde i ulike prosjekter. Feks hente inn priser på materialer, sette opp forslag,at ai forteller om kjente fallgruver, ai kan hjelpe oss til løsninger, når problemer skjer osv.»
-- **Prisen på innleid arbeidskraft (7. des, da KI foreslo å endre den):** «behold det som idg, i refleksjonen begrunner vi det med hoteller og overnattinger, verktøy og utstyr osv, du ser tegningen»
+Beslutningene tok vi sammen i møtene, og hver av oss jobbet med sin egen KI-agent. Det har lært meg hvor viktig det er at alle i gruppa har oversikt: hva KI har endret, hvorfor, og hva som påvirker det de andre har gjort. Logger, pull requests og at en annen så over før merge var nødvendig, men det tok også mye tid.
+
+Jeg har også lært å ikke stole på at noe virker bare fordi KI sier det. Mot slutten testet jeg selv, med manuelle sjekker på min egen maskin og målinger av rådgiveren mot den ferdige appen. Det var der vi fant feil som de automatiske testene ikke fanget. Det var også tallene fra målingene som gjorde at vi byttet til en sterkere modell og ga rådgiveren mer tid.
+
+Personlig trives jeg best med å sette av en lang økt og jobbe med én oppgave. Som heltidsstudent med fulltidsjobb ved siden av har jeg ofte bare kvelder og helger, og grensene i abonnementet stoppet meg flere ganger midt i arbeidet. Jeg har lært å dele opp arbeidet, men det er en reell begrensning.
+
+Spillet treffer ikke helt det jeg så for meg. Min tanke var en universell side som kan brukes i ekte prosjekter: hente inn priser på materialer, sette opp forslag, la KI fortelle om kjente fallgruver og hjelpe til med løsninger når problemer oppstår. Oppgaven var å lage et spill, og det forstår jeg.
+
+Det jeg har lært i faget, har jeg likevel tatt i bruk i langt større grad i jobb og privat. Eksempelvis i firmaet jobber vi med å bygge en ny plattform for Planday og Arkon til vakter under den mest hektiske perioden under sommeren, som har nærmere 1000 ansatte. 
+
+For meg er det den viktigste læringen i faget. Jeg har sett hvor langt man kommer med KI på kort tid, og jeg bruker det allerede i hverdagen.
 
 **Hedda Endregaard:**
 Jeg synes det har vært interessant og lærerikt å jobbe med KI i dette prosjektet. KI har gjort det mulig for meg å jobbe med oppgaver som jeg i utgangspunktet ikke hadde nok kunnskap til å gjennomføre på egen hånd. Jeg synes spesielt KI har vært et nyttig verktøy for å strukturere arbeidet, utarbeide dokumentasjon og effektivisere arbeidsprosessen. 
