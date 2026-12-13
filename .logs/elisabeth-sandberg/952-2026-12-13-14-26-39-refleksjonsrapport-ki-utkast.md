@@ -21,7 +21,9 @@ Endret `FraTomtTilTak/G115_Refleksjonsrapport.md` (ukommittert, på grenen `chor
 
 Tall per 13. desember: 210 flettede PR-er på `main`; 85 av 87 specs har «Review Triage Log».
 
-Committet på grenen `docs/refleksjonsrapport-elisabeth` (`bf30bf1`), `main` flettet inn (konflikt i `issues.md` løst ved å beholde begge linjene), og PR #229 åpnet mot `main`.
+Committet på grenen `docs/refleksjonsrapport-elisabeth` (`bf30bf1`), `main` flettet inn (konflikt i `issues.md` løst ved å beholde begge linjene), og PR #229 åpnet mot `main`. PR #229 ble flettet kl. 14:57 (`fa0ac9d`), av Elisabeth selv, uten godkjenning fra et annet medlem.
+
+Tillegg kl. 15:30: rapporten ble åpnet i VS Code med forhåndsvisning (Ctrl+K V) slik at Elisabeth kan skrive rett i fila. Etter fletting fikk vedlegg B lenker til skjermbildene fra 13. desember (`20c3535`, PR #228). Changeloggen fikk dagens framdrift i 6.3 (PR #223, #225, #228) på grenen `logg/elisabeth-2026-12-13-etterslep`.
 
 ### Åpne punkter
 - Gruppa leser KI-utkastene i 2.1, 2.3, 2.4 fase 2, 4.1, 4.2 og 8 og justerer dem til egne ord før innlevering.
