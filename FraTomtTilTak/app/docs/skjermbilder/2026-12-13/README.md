@@ -51,3 +51,32 @@ Rad 1–4 bestått. Oppfølging: i stadium 2 blir 3D-kortet svært lavt, og linj
 | ![Start](1440-start.png)        | ![Konsept](1440-konsept.png)   | ![Tidsplan](1440-tidsplan.png) |
 | **Legg frem**                   | **Stadium 3: resultat**        |                                |
 | ![Legg frem](1440-leggfrem.png) | ![Resultat](1440-resultat.png) |                                |
+
+## Runde 2, 13. desember kveld
+
+Build `1a24b90`, samme oppsett (Edge i vindu, Intel UHD, seed 115, plan (c)). Logget i
+[manuell-sjekk-runde-2](../../../../../.logs/elisabeth-sandberg/946-2026-12-13-22-55-00-manuell-sjekk-runde-2.md).
+
+### Story 4.13 rad 4: inn hoveddøra (uke 64, overlevering)
+
+Bestått: innredede rom med parkett, vegger, dør med karm mot korridoren, takarmatur og pulter med stoler. En søyle
+står midt i hoveddøra, så man må gå rundt den.
+
+| Inne i et rom, pult og stol                | Rommet sett fra døråpningen                 |
+| ------------------------------------------ | ------------------------------------------- |
+| ![Pult i uke 64](4-13-inne-pult-uke64.png) | ![Rommet i uke 64](4-13-inne-rom-uke64.png) |
+
+### Windows-skalering 150 % (emulert: 1280 × 610 CSS-piksler, DPR 1,5)
+
+Rad 1–4 bestått. Oppfølging: 3D-kortet er 120 px høyt, linja «Høyde 28 m …» kappes, og ved en hendelse dekker
+snakkeboblen gå-knappen på kortet.
+
+| Tidsplan                                          | Stadium 2                                          | Stadium 2, hendelse                               |
+| ------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------- |
+| ![Tidsplan ved 150 %](skalering-150-tidsplan.png) | ![Stadium 2 ved 150 %](skalering-150-stadium2.png) | ![Hendelse ved 150 %](skalering-150-hendelse.png) |
+
+### Forberedte svar på Oppdrag uten nøkkel
+
+Bestått: «Hva betyr målet for kostnad?» gir målsvaret, «Hva betyr margin?» gir styringslinja.
+
+![Oppdrag, to forberedte svar](oppdrag-forberedte-svar.png)
