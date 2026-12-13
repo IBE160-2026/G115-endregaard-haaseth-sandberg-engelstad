@@ -82,3 +82,5 @@
 - [ ] 2026-12-13 [pr-208-oppdatert-med-main](969-2026-12-13-23-10-00-pr-208-oppdatert-med-main.md) — Et annet medlem godkjenner PR #208 (refleksjonsinnspill og dilemmaer fra 11. des) før den flettes
 - [ ] 2026-12-13 [pr-208-oppdatert-med-main](969-2026-12-13-23-10-00-pr-208-oppdatert-med-main.md) — Dilemma-oppføring 2 fra 11. des (additiv løsning for F7/F9) ble erstattet av Oskars løsning; vurder en linje som peker videre
 - [ ] 2026-12-11 [a-pluss-plan](971-2026-12-11-23-55-00-a-pluss-plan.md) — Kjør prompt 1 og 2 fra a-pluss-plan-2026-12-12.md når PR #216 og #214 er merget; lim først Canvas-teksten inn i prompt 2
+- [x] 2026-11-18 [branch-arbeidsflyt](987-2026-11-18-21-05-20-branch-arbeidsflyt.md) — The group approves and merges the PR with the branch rule in CLAUDE.md (løst 2026-12-11: PR #209 merget)
+- [ ] 2026-12-11 [grener-og-arbeidsflyt](974-2026-12-11-22-30-00-grener-og-arbeidsflyt.md) — Finn de to stashene (story 1.2 og package-lock): ingen stasher i klonene på denne maskinen
