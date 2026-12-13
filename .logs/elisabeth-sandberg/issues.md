@@ -130,3 +130,4 @@
 - [ ] 2026-12-13 [manuell-sjekk-gpu-skalering](953-2026-12-13-13-47-30-manuell-sjekk-gpu-skalering.md) — 4.13 rad 4: gå inn døra og se rom, lys og pulter
 - [ ] 2026-12-13 [livesjekk-3-8-3-9](954-2026-12-13-13-46-06-livesjekk-3-8-3-9.md) — 3.8 rad 4: `vercel dev` med nøkkelen lagt inn for hånd i `.env.local`, sjekke `{"live":true}`, og fjerne nøkkelen etterpå
 - [x] 2026-12-13 [livesjekk-3-8-3-9](954-2026-12-13-13-46-06-livesjekk-3-8-3-9.md) — få PR #223 (livesjekkene i testplanen) gjennomgått og flettet etter #136 (løst 2026-12-13: #223 flettet inn i grenen til #136; #136 venter på Oskar)
+- [ ] 2026-12-13 [refleksjonsrapport-ki-utkast](952-2026-12-13-14-26-39-refleksjonsrapport-ki-utkast.md) — gruppa leser KI-utkastene i 2.1, 2.3, 2.4 fase 2, 4.1, 4.2 og 8 i `G115_Refleksjonsrapport.md` og justerer dem til egne ord
