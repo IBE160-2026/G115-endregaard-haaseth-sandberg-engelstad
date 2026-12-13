@@ -284,7 +284,7 @@ Forsøkte å være bevist på hva som ble delt med Claude under utviklingen i se
 
 ### 6.1 Kodekvalitet og vedlikehold   TROND 
 
-> **6.1 er skrevet av Trond 13. desember** og står ordrett slik han skrev den. **6.2 og 6.3 er foreløpig utkast fra Claude Code** og skal erstattes av Tronds egen tekst.
+> **6.1 og 6.2 er skrevet av Trond 13. desember.** **6.3 er foreløpig utkast fra Claude Code** og skal erstattes av Tronds egen tekst.
 
 Som en gruppe har dette vært utfordenere. vi startet med å la AIen ta mange valg, også de store. Dette la retning for hele priosjektet.
 
@@ -300,22 +300,17 @@ På generell basis synes vi at vi har god kvalitet og har vedlikeholdt prosjekte
 
 ### 6.2 Standarder og beste praksis    TROND 
 
-KI følger beste praksis når den er skrevet ned og blir sjekket. Uten det velger den ofte den korteste veien.
+vi synes vi har fulgt gode standarder og beste praksis. Et konkret eksempel at vi har lagt inn referanser til kulturminneloven. Dette som en finte for spillerene, men også fordi det er korrekt ihht. beste praksis om man finner noe i grunnen ved konstruksjonen av en byggegrop. Det fine med en slik referanse, er at vi ikke trenger å finlese i lovdata om loven er korrekt. Vi refererer til en lov som er kvalitetssikret og åpen for publikum.
 
-**Der KI fulgte god praksis:** streng TypeScript, tester sammen med koden, tilgjengelighetssjekk med axe-core og en kontroll av at API-nøkkelen aldri havner i nettleseren. Alt dette sto i arkitekturen eller i CI, så KI hadde en regel å følge.
+Vi har ved flere andlednigner funnet kode som vi ikke selv  ønsker å bruke. Dette har vi revidert fortløpende. Da vi har 49 000 + 8000 linjer med kode så er vi inneforstått med at all kode ikke er perfekt optimalisert, ikke inneholde uønsket innhold, men vi har god kontroll på det ferdige produktet. Det er sluttproduktet som teller, å ved dette prosjektet har vi en akseptert risiko. Kode som har laget utfordringer i byggingen av appen er allerede slettet.
 
-**Der KI valgte dårlige løsninger:**
+1. Nei. KIen gjør ikke alltid det. Det er vårt ansvar og sikre at KIen ikke lager hallusinasjoner. KIen er programert til å lage et svar. Om vårt prosjekt hadde vært å lage en håndbok for selvhjelp ved blodpropp ville vi hatt et mye større ansvar for at innholdet faktisk er kvalittessikret av oss som utviklere. Da vi har en simulator som utfordrer spilleren til å slå KI basert på valg og hjelp fra en rådgiver så har produktet 2 forskjellige funksjoner. Det er selvfølgelig ønsket at vår applikasjon også følger alle de beste byggestandarder, men skal det være noe underholdningsverdi så må vi akseptere noen snarveier.
 
-- **Snarveier i koden.** F4 og F5 over er vanlige brudd på regelen om at én ting skal stå ett sted. Testene var grønne, og feilene ble først funnet da retroen sammenlignet koden med specene.
-- **Ytelse ingen hadde bedt om.** Kodegjennomgangen 11. desember fant at hele kjøringen ble regnet ut på nytt flere ganger per bilde, og at gåmodus tegnet hver boks som et eget objekt (126 kall). Koden virket, så ingen test klaget.
-- **Sikre påstander som var feil.** KI hevdet at motoren fra v0.5 kunne gjenbrukes, og den glemte brannbeskyttelse for stål (se 4.2).
-- **Ingen måling av testdekning.** Vi har 1868 tester, men prosjektet har ikke noe verktøy som måler hvor stor del av koden de dekker.
+2. en av vår første inputer var at vi ønsket et skjema til å se ut som det var windows generert. Det fikk vi, bare med windows 3.1 grafikk. Dette handler om vår context som ikke var klar nok, nettopp fordi vi regnet med mer moderne grafikk.
 
-**Vi brøt også praksis selv.** Regelen vår er at et annet medlem godkjenner hver PR. Den 11. desember anbefalte KI at de andre så over tre PR-er før de ble flettet. Svaret fra Trond var «merg alt og push», og ni PR-er ble flettet uten godkjenning fra et annet medlem. KI holdt altså på regelen, og det var tidspresset vårt som brøt den.
+   Videre så har vi hatt løsninger som vi har ønsket å forbedre. Det handler i stor grad om oss som gir prompt som kan tolkes. Vi har prøvd å vært kort og presis med konkrete oppgaver. Her har vi ofte sett at KIen selv foreslår ganske godt. Hver ord som kommer opp har en verdi. Det er utfordrende for oss å hele tiden gi så konkrete prompts. Dessuten, sjansen for at det ikke blir helt som tenkt er uansett til stede, derfor har vi prioritert å gi god input på ramma for oppgaven vi skal løse, og deretter kjørt iterasjoner av koden for å oppnå ønsket resultat. Dette har fungert godt.
 
-**Derfor må forslagene valideres.** Kontrollene som fant feil, var de som ikke bygde på KI sin egen forståelse: regneeksempler skrevet før koden, reviewere uten samtalen som laget koden, test i ekte nettleser og et menneske som spilte spillet.
-
-*Kilder:* `implementering/epic-3-retro-2026-12-07.md`, `implementering/a-pluss-plan-2026-12-12.md` (PR #217), `G115_Dilemmas.md` (PR #208), `.github/workflows/ci.yml`
+3. Det er helt klart noe av det viktigte vi som utviklere må gjøre. KIen produserer svar. Den største utfordringen vi har sett ved dette er hvor vi rett og slett ikke har helt vist hvilken retning vi skal bruke videre. Uten en helt konkret retning har det vært utfordrende og validere forslagene.
 
 ### 6.3 Fremtidig utvikling TROND 
 
