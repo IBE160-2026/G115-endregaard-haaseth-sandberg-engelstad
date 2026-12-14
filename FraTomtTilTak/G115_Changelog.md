@@ -5,6 +5,7 @@ Major iterations of G115's project management simulator, newest first. Up to 202
 ## Manual test round 3 – 2026-12-14
 
 Trond ran round R3 of the manual test plan on a local build (`a266100`, no API key): the full playthrough passed in about 8 minutes with no console errors. Three follow-ups: Rådgiver's prepared answers could not say what is cheapest or which risks to accept (F13), the budget is out of sight further down the risk list (F14), and the «Gå rundt på byggeplassen» button was not found in step 8 (F15, cause not found). Manual checks: `app/docs/manual-test-plan.md`.
+
 ## «1 uke», not «1 uker», from the calculator – 2026-12-14
 
 The after-run for PR #259 showed «massivtre er 1 uker raskere»: the calculator kept the first fact's unit, so 6 uker − 5 uker gave «1 uker». A count of weeks now takes «uke» for exactly one and «uker» otherwise (also with decimals, «0,9 uker»), and «1 uke» and «6 uker» count as the same unit, so they can be added. The server copy (`api/_lib/calc.js`) and the client copy (`src/ai/calc.ts`) change together; `calc.test.js` checks both.
