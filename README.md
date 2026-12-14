@@ -22,6 +22,8 @@ The group chose this direction after comparing three proposals. **The app is bui
 
 **Known gap: zoom at 200 %** (WCAG 1.4.4 Resize text, 1.4.10 Reflow). The game is made for desktop (NFR-7), and its layout needs at least 1024 px (UX-DR25). At 200 % zoom on a laptop the window is narrower than that, so the game shows a notice asking for a wider window, and it cannot be played. A narrow layout is out of scope; see the accessibility part of `FraTomtTilTak/app/docs/manual-test-plan.md`.
 
+**Known gap: screen reader announcements in Safari** (WCAG 4.1.3 Status Messages). With VoiceOver in Safari on macOS, Rådgiver's messages (the greeting, the Forslag on entering a step, the answer to free text) are not read out on their own, and the event title is not read when the run stops at an event. The text is on screen and can be read by moving to it. With VoiceOver in Chrome the free-text answer is read out on its own, so the gap is specific to Safari. Hedda Endregaard found it with real VoiceOver on 11 and 12 December; see "Screen reader round 1" and "Screen reader round 2" in [`FraTomtTilTak/app/docs/manual-test-plan.md`](FraTomtTilTak/app/docs/manual-test-plan.md) (rows 2 and 5). The group chose not to merge an untested fix the day before hand-over. The likely fix is one hidden status region that exists from page load, plus moving focus after the new content is drawn; it must be rerun in Safari and Chrome before it counts as fixed.
+
 ## With or without a live adviser
 
 The game runs in two modes. They differ only in how Rådgiver answers a question the student writes in free text; suggestions, warnings, events and the debrief come from the rules in the engine and are the same in both.

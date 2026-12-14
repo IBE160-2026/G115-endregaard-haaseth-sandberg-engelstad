@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## Known gap: screen reader announcements in Safari – 2026-12-14
+
+With VoiceOver in Safari, Rådgiver's messages and the event title are not read out on their own (WCAG 4.1.3); in Chrome the free-text answer is. Hedda found it in screen reader rounds 1 and 2 (rows 2 and 5). The group chose to document it as a known gap rather than merge an untested fix the day before hand-over: it is in the README's Status section and in the reflection report (3.1, Utfordring 4). No code changed.
+
 ## Five code points before hand-over – 2026-12-14
 
 A shown dialog pauses the run, «Bekreft valg» resets hiring, the view's walk button is a pointer shortcut only, and a test pins the S-values in the rules to `params.ts`. In stage 2 the 3D card keeps its footer from 1280 × 680 up. The thresholds from the scaling fix (PR #252) were lowered to the compact walk bar, so the footer is hidden only where it does not fit. Spec: `implementering/spec-fix-final-code-points.md` (PR #253).
