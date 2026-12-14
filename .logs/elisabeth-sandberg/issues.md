@@ -140,4 +140,4 @@
 - [ ] 2026-12-13 [fiks-dor-boble-3d-kort](945-2026-12-13-23-40-00-fiks-dor-boble-3d-kort.md) — 1272 × 588 (150 % på 1080 px-skjerm): siden scroller 12 px nedover i stadium 2, også før rettingen
 - [ ] 2026-12-13 [fiks-dor-boble-3d-kort](945-2026-12-13-23-40-00-fiks-dor-boble-3d-kort.md) — Oskars runde 2: «Bruk forslaget» kappes i høyre kant av Tidsplan-kortet ved 1272 px; ikke undersøkt
 - [ ] 2026-12-14 [manuell-test-r2](943-2026-12-14-15-56-54-manuell-test-r2.md) — `vercel dev` leser ikke `FTTT_API_KEY` fra `.env.local` av seg selv; finn årsaken og rett instruksen i README og testplanen (3.8 rad 4)
-- [ ] 2026-12-14 [manuell-test-r2](943-2026-12-14-15-56-54-manuell-test-r2.md) — slette den lokale nøkkelen fra `FraTomtTilTak/app/.env.local`, og i konsollen hvis den ble laget bare for testen
+- [x] 2026-12-14 [manuell-test-r2](943-2026-12-14-15-56-54-manuell-test-r2.md) — slette den lokale nøkkelen fra `FraTomtTilTak/app/.env.local`, og i konsollen hvis den ble laget bare for testen (løst 2026-12-14: fjernet fra `.env.local`; nøkkelen i konsollen utløper av seg selv etter 7 dager)
