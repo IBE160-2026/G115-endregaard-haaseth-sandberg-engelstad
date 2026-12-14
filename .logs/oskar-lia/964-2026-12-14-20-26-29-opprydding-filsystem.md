@@ -18,6 +18,7 @@ Oskar spurte hvordan filsystemet så ut og om noe burde ryddes, og ba så om å 
 - `fix/pre-handover-fixes` ble beholdt fordi commit `468dac6` har loggen «Sensorvurdering del 1» (11.12., foreløpige karakterer etter sensorveiledningen), og den finnes ikke i main.
 - Etter PR #268: fjernet seksjonen «Reminder: reflection note before submission» fra `CLAUDE.md` (`d58025c`), siden `refleksjon-prd.md` har `status: final`. Lagt på samme gren som loggen, slik at åpent punkt 3 lukkes i samme PR.
 - Pushet 7 commits på `docs/refleksjonsrapport-renskriv` som ikke var pushet (PR #258). PR #267 ble merget samtidig, og det ga konflikt i `.logs/oskar-lia/issues.md` både i #258 og #268. Begge er løst ved å ta main inn i grenen: main sin tekst på linjene som var endret begge steder, og grenens nye punkter nederst (`6242fe2` på #258).
+- Fjernet ✍️-merkene foran student-ID-ene til Oskar og Hedda i punkt 1 i `G115_Refleksjonsrapport.md` (`602cb6c`). De så ut som en bekreftelse fra de to, og det var ikke det. Oskar ba om at #258 ble merget: CI var grønn, og ingen andre hadde godkjent den (merge `223e56b`). Konflikten det ga i `issues.md` på #268 er løst ved å beholde linjene fra begge sider.
 
 ### Åpne punkter
 - `fiks/prd-smafeil` (worktree `wt-fiks` i scratchpad-mappa til en annen økt) har 6 endrede kodefiler og `spec-prd-small-fixes.md` som ikke er committet og ikke har PR. Arbeidet må fullføres eller forkastes med vilje.
