@@ -65,7 +65,7 @@ Rådgiver, the adviser, suggests, warns and answers in stage 1, and it works the
   - Replies are never streamed.
 - **Server (AD-13):**
   - Plain JavaScript ESM in `FraTomtTilTak/app/api`.
-  - `api/_lib/adviser.js` is the only reader of the key and the only importer of `@anthropic-ai/sdk`. The model is `claude-haiku-5-5`, set in code.
+  - `api/_lib/adviser.js` is the only reader of the key and the only importer of `@anthropic-ai/sdk`. The model is `claude-sonnet-5-5`, set in code (`claude-haiku-5-5` until 2026-12-13).
   - The contract source is `api/_lib/contract.js`, mirrored by hand in `src/ai/contract.ts`. Request: question, history of up to 6 items, facts. Reply: `{ answer, basis, onTopic }` with status 200. Any other status means "use the prepared answer".
   - With no key, status returns `live: false` and POST returns 503.
   - No route accepts or returns state changes.
