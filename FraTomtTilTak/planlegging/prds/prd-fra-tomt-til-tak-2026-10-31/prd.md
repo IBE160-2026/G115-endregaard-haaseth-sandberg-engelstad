@@ -27,6 +27,8 @@ This PRD turns the product brief `../../briefs/brief-G115-tre-stadier-2026-10-29
 
 Left as written on purpose, because the app or the measurements do not meet them yet: FR-33's decision-log record of the capacity, NFR-3, NFR-4 and the success metrics in §9.
 
+**Revision 2026-12-14.** FR-17 after manual test round 3 (follow-up F13, Trond): the live model may answer general building questions from well-established knowledge, in words, and free text reaches two new prepared answers without a key. The figure check is unchanged. Not yet run with a key: a new adviser evaluation after the prompt change.
+
 ## 1. Vision
 
 *Fra tomt til tak* is a 20-minute web simulator in which a newcomer runs a construction project as its project manager: an office building for 100 employees in Oslo, for a fictional client. The student plans the project with an AI adviser, sees the plan tested by unforeseen events, and ends with a debrief that explains why things turned out as they did.
@@ -314,7 +316,7 @@ The student can pick from 3–5 suggested questions per step and get a prepared 
 
 #### FR-17: Free-text questions within approved facts
 
-The student can type a question. With a key, a language model answers within the approved facts; without a key, or if the call fails, the nearest prepared answer is shown. Realizes UJ-1 and UJ-2 (the fallback).
+The student can type a question. With a key, a language model answers: about the project within the approved facts, and general building questions from well-established building knowledge. Without a key, or if the call fails, the nearest prepared answer is shown. Realizes UJ-1 and UJ-2 (the fallback).
 
 **Provider:** Claude (model `claude-sonnet-5-5`, fixed in the server function's code; `claude-haiku-5-5` until 2026-12-13), called through a server function on Vercel that holds the key in the environment variable `FTTT_API_KEY` (architecture AD-11 to AD-14, AD-20). Cost per playthrough and response time are measured in the first live test (NFR-10).
 
@@ -323,6 +325,8 @@ The student can type a question. With a key, a language model answers within the
 - **Calculation tool.** The model can call a calculator on the approved facts, for example for a difference or a share. A figure the calculator returns, recomputed in the client, counts as approved for that reply (story 3.15).
 - **Fallback.** On an error, on a timeout, or after 20 calls in one playthrough, the nearest prepared answer is shown, marked *Forberedt svar*, and the student is told why in one line. No error message is shown. The server gives up after 30 seconds and the client after 31, and a whole question, its retry included, takes at most 45 seconds (decided by Oskar 2026-12-13).
 - **Tests run without a key.** Every automated test runs with no key and no network. Tests of the server function replace the model call with a fixed reply, and tests of the figure check use replies with a correct figure, a wrong figure and no figure.
+- **General building questions.** A general question about building or project management (materials, methods, regulations, site practice) is on topic. The model answers it from well-established knowledge, says that it is general knowledge and not a figure from the game, and ties it to the current step. The figure check still applies, so such an answer explains in words and holds no figure outside the approved facts (decided by Trond 2026-12-14, after manual test round 3).
+- **Comparisons without a key.** Free text also reaches two prepared answers that have no chip: which load-bearing system has the lowest building cost and the shortest frame, and which response has the lowest expected cost for each known risk. Both are filled from the approved facts.
 - **Off-topic.** An off-topic question gets an answer that steers back to the current step.
 - **Reasons.** Every answer gives its reasons, so the student can discuss and push back.
 - **Abuse limits.** The server function rejects requests over 32 KB and limits calls per playthrough and per IP address. Because the function is public, the hard cap on cost is the prepaid credit on the Claude account, topped up by hand when needed. When the credit is used up, the API answers 402 and every question gets a prepared answer.

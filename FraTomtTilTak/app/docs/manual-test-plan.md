@@ -772,3 +772,22 @@ element at the control's centre is the control itself (row 10) and the ring's co
   card and 4,05–4,46:1 on the light cards; the light ring on the dark frame gives 7,6–8,6:1.
 
 Screenshots: [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/README.md).
+
+## R3 follow-ups F13–F15 (2026-12-14)
+
+What handles the three follow-ups from round 3 (spec `implementering/spec-r3-follow-ups.md`). The round's own rows
+are R3 under "Test rounds" (PR #263). Checked by the automated tests and by screenshots from Chromium with software WebGL; not yet
+retested by hand.
+
+| #   | Action                                                                                                 | Expected                                                                                                                                                  | Result |
+| --- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | F13, no key: on Konsept, ask «hva er billigst»                                                         | A prepared answer names the system with the lowest building cost and the one with the shortest frame, with each system's cost and weeks, and a «Grunnlag» |        |
+| 2   | F13, no key: on Risiko og reserve, ask «hva bør jeg akseptere eller redusere»                          | A prepared answer names, for each known risk, the response with the lowest expected cost, what it costs now, and its expected cost against accepting      |        |
+| 3   | F13, with a key (Production): ask a general building question, such as why steel needs fire protection | Rådgiver answers from general building knowledge, says that it is general knowledge, uses no figure outside the game's, and ties it to the step           |        |
+| 4   | F14: on Risiko og reserve, scroll to the last risk and choose a response                               | «Plan så langt» stays in view at the bottom of the form, with the cost and the finish week against the targets, and changes with the choice               |        |
+| 5   | F14: fill in both reserve fields                                                                       | The strip says «med reserve» and shows the same figures as «Plan inkl. reserve» in the table and the top bar                                              |        |
+| 6   | F15: `?ramme&kvalitet=lav`, approve a plan, run to the first event                                     | Both walk buttons show, disabled, with the line that walking is off because the machine draws the 3D view too slowly; a click does nothing                |        |
+| 7   | F15: `?ramme&kvalitet=middels`, the same                                                               | Both walk buttons work as before                                                                                                                          |        |
+
+Screenshots: `skjermbilder/2026-12-14/` (`f14-plan-sa-langt-1536x730.png`, `f14-plan-sa-langt-1280x600.png`,
+`f15-ga-knapp-lav-kvalitet.png`).

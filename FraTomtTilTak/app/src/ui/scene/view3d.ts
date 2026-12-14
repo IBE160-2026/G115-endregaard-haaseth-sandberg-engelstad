@@ -21,7 +21,16 @@ import { BUILDING, buildScene, createSurroundings, disposeScene, siteSize } from
 import { cityLayout, frameTop, framing, OVERVIEW_FOV, swayAngle } from './city';
 import { createCity, loadCityAssets } from './cityScene';
 import { FACADE, Materials } from './materials';
-import { type SceneMood, type SceneState, type View3d, orbitable, WALK_END, walkable, wipes } from './sceneState';
+import {
+  type SceneMood,
+  type SceneState,
+  type View3d,
+  orbitable,
+  WALK_END,
+  walkable,
+  walkBlockedByQuality,
+  wipes,
+} from './sceneState';
 import { createSun, loadSky } from './sky';
 import { bubbleHtml } from './card';
 import { createSite, SITE_PARTS, type Site } from './site';
@@ -285,6 +294,8 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
 
   /** Story 4.12: walking is possible in stage 2 once the site is open (from groundworks), on the high and medium steps. */
   const canWalk = () => !disposed && walkable(shown, STEP_SETTINGS[step].siteMotion);
+  /** F15: the low step alone stops walking, so the card can say why. */
+  const walkBlocked = () => !disposed && walkBlockedByQuality(shown, STEP_SETTINGS[step].siteMotion);
 
   function startWalk(): boolean {
     const s = shown;
@@ -877,6 +888,7 @@ export async function createView3d(host: HTMLElement): Promise<View3d> {
       run();
     },
     canWalk,
+    walkBlocked,
     walk(on: boolean): boolean {
       if (on) return startWalk();
       stopWalk(false);

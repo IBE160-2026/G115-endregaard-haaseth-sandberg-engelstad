@@ -47,6 +47,23 @@ describe('SYSTEM_PROMPT', () => {
     expect(SYSTEM_PROMPT).toContain('If a good answer needs a figure that is not in the facts');
   });
 
+  it('answers general building questions from well-established knowledge, in words (R3 follow-up F13)', () => {
+    for (const piece of [
+      'Build everything you say about this project',
+      'only on the approved facts',
+      'an experienced building engineer and project manager',
+      'answer it from well-established professional knowledge, also when the facts say nothing about it',
+      'general building knowledge and not a figure from the game',
+      'explain the general part in words, with no figure of its own',
+      'tie it to the choice the student faces in the current step, where you may show figures from the facts',
+      'In "basis", write "generell byggfaglig kunnskap"',
+      'If you are not sure, say so rather than guess',
+    ])
+      expect(SYSTEM_PROMPT).toContain(piece);
+    // The figure rule still covers a general answer.
+    expect(SYSTEM_PROMPT).toContain('Do not use any other digits at all');
+  });
+
   it("says the facts hold the whole plan, the student's step or the run first (story 3.14)", () => {
     expect(SYSTEM_PROMPT).toContain('The facts hold the whole plan');
     expect(SYSTEM_PROMPT).toContain(

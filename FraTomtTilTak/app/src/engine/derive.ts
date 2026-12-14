@@ -115,11 +115,28 @@ export interface Derived {
   readonly exposure: Exposure;
   /** The plan by R8, or null until every estimate, response and the reserve are filled. */
   readonly plan: Plan | null;
+  /**
+   * R3 follow-up F14: what the plan comes to with the choices made so far, by R8, for display while the student
+   * chooses. A risk without a response counts as accept (nothing paid now) and an empty reserve field as 0. Null
+   * until every main part has an estimate. `plan` is still the only plan that can be approved.
+   */
+  readonly planSoFar: PlanSoFar | null;
   readonly bands: { readonly cost: Band; readonly week: Band } | null;
   /** Open warnings: zoning breaches first, then missed targets (only when there is a plan). */
   readonly warnings: readonly WarningCode[];
   /** A complete plan with no zoning breach. */
   readonly canApprove: boolean;
+}
+
+/**
+ * The plan's cost in NOK and finish week with the choices so far, how many of the two reserve fields are filled,
+ * and how many known risks have no response yet (they count as accepted).
+ */
+export interface PlanSoFar {
+  readonly cost: number;
+  readonly week: number;
+  readonly reserveFields: 0 | 1 | 2;
+  readonly unanswered: number;
 }
 
 const BREACH_WARNING: Record<Breach['limit'], WarningCode> = { height: 'heightLimit', footprint: 'footprintLimit' };
@@ -177,6 +194,14 @@ function computeDerived(state: Playthrough): Derived {
       ? (Object.fromEntries(PARTS.map(part => [part, estimates[part] as number])) as Record<Part, number>)
       : null;
   const estimatedWeek = filled ? totalWeeks(filled) : null;
+  const planSoFar = filled
+    ? {
+        cost: planCost(baseCost(concept, constructionWeeks(filled)), risk.upfront, reserve.cost ?? 0),
+        week: planWeek(filled, reserve.weeks ?? 0),
+        reserveFields: ((reserve.weeks === null ? 0 : 1) + (reserve.cost === null ? 0 : 1)) as 0 | 1 | 2,
+        unanswered: missingResponses.length,
+      }
+    : null;
   const finishes = plannedFinishes(estimates);
   return {
     targets: target,
@@ -207,6 +232,7 @@ function computeDerived(state: Playthrough): Derived {
     reserveComplete,
     exposure: risk,
     plan,
+    planSoFar,
     bands: plan ? { cost: costBand(plan.cost, target), week: weekBand(plan.week, target) } : null,
     warnings,
     canApprove: plan !== null && breaches.length === 0,

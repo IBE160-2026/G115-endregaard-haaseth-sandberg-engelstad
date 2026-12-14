@@ -106,6 +106,8 @@ const altText = (s: SceneState) => describeScene(toText(s)) + (s.place === 'hut'
 const WALK_HELP_ID = 'view-walk-help';
 /** R1 follow-up F4: the help line's id, which describes the stage in stage 2's overview. */
 const VIEW_HELP_ID = 'view-orbit-help';
+/** R3 follow-up F15: the id of the line that says why walking is off; it describes the disabled walk buttons. */
+const WALK_BLOCKED_ID = 'view-walk-blocked';
 
 /**
  * R1 follow-up F3: the caption in stage 2 (not in the hut): the week and the part being built, what happens, the
@@ -158,6 +160,7 @@ export function viewCardHtml(s: SceneState, mode: Mode): string {
     <button type="button" class="button button-secondary" data-part="view-reset" hidden>${VIEW.reset}</button>
     <p class="view-walk-help" id="${WALK_HELP_ID}" data-part="walk-help" hidden>${WALK.help}</p>
     <p class="view-walk-help" id="${VIEW_HELP_ID}" data-part="view-help" hidden>${VIEW.help}</p>
+    <p class="view-walk-blocked" id="${WALK_BLOCKED_ID}" data-part="walk-blocked" hidden>${WALK.blocked}</p>
   </div>
   <p class="visually-hidden" role="status" data-part="walk-status"></p>
   <p class="visually-hidden" role="status" data-part="pick-status"></p>
@@ -216,13 +219,26 @@ export function mountViewCard(
     // overview's reset button and help while the overview can be moved.
     const canWalk = walking || !!view?.canWalk?.();
     const orbiting = mode === '3d' && !walking && !!view?.canOrbit?.();
+    // F15: on the low quality step walking is off, but the buttons stay, disabled, with the reason beside them.
+    const blocked = mode === '3d' && !canWalk && !!view?.walkBlocked?.();
     const walk = part('walk');
-    if (walk) walk.hidden = !(mode === '3d' && (canWalk || orbiting));
+    if (walk) walk.hidden = !(mode === '3d' && (canWalk || orbiting || blocked));
     const walkToggle = toggle();
-    if (walkToggle) walkToggle.hidden = !canWalk;
+    if (walkToggle) walkToggle.hidden = !(canWalk || blocked);
     // The large button on the view: only while walking can start, and gone while walking (the bar's button ends it).
     const cta = part('walk-cta');
-    if (cta) cta.hidden = !(mode === '3d' && !walking && canWalk);
+    if (cta) cta.hidden = !(mode === '3d' && !walking && (canWalk || blocked));
+    for (const button of [walkToggle, cta]) {
+      if (!button) continue;
+      if (blocked) {
+        button.setAttribute('aria-disabled', 'true');
+        button.setAttribute('aria-describedby', WALK_BLOCKED_ID);
+      } else if (button.hasAttribute('aria-disabled')) {
+        for (const a of ['aria-disabled', 'aria-describedby']) button.removeAttribute(a);
+      }
+    }
+    const why = part('walk-blocked');
+    if (why) why.hidden = !blocked;
     for (const name of ['view-reset', 'view-help']) {
       const el = part(name);
       if (el) el.hidden = !orbiting;
@@ -376,6 +392,9 @@ export function mountViewCard(
       if (status) status.textContent = VIEW.wasReset;
       return;
     }
+    const walkButton = target?.closest?.('[data-part="walk-cta"], [data-part="walk-toggle"]');
+    // F15: a disabled walk button stays focusable, so its reason can be read; a click on it does nothing.
+    if (walkButton?.getAttribute('aria-disabled') === 'true') return;
     if (target?.closest?.('[data-part="walk-cta"]')) {
       startWalking();
       return;

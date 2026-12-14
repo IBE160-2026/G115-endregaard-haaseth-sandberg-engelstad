@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## Follow-ups from manual test round 3 (F13–F15) – 2026-12-14
+
+Round 3 (Trond, local build without a key) left three follow-ups. F13: free text now reaches two new prepared answers, the cheapest load-bearing system and the response with the lowest expected cost for each risk, and the live model may answer general building questions in words (FR-17 revised; the figure check is unchanged; the fact limit is 120). F14: «Plan så langt» stays in view on Risiko og reserve and says what is still missing. F15: on the lowest quality step the walk buttons stay, disabled, with the reason. Spec: `implementering/spec-r3-follow-ups.md` (PR #264).
+
 ## Manual test round 3 – 2026-12-14
 
 Trond ran round R3 of the manual test plan on a local build (`a266100`, no API key): the full playthrough passed in about 8 minutes with no console errors. Three follow-ups: Rådgiver's prepared answers could not say what is cheapest or which risks to accept (F13), the budget is out of sight further down the risk list (F14), and the «Gå rundt på byggeplassen» button was not found in step 8 (F15, cause not found). Manual checks: `app/docs/manual-test-plan.md` (PR #263).
