@@ -94,5 +94,5 @@
 - [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Avgjør hva Rådgiver svarer uten nøkkel på et generelt byggfaglig spørsmål (nå: styring tilbake til steget)
 - [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Gruppa ser på valget om å beholde tallsjekken for generelle svar fra den levende modellen
 - [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Oppdater G115_FinalPrompt.md (sier fortsatt at svarene holder seg innenfor godkjente fakta) (PR-nummer i endringsloggen: gjort 2026-12-14, PR #264)
-- [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — PR #264 og PR #253 (Oskar) endrer begge gå-knappene, og PR #263/#264 begge endringsloggen: den som flettes sist, må få konfliktene løst
+- [x] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — PR #264 og PR #253 (Oskar) endrer begge gå-knappene, og PR #263/#264 begge endringsloggen: den som flettes sist, må få konfliktene løst (løst 2026-12-14: begge er flettet)
 - [ ] 2026-12-14 [retest-r4-f13-f15](965-2026-12-14-20-13-16-retest-r4-f13-f15.md) — Sjekk om Tronds maskin faller til laveste kvalitetstrinn av seg selv (trolig årsak til F15): kjør uten `kvalitet` og med `&maaling` i adressen
