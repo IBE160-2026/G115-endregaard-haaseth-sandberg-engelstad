@@ -52,31 +52,6 @@ Har man disse 3 så kan man utvikle nesten hva som helst. Det er utrolig kraftig
 
 ---
 
-## 7.3 Anbefalinger – mitt innspill
-
-*Satt sammen av Claude Code fra mine egne notater i `refleksjon-prd.md`, lest og godkjent av meg 13. desember.*
-
-**Råd om effektiv bruk av KI**
-
-- **Vent med å bygge til dere vet hva dere vil ha.** Vi startet å bygge for tidlig og hadde ikke grunnlag for å gjøre gode valg i starten. Det preget hele perioden. Med en klarere plan fra gruppa tror jeg vi hadde fått et bedre produkt.
-- **Bruk et rammeverk og agenter.** Jeg ble imponert over hva som ble generert, og hvor bra agentene fungerte. BMAD og skills er definitivt en styrke ved Claude.
-- **Bruk et verktøy der dere ser hva KI gjør.** Jeg gikk over til Visual Studio Code, fordi det ga meg lettere og bedre kontroll når jeg kunne se i koden og ha filene oppe.
-
-**Fallgruver å unngå**
-
-- **Ikke la KI ta de første valgene for dere.** Product briefen vår kom tidlig og var bra, men den var i stor grad skrevet av KI. Da ble grunnlaget for hele prosjektet bygget på valg KI hadde tatt.
-- **Ikke gi KI frie tøyler.** I en tidligere app ba jeg om at inputen skulle være KI-generert uten regler. Jeg skulle bygge en liten hytte og fikk et leilighetsbygg på 12 etasjer. KI skal lage det som blir bedt om, ikke mer.
-- **Ikke godta et produkt som bare er tekst.** Første versjon av spillet var altfor kjedelig: masse tekst og ingen visualisering av hva som skjedde. Det samme kom tilbake da jeg testet den ferdige appen i desember. KI lager gjerne tekst og tall, og dere må selv be om det som gjør produktet verdt å bruke.
-- **Ikke mål bidrag i antall commits.** Vi tok beslutningene sammen i ukentlige møter, men det var stort sett én som skrev inn i prosjektet. Filer som KI lager etter felles beslutninger, telles på den som pusher.
-
-**Beste praksis vi oppdaget**
-
-- **Test som bruker.** Jeg ba spillet om et bygg på 5 uker. Det ble bygget på 67 uker, og resultatet sto likevel som OK. Alle testene var grønne. Én gjennomspilling ga tolv forbedringspunkter som ingen automatisk test hadde funnet.
-- **Fordel de tunge oppgavene.** Øktene jeg hadde alene, gikk nesten alltid til små ting som issues, refleksjoner og feilretting. De burde vært brukt til tyngre oppgaver, slik at arbeidet og bruksgrensene ble bedre fordelt.
-- **Møt hverandre fast.** Ukentlige møter i over to måneder gjorde at vi tok beslutningene i fellesskap, også når KI gjorde selve skrivingen.
-
----
-
 ## 7.4 Personlig refleksjon
 
 Skulle jeg startet på dette prosjektet igjen så ville jeg brukt mer tid i starten på å finne ut hva vi faktisk ønsket å lage. Vi startet rett og slett å bygge for tidlig. Vi hadde en Product Brief som vi synes var bra, og denne fikk vi på plass relativt tidlig i prosjektet. Utfordringen med denne var at den i stor grad var skrevet av KIen. Det betyr jo at en del av valgene som la grunnlaget for hele prosjektet vårt allerede var tatt av KIen. Med en klarere plan fra oss som gruppe tror jeg vi hadde fått et bedre produkt.
