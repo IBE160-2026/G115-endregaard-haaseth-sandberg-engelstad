@@ -302,3 +302,18 @@
   owner: Trond
   target: a PRD pull request before submission
   status: superseded 2026-12-11: Oskar decided AI-veien itself plays its own plan (the reference plan, R14), so the third line is replaced and the PRD, rules (revision 16, example (l)) and epics say so (`spec-f7-ai-own-plan.md`, branch feat/f7-ai-own-plan). That branch's PR is the PRD pull request this entry asked for; Trond, the owner, reviews it.
+
+## Deferred from: spec-r3-follow-ups (manual test round 3, F13–F15, 2026-12-14)
+
+- source_spec: `FraTomtTilTak/implementering/spec-r3-follow-ups.md`
+  summary: Decide what Rådgiver says without a key to a general building question, which FR-17 now counts as on topic.
+  evidence: With no key, on a timeout or after a failed figure check, `preparedReply` (`app/src/ui/adviser.ts`) gives the steer or a keyword match; no prepared line says that general questions need the live adviser.
+- source_spec: `FraTomtTilTak/implementering/spec-r3-follow-ups.md`
+  summary: Run the adviser evaluation with the key after the prompt change, with cases for a general building question.
+  evidence: `npm run eval:adviser` needs `FTTT_API_KEY`; no case in `implementering/adviser-eval/` asks a general question (on topic, no figure outside the facts, says it is general knowledge).
+- source_spec: `FraTomtTilTak/implementering/spec-r3-follow-ups.md`
+  summary: Update `G115_FinalPrompt.md`, which still says Rådgiver's answers stay within the approved facts and names the old model.
+  evidence: Pre-existing text; FR-17 was revised on 2026-12-13 and 2026-12-14.
+- source_spec: `FraTomtTilTak/implementering/spec-r3-follow-ups.md`
+  summary: Measure the largest real request to the adviser against the 32 KB body limit (unverified, would be medium).
+  evidence: The stage 3 fact list with a full history of plain letters fits; a history of only two-byte letters would not. What settles it: the byte size of real Norwegian answers at the history limit.

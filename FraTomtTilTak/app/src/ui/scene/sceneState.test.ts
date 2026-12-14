@@ -10,6 +10,7 @@ import {
   sceneLook,
   sceneState,
   walkable,
+  walkBlockedByQuality,
   wipes,
 } from './sceneState';
 
@@ -214,5 +215,15 @@ describe('story 4.12 walkable', () => {
     expect(walkable(sceneState(facts), true)).toBe(false);
     expect(walkable(sceneState(null), true)).toBe(false);
     expect(walkable(null, true)).toBe(false);
+  });
+
+  it('F15: blocked by quality only where the low step alone stops walking', () => {
+    const open = sceneState({ ...facts, progress, site: site(true) });
+    expect(walkBlockedByQuality(open, false)).toBe(true);
+    expect(walkBlockedByQuality(open, true)).toBe(false);
+    expect(walkBlockedByQuality(sceneState({ ...facts, progress, site: site(false) }), false)).toBe(false);
+    expect(walkBlockedByQuality(sceneState({ ...facts, progress }), false)).toBe(false);
+    expect(walkBlockedByQuality(sceneState(facts), false)).toBe(false);
+    expect(walkBlockedByQuality(null, false)).toBe(false);
   });
 });

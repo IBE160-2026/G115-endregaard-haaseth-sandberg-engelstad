@@ -7,6 +7,8 @@ import { formatMnokField } from '../../content/format';
 import {
   missingRiskReason,
   optionText,
+  PLAN_SO_FAR,
+  planSoFarText,
   RISK,
   RISK_NAME,
   riskFacts,
@@ -92,6 +94,20 @@ export const riskAlertHtml = (state: Playthrough) =>
     .map(r => warningInfobarHtml(riskWarningInfo(r)))
     .join('');
 
+/**
+ * R3 follow-up F14: the inside of the strip that stays in view while the form scrolls: the plan's cost and finish
+ * week with the choices so far, each against its target. Over the target is said in words, not by colour alone.
+ */
+export function planSoFarHtml(state: Playthrough): string {
+  const d = derive(state);
+  const t = planSoFarText(d.planSoFar, d.targets);
+  const label = `<span class="plan-so-far-label">${PLAN_SO_FAR.label}</span>`;
+  if (!t) return `${label}<span class="plan-so-far-figure">${PLAN_SO_FAR.empty}</span>`;
+  const figure = (name: string, text: string, over: boolean) =>
+    `<span class="plan-so-far-figure${over ? ' is-over' : ''}" data-so-far="${name}">${text}${over ? ` <span class="plan-so-far-over">${PLAN_SO_FAR.over}</span>` : ''}</span>`;
+  return `${label}${figure('cost', t.cost, t.costOver)}${figure('week', t.week, t.weekOver)}<span class="plan-so-far-note">${t.note}</span>`;
+}
+
 /** The Risiko og reserve form, mounted once per opening with the draft's current choices. */
 export function riskStepHtml(state: Playthrough): string {
   const blocked = riskIncomplete(state);
@@ -110,6 +126,7 @@ export function riskStepHtml(state: Playthrough): string {
     <button type="button" class="button button-primary" data-action="riskNext" aria-describedby="${RISK_IDS.reason}"${blocked ? ' aria-disabled="true"' : ''}>${RISK.next}</button>
   </div>
   <p class="blocked-reason" id="${RISK_IDS.reason}" data-region="risk-reason">${riskReason(state)}</p>
+  <p class="plan-so-far" data-region="plan-so-far">${planSoFarHtml(state)}</p>
 </div>`;
 }
 

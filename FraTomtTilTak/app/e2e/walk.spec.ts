@@ -72,3 +72,30 @@ test('walking: the view moves, the event card stays beside it, Pause stays in re
   await expect(walk).toBeFocused();
   expect(errors).toEqual([]);
 });
+
+// R3 follow-up F15 (Trond, 2026-12-14): on the low quality step the walk buttons vanished without a word. This is
+// the only test where the real view (not a fake) reports that walking is off because of the quality step.
+test('F15: on the low quality step both walk buttons show disabled, with the reason, and do not start a walk', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await approvePlanC(page, '/?ramme&seed=115&kvalitet=lav');
+  await expect(page.locator('.view-stage[data-mode="3d"] canvas')).toBeVisible({ timeout: 60_000 });
+  await page.locator('[data-action="startRun"]').click();
+  await page.locator('[data-action="togglePlay"]').click();
+  await page.locator('[data-action="skipToEvent"]').click();
+  await expect(page.locator('.event-title')).toHaveText('Forurenset grunn', { timeout: 30_000 });
+
+  const why = page.locator('[data-part="walk-blocked"]');
+  await expect(why).toBeVisible();
+  await expect(why).toContainText('laveste kvalitet');
+  for (const name of ['walk-toggle', 'walk-cta']) {
+    const button = page.locator(`[data-part="${name}"]`);
+    await expect(button).toBeVisible();
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button).toHaveAttribute('aria-describedby', (await why.getAttribute('id')) ?? '');
+    await button.click({ force: true });
+  }
+  await expect(page.locator('.app-frame')).not.toHaveClass(/is-walking/);
+  expect(errors).toEqual([]);
+});

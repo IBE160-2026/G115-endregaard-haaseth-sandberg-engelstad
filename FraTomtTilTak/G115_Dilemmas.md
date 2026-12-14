@@ -2,6 +2,12 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## Follow-ups from manual test round 3 (F13–F15) – 2026-12-14
+
+1. **Scope (bmad-build scope check).** Prompt: the three follow-ups could each ship alone; the AI recommended splitting, F15 first. Reply: «Alle tre i én omgang». Result: one spec and one branch (`spec-r3-follow-ups.md`, `fiks/r3-funn`).
+2. **F15, walking on the lowest quality step.** Prompt: the button was gone because the 3D card had dropped to the low step, where walking is off by design (story 4.12); allow walking there too (recommended), or show the button disabled with the reason. Reply: «Vis knappen deaktivert med forklaring». Result: both walk buttons stay, disabled, with a line that says why.
+3. **F13, how far Rådgiver goes.** Prompt: round 3 ran without a key, so only prepared answers were tried; add prepared answers only (recommended), or also loosen the live model. Reply: «Også løsne den levende modellen». Result: two new prepared answers, and the prompt lets the model answer general building questions; FR-17 revised. The AI kept the figure check, so a general answer explains in words: its own choice, for the group to review. The evaluation with a key is not run yet.
+
 ## Rådgiver's model and time limit (3.14 after-run) – 2026-12-13
 
 1. **Time limit and model.** Prompt: the after-run against Production (`implementering/adviser-eval/2026-12-13-1943.md`) had seven of 32 answers at 504 (the server's 7 s limit), both calculation questions at 502, and a median of 5,7 s, against 3,8 s on 2026-12-08. Oskar asked whether to undo the choice; the AI answered that F7/F9 (#220) did not cause it and recommended fixing the time limit and the calculations instead.

@@ -233,6 +233,8 @@ export interface View3d {
   // the site gone), the view fires `WALK_END` on its host element.
   /** Whether walking can start now: stage 2 with the site, and not the low quality step. */
   canWalk?(): boolean;
+  /** F15: whether walking is off only because the view runs on the low quality step. */
+  walkBlocked?(): boolean;
   /** Starts or stops walking; returns whether the student is walking afterwards. */
   walk?(on: boolean): boolean;
   /** A movement key went down or up (codes as in `WALK_KEYS`). */
@@ -266,6 +268,13 @@ export interface View3d {
  */
 export const walkable = (state: SceneState | null, siteMotion: boolean): boolean =>
   siteMotion && state?.kind === 'building' && !!state.site?.open && !!state.progress;
+
+/**
+ * R3 follow-up F15 (Trond, 2026-12-14): true when the low quality step is the only thing that stops walking. The
+ * card then shows the walk buttons disabled with the reason, so they do not vanish without a word.
+ */
+export const walkBlockedByQuality = (state: SceneState | null, siteMotion: boolean): boolean =>
+  !siteMotion && walkable(state, true);
 
 /**
  * R1 follow-up F4: whether the student can move the overview in this state: stage 2 (the card has the site and its
