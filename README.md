@@ -41,7 +41,7 @@ The group chose this direction after comparing three proposals. **Version 1.0 is
 
 **Known gaps left at hand-in (2026-12-14).** The group drew the line here, and these stay as found:
 - Performance (NFR-4): the 3D card checks its quality only once per card, so a heavy part later in stage 2 does not step the view down. The first CLT choice after loading pauses for about 0,9 s. The frame-rate measurement on an ordinary laptop was not passed.
-- Layout: at 150 % zoom (1272 px) «Bruk forslaget» is cut off in the Tidsplan card, and the stage 2 3D view is only 120–139 px high. At 1024 px the «Plan mot faktisk» figure is wider than its column and scrolls sideways.
+- Layout: at 150 % zoom (1272 × 588) «Bruk forslaget» is cut off by 38 px in the Tidsplan card. The duration fields are a `<fieldset>`, which never gets narrower than its content, and the Prosjektering row's «hele uker, minst 12» does not wrap; `min-inline-size: 0` on the fieldset plus letting that text wrap fixes it in the browser. At the same size every screen scrolls 12 px, because the frame's minimum height (`--frame-min-height`) is 600 px. The stage 2 3D view is 129 px high there and hides its footer, as the thresholds from PR #253 intend, but the «Gå rundt på byggeplassen» button covers part of the worker's speech bubble at an event. At 125 % (1536 × 730) the 3D card is fine (stage 184 px, footer shown). At 1024 px the «Plan mot faktisk» figure is wider than its column and scrolls sideways. Checked on 14 December; there was no time to fix these before hand-in.
 - Not measured: the playthrough time with five testers outside the group (SM-1), SM-2, SM-4 and NFR-3. Round R5 had one outside tester.
 
 ## With or without a live adviser
