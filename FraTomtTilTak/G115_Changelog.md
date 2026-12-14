@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## «1 uke», not «1 uker», from the calculator – 2026-12-14
+
+The after-run for PR #259 showed «massivtre er 1 uker raskere»: the calculator kept the first fact's unit, so 6 uker − 5 uker gave «1 uker». A count of weeks now takes «uke» for exactly one and «uker» otherwise (also with decimals, «0,9 uker»), and «1 uke» and «6 uker» count as the same unit, so they can be added. The server copy (`api/_lib/calc.js`) and the client copy (`src/ai/calc.ts`) change together; `calc.test.js` checks both.
+
 ## Rådgiver sees the fact ids it calculates with – 2026-12-14
 
 The calculation questions (22 and 23) gave 502 after 4–5 s on Production. Vercel's function log had no model error: the calculate tool asks for fact ids, but the prompt listed only label and value, so the model guessed ids, every calculation was refused, and the server gave up after three rounds. Each fact line now starts with its id (`- [cost.steel] Byggekostnad, Stål: 73,1 MNOK`), and the prompt says to keep ids out of the reply. A 502 the model call did not cause now logs its reason (`[adviser] reply rejected (tool rounds | stop reason | bad reply)`). The 13 December model change could not have fixed this; to be measured again after deploy.
