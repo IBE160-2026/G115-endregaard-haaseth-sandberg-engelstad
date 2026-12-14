@@ -4,7 +4,7 @@ Major iterations of G115's project management simulator, newest first. Up to 202
 
 ## Follow-ups from manual test round 3 (F13–F15) – 2026-12-14
 
-Round 3 (Trond, local build without a key) left three follow-ups. F13: free text now reaches two new prepared answers, the cheapest load-bearing system and the response with the lowest expected cost for each risk, and the live model may answer general building questions in words (FR-17 revised; the figure check is unchanged; the fact limit is 120). F14: «Plan så langt» stays in view on Risiko og reserve and says what is still missing. F15: on the lowest quality step the walk buttons stay, disabled, with the reason. Spec: `implementering/spec-r3-follow-ups.md`.
+Round 3 (Trond, local build without a key) left three follow-ups. F13: free text now reaches two new prepared answers, the cheapest load-bearing system and the response with the lowest expected cost for each risk, and the live model may answer general building questions in words (FR-17 revised; the figure check is unchanged; the fact limit is 120). F14: «Plan så langt» stays in view on Risiko og reserve and says what is still missing. F15: on the lowest quality step the walk buttons stay, disabled, with the reason. Spec: `implementering/spec-r3-follow-ups.md` (PR #264).
 
 ## «1 uke», not «1 uker», from the calculator – 2026-12-14
 

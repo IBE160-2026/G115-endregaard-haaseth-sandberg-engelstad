@@ -90,4 +90,5 @@
 - [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Kjør evalueringen av Rådgiver med nøkkel etter promptendringen, med et generelt byggfaglig spørsmål
 - [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Avgjør hva Rådgiver svarer uten nøkkel på et generelt byggfaglig spørsmål (nå: styring tilbake til steget)
 - [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Gruppa ser på valget om å beholde tallsjekken for generelle svar fra den levende modellen
-- [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Oppdater G115_FinalPrompt.md (sier fortsatt at svarene holder seg innenfor godkjente fakta) og legg PR-nummer i endringsloggen
+- [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Oppdater G115_FinalPrompt.md (sier fortsatt at svarene holder seg innenfor godkjente fakta) (PR-nummer i endringsloggen: gjort 2026-12-14, PR #264)
+- [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — PR #264 og PR #253 (Oskar) endrer begge gå-knappene, og PR #263/#264 begge endringsloggen: den som flettes sist, må få konfliktene løst
