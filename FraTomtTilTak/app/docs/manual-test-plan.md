@@ -645,15 +645,15 @@ Keyboard only (no mouse from start to the downloaded log):
 
 Screen reader (NVDA on Windows, or VoiceOver on macOS), one full playthrough:
 
-| #   | Check                  | Expected                                                                                                                       | Result                      |
-| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| 1   | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          | Not covered (screen reader) |
-| 2   | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus | Not covered (screen reader) |
-| 3   | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           | Not covered (screen reader) |
-| 4   | Blocked "Neste"        | On the blocked "Neste" at 8 floors, the reason is read with the button                                                         | Not covered (screen reader) |
-| 5   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   | Not covered (screen reader) |
-| 6   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        | Not covered (screen reader) |
-| 7   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  | Not covered (screen reader) |
+| #   | Check                  | Expected                                                                                                                       | Result                                                                                                                                                                               |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          | Pass with a note, 2026-12-12 (Hedda): see round 2                                                                                                                                    |
+| 2   | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus | **Fails in part**, 2026-12-11 (Hedda): meeting lines and Konsept figures are read; Rådgiver messages are not in Safari; the free-text answer is in Chrome, see screen reader round 1 |
+| 3   | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
+| 4   | Blocked "Neste"        | On the blocked "Neste" at 8 floors, the reason is read with the button                                                         | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
+| 5   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   | **Fail**, 2026-12-12 (Hedda): see round 2                                                                                                                                            |
+| 6   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
+| 7   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
 
 Known deviation (WCAG 1.4.4 Resize text, 1.4.10 Reflow): at 200 % zoom on a laptop the window is below 1024 px, and
 the frame gives way to the desktop notice, so the game cannot be played. The game is made for desktop only (NFR-7), and
@@ -661,6 +661,43 @@ its layout needs at least 1024 px (UX-DR25); reflow to a narrow layout is out of
 and nothing in it is cut off.
 
 Record: date, tester, build (commit), results and follow-ups.
+
+Screen reader round 1: 2026-12-11, Hedda Endregaard, build `e76d5b9` (`npm run dev`, no key), VoiceOver on macOS in
+Safari, then Chrome, 100 % zoom, Tab and Enter. Only row 2 was run; rows 1 and 3–7 are open.
+
+- **Pass:** the meeting lines are read when "Neste" is pressed, and the Konsept figures are read when the floors change,
+  with focus kept on the slider. Fields and buttons are read when reached with Tab.
+- **Fail (Safari):** no Rådgiver message is read on its own. The greeting at Start, the Forslag on entering Konsept and on
+  entering Tidsplan, and the answer to a free-text question ("Hva er en milepæl?", Enter) are only read when the
+  student moves to them. On entering a step VoiceOver reads the step title instead, because `goTo` posts the Forslag in
+  the same update as `focus('.step-title')` (`ui/app.ts`, `endMeeting` and `conceptNext`); at Start focus moves to the
+  meeting heading the same way. The free-text answer is missed even though focus stays in the field, so the adviser
+  log itself (`ui/adviserWindow.ts:58`: `role="log" aria-live="polite"` around an `<ol>` the messages are appended to)
+  is not announced in Safari. The working regions are plain `div`s with `aria-live="polite"` (`meeting.ts:27`,
+  `concept.ts:127`). The automated tests only check that the attribute is there (`app.adviser.test.ts:134`).
+- **Chrome:** with VoiceOver in Chrome the free-text answer **is** read on its own, so the log is announced there and
+  the missing announcement is specific to Safari. The step Forslag was not rechecked in Chrome.
+- **Follow-up:** make Rådgiver's messages announce in Safari too (WCAG 4.1.3 Status Messages), and post the step Forslag
+  so moving focus to the step title does not swallow it; then rerun row 2 in Safari and Chrome.
+
+Screen reader round 2: 2026-12-12, Hedda Endregaard, build `e76d5b9` (`npm run dev`, no key), VoiceOver on macOS in
+Safari, 100 % zoom (200 % for row 7). Rows 1 and 3–7, so with round 1 every row has been run once.
+
+- **Row 1, pass with a note:** VoiceOver first says "3D-bilde", and the next VO + right arrow reads the text about the
+  building; at 8 floors the text is updated. In stage 2 the card's text about the site is read when the student moves
+  to it. The canvas is `aria-hidden` (`ui/scene/view3d.ts:97`) and the card is labelled "3D-visning"
+  (`content/frame.ts:41`); where "3D-bilde" comes from is not known.
+- **Row 3, pass:** going from 7 to 8 floors, the height-limit InfoBar is read at once.
+- **Row 4, pass:** Tab to the blocked "Neste" reads "Velg 7 etasjer eller mindre".
+- **Row 5, fail:** when the run stops at the first event, nothing is read on its own. The card's title is an
+  `h2.step-title.event-title` with `tabindex="-1"` (`ui/surfaces/execution.ts:275`) and gets focus when the card is
+  mounted (`ui/app.ts:647`), the same as the planning steps, whose titles were read. The cause is not known: something
+  else may take focus or speech at that moment (for example the 3D call-out).
+- **Row 6, pass:** "Godkjenn planen?" is announced as a web dialog with its title and holds focus; Esc closes it and
+  focus returns to "Godkjenn planen". "Beslutningslogg" is read when it opens, and Esc returns focus to its button.
+- **Row 7, pass:** at 200 % zoom the desktop notice is the only content; VO + right arrow reads it in full, nothing is
+  cut off, and nothing from the game is read.
+- **Follow-up:** find why the event title is not read when the run stops (row 5), then rerun row 5 in Safari and Chrome.
 
 Round 1 (part): 2026-12-13, Claude for Elisabeth Sandberg, build `2791e55`, Edge with the real GPU through Playwright
 at 1440 × 900 and at Windows scaling 125 %, seed 115, plan (c).
