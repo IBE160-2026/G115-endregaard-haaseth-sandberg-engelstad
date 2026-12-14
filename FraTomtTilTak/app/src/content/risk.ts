@@ -94,6 +94,53 @@ export function riskRows(r: {
 }
 
 /**
+ * R3 follow-up F14 (Trond, 2026-12-14): the strip that stays in view on Risiko og reserve, so each choice shows
+ * what the budget and the finish week become. The dash until every estimate is filled.
+ */
+export const PLAN_SO_FAR = {
+  /** The same «plan / mål» form as the top bar's key figures. */
+  label: 'Plan så langt (plan / mål)',
+  withReserve: 'med reserve',
+  partReserve: 'reserven er delvis fylt inn',
+  withoutReserve: 'reserven er ikke fylt inn',
+  unanswered: (n: number) => `${n} ${n === 1 ? 'risiko' : 'risikoer'} uten tiltak, regnet som akseptert`,
+  over: 'over målet',
+  empty: '–',
+} as const;
+
+/**
+ * The strip's two figures against their targets, and the note on what the figures hold: the reserve, and any risk
+ * still without a response. Null when there is no plan yet. A cost is «over» only when it also shows as more than
+ * the target, so two equal figures are never flagged.
+ */
+export function planSoFarText(
+  soFar: {
+    readonly cost: number;
+    readonly week: number;
+    readonly reserveFields: 0 | 1 | 2;
+    readonly unanswered: number;
+  } | null,
+  target: { readonly cost: number; readonly week: number },
+): {
+  readonly cost: string;
+  readonly week: string;
+  readonly note: string;
+  readonly costOver: boolean;
+  readonly weekOver: boolean;
+} | null {
+  if (!soFar) return null;
+  const [cost, costTarget] = [formatNokAsMnok(soFar.cost), formatNokAsMnok(target.cost)];
+  const reserve = [PLAN_SO_FAR.withoutReserve, PLAN_SO_FAR.partReserve, PLAN_SO_FAR.withReserve][soFar.reserveFields];
+  return {
+    cost: `${cost} / ${costTarget}`,
+    week: `${formatWeek(soFar.week)} / ${formatWeek(target.week)}`,
+    note: soFar.unanswered > 0 ? `${reserve} · ${PLAN_SO_FAR.unanswered(soFar.unanswered)}` : reserve,
+    costOver: soFar.cost > target.cost && cost !== costTarget,
+    weekOver: soFar.week > target.week,
+  };
+}
+
+/**
  * The yellow InfoBar for an empty reserve or a response that costs more than its risk (story 3.3 part 2,
  * FR-36): it warns, and "Neste" stays enabled.
  */

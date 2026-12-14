@@ -2,7 +2,7 @@
 title: "PRD: Fra tomt til tak"
 status: final
 created: 2026-10-31
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 
 # PRD: Fra tomt til tak
@@ -17,6 +17,17 @@ This PRD turns the product brief `../../briefs/brief-G115-tre-stadier-2026-10-29
 **Revision 2026-11-25.** FR-17, NFR-2 and open question 1 follow the server function as built: model `claude-haiku-5-5` instead of `claude-sonnet-5-5`, the key in `FTTT_API_KEY` instead of `ANTHROPIC_API_KEY` and `ADVISER_MODEL`, the function in the app's `api/` folder, and the key set for Production and Preview instead of Production only.
 
 **Revision 2026-12-13.** FR-17 and open question 1: the model is `claude-sonnet-5-5` and the server allows 30 s per question (Oskar, after the 3.14 after-run: Haiku 5.5 failed both calculation questions and seven of 32 questions timed out at 7 s).
+
+**Revision 2026-12-13, as delivered.** Every FR was checked against the code before hand-in, and the text now says what the app does (Oskar):
+- FR-17 and UJ-2 state the time limits (30 s on the server, 31 s in the client, at most 45 s for a question with its retry), the one retry after a figure-check discard (story 3.17) and the calculation tool (story 3.15).
+- FR-2, FR-4, FR-13 and FR-27 name what manual test round 1 added: the learning goals in the meeting (F11), the blocked Konsept step, the plain warning for an unrealistic schedule (F1) and the estimating advice in the conclusion.
+- FR-10, FR-11 and FR-12 follow simulation rules R10, R11 and R13, and FR-14 names the steps that have suggestions (group decision 2026-12-08).
+- FR-15's example projects follow the citations as built (retro B1), and FR-18's assumption gives the measured time.
+- §7 and §8.3: walking around the site was built as an optional view (stories 4.12 and 4.13).
+
+Left as written on purpose, because the app or the measurements do not meet them yet: FR-33's decision-log record of the capacity, NFR-3, NFR-4 and the success metrics in §9.
+
+**Revision 2026-12-14.** FR-17 after manual test round 3 (follow-up F13, Trond): the live model may answer general building questions from well-established knowledge, in words, and free text reaches two new prepared answers without a key. The figure check is unchanged. Not yet run with a key: a new adviser evaluation after the prompt change.
 
 ## 1. Vision
 
@@ -62,7 +73,7 @@ The simulator answers a question many people ask when they read the news: why do
     3. Opens §13 and follows an assignment item to its FRs, and an FR to its story and code.
   - **Climax:** a complete playthrough with no key, no error message and no waiting on the network.
   - **Resolution:** the examiner can judge the adviser without the language model, and sees from the README how the live path is turned on.
-  - **Edge case:** with a key on the deployed site, a failed or slow model call falls back to a prepared answer within 8 seconds, and the student is told the answer is prepared.
+  - **Edge case:** with a key on the deployed site, a failed or slow model call falls back to a prepared answer within the time limit in FR-17 (31 seconds, at most 45 with one retry), and the student is told the answer is prepared.
 
 ## 3. Glossary
 
@@ -138,6 +149,7 @@ The client presents the order in a short meeting in the site office, with the 3D
 **Consequences (testable):**
 - The meeting can be skipped.
 - After the meeting, the planning view opens at the concept step.
+- The four learning goals (§4.10) are shown in the meeting from its first line, and the student can open them again from the top bar (*Læringsmål*). Added after manual test round 1 (F11).
 
 ### 4.2 Concept: floors, plot area and structure
 
@@ -157,7 +169,7 @@ The plot area the student must buy follows from the concept, at the plot's singl
 The student can choose the number of floors from a fixed set; the footprint follows from gross area divided by floors. Realizes UJ-1.
 
 **Consequences (testable):**
-- Building height = floors × floor height (from the research). A concept whose height breaks the zoning limit cannot be approved, and the adviser gives a warning that names the limit.
+- Building height = floors × floor height (from the research). A concept whose height breaks the zoning limit cannot be approved, and the adviser gives a warning that names the limit. The Konsept step's *Neste* and the step rail stay blocked until the concept is within the limit, with the reason shown under *Neste*.
 - Lifts are always included (required from two floors under TEK17, the Norwegian building regulations), and lift cost grows with the number of floors.
 - From the height where TEK17 requires a stricter fire class, building cost steps up, as set in the simulation rules.
 - Each extra floor adds frame weeks according to the structural system.
@@ -225,10 +237,10 @@ In the schedule step, the student keeps two or three milestones, each the finish
 
 #### FR-10: Known risks
 
-The student sees 3–4 known risks for the chosen concept, each with probability and impact. Realizes UJ-1.
+The student sees four known risks for the chosen concept, each with probability and impact. Realizes UJ-1.
 
 **Consequences (testable):**
-- Which risks are listed depends on the number of floors and the structural system; risks tied to the central site (for example archaeological finds and contaminated ground) are always listed.
+- The two risks tied to the central site (archaeological finds and contaminated ground) and wind are always listed. The fourth depends on the structural system. The number of floors sets the probability of wind (5 % per floor), not which risks are listed (simulation rules R10).
 
 #### FR-11: Choose a response
 
@@ -237,6 +249,7 @@ The student can choose accept, reduce, transfer or avoid for each known risk, ea
 **Consequences (testable):**
 - Risk exposure (expected cost and delay) updates after each choice.
 - If the risk occurs in stage 2, the chosen response is applied (FR-21).
+- *Transfer* is not offered for a risk with no cost impact, because there is nothing to insure (simulation rules R11).
 
 #### FR-12: Set a reserve
 
@@ -244,7 +257,7 @@ The student can set a reserve in weeks and in cost. Realizes UJ-1.
 
 **Consequences (testable):**
 - The reserve is included in the plan's completion week and cost.
-- In stage 2, delays and extra costs draw on the reserve before they exceed the targets.
+- In stage 2, delays and extra costs beyond the plan (its cost and weeks without the reserve) draw on the reserve first. The reserve runs out when an overrun is larger than it (simulation rules R13).
 
 #### FR-36: Warnings in the risk step
 
@@ -267,6 +280,7 @@ The student can review the whole plan (concept, Gantt chart, cost, risk exposure
 - Before approval, the student can go back to any step.
 - A plan that breaks the zoning limits cannot be approved.
 - A plan that misses the targets can be approved; the adviser's warning is recorded in the decision log.
+- When the whole schedule is too far below the reference durations (the R9 test on the sum of the six parts), the presentation says plainly that the schedule is unlikely to hold, and the week is not shown as on target. Added after manual test round 1 (F1).
 - After approval the plan is locked as the baseline for stage 2.
 
 ### 4.6 AI adviser
@@ -275,19 +289,20 @@ The student can review the whole plan (concept, Gantt chart, cost, risk exposure
 
 #### FR-14: Suggestions
 
-At each step in stage 1, the adviser gives a suggestion with a short reason. Realizes UJ-1.
+At each step in stage 1 where the student chooses (Konsept, Tidsplan, Risiko), the adviser gives a suggestion with a short reason. Oppdrag has no choice to suggest, and at Legg frem the adviser gives its overall assessment of the plan. Realizes UJ-1.
 
 **Consequences (testable):**
 - Every suggestion is computed by rules from the building-block model and reference values.
 - When two options differ only a little in cost and time (rule R30 in the simulation rules), the adviser says that the choice matters little and why, instead of recommending one firmly. The adviser spends its warnings on the choices that weigh most.
+- With the closeness limit S42 = 2 %, the two best structural systems are close at every allowed height, so Konsept says both work instead of recommending one firmly. The group accepted this on 2026-12-08 (retro actions A8 and B2).
 
 #### FR-15: Warnings with reference values
 
-The adviser warns when a choice is far outside reasonable bounds or breaks a limit, and opens with what real comparable projects did. Realizes UJ-1.
+The adviser warns when a choice is far outside reasonable bounds or breaks a limit, and states what real comparable projects did. Realizes UJ-1.
 
 **Consequences (testable):**
 - A schedule estimate more than 20 % away from the reference value triggers a warning that states the reference value.
-- When the research lists a real comparable project for the chosen structural system, the warning names it, with its figure and the year of the source (for example Valle Wood for timber, Statens hus Nordfjordeid for steel and precast). When it lists none (cast-in-place concrete), the warning describes the reference generically and still states its source. Only projects listed with sources in `research-referanseprosjekter-2026-10-31` may be cited.
+- When the research lists a real comparable project for the part and the chosen structural system, the warning names it, with its figure and the year of the source: Valle Wood for the frame in timber, Elvebredden for the frame in steel and precast and for the shares of the other parts, and pbl § 21-7 for the permit (retro action B1, decided by Oskar 2026-12-11). When it lists none (the frame in cast-in-place concrete), the warning gives the generic reference (TU 2015) and still states its source. Only projects listed with sources in `research-referanseprosjekter-2026-10-31` may be cited.
 - A concept that breaks the zoning limits triggers a warning that names the limit.
 - Warnings are rule-based; the same input always gives the same warning.
 - Every warning is recorded in the decision log.
@@ -301,14 +316,17 @@ The student can pick from 3–5 suggested questions per step and get a prepared 
 
 #### FR-17: Free-text questions within approved facts
 
-The student can type a question. With a key, a language model answers within the approved facts; without a key, or if the call fails, the nearest prepared answer is shown. Realizes UJ-1 and UJ-2 (the fallback).
+The student can type a question. With a key, a language model answers: about the project within the approved facts, and general building questions from well-established building knowledge. Without a key, or if the call fails, the nearest prepared answer is shown. Realizes UJ-1 and UJ-2 (the fallback).
 
 **Provider:** Claude (model `claude-sonnet-5-5`, fixed in the server function's code; `claude-haiku-5-5` until 2026-12-13), called through a server function on Vercel that holds the key in the environment variable `FTTT_API_KEY` (architecture AD-11 to AD-14, AD-20). Cost per playthrough and response time are measured in the first live test (NFR-10).
 
 **Consequences (testable):**
-- **Figure check.** Before a reply is shown, every number in it is checked against the approved facts from the building-block model. If one number does not match, the reply is discarded, the nearest prepared answer is shown instead, and the discard is counted in the session (not logged with the question text).
-- **Fallback.** On an error, on a timeout of 8 seconds, or after 20 calls in one playthrough, the nearest prepared answer is shown, marked *Forberedt svar*, and the student is told why in one line. No error message is shown.
+- **Figure check.** Before a reply is shown, every number in it is checked against the approved facts from the building-block model. If one number does not match, the model is asked once more, told which figures were rejected, when a call and at least 5 seconds are left (story 3.17). If that reply also fails, or no retry is possible, the reply is discarded, the nearest prepared answer is shown instead, and the discard is counted in the session (not logged with the question text).
+- **Calculation tool.** The model can call a calculator on the approved facts, for example for a difference or a share. A figure the calculator returns, recomputed in the client, counts as approved for that reply (story 3.15).
+- **Fallback.** On an error, on a timeout, or after 20 calls in one playthrough, the nearest prepared answer is shown, marked *Forberedt svar*, and the student is told why in one line. No error message is shown. The server gives up after 30 seconds and the client after 31, and a whole question, its retry included, takes at most 45 seconds (decided by Oskar 2026-12-13).
 - **Tests run without a key.** Every automated test runs with no key and no network. Tests of the server function replace the model call with a fixed reply, and tests of the figure check use replies with a correct figure, a wrong figure and no figure.
+- **General building questions.** A general question about building or project management (materials, methods, regulations, site practice) is on topic. The model answers it from well-established knowledge, says that it is general knowledge and not a figure from the game, and ties it to the current step. The figure check still applies, so such an answer explains in words and holds no figure outside the approved facts (decided by Trond 2026-12-14, after manual test round 3).
+- **Comparisons without a key.** Free text also reaches two prepared answers that have no chip: which load-bearing system has the lowest building cost and the shortest frame, and which response has the lowest expected cost for each known risk. Both are filled from the approved facts.
 - **Off-topic.** An off-topic question gets an answer that steers back to the current step.
 - **Reasons.** Every answer gives its reasons, so the student can discuss and push back.
 - **Abuse limits.** The server function rejects requests over 32 KB and limits calls per playthrough and per IP address. Because the function is public, the hard cap on cost is the prepaid credit on the Claude account, topped up by hand when needed. When the credit is used up, the API answers 402 and every question gets a prepared answer.
@@ -328,7 +346,7 @@ The project advances week by week from the plan, and the 3D view shows the progr
 
 **Consequences (testable):**
 - The project pauses at every event until the student decides.
-- [ASSUMPTION: stage 2 takes about 6 minutes, with the project advancing automatically between events.]
+- [ASSUMPTION: stage 2 takes about 6 minutes, with the project advancing automatically between events.] Measured once at 2 min 43 s, with scripted decisions about 5 seconds after each event (`app/docs/performance-and-timing.md`, round 1). A human playthrough has not yet been timed (SM-1).
 
 #### FR-19: Event selection
 
@@ -441,6 +459,7 @@ The debrief ends in a conclusion of 3–4 sentences that states the approved pla
 **Consequences (testable):**
 - A learning goal counts as missed by the condition in §4.10; the conclusion names exactly the missed goals.
 - Each missed goal gets one piece of next-time advice; a playthrough with no missed goals says so.
+- When the actual finish is well after the plan's and an approved estimate was well below its reference, the conclusion adds one piece of estimating advice. No learning goal covers estimating, so it stands with *Tid koster penger* when that goal is missed, and on its own otherwise. Added after manual test round 1.
 
 #### FR-28: AI trust
 
@@ -528,7 +547,7 @@ Each learning goal is made visible by specific FRs and has a condition that deci
 - A real planning or estimating tool.
 - Building one's own WBS from scratch.
 - Detailed crew and staffing planning (crew size per discipline, lodging for hired workers). Overtime and hiring appear only as responses to events in stage 2.
-- Walking around the site.
+- Walking around the site as a requirement. It was built after the MVP as an optional view (stories 4.12 and 4.13, architecture AD-15 amended 2026-12-07); see §8.3.
 - Accounts, login, multiplayer, real scheduling file formats, domains other than construction.
 
 ## 8. MVP Scope
@@ -560,6 +579,7 @@ Assignment coverage (§13) holds after every cut in this list, because each row 
 ### 8.3 Out of Scope for MVP
 
 - *Moved into scope on 2026-12-11:* the AI's own plan run through the seed. Manual test round 1 (F7) showed the AI path equal to the student's when the student followed the adviser, so Oskar decided the AI path plays its own plan (FR-22, FR-26, rules revision 16).
+- *Built beyond the MVP on 2026-12-07:* walking around the site in stage 2 (stories 4.12 and 4.13), an optional view that traces to FR-18. No requirement depends on it, and the game is complete without it.
 - A scaled-down HMS check (could have).
 - Saving and resuming (could have).
 - Detailed staffing planning, including lodging for hired workers (later extension).
@@ -585,7 +605,7 @@ Assignment coverage (§13) holds after every cut in this list, because each row 
 
 **Departures from the brief:**
 - Stage 1 step 2 is a schedule estimate (durations per main part, with reference shares from the adviser), not choosing crew and work mode. Crew decisions move to stage 2 as responses to events. The learning goal "resources have limits" is met there.
-- The adviser's warnings follow a reference-class approach: they open with what comparable projects did.
+- The adviser's warnings follow a reference-class approach: they state what comparable projects did.
 
 **Carried over from v0.5:** the rules and ideas behind work modes, crowding, cost factors, events and the forecast; the comparison with the AI path from the same state; the final report as a model for the debrief. **Code reused:** the 3D world and figures, the Gantt view (adapted), formatting, the random generator and the icons. The v0.5 engine code itself is replaced, because it runs one fixed scenario week by week (architecture AD-4, AD-6).
 
@@ -603,7 +623,7 @@ Assignment coverage (§13) holds after every cut in this list, because each row 
 
 ## 12. Assumptions Index
 
-- §4.7 FR-18 — stage 2 about 6 minutes, advancing automatically between events.
+- §4.7 FR-18 — stage 2 about 6 minutes, advancing automatically between events. Measured once at 2 min 43 s with scripted decisions; not yet timed with people.
 - §5 NFR-4 — at least 30 fps.
 - §6 — at most about 20 language model calls per playthrough.
 - ~~§9 SM-5 — 20 test questions, 16 of 20 judged on topic and useful.~~ Confirmed by the group 2026-11-18.

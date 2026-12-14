@@ -50,6 +50,8 @@ _bmad/config.user.toml
 _bmad/custom/*.user.toml
 _bmad/render/
 .claude/settings.local.json
+# Claude Code agent worktrees: local copies of the repo, one per agent run
+.claude/worktrees/
 
 # Operating system / editors
 .DS_Store

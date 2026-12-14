@@ -61,6 +61,7 @@ import { approvalBlockedReason, approvalDialogHtml, presentHtml } from './surfac
 import {
   reserveCostValue,
   reserveWeeksValue,
+  planSoFarHtml,
   riskConsequenceHtml,
   riskIncomplete,
   riskAlertHtml,
@@ -470,6 +471,10 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
     const reason = region('risk-reason');
     const next = form.querySelector<HTMLElement>('[data-action="riskNext"]');
     if (reason) setText(reason, riskReason(state));
+    // R3 follow-up F14: the strip follows each choice. setHtml writes only when the HTML changed (it keeps what it
+    // wrote last), and the strip is not a live region: the consequence table announces the same figures.
+    const soFar = region('plan-so-far');
+    if (soFar) setHtml(soFar, planSoFarHtml(state));
     if (next) {
       if (riskIncomplete(state)) next.setAttribute('aria-disabled', 'true');
       else next.removeAttribute('aria-disabled');

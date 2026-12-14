@@ -28,6 +28,8 @@ describe('3D card (story 2.4)', () => {
       | 'setActive'
       | 'dispose'
       | 'canWalk'
+      // R3 follow-up F15: walking off only because of the low quality step.
+      | 'walkBlocked'
       | 'walk'
       | 'key'
       | 'look'
@@ -276,6 +278,71 @@ describe('story 4.12 walking on the site and the meetings in the hut', () => {
     mountViewCard(el, steel7, () => Promise.resolve(view), true);
     await flush();
     expect(part(el, 'walk-cta').hidden).toBe(true);
+  });
+
+  // R3 follow-up F15 (Trond, 2026-12-14): on the low quality step the buttons vanished without a word.
+  it('F15: on the low step both walk buttons show disabled, with the reason, and a click does nothing', async () => {
+    const el = framed();
+    const view = { ...walkingView(false), walkBlocked: vi.fn(() => true) };
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    const why = part(el, 'walk-blocked');
+    expect(part(el, 'walk').hidden).toBe(false);
+    expect(why.hidden).toBe(false);
+    expect(why.textContent).toBe(WALK.blocked);
+    for (const name of ['walk-cta', 'walk-toggle']) {
+      const button = part(el, name);
+      expect(button.hidden, name).toBe(false);
+      expect(button.getAttribute('aria-disabled'), name).toBe('true');
+      expect(button.getAttribute('aria-describedby'), name).toBe(why.id);
+      // Still a real, focusable button: the reason can be reached and read.
+      expect((button as HTMLButtonElement).disabled, name).toBe(false);
+      button.click();
+    }
+    expect(view.walk).not.toHaveBeenCalled();
+    expect(document.querySelector('.app-frame')?.classList.contains('is-walking')).toBe(false);
+  });
+
+  it('F15: the buttons are enabled again when walking can start, and gone where the site is closed', async () => {
+    const el = framed();
+    const base = walkingView();
+    const view = { ...base, walkBlocked: vi.fn(() => true) };
+    view.canWalk.mockReturnValue(false);
+    const card = mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    expect(part(el, 'walk-cta').getAttribute('aria-disabled')).toBe('true');
+    // Walking can start: no trace of the disabled state is left.
+    view.canWalk.mockReturnValue(true);
+    view.walkBlocked.mockReturnValue(false);
+    card.update(steel7);
+    for (const name of ['walk-cta', 'walk-toggle']) {
+      const button = part(el, name);
+      expect(button.hidden, name).toBe(false);
+      for (const a of ['aria-disabled', 'aria-describedby']) expect(button.hasAttribute(a), name + a).toBe(false);
+    }
+    expect(part(el, 'walk-blocked').hidden).toBe(true);
+    // The site closed (stage 1, the permit phase, stage 3): no button at all, as before.
+    view.canWalk.mockReturnValue(false);
+    card.update(steel7);
+    expect(part(el, 'walk-cta').hidden).toBe(true);
+    expect(part(el, 'walk-toggle').hidden).toBe(true);
+    expect(part(el, 'walk').hidden).toBe(true);
+  });
+
+  it('F15: the quality drops while walking: the walk ends, and the button stays, disabled', async () => {
+    const el = framed();
+    const view = { ...walkingView(), walkBlocked: vi.fn(() => false) };
+    mountViewCard(el, steel7, () => Promise.resolve(view), true);
+    await flush();
+    part(el, 'walk-toggle').click();
+    view.canWalk.mockReturnValue(false);
+    view.walkBlocked.mockReturnValue(true);
+    el.querySelector('[data-region="view3d-host"]')!.dispatchEvent(new CustomEvent(WALK_END));
+    expect(document.querySelector('.app-frame')?.classList.contains('is-walking')).toBe(false);
+    expect(part(el, 'walk-toggle').hidden).toBe(false);
+    expect(part(el, 'walk-toggle').getAttribute('aria-disabled')).toBe('true');
+    expect(part(el, 'walk-cta').getAttribute('aria-disabled')).toBe('true');
+    expect(part(el, 'walk-blocked').hidden).toBe(false);
   });
 
   it('Esc returns to the overview and focus goes back to the button', async () => {

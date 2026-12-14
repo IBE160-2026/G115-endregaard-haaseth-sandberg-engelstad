@@ -44,5 +44,19 @@ export default defineConfig({
     // and one test can then take longer than vitest's default 5 s on a busy machine.
     testTimeout: 20_000,
     exclude: [...configDefaults.exclude, ...parked],
+    // `npm run coverage` measures the app and the server function; CI runs it in place of `npm test`
+    // (a-pluss-plan D1). eval/ is left out: it is a quality test of Rådgiver, not app code.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**', 'api/**'],
+      exclude: ['**/*.test.{ts,js}', '**/*.fixture.ts', '**/*.d.ts', '**/*.css', 'eval/**'],
+      reporter: ['text-summary', 'html'],
+      reportsDirectory: 'coverage',
+      // Only the engine has a floor: it holds the rules. Set a few points below the figures of 2026-12-13,
+      // so a real drop fails CI and noise does not. Raise them when the figures rise.
+      thresholds: {
+        'src/engine/**': { lines: 96, functions: 97, branches: 93, statements: 96 },
+      },
+    },
   },
 });

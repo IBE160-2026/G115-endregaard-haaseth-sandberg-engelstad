@@ -16,10 +16,11 @@ import {
   formatWeeks,
   formatWeeksTenths,
 } from '../content/format';
-import { type AdviserTopic, EVENT_FACT, WARNING_FACT_PREFIX } from '../content/prepared';
+import { ADVICE_FACT_PREFIX, type AdviserTopic, EVENT_FACT, WARNING_FACT_PREFIX } from '../content/prepared';
 import { CARD, consequenceText, EVENT_DETAIL, eventText, OPTION_NAME } from '../content/events';
 import { warningText } from '../content/present';
 import { durationReasons, monthsOf, projectLine } from '../content/durations';
+import { RESPONSE_NAME, RISK_NAME } from '../content/risk';
 import { PART_NAME } from '../content/schedule';
 import { suggest } from '../engine/adviser/suggest';
 import { warn } from '../engine/adviser/warn';
@@ -39,7 +40,13 @@ import type { DebriefView } from '../engine/debrief/types';
 import { derive, deriveCard, deriveDebrief, deriveRun } from '../engine/derive';
 import type { OptionId } from '../engine/options';
 import { type Playthrough, STEP_ORDER } from '../engine/playthrough';
-import { reserveSharePercent } from '../engine/risks';
+import {
+  type ConceptRisk,
+  knownRisks,
+  reserveSharePercent,
+  responseOutcomes,
+  suggestedResponse,
+} from '../engine/risks';
 import { bandLimits } from '../engine/targets';
 import { NOK_PER_MNOK } from '../engine/units';
 import type { Fact } from './contract';
@@ -89,6 +96,28 @@ function oppdrag(): Fact[] {
   ];
 }
 
+/** Joins names as Norwegian prose: "a, b og c". */
+const names = (items: readonly string[]) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} og ${items.at(-1)}`;
+
+/**
+ * R3 follow-up F13: the systems with the lowest figure as it is shown, so two systems that show the same cost or
+ * the same weeks are both named.
+ */
+export function namesOfLowest(
+  rows: readonly { readonly name: string; readonly value: number }[],
+  shown: (x: number) => string,
+): string {
+  const least = shown(Math.min(...rows.map(r => r.value)));
+  return names(rows.filter(r => shown(r.value) === least).map(r => r.name));
+}
+
+const lowest = (concept: Concept, figure: (c: Concept) => number, shown: (x: number) => string) =>
+  namesOfLowest(
+    SYSTEMS.map(system => ({ name: SYSTEM_LABEL[system], value: figure({ floors: concept.floors, system }) })),
+    shown,
+  );
+
 function konsept(state: Playthrough): Fact[] {
   const { concept } = state.draft;
   const most = maxFloors(concept);
@@ -106,6 +135,16 @@ function konsept(state: Playthrough): Fact[] {
         fact(`frame.${system}`, `Råbygg, ${SYSTEM_LABEL[system]}`, formatWeeks(referenceDurations(c).frame)),
       ];
     }),
+    fact(
+      'cheapest',
+      'Bæresystemet med lavest byggekostnad',
+      lowest(concept, c => buildingCost(c).total, formatNokAsMnok),
+    ),
+    fact(
+      'fastest',
+      'Bæresystemet med kortest råbygg',
+      lowest(concept, c => referenceDurations(c).frame, formatWeeks),
+    ),
     ...floorCalculation(concept, most),
   ];
 }
@@ -219,6 +258,38 @@ function planFacts(state: Playthrough): Fact[] {
   ];
 }
 
+/**
+ * R3 follow-up F13: the suggested response for one known risk (R12: lowest expected cost, then shortest expected
+ * delay), what it costs now, and its expected cost against accepting the risk. One fact per risk, so a prepared answer can list them.
+ */
+function adviceFact(cr: ConceptRisk): Fact {
+  const outcomes = responseOutcomes(cr);
+  const of = (response: string) => {
+    const found = outcomes.find(o => o.response === response);
+    if (!found) throw new Error(`No outcome for ${response}`);
+    return found;
+  };
+  const best = of(suggestedResponse(cr));
+  const accept = of('accept');
+  const name = RESPONSE_NAME[best.response].toLowerCase();
+  const shown = formatNokAsMnokFine(best.expected);
+  const now = `${formatNokAsMnokFine(best.upfront)} nå`;
+  // The rule's second key: where the expected cost shows the same as accepting, the response is suggested for its
+  // shorter expected delay, and the fact says so instead of presenting a tie as a saving (review 2026-12-14).
+  const tied = shown === formatNokAsMnokFine(accept.expected);
+  const value =
+    best.response === 'accept'
+      ? `${name}, ingen kostnad nå og forventet kostnad ${shown}`
+      : tied
+        ? `${name}, ${now} og samme forventede kostnad som å akseptere, ${shown}${best.expectedDelay < accept.expectedDelay ? ', men kortere forventet forsinkelse' : ''}`
+        : `${name}, ${now} og forventet kostnad ${shown}, mot ${formatNokAsMnokFine(accept.expected)} ved å akseptere`;
+  return fact(
+    `${ADVICE_FACT_PREFIX}${cr.risk.id}`,
+    `Foreslått tiltak, ${RISK_NAME[cr.risk.id]}`,
+    `${RISK_NAME[cr.risk.id]}: ${value}`,
+  );
+}
+
 function risiko(state: Playthrough): Fact[] {
   const { concept } = state.draft;
   const d = derive(state);
@@ -236,6 +307,7 @@ function risiko(state: Playthrough): Fact[] {
       'Byggetid etter referansen',
       formatWeeks(constructionWeeks(referenceDurations(concept))),
     ),
+    ...knownRisks(concept).map(adviceFact),
   ];
 }
 

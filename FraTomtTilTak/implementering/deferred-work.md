@@ -283,6 +283,7 @@
   evidence: `app/docs/manual-test-plan.md` is also edited by PR #136 (story 6.3), so the rows belong there to avoid a conflict.
   owner: Oskar
   target: story 6.3 (PR #136)
+  status: resolved 2026-12-13 (branch docs/traceability-r1): the section "Fallback reason and dialog focus" in `app/docs/manual-test-plan.md` has four rows with an empty Result column. It is a new section, before "Laptops with display scaling", outside the lines the open PRs #136 and #240 change, so they do not conflict.
 
 - source_spec: `FraTomtTilTak/implementering/spec-r1-learning-goals-start.md`
   summary: A dialog opened during stage 2 (Beslutningslogg, and now Læringsmål) does not pause the run; weeks advance and an event card can arrive behind the inert frame.
@@ -310,3 +311,18 @@
 - source_spec: `FraTomtTilTak/implementering/spec-fix-final-code-points.md`
   summary: At 1024 × 600 with WebGL on, the stage 2 3D card's footer is still cut off, though `e2e/adviser-layout.spec.ts` calls 1024 × 600 the smallest supported window.
   evidence: Measured by the implementation run of this spec; its fixes cover 1280 × 680 and up. `adviser-layout.spec.ts` runs with `--disable-3d-apis`, so the walk bar never shows there.
+
+## Deferred from: spec-r3-follow-ups (manual test round 3, F13–F15, 2026-12-14)
+
+- source_spec: `FraTomtTilTak/implementering/spec-r3-follow-ups.md`
+  summary: Decide what Rådgiver says without a key to a general building question, which FR-17 now counts as on topic.
+  evidence: With no key, on a timeout or after a failed figure check, `preparedReply` (`app/src/ui/adviser.ts`) gives the steer or a keyword match; no prepared line says that general questions need the live adviser.
+- source_spec: `FraTomtTilTak/implementering/spec-r3-follow-ups.md`
+  summary: Run the adviser evaluation with the key after the prompt change, with cases for a general building question.
+  evidence: `npm run eval:adviser` needs `FTTT_API_KEY`; no case in `implementering/adviser-eval/` asks a general question (on topic, no figure outside the facts, says it is general knowledge).
+- source_spec: `FraTomtTilTak/implementering/spec-r3-follow-ups.md`
+  summary: Update `G115_FinalPrompt.md`, which still says Rådgiver's answers stay within the approved facts and names the old model.
+  evidence: Pre-existing text; FR-17 was revised on 2026-12-13 and 2026-12-14.
+- source_spec: `FraTomtTilTak/implementering/spec-r3-follow-ups.md`
+  summary: Measure the largest real request to the adviser against the 32 KB body limit (unverified, would be medium).
+  evidence: The stage 3 fact list with a full history of plain letters fits; a history of only two-byte letters would not. What settles it: the byte size of real Norwegian answers at the history limit.

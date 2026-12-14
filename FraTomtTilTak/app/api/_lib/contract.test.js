@@ -1,7 +1,40 @@
 // The client copy of the contract (src/ai/contract.ts) must stay in step with this one (AD-13).
 import { describe, expect, it } from 'vitest';
 import { ADVISER_PATH, CLIENT_LIMITS, STATUS_PATH } from '../../src/ai/contract.ts';
+import { contextFactsFor } from '../../src/ai/facts.ts';
+import { suggest } from '../../src/engine/adviser/suggest.ts';
+import { reduce, start } from '../../src/engine/playthrough.ts';
+import { finished } from '../../test/finish.ts';
 import { LIMITS, parseRequest } from './contract.js';
+
+// R3 follow-up F13 (review 2026-12-14): the client's largest fact list must pass the server's own limit, read from
+// LIMITS and not from a copy of the number.
+describe('the whole plan in stage 3 fits the server limit on facts', () => {
+  it('a real stage 3 fact list is accepted, and one fact over the limit is rejected', () => {
+    let state = start({ seed: 115, difficulty: 'medium' });
+    state = reduce(state, { type: 'setSystem', at: 0, system: 'steel' });
+    state = reduce(state, { type: 'setFloors', at: 0, floors: 7 });
+    for (const r of suggest(state, 'tidsplan'))
+      state = reduce(state, { type: 'setDuration', at: 0, part: r.subject, weeks: Number(r.values.weeks) });
+    for (const r of suggest(state, 'risiko')) {
+      if (r.subject === 'reserve') {
+        state = reduce(state, { type: 'setReserveWeeks', at: 0, weeks: Number(r.values.weeks) });
+        state = reduce(state, { type: 'setReserveCost', at: 0, cost: Number(r.values.cost) });
+      } else state = reduce(state, { type: 'setResponse', at: 0, risk: r.subject, response: r.values.response });
+    }
+    const facts = contextFactsFor(finished(reduce(state, { type: 'approvePlan', at: 0 })), 'debrief');
+    expect(facts.length).toBeGreaterThan(100);
+    expect(facts.length).toBeLessThanOrEqual(LIMITS.facts);
+    const body = { v: 1, playthroughId: 'p', step: 'debrief', question: 'Hvorfor?', history: [], facts };
+    expect(parseRequest(body)?.facts).toHaveLength(facts.length);
+    const filler = Array.from({ length: LIMITS.facts + 1 - facts.length }, (_, i) => ({
+      id: `x${i}`,
+      label: 'x',
+      value: 'x',
+    }));
+    expect(parseRequest({ ...body, facts: [...facts, ...filler] })).toBeNull();
+  });
+});
 
 describe('AD-13 the client contract mirrors the server contract', () => {
   it('AD-13 question length, history length and calls per playthrough are the same on both sides', () => {

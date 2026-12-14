@@ -741,6 +741,60 @@ body:has(.app-frame) {
   flex-direction: column;
   overflow: hidden;
   padding: 0;
+  /* Its height comes from the main grid, never from its content, so it can be a size container (below). */
+  position: relative;
+  container: view-card / size;
+}
+
+/* Manual check 2026-12-13: at Windows scaling 125 % and 150 % the card is too low for the header, the stage, the
+   walk bar and the footer, and the footer ("Høyde … · tomt …") was cut. The footer goes only where it no longer
+   fits (the same measures are in the text alternative): header 31 + stage 120 + walk bar 65 + footer 33 px, or
+   184 px without the walk bar (182 inside the border; 180 leaves a pixel to round). The drawing (no WebGL) shows
+   the text alternative itself, so there the footer goes with the walk bar's threshold. A very low card puts the
+   walk bar on the stage, where the caption was, so the picture keeps the card's height and the walk button stays
+   in reach. */
+@container view-card (height < 250px) {
+  .app-frame .view-card:has(> .view-walk:not([hidden])) .view-footer,
+  .app-frame .view-card:has(> .view-text:not(.visually-hidden)) .view-footer {
+    display: none;
+  }
+}
+
+@container view-card (height < 180px) {
+  .app-frame .view-card .view-footer {
+    display: none;
+  }
+}
+
+@container view-card (height < 220px) {
+  .app-frame .view-card .view-stage {
+    min-height: 0;
+  }
+
+  .app-frame .view-card .view-walk {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 4;
+    padding: 2px var(--space-2);
+    /* The caption's backing, so the buttons read on sky, concrete and the call-out bubble alike. */
+    background: rgb(15 14 12 / 88%);
+    border-top: 0;
+    border-top-right-radius: var(--radius-sm);
+  }
+
+  .app-frame .view-card .view-walk-help {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .app-frame .view-card .view-caption {
+    display: none;
+  }
 }
 
 .view-header,
@@ -1793,6 +1847,50 @@ body:has(.start-screen) {
   gap: var(--space-4);
 }
 
+/* R3 follow-up F14: the plan so far stays at the bottom of the form column while the risks scroll past it. It
+   spans the card (the card's padding is taken back), and the column keeps a focused control clear of it. */
+.app-frame .plan-so-far {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-3);
+  margin: 0 -18px calc(-1 * var(--space-4));
+  padding: var(--space-2) 18px;
+  background: var(--surface-card);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: 0 -6px 12px -8px rgb(0 0 0 / 35%);
+  font: var(--type-body);
+}
+
+.app-frame .plan-so-far-label {
+  flex-basis: 100%;
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
+}
+
+.app-frame .plan-so-far-figure {
+  font: var(--type-number);
+}
+
+.app-frame .plan-so-far-figure.is-over {
+  color: var(--bad-text);
+}
+
+.app-frame .plan-so-far-note {
+  color: var(--ink-secondary);
+}
+
+.app-frame .form-column:has(.plan-so-far) {
+  /* The strip at its tallest: the label, two figures that both say «over målet», and a two-line note. */
+  scroll-padding-bottom: 132px;
+}
+
 .app-frame .risk-list {
   display: flex;
   flex-direction: column;
@@ -2696,12 +2794,13 @@ body:has(.start-screen) {
   color: var(--ink-secondary);
 }
 
-/* The large walk button on the view itself, top right, so a student sees that walking is possible. */
+/* The large walk button on the view itself, top right, so a student sees that walking is possible. Above the
+   call-out bubble (z-index 3): a control must not be hidden by a picture (WCAG 2.4.11; manual check 2026-12-13). */
 .view-card .view-walk-cta {
   position: absolute;
   top: 10px;
   right: 10px;
-  z-index: 2;
+  z-index: 4;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2721,6 +2820,34 @@ body:has(.start-screen) {
 }
 
 .view-card .view-walk-cta[hidden] {
+  display: none;
+}
+
+/* R3 follow-up F15: on the low quality step the walk buttons stay, disabled, and a line says why. */
+.view-card .view-walk-cta[aria-disabled="true"] {
+  background: var(--surface-card);
+  color: var(--ink-secondary);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.view-card .view-walk-cta[aria-disabled="true"]:hover {
+  filter: none;
+}
+
+.view-card [data-part="walk-toggle"][aria-disabled="true"] {
+  flex-shrink: 0;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.view-walk-blocked {
+  margin: 0;
+  font: 400 12px / 16px var(--font-text);
+  color: var(--ink-secondary);
+}
+
+.view-walk-blocked[hidden] {
   display: none;
 }
 

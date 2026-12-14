@@ -161,8 +161,9 @@ describe('every non-term answer teaches (story 3.11)', () => {
     ].map(t => [a.id, t] as const),
   );
 
-  it('covers the twelve answers that konsept-lonner set the pattern for, and konsept-lonner itself', () => {
-    expect(taught).toHaveLength(20);
+  // R3 follow-up F13 added konsept-billigst and risiko-tiltak.
+  it('covers every answer that teaches: the ones konsept-lonner set the pattern for, itself, and the two from F13', () => {
+    expect(taught).toHaveLength(22);
     expect(warn(warned).length).toBeGreaterThan(1);
   });
 

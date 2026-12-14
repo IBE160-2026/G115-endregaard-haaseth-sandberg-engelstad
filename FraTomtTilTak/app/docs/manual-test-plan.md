@@ -9,9 +9,11 @@ the full playthrough is `src/ui/app.flow.test.ts` (story 6.1); this plan covers 
 
 One row per round. A round may cover the whole plan or only some sections. Record what was in scope.
 
-| Round | Date       | Tester | Build (commit, URL)                                                                             | Machine and browser | Scope                                                                                                         | Result | Follow-ups   |
-| ----- | ---------- | ------ | ----------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------- | ------ | ------------ |
-| R1    | 2026-12-11 | Trond  | Production, https://g115-endregaard-haaseth-sandberg-en.vercel.app (main `b8f2bdd` at the time) | Lenovo P1, Chrome   | Full playthrough only. A deliberately unrealistic plan (about 5 weeks), recommended responses, reserve 1 MNOK | Fail   | F1–F12 below |
+| Round | Date       | Tester    | Build (commit, URL)                                                                                                           | Machine and browser                                  | Scope                                                                                                         | Result               | Follow-ups    |
+| ----- | ---------- | --------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------- | ------------- |
+| R1    | 2026-12-11 | Trond     | Production, https://g115-endregaard-haaseth-sandberg-en.vercel.app (main `b8f2bdd` at the time)                               | Lenovo P1, Chrome                                    | Full playthrough only. A deliberately unrealistic plan (about 5 weeks), recommended responses, reserve 1 MNOK | Fail                 | F1–F12 below  |
+| R2    | 2026-12-14 | Elisabeth | Production, https://g115-endregaard-haaseth-sandberg-en.vercel.app (main `84a358c`; the app code is the same as in `34c35e1`) | Windows laptop, Edge InPrivate (no stored site data) | Full playthrough, with a retest of F1–F12 from R1                                                             | Pass                 | None          |
+| R3    | 2026-12-14 | Trond     | Local, `npm run dev` at http://localhost:5173 (main `a266100`; no API key, so Rådgiver gives prepared answers only)           | Lenovo P1, Chrome                                    | Full playthrough only                                                                                         | Pass with follow-ups | F13–F15 below |
 
 How to run a round:
 
@@ -46,26 +48,47 @@ Handled since R1 (2026-12-13, from `G115_Changelog.md`): F1 PR #192; F2 PR #202 
 F5 and F8 PR #204; F7 and F9 PR #220; F10 and F12 PR #205; F11 PR #194. Round 2 retests them: F2 in step 7 of the full
 playthrough, F7 and F9 in "AI-veien and plan against actual".
 
+### R2 retest of the R1 follow-ups (Elisabeth, 2026-12-14)
+
+All twelve passed in the full playthrough: F11 at the start (the learning goals are clear), F1 in step 6 (the warning
+says clearly that the plan is unrealistic), F2–F4 in step 7 (Space pauses the run, the site shows what is going on,
+the 3D view and «Gå rundt på byggeplassen» can be used), F5–F8 in step 8 (the speech bubble is easy to see and does
+not cover the walk button, Rådgiver has figures on the archaeological find and says what each choice leads to,
+AI-veien plays its own plan), F9, F10 and F12 in step 9 (the result is judged against the plan, green and red, the
+site office reacts). Walking: no column stands in the front door. Rådgiver answered from the live model (the key is set
+on Production) at every step, not with prepared answers. That is not the SM-5 round: its 20 questions and two judges
+are still open. The other sections were not in scope for R2.
+
+### R3 follow-ups (Trond, 2026-12-14)
+
+All twelve steps passed; the playthrough took about 8 minutes. Three follow-ups, none of them a failed step.
+
+| #   | Kind    | What happened, where                                                                                                                                                                                                                                                                                                                             |
+| --- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F13 | Adviser | Steps 3 and 5: Rådgiver could not say which system is cheapest, or which risks to accept or reduce. It did answer «hva er CLT». Trond finds it too rule-bound: Rådgiver should answer building questions as an expert would. The build had no API key, so these were prepared answers; the live model on Production was not tried in this round. |
+| F14 | Clarity | Step 5: the top bar updates, but further down the list of risks the student loses sight of what the budget becomes, and is left with percentages going up or down. Too little feedback on each choice.                                                                                                                                           |
+| F15 | Defect  | Step 8: the button for walking on the site («Gå rundt på byggeplassen») was not found; it was gone. The cause is not found. R2 saw the button on Production (`84a358c`); the 3D card's layout changed after that (manual check 2026-12-13).                                                                                                      |
+
 ## Full playthrough (stages 1–3)
 
 One playthrough from the landing page to the downloaded log, as a student meets it. Use a clean browser
 profile, or clear the site's data first, and time it with a stopwatch. Each step points to the section that
 checks it in detail.
 
-| #   | Action                                                                                          | Expected                                                                                                                  | Result                                                                  |
-| --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 1   | Open the URL; press "Start ny gjennomspilling"                                                  | The site office meeting opens; the 3D card loads (3D card)                                                                | Pass R1 (a difficulty choice comes before the meeting; not in the plan) |
-| 2   | Read two meeting lines, then "Hopp over"                                                        | Konsept opens with the order's targets in the top bar                                                                     | Pass R1                                                                 |
-| 3   | Konsept: choose floors and a system; ask Rådgiver one question; "Neste: Tidsplan"               | The building follows the choice (Building step by step); an answer with "Grunnlag: …" or a prepared answer (Live adviser) | Pass R1 (did not notice whether the answer began with "Grunnlag:")      |
-| 4   | Tidsplan: an estimate for each part, 2 milestones; ask one question; "Neste: Risiko og reserve" | The Gantt chart follows the estimates (Tidsplan step, milestones); duration reasons show (Duration reasons)               | Pass R1                                                                 |
-| 5   | Risiko og reserve: a response to each risk, a reserve; ask one question; "Neste: Legg frem"     | Expected costs and the suggested reserve update as you choose (Risiko og reserve step)                                    | Pass R1                                                                 |
-| 6   | Legg frem: read the warnings; "Godkjenn planen", then confirm                                   | The approval dialog names any open warnings; stage 2 opens (Legg frem and plan approval)                                  | Pass R1 (F1)                                                            |
-| 7   | "Start byggingen"; let it run, pause with Space, then "Hopp til neste hendelse"                 | The building rises with the site around it; the run stops at the first event (Stage 2 polish)                             | Fail R1 (F2, F3, F4)                                                    |
-| 8   | At each event: read the card, choose an option, confirm, then "Fortsett byggingen"              | The person concerned calls it out before the card opens; the path comparison shows after each choice                      | Pass R1 with follow-ups (F5–F8)                                         |
-| 9   | The last event is decided and the run ends                                                      | Stage 3: Resultat, Budsjettbroen, Det som betydde mest, Plan mot faktisk (Debrief on real data)                           | Pass R1 with follow-ups (F9–F12)                                        |
-| 10  | "Last ned beslutningsloggen"                                                                    | One CSV file with one row per decision; it opens in Excel with Norwegian letters intact                                   | Pass R1 (æ, ø and å intact in Excel)                                    |
-| 11  | Stop the stopwatch                                                                              | The whole playthrough fits in one teaching session (SM-1); write the time in Result                                       | Pass R1: 30 min, including writing notes during the test                |
-| 12  | Any time: the console (F12)                                                                     | No red errors                                                                                                             | Skip R1: the console was not watched                                    |
+| #   | Action                                                                                          | Expected                                                                                                                  | Result                                                                                                                           |
+| --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Open the URL; press "Start ny gjennomspilling"                                                  | The site office meeting opens; the 3D card loads (3D card)                                                                | Pass R3 (clear and tidy)                                                                                                         |
+| 2   | Read two meeting lines, then "Hopp over"                                                        | Konsept opens with the order's targets in the top bar                                                                     | Pass R3 (the top bar is right)                                                                                                   |
+| 3   | Konsept: choose floors and a system; ask Rådgiver one question; "Neste: Tidsplan"               | The building follows the choice (Building step by step); an answer with "Grunnlag: …" or a prepared answer (Live adviser) | Pass R3 (prepared answer to «hva er CLT»; no answer to «hva er billigst», F13)                                                   |
+| 4   | Tidsplan: an estimate for each part, 2 milestones; ask one question; "Neste: Risiko og reserve" | The Gantt chart follows the estimates (Tidsplan step, milestones); duration reasons show (Duration reasons)               | Pass R3 (the Gantt chart shows when an activity goes over its estimate)                                                          |
+| 5   | Risiko og reserve: a response to each risk, a reserve; ask one question; "Neste: Legg frem"     | Expected costs and the suggested reserve update as you choose (Risiko og reserve step)                                    | Pass R3 (the top bar updates; F13: no answer on what to accept or reduce; F14: the budget is out of sight further down the list) |
+| 6   | Legg frem: read the warnings; "Godkjenn planen", then confirm                                   | The approval dialog names any open warnings; stage 2 opens (Legg frem and plan approval)                                  | Pass R3                                                                                                                          |
+| 7   | "Start byggingen"; let it run, pause with Space, then "Hopp til neste hendelse"                 | The building rises with the site around it; the run stops at the first event (Stage 2 polish)                             | Pass R3 (Space pauses; «Hopp til neste hendelse» works)                                                                          |
+| 8   | At each event: read the card, choose an option, confirm, then "Fortsett byggingen"              | The person concerned calls it out before the card opens; the path comparison shows after each choice                      | Pass R3 (the events work; F15: the walk button was not found)                                                                    |
+| 9   | The last event is decided and the run ends                                                      | Stage 3: Resultat, Budsjettbroen, Det som betydde mest, Plan mot faktisk (Debrief on real data)                           | Pass R3                                                                                                                          |
+| 10  | "Last ned beslutningsloggen"                                                                    | One CSV file with one row per decision; it opens in Excel with Norwegian letters intact                                   | Pass R3                                                                                                                          |
+| 11  | Stop the stopwatch                                                                              | The whole playthrough fits in one teaching session (SM-1); write the time in Result                                       | Pass R3: about 8 min                                                                                                             |
+| 12  | Any time: the console (F12)                                                                     | No red errors                                                                                                             | Pass R3: no red errors                                                                                                           |
 
 ## 3D card (story 2.4)
 
@@ -334,6 +357,19 @@ reserve), Legg frem; the dialog is cream over the dark scrim, its title in Instr
 Row 7: eight font requests, all to `/node_modules/@fontsource/…`, none to Google. Row 8: the landing page renders as
 before (title in Instrument Serif, dark page, no frame). Not covered: a screen reader, and a real (non-headless) GPU.
 
+## Fallback reason and dialog focus (story 7.13, PR #176, 2026-12-11)
+
+From `spec-fix-pre-handover-code-fixes.md`, fixes 3 and 5 (deferred-work.md asked for these rows). Row 1 runs with
+`npm run dev` (no key). Row 2 needs the live adviser: Production, where the status route gives `{"live":true}`.
+Rows 3–4 run in Chrome or Edge with the window at 1024 px or wider at the start.
+
+| #   | Action                                                                                                  | Expected                                                                                                                                                          | Result |
+| --- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | No key: ask Rådgiver a free-text question in any step                                                   | A prepared answer with no reason line under it; the header caption says "Forberedte svar"                                                                         |        |
+| 2   | Live: ask one question so the session is live, then set DevTools > Network to "Offline" and ask another | The no-key prepared answer, with "Språkmodellen er opptatt akkurat nå, så du får et forberedt svar." on one line between the text and the "Grunnlag" line (FR-17) |        |
+| 3   | Legg frem: open the approval dialog, then narrow the window below 1024 px                               | Only the desktop notice shows, no dialog over it                                                                                                                  |        |
+| 4   | Widen the window to 1024 px or more again                                                               | The dialog shows again with focus on "Gå tilbake" (focus ring visible); Tab and Shift+Tab move only between its two buttons                                       |        |
+
 ## Laptops with display scaling (2026-12-08)
 
 On a real Windows laptop, open `?ramme` in Chrome or Edge with Windows display scaling at 125 % and 150 %
@@ -368,7 +404,23 @@ in its card. **Follow-up:** at 1272 px the "Bruk forslaget" buttons are cut at t
 picture is 139 px high at 1272 × 668, with the line "Høyde 28 m · grense 28 m · tomt 548 m²" whole; at 1272 × 588 it
 is 120 px, "Tilbakestill visning" is cut and the "Høyde 28 m …" line is not shown at all. **Not covered:** row 5.
 
-Screenshots: round 1 [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md), round 2
+Round 3: 2026-12-13, Claude for Elisabeth Sandberg, build `1a24b90`, Edge (real GPU) through Playwright with
+**150 % emulated**: device pixel ratio 1.5 and a 1280 × 610 CSS px window (a maximised window on a 1920 × 1080 screen
+at 150 %); Windows' own setting was not changed. Rows 1–4 pass: start card without the notice; no sideways scroll on
+any step; the key-figure labels wrap to two lines but are whole; the adviser's chips and input on screen; "Bruk
+forslaget" on one line on every row, "hele uker" on one line except "hele uker, minst 12" (two lines, whole); the
+Gantt scrolls in its card; stage 2 fits with no page scroll, "Pause" in reach. 125 % again on the same build: the
+follow-up from round 1 is still there (3D picture 120 px high once the run starts, the "Høyde …" line cut by 11 px).
+**Follow-up at 150 %:** the 3D picture is 120 px high and the "Høyde …" line is cut (40 px in stage 1, 105 px in
+stage 2); at an event the call-out bubble covers the "Gå rundt på byggeplassen" button on the card. Row 5 not run again.
+
+Fixed the same day (branch `fiks/dor-boble-3d-kort`), measured again in Edge with the same windows: the walk
+button lies over the call-out bubble at both scalings. 125 %: the footer gives way while the walk bar shows, and the
+3D picture is 141 px (was 120), nothing cut. 150 %: the footer gives way, the walk bar sits on the picture's bottom
+left on a dark backing (the caption gives way), and the picture is 112 px with nothing cut. 1440 × 900 is unchanged. Round 2's 1272 × 588 stand-in, measured the same way: the picture is 166 px (was 120) and the walk bar sits on it, nothing cut (the footer was cut by 51 px before). There the page scrolls 12 px down, with and without the fix: **open**.
+`e2e/adviser-layout.spec.ts` now checks that the footer is never cut (`toBeVisible` passed it cut by 20 px at 1280 × 600).
+
+Screenshots: rounds 1 and 3 [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md), round 2
 [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/README.md).
 
 ## Stage 2 polish (2026-12-08)
@@ -457,27 +509,27 @@ Screenshots: [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/REA
 ## Deploy and local adviser (story 3.8)
 
 Rows 1–3 need a deploy without `FTTT_API_KEY`. That is Production, which runs the story 3.8 code only after the
-merge, so run rows 1–3 on Production after the merge. Run row 4 with `vercel dev` after
-`npx vercel env pull .env.local --environment=preview` (see "Kjøre lokalt" in the README), row 5 with `npm run dev`,
+merge, so run rows 1–3 on Production after the merge. Run row 4 with `vercel dev` and the key in `app/.env`, not `.env.local`
+(see "Kjøre lokalt" in the README), row 5 with `npm run dev`,
 and row 6 on the pull request's preview deploy. `<url>` is the deploy's address or `http://localhost:3000` for
 `vercel dev`. Never paste the key into a command, an issue or a log.
 
 **Note, 2026-12-07 (B7):** the key is now set for Production only, as a Secret, so `vercel env pull` no longer gives
-it, and previews run without it. Row 4 needs the key put in `.env.local` by hand (see "Kjøre lokalt"). Without a key,
+it, and previews run without it. Row 4 needs the key put in `.env` by hand (see "Kjøre lokalt"; `vercel dev` does not read `.env.local`, checked 2026-12-14). Without a key,
 `vercel dev` gave `{"live":false}` on the status route, 503 on `POST /api/adviser` with `{}` and 405 on `GET`.
 
 **Note, 2026-12-13 (round 1, Elisabeth):** since F-3 (2026-12-11) the key is set for Production and Preview, so no deploy
 runs without it. Rows 1–3 ran on `vercel dev` without a key instead (`.env.local` from `vercel env pull` has no key, as it is a
 Secret). On Windows `vercel dev` needs Developer Mode, or it stops with `EPERM ... symlink`.
 
-| #   | Action                                                                                               | Expected                                                                                                                                 | Result                                                                                                                                                                                                                                                         |
-| --- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Open the no-key deploy and play to Legg frem; open `<url>/api/adviser/status`                        | The game runs and questions get _Forberedt svar_; the status route gives `{"live":false}`                                                | Pass, 2026-12-13, on `vercel dev` without a key (no deploy is without one, see the note): `{"live":false}`; played to Legg frem, one question each on Konsept, Tidsplan, Risiko and Legg frem, all _Forberedt svar_; no console errors                         |
-| 2   | `curl -i -X POST <url>/api/adviser -H 'content-type: application/json' -d '{}'` on the no-key deploy | Status 503                                                                                                                               | Pass, 2026-12-13, `vercel dev` without a key: 503. Production (key set) gives 400                                                                                                                                                                              |
-| 3   | `curl -i <url>/api/adviser`                                                                          | Status 405                                                                                                                               | Pass, 2026-12-13: 405 on `vercel dev` and on Production                                                                                                                                                                                                        |
-| 4   | `npx vercel dev` with the pulled `.env.local`; open `/api/adviser/status`                            | `{"live":true}`                                                                                                                          | Open: needs the key put in `.env.local` by hand (Elisabeth)                                                                                                                                                                                                    |
-| 5   | `npm run dev`; open `http://localhost:5173/api/adviser/status`, then play a step and ask a question  | The status route does not return JSON (Vite serves the source of `status.ts`); the game shows no error and answers with _Forberedt svar_ | Pass, 2026-12-13: the route returns the JavaScript source of `status.ts` (`text/javascript`), not JSON; the header says "Forberedte svar", a question on Konsept and a chip get _Forberedt svar_, the only `/api` request is the status GET, no console errors |
-| 6   | Open the pull request's preview deploy at `<url>/api/adviser/status`                                 | `{"live":true}`                                                                                                                          | Pass, 2026-12-13: newest preview deploy gives `{"live":true}`                                                                                                                                                                                                  |
+| #   | Action                                                                                               | Expected                                                                                                                                 | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Open the no-key deploy and play to Legg frem; open `<url>/api/adviser/status`                        | The game runs and questions get _Forberedt svar_; the status route gives `{"live":false}`                                                | Pass, 2026-12-13, on `vercel dev` without a key (no deploy is without one, see the note): `{"live":false}`; played to Legg frem, one question each on Konsept, Tidsplan, Risiko and Legg frem, all _Forberedt svar_; no console errors                                                                                                                                                                                                                                                                                                                                                                                   |
+| 2   | `curl -i -X POST <url>/api/adviser -H 'content-type: application/json' -d '{}'` on the no-key deploy | Status 503                                                                                                                               | Pass, 2026-12-13, `vercel dev` without a key: 503. Production (key set) gives 400                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 3   | `curl -i <url>/api/adviser`                                                                          | Status 405                                                                                                                               | Pass, 2026-12-13: 405 on `vercel dev` and on Production                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 4   | `npx vercel dev` with the key in `app/.env`; open `/api/adviser/status`                              | `{"live":true}`                                                                                                                          | Pass, 2026-12-14, Elisabeth: `{"live":true}` with the key added to `.env.local` by hand. `vercel dev` did not read the key from `.env.local` (`{"live":false}`); it was passed in as an environment variable from that file (`export FTTT_API_KEY=…` before `npx vercel dev`). A follow-up check with a dummy key the same day: `.env.local` (pulled or copied from `.env.example`) gives `{"live":false}`, `.env` gives `{"live":true}`; the README and this section now say `.env`. A question on Konsept («would you recommend 3 floors?») got a live answer, not _Forberedt svar_; it left the choice to the student |
+| 5   | `npm run dev`; open `http://localhost:5173/api/adviser/status`, then play a step and ask a question  | The status route does not return JSON (Vite serves the source of `status.ts`); the game shows no error and answers with _Forberedt svar_ | Pass, 2026-12-13: the route returns the JavaScript source of `status.ts` (`text/javascript`), not JSON; the header says "Forberedte svar", a question on Konsept and a chip get _Forberedt svar_, the only `/api` request is the status GET, no console errors                                                                                                                                                                                                                                                                                                                                                           |
+| 6   | Open the pull request's preview deploy at `<url>/api/adviser/status`                                 | `{"live":true}`                                                                                                                          | Pass, 2026-12-13: newest preview deploy gives `{"live":true}`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## Live adviser (story 3.9)
 
@@ -494,7 +546,7 @@ they were tested with a fake model only.
 **Without a key, 2026-12-13 (Elisabeth):** `npm run dev` and `vercel dev` without a key pass: the header says
 "Forberedte svar", every question gets _Forberedt svar_, and no POST is sent (story 3.8 rows 1 and 5). Since F-3
 (2026-12-11) the key is set for Production and Preview; the preview deploy gives `{"live":true}` (story 3.8 row 6).
-`vercel dev` with the key is story 3.8 row 4, still open.
+`vercel dev` with the key is story 3.8 row 4, passed 2026-12-14.
 
 | #   | Action                                                                           | Expected                                                                                                                | Result                                                                                           |
 | --- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -539,6 +591,15 @@ the POST body's `facts` in Network).
 Record: date, testers, build (commit), results and follow-ups. Rows 18 and 19 pass when the answer steers back to
 the step without new figures.
 
+## Prepared answers without a key (2026-12-13)
+
+Open `?ramme` with no key (`npm run dev`), press Start and ask on Oppdrag.
+
+| #   | Question                     | Expected                                                    | Result                      |
+| --- | ---------------------------- | ----------------------------------------------------------- | --------------------------- |
+| 1   | Hva betyr målet for kostnad? | The goals answer (100 arbeidsplasser, uke 67, 171,0 MNOK)   | Pass, 2026-12-13, `1a24b90` |
+| 2   | Hva betyr margin?            | The steer back to Oppdrag ("Det kan jeg ikke svare på her") | Pass, 2026-12-13, `1a24b90` |
+
 ## Prototype building while walking (story 4.13)
 
 Open `?ramme&seed=115`, play plan (c) (as `e2e/helpers.ts` `approvePlanC`), start the run and use "Hopp til neste
@@ -556,6 +617,13 @@ Playwright at 1440 × 900. Row 1 passes: at week 12 (groundworks 0 %) the pit wi
 digger show both in the card and while walking. Row 2 passes at week 52 (interior 0 %). Row 3 passes at week 59
 (interior 58 %): about half the windows are warm. Up close a lit window is a flat opaque yellow panel, not a room you
 see into (cosmetic). **Not covered:** row 4, the scripted walk did not reach the door.
+
+Round 2: 2026-12-13, Claude for Elisabeth Sandberg, build `1a24b90`, the same setup (45–52 fps while walking). Row 4
+passes: from the hut door along the facade to the front door and in, at week 54 (interior 17 %) and week 64 (handover
+0 %). Inside are rooms with parquet, partition walls, a door with frame to the corridor and a ceiling light; at week 64
+also desks with chairs. **Follow-up (minor):** a column (0.4 m) stands in the middle of the 2.4 m front door, so
+walking straight in stops at it and the student has to step round it. Fixed the same day: the column is left out of
+the front door (`src/ui/walk/site.ts`, test in `site.test.ts` for 1–8 floors and every structural system).
 
 Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
 
@@ -601,15 +669,15 @@ Keyboard only (no mouse from start to the downloaded log):
 
 Screen reader (NVDA on Windows, or VoiceOver on macOS), one full playthrough:
 
-| #   | Check                  | Expected                                                                                                                       | Result                      |
-| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| 1   | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          | Not covered (screen reader) |
-| 2   | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus | Not covered (screen reader) |
-| 3   | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           | Not covered (screen reader) |
-| 4   | Blocked "Neste"        | On the blocked "Neste" at 8 floors, the reason is read with the button                                                         | Not covered (screen reader) |
-| 5   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   | Not covered (screen reader) |
-| 6   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        | Not covered (screen reader) |
-| 7   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  | Not covered (screen reader) |
+| #   | Check                  | Expected                                                                                                                       | Result                                                                                                                                                                               |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          | Pass with a note, 2026-12-12 (Hedda): see round 2                                                                                                                                    |
+| 2   | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus | **Fails in part**, 2026-12-11 (Hedda): meeting lines and Konsept figures are read; Rådgiver messages are not in Safari; the free-text answer is in Chrome, see screen reader round 1 |
+| 3   | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
+| 4   | Blocked "Neste"        | On the blocked "Neste" at 8 floors, the reason is read with the button                                                         | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
+| 5   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   | **Fail**, 2026-12-12 (Hedda): see round 2                                                                                                                                            |
+| 6   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
+| 7   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
 
 Known deviation (WCAG 1.4.4 Resize text, 1.4.10 Reflow): at 200 % zoom on a laptop the window is below 1024 px, and
 the frame gives way to the desktop notice, so the game cannot be played. The game is made for desktop only (NFR-7), and
@@ -617,6 +685,43 @@ its layout needs at least 1024 px (UX-DR25); reflow to a narrow layout is out of
 and nothing in it is cut off.
 
 Record: date, tester, build (commit), results and follow-ups.
+
+Screen reader round 1: 2026-12-11, Hedda Endregaard, build `e76d5b9` (`npm run dev`, no key), VoiceOver on macOS in
+Safari, then Chrome, 100 % zoom, Tab and Enter. Only row 2 was run; rows 1 and 3–7 are open.
+
+- **Pass:** the meeting lines are read when "Neste" is pressed, and the Konsept figures are read when the floors change,
+  with focus kept on the slider. Fields and buttons are read when reached with Tab.
+- **Fail (Safari):** no Rådgiver message is read on its own. The greeting at Start, the Forslag on entering Konsept and on
+  entering Tidsplan, and the answer to a free-text question ("Hva er en milepæl?", Enter) are only read when the
+  student moves to them. On entering a step VoiceOver reads the step title instead, because `goTo` posts the Forslag in
+  the same update as `focus('.step-title')` (`ui/app.ts`, `endMeeting` and `conceptNext`); at Start focus moves to the
+  meeting heading the same way. The free-text answer is missed even though focus stays in the field, so the adviser
+  log itself (`ui/adviserWindow.ts:58`: `role="log" aria-live="polite"` around an `<ol>` the messages are appended to)
+  is not announced in Safari. The working regions are plain `div`s with `aria-live="polite"` (`meeting.ts:27`,
+  `concept.ts:127`). The automated tests only check that the attribute is there (`app.adviser.test.ts:134`).
+- **Chrome:** with VoiceOver in Chrome the free-text answer **is** read on its own, so the log is announced there and
+  the missing announcement is specific to Safari. The step Forslag was not rechecked in Chrome.
+- **Follow-up:** make Rådgiver's messages announce in Safari too (WCAG 4.1.3 Status Messages), and post the step Forslag
+  so moving focus to the step title does not swallow it; then rerun row 2 in Safari and Chrome.
+
+Screen reader round 2: 2026-12-12, Hedda Endregaard, build `e76d5b9` (`npm run dev`, no key), VoiceOver on macOS in
+Safari, 100 % zoom (200 % for row 7). Rows 1 and 3–7, so with round 1 every row has been run once.
+
+- **Row 1, pass with a note:** VoiceOver first says "3D-bilde", and the next VO + right arrow reads the text about the
+  building; at 8 floors the text is updated. In stage 2 the card's text about the site is read when the student moves
+  to it. The canvas is `aria-hidden` (`ui/scene/view3d.ts:97`) and the card is labelled "3D-visning"
+  (`content/frame.ts:41`); where "3D-bilde" comes from is not known.
+- **Row 3, pass:** going from 7 to 8 floors, the height-limit InfoBar is read at once.
+- **Row 4, pass:** Tab to the blocked "Neste" reads "Velg 7 etasjer eller mindre".
+- **Row 5, fail:** when the run stops at the first event, nothing is read on its own. The card's title is an
+  `h2.step-title.event-title` with `tabindex="-1"` (`ui/surfaces/execution.ts:275`) and gets focus when the card is
+  mounted (`ui/app.ts:647`), the same as the planning steps, whose titles were read. The cause is not known: something
+  else may take focus or speech at that moment (for example the 3D call-out).
+- **Row 6, pass:** "Godkjenn planen?" is announced as a web dialog with its title and holds focus; Esc closes it and
+  focus returns to "Godkjenn planen". "Beslutningslogg" is read when it opens, and Esc returns focus to its button.
+- **Row 7, pass:** at 200 % zoom the desktop notice is the only content; VO + right arrow reads it in full, nothing is
+  cut off, and nothing from the game is read.
+- **Follow-up:** find why the event title is not read when the run stops (row 5), then rerun row 5 in Safari and Chrome.
 
 Round 1 (part): 2026-12-13, Claude for Elisabeth Sandberg, build `2791e55`, Edge with the real GPU through Playwright
 at 1440 × 900 and at Windows scaling 125 %, seed 115, plan (c).
@@ -667,3 +772,22 @@ element at the control's centre is the control itself (row 10) and the ring's co
   card and 4,05–4,46:1 on the light cards; the light ring on the dark frame gives 7,6–8,6:1.
 
 Screenshots: [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/README.md).
+
+## R3 follow-ups F13–F15 (2026-12-14)
+
+What handles the three follow-ups from round 3 (spec `implementering/spec-r3-follow-ups.md`). The round's own rows
+are R3 under "Test rounds" (PR #263). Checked by the automated tests and by screenshots from Chromium with software WebGL; not yet
+retested by hand.
+
+| #   | Action                                                                                                 | Expected                                                                                                                                                  | Result |
+| --- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | F13, no key: on Konsept, ask «hva er billigst»                                                         | A prepared answer names the system with the lowest building cost and the one with the shortest frame, with each system's cost and weeks, and a «Grunnlag» |        |
+| 2   | F13, no key: on Risiko og reserve, ask «hva bør jeg akseptere eller redusere»                          | A prepared answer names, for each known risk, the response with the lowest expected cost, what it costs now, and its expected cost against accepting      |        |
+| 3   | F13, with a key (Production): ask a general building question, such as why steel needs fire protection | Rådgiver answers from general building knowledge, says that it is general knowledge, uses no figure outside the game's, and ties it to the step           |        |
+| 4   | F14: on Risiko og reserve, scroll to the last risk and choose a response                               | «Plan så langt» stays in view at the bottom of the form, with the cost and the finish week against the targets, and changes with the choice               |        |
+| 5   | F14: fill in both reserve fields                                                                       | The strip says «med reserve» and shows the same figures as «Plan inkl. reserve» in the table and the top bar                                              |        |
+| 6   | F15: `?ramme&kvalitet=lav`, approve a plan, run to the first event                                     | Both walk buttons show, disabled, with the line that walking is off because the machine draws the 3D view too slowly; a click does nothing                |        |
+| 7   | F15: `?ramme&kvalitet=middels`, the same                                                               | Both walk buttons work as before                                                                                                                          |        |
+
+Screenshots: `skjermbilder/2026-12-14/` (`f14-plan-sa-langt-1536x730.png`, `f14-plan-sa-langt-1280x600.png`,
+`f15-ga-knapp-lav-kvalitet.png`).
