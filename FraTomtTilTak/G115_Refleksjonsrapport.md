@@ -36,7 +36,7 @@ Hovedmålet er at studenten skal oppleve hvorfor byggeprosjekter går over tid o
 ### 2.2 Arbeidsmetodikk
 
 Gruppen møttes på teams minst en gang i uken og benyttet chatten i teams for å avklare eller informere om hva man jobbet med ved behov.
-Noen av oppgavene fordelte vi i arbeidsmøtene, noe avklarte vi chattene, eller så benyttet vi BMAD help for å se hvor vi var i løypen og hvilke oppgaver man kunne fortsette på. Vi benyttet også Gitub for å sjekke status, hva som ble jobbet med og hva som var ferdig (feks logger, pull requests).
+Noen av oppgavene fordelte vi i arbeidsmøtene, noe avklarte vi chattene, eller så benyttet vi BMAD help for å se hvor vi var i løypen og hvilke oppgaver man kunne fortsette på. Vi benyttet også Gitub for å sjekke status, hva som ble jobbet med og hva som var ferdig (feks logger, pull requests). Per 14. desember: 269 flettede pull requests, 1307 commits på `main`, 94 story-specs og alle 86 stories satt til `done`.
 
 Alle i gruppen kjøpte claude abonnement, som ble benyttet i prosjekt arbeidet. KI agenten ble benyttet til å utføre oppgaven etter BMAD rammeverket, samt var et viktig verktøy for å kunne holde seg oppdatert i hva de andre gruppen hadde gjort og hvor man skulle jobbe videre i prosjektet.
 
@@ -342,4 +342,4 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 
 ---
 
-**Ordantall:** ca. 4950 i punkt 2–7 (intro og vedlegg teller ikke; mål: 3000–5000)
+**Ordantall:** ca. 4960 i punkt 2–7 (intro, overskrifter, tabeller og vedlegg teller ikke; mål: 3000–5000)
