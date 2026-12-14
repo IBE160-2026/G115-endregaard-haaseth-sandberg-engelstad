@@ -36,19 +36,27 @@ const json = (/** @type {unknown} */ body, status = 200) =>
 
 const fail = (/** @type {number} */ status) => json({ error: status }, status);
 
-/** Only the status code goes to the log: no key, no question, no facts, no message text. */
-function logUpstream(/** @type {unknown} */ err) {
-  const status = err instanceof Anthropic.APIError ? (err.status ?? 'network') : 'unknown';
-  console.warn(`[adviser] model call failed (${status})`);
-}
+/** A code word from the API (an error type or a stop reason), kept only if it looks like one. Never message text. */
+const codeWord = (/** @type {unknown} */ word) =>
+  typeof word === 'string' && /^[a-z_]{1,40}$/.test(word) ? word : 'other';
 
 /**
- * A 502 the model call itself did not cause: only a fixed reason goes to the log, so the next failure can be
- * read in Vercel's function log. No key, no question, no facts, no message text.
- * @param {'tool rounds' | 'stop reason' | 'bad reply'} reason
+ * Which call failed, with the status and the API error type: no key, no question, no facts, no message text
+ * (the API error message is left out too).
  */
-function logRejected(reason) {
-  console.warn(`[adviser] reply rejected (${reason})`);
+function logUpstream(/** @type {number} */ call, /** @type {unknown} */ err) {
+  let cause = 'unknown';
+  if (err instanceof Anthropic.APIError) {
+    cause = err.status === undefined ? 'network' : `${err.status}`;
+    if (err.type != null) cause += ` ${codeWord(err.type)}`;
+  }
+  console.warn(`[adviser] model call ${call} failed (${cause})`);
+}
+
+/** A 502 with no API error: which call, and why its reply could not be used (a fixed reason, no text). */
+function noReply(/** @type {number} */ call, /** @type {string} */ reason) {
+  console.warn(`[adviser] no usable reply on call ${call} (${reason})`);
+  return fail(502);
 }
 
 /** Maps an SDK error to the status the client sees. All of them mean "use the prepared answer". */
@@ -127,9 +135,11 @@ export async function handleAdviser(request, deps = {}) {
   /** @type {import('./contract.js').Calculation[]} */
   const calculations = [];
   let response;
+  let call = 0;
   for (let round = 0; ; round++) {
     const left = deadline - now();
     if (left <= 0) return fail(504);
+    call = round + 1;
     try {
       response = await client.beta.messages.create(
         {
@@ -148,15 +158,12 @@ export async function handleAdviser(request, deps = {}) {
         { timeout: left },
       );
     } catch (err) {
-      logUpstream(err);
+      logUpstream(call, err);
       return fail(statusFor(err));
     }
     if (response?.stop_reason !== 'tool_use') break;
     // Story 3.15: run every calculation the model asked for, answer them all in one turn, and ask again.
-    if (round + 1 >= LIMITS.toolRounds) {
-      logRejected('tool rounds');
-      return fail(502);
-    }
+    if (round + 1 >= LIMITS.toolRounds) return noReply(call, 'tool rounds');
     const content = echoable(response.content ?? []);
     messages.push({ role: 'assistant', content });
     const results = content
@@ -174,10 +181,7 @@ export async function handleAdviser(request, deps = {}) {
   }
 
   // A refusal or a cut-off reply has no usable JSON.
-  if (response?.stop_reason !== 'end_turn') {
-    logRejected('stop reason');
-    return fail(502);
-  }
+  if (response?.stop_reason !== 'end_turn') return noReply(call, `stop ${codeWord(response?.stop_reason ?? 'none')}`);
   const textBlock = (response.content ?? []).find(b => b?.type === 'text');
   let reply = null;
   try {
@@ -185,9 +189,6 @@ export async function handleAdviser(request, deps = {}) {
   } catch {
     reply = null;
   }
-  if (!reply) {
-    logRejected('bad reply');
-    return fail(502);
-  }
+  if (!reply) return noReply(call, 'no JSON reply');
   return json(calculations.length ? { ...reply, calculations } : reply);
 }

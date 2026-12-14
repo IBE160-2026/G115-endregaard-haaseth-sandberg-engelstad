@@ -25,9 +25,9 @@ This PRD turns the product brief `../../briefs/brief-G115-tre-stadier-2026-10-29
 - FR-15's example projects follow the citations as built (retro B1), and FR-18's assumption gives the measured time.
 - §7 and §8.3: walking around the site was built as an optional view (stories 4.12 and 4.13).
 
-Left as written on purpose, because the app or the measurements do not meet them yet: FR-33's decision-log record of the capacity, NFR-3, NFR-4 and the success metrics in §9.
+Left as written on purpose, because the app or the measurements do not meet them yet: NFR-3, NFR-4 and the success metrics in §9. *FR-33's decision-log record was built on 2026-12-14 (spec-prd-small-fixes).*
 
-**Revision 2026-12-14.** FR-17 after manual test round 3 (follow-up F13, Trond): the live model may answer general building questions from well-established knowledge, in words, and free text reaches two new prepared answers without a key. The figure check is unchanged. Not yet run with a key: a new adviser evaluation after the prompt change.
+**Revision 2026-12-14.** FR-17 after manual test round 3 (follow-up F13, Trond): the live model may answer general building questions from well-established knowledge, in words, and free text reaches two new prepared answers without a key. The figure check is unchanged. Not yet run with a key: a new adviser evaluation after the prompt change. FR-33 is now met in full: the first time the hire stepper reaches the capacity, the decision log gets one row "Nådde plassen på byggeplassen", also in the downloaded file (Oskar).
 
 **Revision 2026-12-14, story 6.6.** §13 gains a *Built in* column with the main stories for each row, from the coverage table in `epics.md`. The FR mapping is unchanged.
 

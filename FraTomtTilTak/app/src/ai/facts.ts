@@ -301,7 +301,11 @@ function risiko(state: Playthrough): Fact[] {
     fact('expectedDelay', 'Forventet forsinkelse med valgte tiltak', formatWeeksTenths(d.exposure.expectedDelayTenths)),
     fact('reserveWeeks', 'Foreslått reserve i tid', formatWeeks(Number(reserve.values.weeks))),
     fact('reserveCost', 'Foreslått reserve i penger', formatNokAsMnokFine(Number(reserve.values.cost))),
-    fact('reserveShare', 'Andel av byggetiden i reserve', percent(reserveSharePercent())),
+    fact(
+      'reserveShare',
+      'Grunnandel i reserveforslaget: andel av byggetiden etter referansen, før forventet forsinkelse',
+      percent(reserveSharePercent()),
+    ),
     fact(
       'referenceConstruction',
       'Byggetid etter referansen',

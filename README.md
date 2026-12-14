@@ -39,6 +39,11 @@ The group chose this direction after comparing three proposals. **Version 1.0 is
 
 **Known gap: screen reader announcements in Safari** (WCAG 4.1.3 Status Messages). With VoiceOver in Safari on macOS, Rådgiver's messages (the greeting, the Forslag on entering a step, the answer to free text) are not read out on their own, and the event title is not read when the run stops at an event. The text is on screen and can be read by moving to it. With VoiceOver in Chrome the free-text answer is read out on its own, so the gap is specific to Safari. Hedda Endregaard found it with real VoiceOver on 11 and 12 December; see "Screen reader round 1" and "Screen reader round 2" in [`FraTomtTilTak/app/docs/manual-test-plan.md`](FraTomtTilTak/app/docs/manual-test-plan.md) (rows 2 and 5). The group chose not to merge an untested fix the day before hand-over. The likely fix is one hidden status region that exists from page load, plus moving focus after the new content is drawn; it must be rerun in Safari and Chrome before it counts as fixed.
 
+**Known gaps left at hand-in (2026-12-14).** The group drew the line here, and these stay as found:
+- Performance (NFR-4): the 3D card checks its quality only once per card, so a heavy part later in stage 2 does not step the view down. The first CLT choice after loading pauses for about 0,9 s. The frame-rate measurement on an ordinary laptop was not passed.
+- Layout: at 150 % zoom (1272 px) «Bruk forslaget» is cut off in the Tidsplan card, and the stage 2 3D view is only 120–139 px high. At 1024 px the «Plan mot faktisk» figure is wider than its column and scrolls sideways.
+- Not measured: the playthrough time with five testers outside the group (SM-1), SM-2, SM-4 and NFR-3. Round R5 had one outside tester.
+
 ## With or without a live adviser
 
 The game runs in two modes. They differ only in how Rådgiver answers a question the student writes in free text; suggestions, warnings, events and the debrief come from the rules in the engine and are the same in both.

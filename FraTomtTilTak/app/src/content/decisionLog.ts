@@ -3,7 +3,7 @@
 
 import type { WarningKey } from '../engine/adviser/warn';
 import { PARTS } from '../engine/concept';
-import type { Part, Response, Risk } from '../engine/data/params';
+import { type Part, params, type Response, type Risk } from '../engine/data/params';
 import type { OptionId } from '../engine/options';
 import type { EventDecided, LogEntry } from '../engine/playthrough';
 import { CARD, eventText, OPTION_NAME } from './events';
@@ -25,6 +25,8 @@ export const LOG_TEXT = {
   left: (step: string) => `Forlot ${step}`,
   suggestion: 'Brukte Rådgivers forslag',
   approved: 'Godkjente planen',
+  capacityReached: 'Nådde plassen på byggeplassen',
+  capacity: (capacity: number) => `Høyst ${capacity} arbeidere samtidig`,
   hired: (h: number) => `(${h} arbeidere)`,
   reserve: (weeks: string, cost: string) => `reserve ${weeks} og ${cost}`,
 } as const;
@@ -95,6 +97,16 @@ export function logRows(log: readonly (LogEntry | EventDecided)[]): LogRow[] {
       }
       case 'planApproved':
         return [time, LOG_TEXT.approved, '', '', warnings(entry.openWarnings)];
+      case 'capacityReached': {
+        const cap = LOG_TEXT.capacity(params.S36.value);
+        return [
+          time,
+          LOG_TEXT.capacityReached,
+          PART_NAME[entry.part],
+          LOG_TEXT.none,
+          [cap, warnings(entry.warnings)].filter(Boolean).join('; '),
+        ];
+      }
       default: {
         // eventDecided, the only kind left.
         const cap = entry.warning ? CARD.heavyLead : '';
