@@ -80,6 +80,12 @@ Vi stolte ikke på at koden var riktig fordi KI sa det. Regneeksemplene ble test
 - Løsning: Måtte bare merge uten at Vercel tok i mot oppdateringen, siden det var å utvide abonnementet hos Vercel og betalingsløsning som var løsningen for å utvide grensen. Det ønsket vi ikke å benytte oss av.
 - KI sin rolle: Spurte Ki om Vercel grensen ville skape utfordringer, og det fikk vi tilbakemelding om at det ikke skulle gjøre. Men det medførte dat endringer på siden ikke oppdaterte seg eller kom over til Vercel og kunne sjekkes der.
 
+**Utfordring 4: Skjermleseren leser ikke opp Rådgiver i Safari (kjent avvik)**
+
+- Problem: Med VoiceOver i Safari leses ikke Rådgivers meldinger opp av seg selv (hilsenen, Forslaget når et steg åpnes og svaret på fritekst), og tittelen på hendelsen leses ikke opp når byggingen stopper. Teksten står på skjermen og kan leses når man flytter seg dit, men kravet om statusmeldinger (WCAG 4.1.3) er ikke oppfylt i Safari. I Chrome leses svaret på fritekst opp, så feilen gjelder Safari. Hedda fant feilen med ekte VoiceOver 11. og 12. desember (skjermleserrunde 1 og 2, rad 2 og 5 i [`app/docs/manual-test-plan.md`](app/docs/manual-test-plan.md)).
+- Løsning: Vi valgte å ikke rette feilen før levering. En retting må testes på nytt i Safari og Chrome på Mac, og det rakk vi ikke. Vi mente en uprøvd retting flettet dagen før levering var verre enn et kjent og dokumentert avvik. Avviket står i README, og et forslag til retting er beskrevet der.
+- KI sin rolle: En tidligere testrunde med KI, uten skjermleser installert, sjekket bare attributtene i koden og konkluderte med at rad 2 og 5 var i orden. Først testen med ekte VoiceOver viste at de feiler. Det viser at KI kan bekrefte at koden ser riktig ut, men ikke at den virker for brukeren.
+
 ### 3.2 Samarbeidsutfordringer
 
 Arbeidsgruppen består av studenter som jobber fulltid ved siden av studiet, og har arbeidstid til forskjellige tider på døgnet. Dette ga litt utfordringer med å finne tidspunkter som kunne passe for alle. Opplevde samarbeidet i gruppen som greit, hvor alle bidro inn i prosjektet. Det var utfordrende at vi ikke hadde et helt klart mål på hvordan vi ønsket at det skulle se ut til slutt, og at man derfor kanskje "safet" litt i avgjørelser man tok underveis i prosjektet.
