@@ -8,7 +8,7 @@ The after-run for PR #259 showed «massivtre er 1 uker raskere»: the calculator
 
 ## Rådgiver sees the fact ids it calculates with – 2026-12-14
 
-The calculation questions (22 and 23) gave 502 after 4–5 s on Production. Vercel's function log had no model error: the calculate tool asks for fact ids, but the prompt listed only label and value, so the model guessed ids, every calculation was refused, and the server gave up after three rounds. Each fact line now starts with its id (`- [cost.steel] Byggekostnad, Stål: 73,1 MNOK`), and the prompt says to keep ids out of the reply. A 502 the model call did not cause now logs its reason (`[adviser] reply rejected (tool rounds | stop reason | bad reply)`). The 13 December model change could not have fixed this; to be measured again after deploy.
+The calculation questions (22 and 23) gave 502 after 4–5 s on Production. Vercel's function log had no model error: the calculate tool asks for fact ids, but the prompt listed only label and value, so the model guessed ids, every calculation was refused, and the server gave up after three rounds. Each fact line now starts with its id (`- [cost.steel] Byggekostnad, Stål: 73,1 MNOK`), and the prompt says to keep ids out of the reply. A 502 the model call did not cause now logs its reason (`[adviser] reply rejected (tool rounds | stop reason | bad reply)`). The 13 December model change could not have fixed this. The after-run on Production (PR #259, `implementering/adviser-eval/2026-12-14-1757.md`): 32 of 32 answered, 22 and 23 included, with no guard discards; median 6,4 s, max 11,9 s.
 
 ## Manual test round 2 and the live adviser with `vercel dev` – 2026-12-14
 
