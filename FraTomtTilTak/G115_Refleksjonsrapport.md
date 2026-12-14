@@ -36,7 +36,7 @@ Hovedmålet er at studenten skal oppleve hvorfor byggeprosjekter går over tid o
 ### 2.2 Arbeidsmetodikk
 
 Gruppen møttes på teams minst en gang i uken og benyttet chatten i teams for å avklare eller informere om hva man jobbet med ved behov.
-Noen av oppgavene fordelte vi i arbeidsmøtene, noe avklarte vi chattene, eller så benyttet vi BMAD help for å se hvor vi var i løypen og hvilke oppgaver man kunne fortsette på. Vi benyttet også Gitub for å sjekke status, hva som ble jobbet med og hva som var ferdig (feks logger, pull requests).
+Noen av oppgavene fordelte vi i arbeidsmøtene, noe avklarte vi chattene, eller så benyttet vi BMAD help for å se hvor vi var i løypen og hvilke oppgaver man kunne fortsette på. Vi benyttet også Gitub for å sjekke status, hva som ble jobbet med og hva som var ferdig (feks logger, pull requests). Per 14. desember: 269 flettede pull requests, 1307 commits på `main`, 94 story-specs og alle 86 stories satt til `done`.
 
 Alle i gruppen kjøpte claude abonnement, som ble benyttet i prosjekt arbeidet. KI agenten ble benyttet til å utføre oppgaven etter BMAD rammeverket, samt var et viktig verktøy for å kunne holde seg oppdatert i hva de andre gruppen hadde gjort og hvor man skulle jobbe videre i prosjektet.
 
@@ -52,9 +52,9 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 
 *Erfaring:* Mye kom fra KI i starten, fordi vi manglet inngangsverdier og måtte ta valg før vi visste hva de innebar. Mengden dokumenter gjorde det også vanskelig å vite hva vi faktisk godkjente. Etter Bårds tilbakemelding ble linja klarere: reglene og regneeksemplene ble skrevet først, og vi endret store deler av tanken bak spillet.
 
-**Fase 2: Utvikling (22. nov.–13. des.):** Hver story ble bygget med Claude Code: spec, kode og tester, gjennomgang av uavhengige KI-reviewere og en pull request. Vi leste specen før byggingen startet, og PR-en før den ble flettet. Om mulig var det en av de andre gruppemedlemmene som godkjente PR-en, om det ikke var tilgjengelig ressurs godkjente man selv.
+**Fase 2: Utvikling (22. nov.–14. des.):** Hver story ble bygget med Claude Code: spec, kode og tester, gjennomgang av uavhengige KI-reviewere og en pull request. Vi leste specen før byggingen startet, og PR-en før den ble flettet. Om mulig var det en av de andre gruppemedlemmene som godkjente PR-en, om det ikke var tilgjengelig ressurs godkjente man selv.
 
-Vi stolte ikke på at koden var riktig fordi KI sa det. Regneeksemplene ble tester, og en PR med rød CI ble ikke flettet. Trond spilte gjennom spillet 11. desember og fant tolv punkter som ingen automatisk test hadde fanget. De ble rettet, og testrunde 2 (14. desember) ble bestått. Sluttdato for byggingen er 13.12.2026, og per 14. desember gjenstår bare story 6.6 (README og overlevering).
+Vi stolte ikke på at koden var riktig fordi KI sa det. Regneeksemplene ble tester, og en PR med rød CI ble ikke flettet. Trond spilte gjennom spillet 11. desember og fant tolv punkter som ingen automatisk test hadde fanget. De ble rettet, og testrunde 2 (14. desember) ble bestått. Sluttdato for byggingen er 14.12.2026, og per 14. desember gjenstår bare story 6.6 (README og overlevering).
 
 ---
 
@@ -293,7 +293,7 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 - GitHub: https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad
 - Appen: https://g115-endregaard-haaseth-sandberg-en.vercel.app
 
-**B. Skjermbilder** Tatt 13. desember i Edge med laptopens eget skjermkort, så 3D vises. Bildene fra Elisabeths sjekk ligger med forklaring i [`app/docs/skjermbilder/2026-12-13/`](app/docs/skjermbilder/2026-12-13/README.md), og bildene fra Oskars sjekk ligger i [`app/docs/skjermbilder/2026-12-13-oskar/`](app/docs/skjermbilder/2026-12-13-oskar/README.md). Skjermbildene fra nettlesersjekken 11. desember er tatt uten GPU og viser derfor ikke 3D.
+**B. Skjermbilder** Tatt 13. desember i Edge med laptopens eget skjermkort, så 3D vises. Bildene fra Elisabeths sjekk ligger med forklaring i [`app/docs/skjermbilder/2026-12-13/`](app/docs/skjermbilder/2026-12-13/README.md), og bildene fra Oskars sjekk ligger i [`app/docs/skjermbilder/2026-12-13-oskar/`](app/docs/skjermbilder/2026-12-13-oskar/README.md). Skjermbildene fra nettlesersjekken 11. desember er tatt uten GPU og viser derfor ikke 3D. Bildene fra 14. desember viser rettingene etter testrunde 3 og ligger i [`app/docs/skjermbilder/2026-12-14/`](app/docs/skjermbilder/2026-12-14/README.md).
 
 1. Stadium 1: konsept, tidsplan med Gantt-diagram og legg frem: `1440-konsept.png`, `1440-tidsplan.png`, `1440-leggfrem.png`, og de samme stegene ved 125 % skalering (`skalering-125-*.png`). Risiko og reserve: `1440-risiko.png`.
 2. 3D-byggeplassen: `gpu-3d-godkjent-plan.png`, `gpu-3d-uke39.png`, `gpu-3d-uke52.png`, og byggegropen, lysene og de innredede rommene mens man går (`4-13-*.png`)
@@ -302,14 +302,17 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 5. Debriefen: `1440-resultat.png` viser resultatet og starten på budsjettbroen, og `1440-viktigst.png` viser beslutningene som betydde mest.
 6. Skalering 150 % og rettingene etter den manuelle sjekken: `skalering-150-*.png` (før) og `skalering-*-hendelse-etter-fiks.png` (etter). Etter rettingen ligger gå-knappen over snakkeboblen, og ingenting på 3D-kortet kappes.
 7. Fra Oskars sjekk: AI-veien og plan mot faktisk (`f7f9-*.png`), byblokken (`byblokk-*.png`), bygget steg for steg (`2-14-*.png`), inn og ut inngangsdøra (`4-13-*.png`), tastaturet (`6-4-hopp-til-radgiver.png`) og ytelsesmålingen (`ytelse-maaling.png`).
+8. Fra 14. desember: «Plan så langt» blir stående synlig i Risiko og reserve (`f14-plan-sa-langt-*.png`), og gå-knappene vises deaktivert, med forklaring, på laveste kvalitetstrinn (`f15-ga-knapp-lav-kvalitet.png`).
 
 **C. Testresultater**
 
 | Vedlegg                      | Hva det viser                                                            | Fil                                                |
 | ---------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------- |
 | Manuell testplan             | Testradene og kjente avvik                                               | `app/docs/manual-test-plan.md`                   |
+| Manuelle testrunder R1–R5    | Fem runder 11.–14. desember: R1 ikke bestått (F1–F12), R2 bestått med F1–F12 rettet, R3 bestått med tre oppfølgingspunkter (F13–F15), R4 bestått med F13–F15 rettet, R5 bestått med en uavhengig tester utenfor gruppa | `app/docs/manual-test-plan.md` («Test rounds») |
 | Kvalitetstest av rådgiveren | 32 spørsmål mot produksjon, 8. desember                                | `implementering/adviser-eval/2026-12-08-1705.md` |
-| Kvalitetstest, siste kjøring | De samme 32 spørsmålene, 13. desember: 30 besvart, 2 uten svar           | `implementering/adviser-eval/2026-12-13-2026.md` |
+| Kvalitetstest, 13. desember  | De samme 32 spørsmålene: 30 besvart, 2 uten svar                         | `implementering/adviser-eval/2026-12-13-2026.md` |
+| Kvalitetstest, siste kjøring | De samme 32 spørsmålene, 14. desember: 32 besvart, ingen forkastet av tallsjekken, median 6,4 s | `implementering/adviser-eval/2026-12-14-1757.md` |
 | Live-runde SM-5              | Første runde med rådgiveren i produksjon, 7. desember                  | `implementering/b7-sm5-live-round-2026-12-07.md` |
 | Ytelse og tidsbruk           | Protokoll og resultatark for hastighet og lengden på en gjennomspilling | `app/docs/performance-and-timing.md`             |
 | Automatiske tester           | Enhetstester, nettlesertester og tilgjengelighet                         | `app/src/**/*.test.ts`, `app/e2e/`             |
@@ -325,6 +328,7 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 | Retroer                                | `implementering/epic-1-retro-2026-11-30.md`, `implementering/epic-3-retro-2026-12-07.md` |
 | Utsatte forbedringer                   | `implementering/deferred-work.md`                                                          |
 | Endringslogg                           | `G115_Changelog.md`                                                                        |
+| Vurdering mot målene og anbefalinger   | `G115_Recommendations.md`                                                                  |
 
 **E. Dokumentasjon av KI-bruken**
 
@@ -338,4 +342,4 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 
 ---
 
-**Ordantall:** ca. 4950 i punkt 2–7 (intro og vedlegg teller ikke; mål: 3000–5000)
+**Ordantall:** ca. 4960 i punkt 2–7 (intro, overskrifter, tabeller og vedlegg teller ikke; mål: 3000–5000)
