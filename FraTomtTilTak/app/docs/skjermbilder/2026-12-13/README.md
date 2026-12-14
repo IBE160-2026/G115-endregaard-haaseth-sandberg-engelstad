@@ -46,11 +46,13 @@ Rad 1–4 bestått. Oppfølging: i stadium 2 blir 3D-kortet svært lavt, og linj
 
 ## 1440 × 900 (100 %)
 
-| Start                           | Konsept                        | Tidsplan                       |
-| ------------------------------- | ------------------------------ | ------------------------------ |
-| ![Start](1440-start.png)        | ![Konsept](1440-konsept.png)   | ![Tidsplan](1440-tidsplan.png) |
-| **Legg frem**                   | **Stadium 3: resultat**        |                                |
-| ![Legg frem](1440-leggfrem.png) | ![Resultat](1440-resultat.png) |                                |
+| Konsept                        | Tidsplan                       | Legg frem                       |
+| ------------------------------ | ------------------------------ | ------------------------------- |
+| ![Konsept](1440-konsept.png)   | ![Tidsplan](1440-tidsplan.png) | ![Legg frem](1440-leggfrem.png) |
+| **Stadium 3: resultat**        |                                |                                 |
+| ![Resultat](1440-resultat.png) |                                |                                 |
+
+Startskjermen (`1440-start.png`) ble fjernet 2026-12-14: bildet var helt hvitt.
 
 ## Runde 2, 13. desember kveld
 

@@ -295,14 +295,13 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 
 **B. Skjermbilder** Tatt 13. desember i Edge med laptopens eget skjermkort, så 3D vises. Bildene fra Elisabeths sjekk ligger med forklaring i [`app/docs/skjermbilder/2026-12-13/`](app/docs/skjermbilder/2026-12-13/README.md), og bildene fra Oskars sjekk ligger i [`app/docs/skjermbilder/2026-12-13-oskar/`](app/docs/skjermbilder/2026-12-13-oskar/README.md). Skjermbildene fra nettlesersjekken 11. desember er tatt uten GPU og viser derfor ikke 3D.
 
-1. Startskjermen: `1440-start.png`
-2. Stadium 1: konsept, tidsplan med Gantt-diagram og legg frem: `1440-konsept.png`, `1440-tidsplan.png`, `1440-leggfrem.png`, og de samme stegene ved 125 % skalering (`skalering-125-*.png`). Risiko og reserve: `1440-risiko.png`.
-3. 3D-byggeplassen: `gpu-3d-godkjent-plan.png`, `gpu-3d-uke39.png`, `gpu-3d-uke52.png`, og byggegropen, lysene og de innredede rommene mens man går (`4-13-*.png`)
-4. Rådgiveren med et varsel og grunnlaget for det: `skalering-125-tidsplan.png`. Uten nøkkel gir rådgiveren forberedte svar: `oppdrag-forberedte-svar.png`.
-5. Stadium 2: `skalering-125-stadium2.png` viser prognosen, og `1440-hendelse.png` viser en hendelse med valg.
-6. Debriefen: `1440-resultat.png` viser resultatet og starten på budsjettbroen, og `1440-viktigst.png` viser beslutningene som betydde mest.
-7. Skalering 150 % og rettingene etter den manuelle sjekken: `skalering-150-*.png` (før) og `skalering-*-hendelse-etter-fiks.png` (etter). Etter rettingen ligger gå-knappen over snakkeboblen, og ingenting på 3D-kortet kappes.
-8. Fra Oskars sjekk: AI-veien og plan mot faktisk (`f7f9-*.png`), byblokken (`byblokk-*.png`), bygget steg for steg (`2-14-*.png`), inn og ut inngangsdøra (`4-13-*.png`), tastaturet (`6-4-hopp-til-radgiver.png`) og ytelsesmålingen (`ytelse-maaling.png`).
+1. Stadium 1: konsept, tidsplan med Gantt-diagram og legg frem: `1440-konsept.png`, `1440-tidsplan.png`, `1440-leggfrem.png`, og de samme stegene ved 125 % skalering (`skalering-125-*.png`). Risiko og reserve: `1440-risiko.png`.
+2. 3D-byggeplassen: `gpu-3d-godkjent-plan.png`, `gpu-3d-uke39.png`, `gpu-3d-uke52.png`, og byggegropen, lysene og de innredede rommene mens man går (`4-13-*.png`)
+3. Rådgiveren med et varsel og grunnlaget for det: `skalering-125-tidsplan.png`. Uten nøkkel gir rådgiveren forberedte svar: `oppdrag-forberedte-svar.png`.
+4. Stadium 2: `skalering-125-stadium2.png` viser prognosen, og `1440-hendelse.png` viser en hendelse med valg.
+5. Debriefen: `1440-resultat.png` viser resultatet og starten på budsjettbroen, og `1440-viktigst.png` viser beslutningene som betydde mest.
+6. Skalering 150 % og rettingene etter den manuelle sjekken: `skalering-150-*.png` (før) og `skalering-*-hendelse-etter-fiks.png` (etter). Etter rettingen ligger gå-knappen over snakkeboblen, og ingenting på 3D-kortet kappes.
+7. Fra Oskars sjekk: AI-veien og plan mot faktisk (`f7f9-*.png`), byblokken (`byblokk-*.png`), bygget steg for steg (`2-14-*.png`), inn og ut inngangsdøra (`4-13-*.png`), tastaturet (`6-4-hopp-til-radgiver.png`) og ytelsesmålingen (`ytelse-maaling.png`).
 
 **C. Testresultater**
 

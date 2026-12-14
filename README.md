@@ -18,7 +18,22 @@ Building projects run on average 32 % over schedule and 62 % over cost. Project 
 
 ## Status
 
-The group chose this direction after comparing three proposals. **The app is built:** all three stages can be played from the start screen to the debrief, with or without a Claude key. Epics 0 to 5 are done. In epic 6 (quality and hand-over), the manual test plan with its first round (story 6.3) and this README with the hand-over (story 6.6) are still in progress; see `FraTomtTilTak/implementering/sprint-status.yaml`. The previous game (v0.5, *Regjeringskvartalet Light*) was removed in story 1.6 and is kept as the git tag `v0.5`. The published app is at <https://g115-endregaard-haaseth-sandberg-en.vercel.app>.
+The group chose this direction after comparing three proposals. **Version 1.0 is the hand-in version.** All three stages can be played from the start screen to the debrief, with or without a Claude key. Epics 0 to 5 and epic 7 (the rebuild after test round 1) are done. In epic 6 (quality and hand-over), stories 6.1 to 6.5 are done, the manual test plan has had four rounds (R1 to R4, 11 to 14 December 2026), and this README with the hand-over (story 6.6) is in review; see [sprint-status.yaml](FraTomtTilTak/implementering/sprint-status.yaml). On 14 December, Trond Skistad, who is not in the group, played two full playthroughs on the published app and looked through the repository on GitHub; see round R5 in the [manual test plan](FraTomtTilTak/app/docs/manual-test-plan.md). The previous game (v0.5, *Regjeringskvartalet Light*) was removed in story 1.6 and is kept as the git tag `v0.5`. The published app is at <https://g115-endregaard-haaseth-sandberg-en.vercel.app>.
+
+![Tidsplan, step 3 of the plan: an estimate for each main part, the Gantt chart against the target week 67, and Rådgiver warning that groundworks is far below the reference](FraTomtTilTak/app/docs/skjermbilder/2026-12-13/1440-tidsplan.png)
+
+*Tidsplan in stage 1, on a build without a key (Rådgiver shows "Forberedte svar"). The top bar holds the budget and the finish week against the client's targets, 171 MNOK and week 67.*
+
+### How to play
+
+1. Open the app and press «Start spillet», then «Start ny gjennomspilling». The client's order is read in the site hut; «Hopp over» goes straight on.
+2. **Konsept:** choose the number of floors and the structural system. The top bar shows the cost and finish week against the targets.
+3. **Tidsplan:** estimate whole weeks for each of the six main parts, or press «Bruk forslaget», and pick two or three milestones.
+4. **Risiko og reserve:** choose a response to each known risk, and set a reserve in weeks and MNOK. Ask Rådgiver about any step in the box at the bottom right.
+5. **Legg frem:** read the warnings, then «Godkjenn planen».
+6. **Stage 2:** «Start byggingen». At each event, choose an option; your path is compared with AI-veien, the AI's own plan. Space pauses the run when no button or field has focus.
+7. **Stage 3:** the debrief shows the result, the budget bridge, what mattered most and your plan against the actual. «Last ned beslutningsloggen» gives the decision log as CSV.
+8. A full playthrough took about 30 minutes in round 1, 21 in round 2 and 8 in round 3 of the manual tests. The game needs a window at least 1024 px wide.
 
 **Known gap: zoom at 200 %** (WCAG 1.4.4 Resize text, 1.4.10 Reflow). The game is made for desktop (NFR-7), and its layout needs at least 1024 px (UX-DR25). At 200 % zoom on a laptop the window is narrower than that, so the game shows a notice asking for a wider window, and it cannot be played. A narrow layout is out of scope; see the accessibility part of `FraTomtTilTak/app/docs/manual-test-plan.md`.
 
@@ -44,16 +59,23 @@ Requires [Node.js](https://nodejs.org/) 22.12 or newer. No API keys or accounts 
 ```bash
 cd FraTomtTilTak/app
 npm install
-npm run dev     # serves the app at http://localhost:5173
-npm test        # runs the tests
-npm run coverage  # runs the tests and measures coverage; report in coverage/index.html
-npm run build   # type-checks and builds to dist/
+npm run dev           # serves the app at http://localhost:5173; open it and press «Start spillet»
+npm test              # runs the unit and DOM tests (Vitest)
+npm run coverage      # runs the same tests and measures coverage; report in coverage/index.html
+npm run build         # type-checks and builds to dist/
+npm run preview       # serves the built dist/ at http://localhost:4173
 npm run check:bundle  # after a build: fails if dist/ holds the key name, the SDK or process.env
-npm run lint    # checks lint rules and formatting (Biome); fails on any error or warning
-npm run format  # rewrites files to the shared format
+npm run lint          # checks lint rules and formatting (Biome); fails on any error or warning
+npm run format        # rewrites files to the shared format
+npm run e2e           # browser tests (Playwright with axe) in Chromium, desktop and phone size
+npm run shot          # screenshots of / and /?spill&seed=1 at desktop and phone size, to .shots/
+npm run icons         # writes the icon set in assets/icons/ again from generate.mjs
+npm run eval:adviser  # Rådgiver's quality test; without a key it prints how to set one and stops
 ```
 
-On every pull request and every push to `main`, GitHub Actions runs `npm run lint`, `npm test`, `npm run build` and `npm run check:bundle` on Node 22 (`.github/workflows/ci.yml`). A red check means one of them failed. Vercel only builds (which includes the type check) and runs neither lint nor tests.
+`npm run e2e` and `npm run shot` need Chromium for Playwright once: `npx playwright install chromium` (on Linux, `npx playwright install --with-deps chromium`, as in CI). Both start their own Vite server. `npm run eval:adviser` calls Claude only with `FTTT_API_KEY` or `ADVISER_URL` set, writes its report to `FraTomtTilTak/implementering/adviser-eval/`, and is never part of `npm test` or CI.
+
+On every pull request and every push to `main`, GitHub Actions runs two jobs on Node 22 ([ci.yml](.github/workflows/ci.yml)): `npm run lint`, `npm run coverage`, `npm run build` and `npm run check:bundle` in one, and `npm run e2e` in the other. A red check means one of them failed. Vercel only builds (which includes the type check) and runs neither lint nor tests.
 
 CI runs the tests through `npm run coverage`, which fails if `src/engine` (the simulation rules) drops below the thresholds in `vite.config.ts`; measured on 2026-12-13 at commit `69bfe64`, the whole app had 89 % line and 85 % branch coverage, and `src/engine` had 99.6 % line, 96.8 % branch and 100 % function coverage.
 
@@ -84,7 +106,7 @@ The simulation engine lives in `FraTomtTilTak/app/src/engine/` (built from story
 
 ## Architecture at a glance
 
-*The decided architecture for the new app; it is being built story by story. The full rules (AD-1 to AD-20) are in the [architecture document](FraTomtTilTak/planlegging/architecture/architecture-fra-tomt-til-tak-2026-11-05/ARCHITECTURE-SPINE.md).*
+*The architecture as built in version 1.0. The full rules (AD-1 to AD-20) are in the [architecture document](FraTomtTilTak/planlegging/architecture/architecture-fra-tomt-til-tak-2026-11-05/ARCHITECTURE-SPINE.md), and its Structural Seed maps each folder to the stories that built it.*
 
 **Parts.** A static web app in TypeScript, built with Vite, with the 3D site in three.js. It runs entirely in the browser. The only server code is one small function on Vercel that calls Claude.
 
@@ -120,14 +142,45 @@ graph LR
 Everything for *Fra tomt til tak* is in one folder:
 
 - `FraTomtTilTak/` — the project
-  - `app/` — the application: source code (`src/`), icons (`assets/`) and build setup. Vercel builds from here.
+  - `app/` — the application and its build setup. Vercel builds from here.
+    - `src/` — the game: `engine/`, `content/`, `ai/` and `ui/` (see the table above), with each test beside its code
+    - `api/` — the server function that calls Claude, with its helpers and tests in `api/_lib/`
+    - `assets/` — the 3D environment maps, models and textures (`hdri/`, `models/`, `textures/`), and the icons in `icons/`, written by `assets/icons/generate.mjs`
+    - `e2e/` — browser tests (Playwright with axe)
+    - `eval/` — Rådgiver's quality test (`npm run eval:adviser`)
+    - `test/` — test harnesses, seeded draws and the shared source scan
+    - `scripts/` — `check-bundle.mjs` (no key in the built bundle) and `shot.mjs` (screenshots)
+    - `docs/` — the manual test plan, the performance and timing sheet, and screenshots from the manual checks
   - `planlegging/` — the plans: brief, PRD, simulation rules, research, UX, architecture and `epics.md`
-  - `implementering/` — stories and sprint status, created as the work starts
-  - `G115_*.md` — the group's G115 files (changelog, dilemmas, final prompt, recommendations)
+  - `implementering/` — one spec per story or fix, the epic contexts and retrospectives, the sprint status, the deferred work and the adviser evaluations
+  - `G115_*.md` — the group's G115 files (changelog, dilemmas, final prompt, recommendations, reflection report)
+- `.github/workflows/ci.yml` — CI: lint, tests with coverage, build, bundle scan and browser tests
 - `01. Admin/` — course material: the instructor's feedback on the brief
 - `02. Arkiv/` — what *Fra tomt til tak* replaces, kept as a source of ideas: the earlier plans, the v0.x specs, and AI_BYGGplant with its agents (see its README)
 - `_bmad/` — the BMAD framework, with its Claude Code skills in `.claude/skills/`
 - `.logs/` — session logs per group member
+
+## Process evidence
+
+How the app was planned, built, reviewed and tested with AI, in the order a reader may want it:
+
+- **Plan to code.** The [PRD](FraTomtTilTak/planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/prd.md) §13 maps each item in the assignment to its FRs and the stories that built them; [epics.md](FraTomtTilTak/planlegging/epics.md) maps every FR and NFR to stories.
+- **Specs.** One spec per story or fix in [`implementering/`](FraTomtTilTak/implementering/) (`spec-*.md`), each with its intent, tasks, acceptance criteria, implementation notes, review triage log and verification.
+- **Sprint status.** [sprint-status.yaml](FraTomtTilTak/implementering/sprint-status.yaml): every story's state and the retro action items.
+- **Retrospectives.** [Epic 1](FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md) and [epic 3](FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md); retrospectives were held for epics 1 and 3 only; the [deferred work](FraTomtTilTak/implementering/deferred-work.md) holds what reviews and retros left for later.
+- **Decisions and dilemmas.** [G115_Dilemmas.md](FraTomtTilTak/G115_Dilemmas.md): the choices Claude Code put to the group, with the replies word for word; [G115_Changelog.md](FraTomtTilTak/G115_Changelog.md): the major iterations, with their pull requests.
+- **Session logs.** [`.logs/`](.logs/): what each member did in each working session with Claude Code, and their open points in `issues.md`.
+- **Manual tests.** The [manual test plan](FraTomtTilTak/app/docs/manual-test-plan.md), with rounds R1 to R4 and their follow-ups, and the [screenshots from the checks by hand](FraTomtTilTak/app/docs/skjermbilder/2026-12-13/README.md).
+- **Adviser evaluation.** Rådgiver's quality test runs 32 questions against the live model; the reports are in [`adviser-eval/`](FraTomtTilTak/implementering/adviser-eval/), the newest [2026-12-14-1757.md](FraTomtTilTak/implementering/adviser-eval/2026-12-14-1757.md).
+- **Performance.** The [performance and timing sheet](FraTomtTilTak/app/docs/performance-and-timing.md): time per stage and frame rate, measured with the `&maaling` panel.
+
+### Review examples
+
+Before merge, a story's change was reviewed by AI reviewers with different lenses (blind, edge case, verification gap), and each finding was triaged in the spec's Review Triage Log: patched, deferred or rejected, with the reason. Three findings that changed the code:
+
+- **A purity scan that missed code** ([spec 1.10](FraTomtTilTak/implementering/spec-1-10-seeded-table-and-purity-checks.md), finding 1, medium). The scan that keeps the engine free of the clock and the DOM stripped comments before strings, so code after `'a//b'` and code in `${…}` in a template string was never scanned. It was replaced by a one-pass scanner, and planted cases now turn it red.
+- **A test that passed with nothing checked** ([spec 2.11](FraTomtTilTak/implementering/spec-2-11-restyle-the-app-to-the-filmisk-direction.md), finding 10, high). The parser in the design-token value test skipped colours starting with `#`, so the test passed vacuously. A count check now fails an empty parse.
+- **Keywords that let an off-topic question through** ([R3 follow-ups](FraTomtTilTak/implementering/spec-r3-follow-ups.md), finding 1, high). New prepared-answer keywords («bør», «lønner», «pris») sent «Bør jeg ha en reserve?» to the wrong answer and let «Bør jeg spise pizza?» be answered. The keywords were narrowed, with routing and off-topic tests.
 
 ## Planning documents
 
