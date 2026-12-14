@@ -2,7 +2,8 @@
 # Vercel deploys main but runs no tests, so this check is where a red branch shows up (story 1.8).
 # check:bundle scans the built dist/ for the key, its name and the SDK (story 3.8, NFR-2).
 # GitHub reads workflows only from the root .github/, so the app's commands run in FraTomtTilTak/app.
-# The server function in FraTomtTilTak/app/api is in the same package: npm test covers it.
+# The server function in FraTomtTilTak/app/api is in the same package: the tests cover it.
+# The tests run once, through npm run coverage: it fails if src/engine drops below the thresholds in vite.config.ts.
 name: CI
 
 on:
@@ -36,7 +37,7 @@ jobs:
           cache-dependency-path: FraTomtTilTak/app/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      - run: npm run coverage
       - run: npm run build
       - run: npm run check:bundle
 
