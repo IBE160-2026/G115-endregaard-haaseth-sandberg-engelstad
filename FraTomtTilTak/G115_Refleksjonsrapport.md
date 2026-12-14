@@ -52,7 +52,7 @@ Vi valgte en enkel arkitektur med tre lag: en ren regelmotor, et KI-lag og en vi
 
 *Erfaring:* Mye kom fra KI i starten, fordi vi manglet inngangsverdier og måtte ta valg før vi visste hva de innebar. Mengden dokumenter gjorde det også vanskelig å vite hva vi faktisk godkjente. Etter Bårds tilbakemelding ble linja klarere: reglene og regneeksemplene ble skrevet først, og vi endret store deler av tanken bak spillet.
 
-**Fase 2: Utvikling (22. nov.–13. des.):** Hver story ble bygget med Claude Code: spec, kode og tester, gjennomgang av uavhengige KI-reviewere og en pull request. Vi leste specen før byggingen startet, og PR-en før den ble flettet. Om mulig var det en av de andre gruppemedlemmene som godkjente PR-en, om det ikke var tilgjengelig ressurs godkjente man selv.
+**Fase 2: Utvikling (22. nov.–14. des.):** Hver story ble bygget med Claude Code: spec, kode og tester, gjennomgang av uavhengige KI-reviewere og en pull request. Vi leste specen før byggingen startet, og PR-en før den ble flettet. Om mulig var det en av de andre gruppemedlemmene som godkjente PR-en, om det ikke var tilgjengelig ressurs godkjente man selv.
 
 Vi stolte ikke på at koden var riktig fordi KI sa det. Regneeksemplene ble tester, og en PR med rød CI ble ikke flettet. Trond spilte gjennom spillet 11. desember og fant tolv punkter som ingen automatisk test hadde fanget. De ble rettet, og testrunde 2 (14. desember) ble bestått. Sluttdato for byggingen er 14.12.2026, og per 14. desember gjenstår bare story 6.6 (README og overlevering).
 
