@@ -212,9 +212,10 @@ action_items:
   - id: "epic-1-retro-item-9-a9-give-every-own-pr-deferral-an-owner-a"
     epic: 1
     action: "A9: Give every own-PR deferral an owner and target story, and clear finished
-      items from each issues.md"
+      items from each issues.md. Closed 2026-12-14: the group drew the line before hand-in;
+      points still open in a member's issues.md are set aside (Oskar)"
     owner: "each member"
-    status: in-progress
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-3-retro-item-10-b1-settle-which-project-each-main-part-c"
     epic: 3
