@@ -676,17 +676,17 @@ Keyboard only (no mouse from start to the downloaded log):
 | 11  | Target size          | Every button, radio, slider thumb and stepper control is at least 24 × 24 px, or spaced so it counts (WCAG 2.5.8)        | Pass (2026-12-13)                                       |
 | 12  | Focus ring contrast  | The focus ring is at least 3:1 against the surface next to it, on light cards and on the dark frame (WCAG 1.4.11)        | Pass (2026-12-13, Oskar), lowest 3,84:1                 |
 
-Screen reader (NVDA on Windows, or VoiceOver on macOS), one full playthrough:
+Screen reader (NVDA or Narrator on Windows, or VoiceOver on macOS), one full playthrough:
 
-| #   | Check                  | Expected                                                                                                                       | Result                                                                                                                                                                               |
-| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          | Pass with a note, 2026-12-12 (Hedda): see round 2                                                                                                                                    |
-| 2   | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus | **Fails in part**, 2026-12-11 (Hedda): meeting lines and Konsept figures are read; Rådgiver messages are not in Safari; the free-text answer is in Chrome, see screen reader round 1 |
-| 3   | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
-| 4   | Blocked "Neste"        | On the blocked "Neste" at 8 floors, the reason is read with the button                                                         | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
-| 5   | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   | **Fail**, 2026-12-12 (Hedda): see round 2                                                                                                                                            |
-| 6   | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
-| 7   | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  | Pass, 2026-12-12 (Hedda)                                                                                                                                                             |
+| # | Check                  | Expected                                                                                                                       | Result                                                                                                                     |
+| - | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| 1 | 3D text alternative    | The 3D card's text ("… etasjer i …", the site in stage 2) is read; the canvas is not read as an image                          | Pass, 2026-12-14 (Elisabeth, Narrator in Edge); with a note in VoiceOver, 2026-12-12 (Hedda): see round 2                  |
+| 2 | Polite announcements   | New Rådgiver messages, the meeting lines, the Konsept figures and the hire stepper value are read once, without stealing focus | Pass, 2026-12-14 (Elisabeth, Narrator in Edge); **fails in part** in Safari, 2026-12-11 (Hedda): see screen reader round 1 |
+| 3 | Assertive announcement | The height-limit InfoBar at 8 floors is read at once                                                                           | Pass, 2026-12-12 (Hedda); 2026-12-14 (Elisabeth, Narrator in Edge)                                                         |
+| 4 | Blocked "Neste"        | On the blocked "Neste" at 8 floors, the reason is read with the button                                                         | Pass, 2026-12-12 (Hedda); 2026-12-14 (Elisabeth, Narrator in Edge)                                                         |
+| 5 | Event title            | When the run stops at an event, the event title is read as focus lands on it                                                   | Pass, 2026-12-14 (Elisabeth, Narrator in Edge); **fail** in Safari, 2026-12-12 (Hedda): see round 2                        |
+| 6 | Dialogs                | The approval and log dialogs are announced as dialogs with their titles                                                        | Pass, 2026-12-12 (Hedda); 2026-12-14 (Elisabeth, Narrator in Edge)                                                         |
+| 7 | Desktop notice         | Below 1024 px (zoom 200 %) the notice is the only content and is read in full                                                  | Pass, 2026-12-12 (Hedda); 2026-12-14 (Elisabeth, Narrator in Edge)                                                         |
 
 Known deviation (WCAG 1.4.4 Resize text, 1.4.10 Reflow): at 200 % zoom on a laptop the window is below 1024 px, and
 the frame gives way to the desktop notice, so the game cannot be played. The game is made for desktop only (NFR-7), and
@@ -732,6 +732,10 @@ Safari, 100 % zoom (200 % for row 7). Rows 1 and 3–7, so with round 1 every ro
   cut off, and nothing from the game is read.
 - **Follow-up:** find why the event title is not read when the run stops (row 5), then rerun row 5 in Safari and Chrome.
 
+Screen reader round 3: 2026-12-14, Elisabeth Sandberg, build `76c9182` (`npm run dev`), Narrator on Windows in Edge,
+one full playthrough with Tab and Enter. Every row (1–7) passes, rows 2 and 5 included. The fails from rounds 1 and 2
+were found in Safari with VoiceOver; they were not rerun there, so those follow-ups stay open.
+
 Round 1 (part): 2026-12-13, Claude for Elisabeth Sandberg, build `2791e55`, Edge with the real GPU through Playwright
 at 1440 × 900 and at Windows scaling 125 %, seed 115, plan (c).
 
@@ -747,7 +751,7 @@ Screenshots: [`skjermbilder/2026-12-13`](skjermbilder/2026-12-13/README.md).
   videre." (row 4); focus lands on the event title (row 5); both dialogs are `role="dialog"`, `aria-modal`, named
   "Godkjenn planen?" and "Beslutningslogg", focus inside (row 6); below 1024 px only the desktop notice shows, not
   cut (row 7). The hire stepper's value was not reached (the first event has none). A full playthrough with NVDA or
-  Narrator remains. **Follow-up:** stage 2 has two walk buttons in the 3D region, "Gå rundt på byggeplassen" and "Gå
+  Narrator remains (done in screen reader round 3, 2026-12-14). **Follow-up:** stage 2 has two walk buttons in the 3D region, "Gå rundt på byggeplassen" and "Gå
   rundt på plassen"; a screen reader hears both.
 
 Round 2 (keyboard): 2026-12-13, Claude for Oskar Lia, build `ba0024b`, Edge 159 in a window through Playwright at
