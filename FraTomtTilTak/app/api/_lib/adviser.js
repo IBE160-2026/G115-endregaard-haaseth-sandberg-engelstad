@@ -42,6 +42,15 @@ function logUpstream(/** @type {unknown} */ err) {
   console.warn(`[adviser] model call failed (${status})`);
 }
 
+/**
+ * A 502 the model call itself did not cause: only a fixed reason goes to the log, so the next failure can be
+ * read in Vercel's function log. No key, no question, no facts, no message text.
+ * @param {'tool rounds' | 'stop reason' | 'bad reply'} reason
+ */
+function logRejected(reason) {
+  console.warn(`[adviser] reply rejected (${reason})`);
+}
+
 /** Maps an SDK error to the status the client sees. All of them mean "use the prepared answer". */
 function statusFor(/** @type {unknown} */ err) {
   if (err instanceof Anthropic.APIConnectionTimeoutError) return 504;
@@ -144,7 +153,10 @@ export async function handleAdviser(request, deps = {}) {
     }
     if (response?.stop_reason !== 'tool_use') break;
     // Story 3.15: run every calculation the model asked for, answer them all in one turn, and ask again.
-    if (round + 1 >= LIMITS.toolRounds) return fail(502);
+    if (round + 1 >= LIMITS.toolRounds) {
+      logRejected('tool rounds');
+      return fail(502);
+    }
     const content = echoable(response.content ?? []);
     messages.push({ role: 'assistant', content });
     const results = content
@@ -162,7 +174,10 @@ export async function handleAdviser(request, deps = {}) {
   }
 
   // A refusal or a cut-off reply has no usable JSON.
-  if (response?.stop_reason !== 'end_turn') return fail(502);
+  if (response?.stop_reason !== 'end_turn') {
+    logRejected('stop reason');
+    return fail(502);
+  }
   const textBlock = (response.content ?? []).find(b => b?.type === 'text');
   let reply = null;
   try {
@@ -170,6 +185,9 @@ export async function handleAdviser(request, deps = {}) {
   } catch {
     reply = null;
   }
-  if (!reply) return fail(502);
+  if (!reply) {
+    logRejected('bad reply');
+    return fail(502);
+  }
   return json(calculations.length ? { ...reply, calculations } : reply);
 }

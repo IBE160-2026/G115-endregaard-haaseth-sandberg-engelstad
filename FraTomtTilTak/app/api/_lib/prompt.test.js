@@ -71,9 +71,25 @@ describe('userMessage', () => {
       facts: [{ id: 'frame', label: 'Råbygg, referanse', value: '18 uker' }],
     });
     expect(msg).toContain('<step>tidsplan</step>');
-    expect(msg).toContain('- Råbygg, referanse: 18 uker');
+    expect(msg).toContain('- [frame] Råbygg, referanse: 18 uker');
     expect(msg).toContain('Student: Hei');
     expect(msg).toContain('<question>Hvor lang tid tar råbygget?</question>');
+  });
+});
+
+describe('fact ids for the calculate tool (story 3.15)', () => {
+  it('writes every fact id in the user message, so the model can name it to the tool', () => {
+    const facts = [
+      { id: 'cost.steel', label: 'Byggekostnad, Stål', value: '73,1 MNOK' },
+      { id: 'cost.clt', label: 'Byggekostnad, Massivtre (CLT)', value: '74,3 MNOK' },
+    ];
+    const msg = userMessage({ v: 1, playthroughId: 'p', step: 'konsept', question: 'q', history: [], facts });
+    for (const f of facts) expect(msg).toContain(`- [${f.id}] ${f.label}: ${f.value}`);
+  });
+
+  it('tells the model to call the tool with the ids and to keep them out of the reply', () => {
+    expect(SYSTEM_PROMPT).toContain('Name facts by these ids');
+    expect(SYSTEM_PROMPT).toContain('Never write an id in "answer" or "basis"');
   });
 });
 
