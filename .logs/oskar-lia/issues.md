@@ -190,4 +190,4 @@
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — FR-33: når byggeplassen når kapasiteten, føres det ikke i beslutningsloggen (PRD-sjekken)
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — NFR-4: kvalitetsnedtrappingen i 3D-kortet måler bare én gang (`view3d.ts:61-64`), så den slår ikke inn i stadium 2
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — testplanen markerer Tronds 30 min som «Pass» mot SM-1 (krever ≤ 25 min og testere utenfor gruppa); SM-1, SM-2, NFR-3 og SM-4 er ikke målt
-- [ ] 2026-12-14 [refleksjonsrapport-renskriv](969-2026-12-14-17-34-00-refleksjonsrapport-renskriv.md) — gruppa leser gjennom den kortede refleksjonsrapporten (4922 ord) før innlevering 15.12. kl. 15:00
+- [ ] 2026-12-14 [refleksjonsrapport-renskriv](969-2026-12-14-17-34-00-refleksjonsrapport-renskriv.md) — gruppa leser gjennom den kortede refleksjonsrapporten (4955 ord i punkt 2–7) før innlevering 15.12. kl. 15:00

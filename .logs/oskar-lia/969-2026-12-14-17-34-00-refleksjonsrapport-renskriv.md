@@ -21,3 +21,21 @@ Oskar ba om å fullføre story 6.3 og renskrive `G115_Refleksjonsrapport.md` ved
 
 ### Åpne punkter
 - Gruppa leser gjennom den kortede rapporten før innlevering 15.12. kl. 15:00. Mange setninger fra alle fire er tatt ut, men 7.4 er urørt.
+
+## 2026-12-14 kl. 20:11 — Oskar Lia
+
+### Oppgave
+Oskar fikk vite at intro og vedlegg ikke teller med i ordantallet, og ba om en ny vurdering med utgangspunkt i teksten før kuttet.
+
+### Plan
+- Telle originalen (`main`) og forslaget på nytt, med bare punkt 2–7.
+- Bruke plassen som ble ledig til å legge tilbake gruppas egne setninger ordrett, og ta vedleggene tilbake slik de var.
+
+### Resultat
+- Originalen: 8677 ord i punkt 2–7 (7.4 er 1589 av dem). Den nye regelen sparer bare ca. 390 ord, så det store kuttet trengs fortsatt.
+- Lagt tilbake ordrett fra originalen: 2.2 (GitHub-setningen), 3.2 (avsnittet om gruppedynamikk), 4.1 (BMAD-setningene), 4.2 (byggesteiner) og 6.1 (avslutningen). Vedleggene er som på `main`, og ordantallet er fylt inn.
+- Punkt 2–7 teller nå 4955 ord. 7.4 er fortsatt identisk med `main`.
+- Commit `4b10a1a`, ikke pushet: Oskar vil lese først.
+
+### Åpne punkter
+- Gruppa leser gjennom før det pushes til PR #258 (står allerede i issues.md).
