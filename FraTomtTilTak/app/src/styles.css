@@ -748,25 +748,26 @@ body:has(.app-frame) {
 
 /* Manual check 2026-12-13: at Windows scaling 125 % and 150 % the card is too low for the header, the stage, the
    walk bar and the footer, and the footer ("Høyde … · tomt …") was cut. The footer goes only where it no longer
-   fits (the same measures are in the text alternative): header 31 + stage 120 + walk bar 65 + footer 33 px, or
-   184 px without the walk bar (182 inside the border; 180 leaves a pixel to round). The drawing (no WebGL) shows
+   fits (the same measures are in the text alternative). With PR #253 (2026-12-14): the walk bar is one line
+   (about 41 px) and the stage minimum 96 px, so the footer fits from header 31 + stage 96 + walk bar 41 +
+   footer 33 + border 2 = 203 px (205 to round), or 162 px without the walk bar (165). The drawing (no WebGL) shows
    the text alternative itself, so there the footer goes with the walk bar's threshold. A very low card puts the
    walk bar on the stage, where the caption was, so the picture keeps the card's height and the walk button stays
-   in reach. */
-@container view-card (height < 250px) {
+   in reach: below header 31 + stage 96 + walk bar 41 = 168 px (170). */
+@container view-card (height < 205px) {
   .app-frame .view-card:has(> .view-walk:not([hidden])) .view-footer,
   .app-frame .view-card:has(> .view-text:not(.visually-hidden)) .view-footer {
     display: none;
   }
 }
 
-@container view-card (height < 180px) {
+@container view-card (height < 165px) {
   .app-frame .view-card .view-footer {
     display: none;
   }
 }
 
-@container view-card (height < 220px) {
+@container view-card (height < 170px) {
   .app-frame .view-card .view-stage {
     min-height: 0;
   }
