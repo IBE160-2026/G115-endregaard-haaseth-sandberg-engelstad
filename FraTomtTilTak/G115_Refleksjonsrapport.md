@@ -389,9 +389,9 @@ Det jeg har lært i faget, har jeg likevel tatt i bruk i langt større grad i jo
 For meg er det den viktigste læringen i faget. Jeg har sett hvor langt man kommer med KI på kort tid, og jeg bruker det allerede i hverdagen.
 
 **Hedda Endregaard:**
-Jeg synes det har vært interessant og lærerikt å jobbe med KI i dette prosjektet. KI har gjort det mulig for meg å jobbe med oppgaver som jeg i utgangspunktet ikke hadde nok kunnskap til å gjennomføre på egen hånd. Jeg synes spesielt KI har vært et nyttig verktøy for å strukturere arbeidet, utarbeide dokumentasjon og effektivisere arbeidsprosessen.
+Da vi startet prosjektet, var jeg usikker på hvordan vi skulle gå frem for å utvikle et spill ved hjelp av KI. Jeg hadde begrenset erfaring med denn typen arbeid, og mye av det vi skulle gjøre var nytt for meg. Etter hvert oppdaget jeg hvor nyttig KI kunne være, ikke bare løse oppgaver, men også til å veilede meg gjennom de ulike stegene i utviklingsprosessen.
 
-Samtidig har jeg opplevd det som utfordrende å holde oversikt over prosjektet og forstå alt KI har gjort underveis. Det har ikke alltid vært like lett å vite hva jeg skulle godkjenne, eller hvilke konsekvenser en endring kunne ha. Jeg har derfor stilt mange spørsmål underveis og bedt KI om å forklare ting på en enklere måte. Selv om KI har gjort arbeidet mer effektivt, har jeg også brukt mye tid på å forstå det som blir gjort.
+Noe jeg har lært underveis, er betydningen av hvordan man formulerer spørsmål og instrukser til KI. Jeg har ofte måttet stille oppfølgingsspørsmål eller be om enklere forklaringer for å forstå de tekniske prosessene. Etter hvert ble jeg mer bevisst på hva jeg ønsker at KI skulle gjøre, og når jeg ønsket å stoppe opp og vurdere forslagene selv. Dette har hjulpet meg med å få bedre kontroll over mitt eget arbeid.
 
 Jeg har også opplevd at det kan være vanskelig å vite hvor mye man kan stole på KI. Selv om KI sier at en oppgave er løst, betyr det ikke nødvendigvis at alt fungerer som det skal. Dette erfarte jeg blant annet gjennom testingen av skjermleseren. Jeg har derfor lært hvor viktig det er å kontrollere og teste løsningene selv, fremfor å bare godkjenne det KI foreslår.
 
