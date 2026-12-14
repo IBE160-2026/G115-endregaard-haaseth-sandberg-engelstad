@@ -4,6 +4,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // reduce is wrapped (not replaced), so the tests can read the playthrough the app holds.
+// createStore is wrapped too, so a test can read the hire stepper's value in the UI state.
+vi.mock('./store', async importOriginal => {
+  const actual = await importOriginal<typeof import('./store')>();
+  return { ...actual, createStore: vi.fn(actual.createStore) };
+});
+
 vi.mock('../engine/playthrough', async importOriginal => {
   const actual = await importOriginal<typeof import('../engine/playthrough')>();
   return { ...actual, reduce: vi.fn(actual.reduce) };
@@ -27,13 +33,14 @@ import { progressSentence } from '../content/scene';
 import { MILESTONE_NAME } from '../content/schedule';
 import { BAND_NAME, withTarget } from '../content/frame';
 import { PARTS } from '../engine/concept';
-import type { Part } from '../engine/data/params';
+import { type Part, params } from '../engine/data/params';
 import { deriveCard, derivePaths, deriveRun, type PathFigures } from '../engine/derive';
 import { eventOptions, forecastOptions, maxHire, type Option, type OptionId } from '../engine/options';
 import { aiOwnAt } from '../engine/adviser/ownPlan';
 import { type Command, type Playthrough, pendingEvent, reduce, start } from '../engine/playthrough';
 import { knownRisks } from '../engine/risks';
 import { type AppDeps, CALL_OUT_MS, mountApp } from './app';
+import { createStore } from './store';
 import { buildProgress } from './scene/sceneState';
 import { chipsFor } from '../content/prepared';
 import { eventsSoFar, reserveUsedUp } from './surfaces/execution';
@@ -262,11 +269,59 @@ describe('story 4.6 the execution surface', () => {
     expect(clock.running).toBe(false);
     press(term);
     expect(clock.running).toBe(true);
-    // Inside the decision log the frame is inert: Space on anything there leaves the run alone.
+    // Inside the decision log the frame is inert: Space on anything there leaves the run alone. The open log
+    // holds the clock, but the run is still playing: closing it goes on.
     q(root, '[data-action="log"]').click();
     const layer = q(root, '[data-region="dialog"]');
     expect(layer.hidden).toBe(false);
     press(layer.querySelector('.term') ?? layer.querySelector('h2') ?? layer);
+    expect(clock.running).toBe(false);
+    expect(q(root, '[data-action="togglePlay"]').textContent).toBe(RUN.pause);
+    q(layer, '[data-action="closeLog"]').click();
+    expect(clock.running).toBe(true);
+  });
+
+  it.each([
+    ['log', 'closeLog'],
+    ['goals', 'closeGoals'],
+  ])(
+    'deferred work: the %s dialog holds the clock, no week passes behind it, and closing it plays on',
+    (open, close) => {
+      const { root, clock } = running();
+      clock.tick(2);
+      expect(week(root)).toBe(RUN.week(2));
+      q(root, `[data-action="${open}"]`).click();
+      expect(clock.running).toBe(false);
+      clock.tick(5);
+      expect(week(root)).toBe(RUN.week(2));
+      // The label is the run's, not the dialog's: still Pause.
+      expect(q(root, '[data-action="togglePlay"]').textContent).toBe(RUN.pause);
+      q(root, `[data-region="dialog"] [data-action="${close}"]`).click();
+      expect(clock.running).toBe(true);
+      clock.tick(1);
+      expect(week(root)).toBe(RUN.week(3));
+    },
+  );
+
+  it('deferred work: a dialog opened while paused does not start the clock when it closes', () => {
+    const { root, clock } = running();
+    q(root, '[data-action="togglePlay"]').click();
+    expect(clock.running).toBe(false);
+    q(root, '[data-action="log"]').click();
+    q(root, '[data-region="dialog"] [data-action="closeLog"]').click();
+    expect(clock.running).toBe(false);
+    expect(q(root, '[data-action="togglePlay"]').textContent).toBe(RUN.resume);
+  });
+
+  it('review: Space with a dialog shown and focus on the body leaves Pause/Fortsett alone', () => {
+    const { root, clock } = running();
+    q(root, '[data-action="log"]').click();
+    // A click on the dialog's text leaves focus on the body.
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(document.activeElement).toBe(document.body);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    expect(q(root, '[data-action="togglePlay"]').textContent).toBe(RUN.pause);
+    q(root, '[data-region="dialog"] [data-action="closeLog"]').click();
     expect(clock.running).toBe(true);
   });
 
@@ -888,6 +943,66 @@ describe('story 4.11 part B the call-out before the event card', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('known issue (R1 adviser events): after "Bekreft valg" with hire 16, the next call-out has hire at S32\'s start', () => {
+    const optionsOf = (state: Playthrough) => {
+      const p = pendingEvent(state);
+      const plan = state.approved!;
+      return p ? eventOptions(p.event, { concept: plan.concept, choices: plan.choices, W: p.W, mode: p.mode }) : [];
+    };
+    // Not every event offers "delay" (an opportunity does not), so the way there takes each event's first option.
+    const first = (state: Playthrough) => optionsOf(state)[0].id;
+    // An event with the stepper (E1) and another event after it, whose call-out is the one checked.
+    const want = (state: Playthrough) =>
+      optionsOf(state).some(o => o.id === 'hire') &&
+      pendingEvent(
+        reduce(state, { type: 'decideEvent', at: 0, index: pendingEvent(state)!.index, option: 'hire', h: maxHire() }),
+      ) !== null;
+    const seed = findSeed(want, first);
+    const d = fakeDelay();
+    const { root } = running(seed, undefined, { delay: d.delay });
+    const hire = () => vi.mocked(createStore).mock.results.at(-1)!.value.getUi().hire as number;
+    advance(root);
+    d.fire();
+    // `want` calls reduce too, so the app's state is read before it.
+    let state = current();
+    while (!want(state)) {
+      decide(root, first(state));
+      advance(root);
+      d.fire();
+      state = current();
+    }
+    q(root, '[data-action="hireStep"][data-step="1"]').click();
+    expect(hire()).toBe(maxHire());
+    expect(maxHire()).not.toBe(params.S32.value.start);
+    decide(root, 'hire');
+    const entry = current().log.at(-1)!;
+    expect(entry.kind === 'eventDecided' && entry.choice.h).toBe(maxHire());
+    advance(root);
+    // The next event's call-out: the card is not open yet, and Rådgiver's facts would read this hire.
+    expect(pendingEvent(current())).not.toBeNull();
+    expect(root.querySelector('.event-card')).toBeNull();
+    expect(hire()).toBe(params.S32.value.start);
+  });
+
+  it.each([
+    ['log', 'closeLog'],
+    ['goals', 'closeGoals'],
+  ])('review: a call-out that ends behind the %s dialog opens its card only when the dialog closes', (open, close) => {
+    const d = fakeDelay();
+    const { root } = running(115, undefined, { delay: d.delay });
+    q(root, '[data-action="skipToEvent"]').click();
+    expect(root.querySelector('.event-card')).toBeNull();
+    q(root, `[data-action="${open}"]`).click();
+    d.fire();
+    // The panel stays behind the dialog, and no recommendation is posted yet.
+    expect(root.querySelector('.event-card')).toBeNull();
+    expect(root.querySelector('.run-panel')).not.toBeNull();
+    expect(root.querySelectorAll('[data-kind="recommendation"]')).toHaveLength(0);
+    q(root, `[data-region="dialog"] [data-action="${close}"]`).click();
+    expect(root.querySelector('.event-card')).not.toBeNull();
+    expect(root.querySelectorAll('[data-kind="recommendation"]')).toHaveLength(1);
   });
 
   it('after the decision the line is gone', () => {

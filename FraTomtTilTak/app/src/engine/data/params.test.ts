@@ -51,6 +51,106 @@ describe('AD-5 params.ts holds every S-value from the rules', () => {
   });
 });
 
+/**
+ * Deferred work (story 1.9), closed 2026-12-13: each S-value's text in rules §2.1 (its Value cell) next to its
+ * value in params.ts. A value changed in the rules or in params.ts alone fails here. The text is matched as a
+ * whole number: "400 %" does not match inside "1400 %".
+ * The params values are in params.ts's integer units: weeks × 10 (12 weeks = 120), hours × 100 (37.5 h = 3_750),
+ * shares and factors as whole per cent (0.90 = 90, factor 1.4 = a 40 % premium) and money in NOK (0.300 MNOK = 300_000).
+ */
+const S_VALUES: readonly (readonly [string, readonly string[], unknown])[] = [
+  ['S1', ['23 m² BTA'], 23],
+  ['S2', ['**2,300 m²**'], 2_300],
+  ['S3', ['0.90 (BRA'], 90],
+  ['S4', ['4.0 m'], 4],
+  ['S5', ['35,000 NOK'], 35_000],
+  ['S6', ['400 %'], 400],
+  ['S7', ['**140,000 NOK**'], 140_000],
+  ['S8', ['60 %'], 60],
+  ['S9', ['28 m (7 floors)'], 28],
+  ['S10', ['2,000 m²'], 2_000],
+  ['S11', ['35,000 NOK/m² BTA'], 35_000],
+  ['S12', ['**29,000 NOK/m² BTA**'], 29_000],
+  [
+    'S13',
+    ['cast-in-place 0.96 · precast 1.00 · steel 1.02 · CLT 1.05'],
+    { cast: 96, precast: 100, steel: 102, clt: 105 },
+  ],
+  ['S14', ['**0.300 MNOK per construction week**'], 300_000],
+  ['S15', ['Lifts always included'], true],
+  ['S16', ['1 for ≤ 4 floors, 2 for ≥ 5 floors'], { fewFloorsUpTo: 4, few: 1, many: 2 }],
+  ['S17', ['0.300 MNOK per lift per floor served'], 300_000],
+  ['S18', ['**BKL 2 for 3–4 floors**', '**BKL 3 for 5 or more**'], { bkl2From: 3, bkl3From: 5 }],
+  [
+    'S19',
+    ['**cast-in-place 1.500 · precast 1.500 · steel 3.300 · CLT 2.500 MNOK**'],
+    { cast: 1_500_000, precast: 1_500_000, steel: 3_300_000, clt: 2_500_000 },
+  ],
+  ['S20', ['12 weeks'], 120],
+  ['S21', ['52 weeks'], 520],
+  [
+    'S22',
+    ['groundworks 25 % · envelope 20 % · technical and interior 20 % · handover 10 %'],
+    { ground: 25, envelope: 20, interior: 20, handover: 10 },
+  ],
+  [
+    'S23',
+    ['cast-in-place 2.0 · precast 1.5 · steel 1.2 · CLT 1.0 weeks'],
+    { cast: 20, precast: 15, steel: 12, clt: 10 },
+  ],
+  ['S24', ['−10 %, 0 %, +10 %, +20 %, +30 %'], [-10, 0, 10, 20, 30]],
+  ['S25', ['20 % from the reference'], 20],
+  ['S26', ['37.5 h'], 3_750],
+  ['S27', ['24 workers'], 24],
+  ['S28', ['650 NOK/h'], 650],
+  ['S29', ['+40 % (factor 1.4'], 40],
+  [
+    'S30',
+    ['10 h per week, 25 h per 4 weeks, 200 h per 52 weeks'],
+    { perWeek: 1_000, per4Weeks: 2_500, per52Weeks: 20_000 },
+  ],
+  ['S31', ['6.25 h per worker per week'], 625],
+  ['S32', ['chooses 4 to 16 in steps of S37', 'starts at 12'], { min: 4, max: 16, start: 12 }],
+  ['S33', ['gives 0.5 of a full worker', 'paid in full'], { output: 50, pay: 100 }],
+  [
+    'S34',
+    ['Now: +2.000 MNOK and +2 weeks. Later: +3.000 MNOK and 0 weeks'],
+    { now: { cost: 2_000_000, delay: 20 }, later: { cost: 3_000_000, delay: 0 } },
+  ],
+  ['S35', ['easy 100 % · medium 80 % · hard 60 %'], { easy: 100, medium: 80, hard: 60 }],
+  ['S36', ['**40 workers**'], 40],
+  ['S37', ['4 workers per click'], 4],
+  ['S38', ['30 %'], 30],
+  ['S39', ['−1.200 MNOK and +1 idle week'], { cost: -1_200_000, delay: 10 }],
+  ['S40', ['−0.800 MNOK and +1 idle week'], { cost: -800_000, delay: 10 }],
+  ['S41', ['5 % over'], 5],
+  ['S42', ['2 % of the target cost'], 2],
+  [
+    'S43',
+    ['Cost impact under 3 construction weeks of site overhead', 'week impact under 3 weeks'],
+    { overheadWeeks: 3, delay: 30 },
+  ],
+  ['S44', ['costs **2 %** more per m²'], 2],
+];
+
+/** True when `cell` holds `text` with no digit, point or comma glued on before it, and no digit after it. */
+const holds = (cell: string, text: string) =>
+  new RegExp(`(?<![\\d.,])${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`).test(cell);
+
+describe('deferred work (story 1.9): each S-value in rules §2.1 equals params.ts', () => {
+  const table = rows(section('### 2.1 Parameter table', '### 2.2'), /^S\d+$/);
+
+  it('the table names every S-id once', () => {
+    expect(S_VALUES.map(([id]) => id)).toEqual(documentedSIds());
+  });
+
+  it.each(S_VALUES)('%s: the rules text and the params value agree', (id, texts, value) => {
+    const cell = table.find(cells => cells[1] === id)?.[3] ?? '';
+    for (const text of texts) expect(holds(cell, text), `${id} rules: "${text}" not in "${cell}"`).toBe(true);
+    expect(params[id as keyof typeof params].value, `${id} params.ts`).toEqual(value);
+  });
+});
+
 describe('AD-5 values the rules compute from others match their formulas', () => {
   it('S2 = S1 × workplaces = 2,300 m² (the area in R1)', () => {
     expect(params.S2.value).toBe(params.S1.value * fixed.workplaces.value);

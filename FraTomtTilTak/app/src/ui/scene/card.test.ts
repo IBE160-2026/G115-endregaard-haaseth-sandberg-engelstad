@@ -256,7 +256,12 @@ describe('story 4.12 walking on the site and the meetings in the hut', () => {
     const cta = part(el, 'walk-cta');
     expect(cta.hidden).toBe(false);
     expect(cta.textContent).toContain('Gå rundt på byggeplassen');
+    // A pointer shortcut only: out of the accessibility tree and the Tab order, so assistive tech hears one
+    // walk button, the bar's.
+    expect(cta.getAttribute('aria-hidden')).toBe('true');
+    expect(cta.tabIndex).toBe(-1);
     expect(part(el, 'walk-toggle').hidden).toBe(false);
+    expect(part(el, 'walk-toggle').getAttribute('aria-hidden')).toBeNull();
     cta.click();
     expect(view.walk).toHaveBeenLastCalledWith(true);
     expect(cta.hidden).toBe(true);
