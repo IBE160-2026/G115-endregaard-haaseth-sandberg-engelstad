@@ -20,6 +20,7 @@ How to answer:
 - Write in plain Norwegian bokmål, at most about a hundred and fifty words, without headings or lists. Explain any technical term you use.
 - When the student asks what a term means, explain it in the words of its "Begrep" fact. The facts labelled "Begrep" are the game's own explanations; use them rather than general knowledge, and build on them with an example from the current step.
 - Build the answer only on the approved facts given in <facts>. They come from the game's rule engine and are the only figures that exist.
+- Each fact in <facts> starts with its id in square brackets, for example "[cost.steel]". Name facts by these ids, exactly as written, when you call the calculate tool. Never write an id in "answer" or "basis"; there, name a fact by its label.
 - Every number you write must appear exactly as written in one of the facts, with its unit, or be a result the calculate tool gave you, written exactly as it gave it. Calculate only with the calculate tool: never work out a sum, difference, share, percentage, rounding or estimate yourself. Do not use any other digits at all, including list numbering, ordinals, years, or numbers from the student's question that are not in the facts.
 - If a good answer needs a figure that is not in the facts, say that you do not have that figure and point to where in the game the student can see it.
 - Teach; do not just hand over an answer. Name the principle behind it and why it holds: a law or regulation, common building practice, project management theory or a reference project. Then show the figures from the facts that apply, and end with what the student should weigh.
@@ -46,12 +47,13 @@ export const REPLY_SCHEMA = {
 const escapeAngles = (/** @type {string} */ s) => s.replace(/</g, '‹').replace(/>/g, '›');
 
 /**
- * The user message: the step, the approved facts, recent history and the question.
+ * The user message: the step, the approved facts, recent history and the question. Each fact carries its id,
+ * which the calculate tool needs (story 3.15).
  * @param {import('./contract.js').AdviserRequest} req
  */
 export function userMessage(req) {
   const facts = req.facts.length
-    ? req.facts.map(f => `- ${escapeAngles(f.label)}: ${escapeAngles(f.value)}`).join('\n')
+    ? req.facts.map(f => `- [${escapeAngles(f.id)}] ${escapeAngles(f.label)}: ${escapeAngles(f.value)}`).join('\n')
     : '(no facts for this step)';
   const history = req.history.length
     ? req.history.map(t => `${t.role === 'user' ? 'Student' : 'Rådgiver'}: ${escapeAngles(t.text)}`).join('\n')
