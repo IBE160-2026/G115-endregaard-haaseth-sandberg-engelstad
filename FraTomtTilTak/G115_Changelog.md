@@ -6,6 +6,10 @@ Major iterations of G115's project management simulator, newest first. Up to 202
 
 Trond Skistad, who is not in the group, tested the app on 2026-12-14 at 20:35. His feedback, passed on by Trond Engelstad: the app was impressive and easy to understand, every function he tried worked, and Rådgiver gave different answers to different questions. He used the latest version on Production on an HP EliteBook with Chrome, played through on the easiest and the hardest difficulty, and tried Rådgiver, the 3D view and the download; he also looked at the repository. Manual checks: `app/docs/manual-test-plan.md`.
 
+## Known gap: screen reader announcements in Safari – 2026-12-14
+
+With VoiceOver in Safari, Rådgiver's messages and the event title are not read out on their own (WCAG 4.1.3); in Chrome the free-text answer is. Hedda found it in screen reader rounds 1 and 2 (rows 2 and 5). The group chose to document it as a known gap rather than merge an untested fix the day before hand-over: it is in the README's Status section and in the reflection report (3.1, Utfordring 4). No code changed.
+
 ## Five code points before hand-over – 2026-12-14
 
 A shown dialog pauses the run, «Bekreft valg» resets hiring, the view's walk button is a pointer shortcut only, and a test pins the S-values in the rules to `params.ts`. In stage 2 the 3D card keeps its footer from 1280 × 680 up. The thresholds from the scaling fix (PR #252) were lowered to the compact walk bar, so the footer is hidden only where it does not fit. Spec: `implementering/spec-fix-final-code-points.md` (PR #253).
