@@ -161,6 +161,7 @@ Epic level. The story-level table is in the section "Coverage: every FR and NFR 
 | NFR-1, NFR-2 | Epic 3, checked in Epic 6 |
 | NFR-6, NFR-7, NFR-9 | Epic 2 |
 | NFR-3, NFR-4, NFR-5, NFR-10 | Epic 6 (built into Epics 2 to 5) |
+| FR-2, FR-4, FR-6 to FR-8, FR-13, FR-15 to FR-18, FR-20, FR-22 to FR-24, FR-26, FR-27, FR-32, FR-38, NFR-4, NFR-5, NFR-7, NFR-9 (changes after the build) | Epic 7 |
 
 ## Epic List
 
@@ -173,10 +174,11 @@ Epic level. The story-level table is in the section "Coverage: every FR and NFR 
 | **4: Run the plan** | The plan runs week by week, events force decisions, the forecast moves, and each decision is compared with the AI path. | FR-18 to FR-22, FR-32 (status), FR-33 to FR-35 |
 | **5: Understand the result** | The debrief explains why it turned out as it did. | FR-23 to FR-29, FR-32 (report), FR-38 |
 | **6: Prove it and hand over** | Click flows, manual test plan, accessibility and performance checks, and a README an outsider can follow. | FR-37, NFR-3, NFR-4, NFR-5, NFR-10; checks of NFR-1, NFR-2 |
+| **7: Rebuild after test round 1** | Added after the build. The fixes for test round 1's follow-ups F1–F12, and the other changes built from a spec alone, each as a story with its pull request. | Changes to how FR-2, FR-4, FR-6 to FR-8, FR-13, FR-15 to FR-18, FR-20, FR-22 to FR-24, FR-26, FR-27, FR-32, FR-38, NFR-4, NFR-5, NFR-7 and NFR-9 are met |
 
 Linter, formatter and CI sit in Epic 1 rather than Epic 6, so that all later pull requests use them.
 
-**Epic dependencies:** Epic 2 stands on Epic 1. The rule stories in Epic 3 stand on Epic 1, and its window needs the frame from Epic 2. Epic 4 needs a plan from Epic 2. Epic 5 needs a run from Epic 4. Epic 6 tests everything. No epic needs a later one to function.
+**Epic dependencies:** Epic 2 stands on Epic 1. The rule stories in Epic 3 stand on Epic 1, and its window needs the frame from Epic 2. Epic 4 needs a plan from Epic 2. Epic 5 needs a run from Epic 4. Epic 6 tests everything. Epic 7 changes stories in Epics 2 to 5 after test round 1 in Epic 6. No epic needs a later one to function.
 
 ## Epic 0: v0.5 as built
 
@@ -2267,43 +2269,451 @@ So that I can run the simulator without keys and trace requirements to code.
 **When** a secret scan runs
 **Then** no key is found, and `G115_Changelog.md` has an entry for this version
 
+## Epic 7: Rebuild after test round 1
+
+Manual test round 1 (story 6.3, Trond, 2026-12-11, Production at `b8f2bdd`) failed, with twelve follow-ups F1–F12. They are recorded under "R1 follow-ups" in `app/docs/manual-test-plan.md` on branch `docs/6-3-manual-test-plan` (PR #136, not yet on main). The group approved fixing all of them on 2026-12-11. Each fix was built from its own spec and merged as its own pull request, but none was a story here. This epic adds them after the build, one story per spec, so every change traces to a requirement. Round 2 retests them.
+
+| Follow-up | Story | Pull request |
+|---|---|---|
+| F1 | 7.1, 7.8 | #192, #214 (merged through #220) |
+| F2 | 7.2 | #202, browser test #212 |
+| F3, F4, F6 | 7.3 | #203, larger walk button #215 |
+| F5, F8 | 7.4 | #204 |
+| F7 | 7.5 (replaced), 7.6 | #195; #216 (merged through #220) |
+| F9 | 7.7, 7.8 | #205; #214 (merged through #220) |
+| F10, F12 | 7.7 | #205 |
+| F11 | 7.9 | #194 |
+
+Two specs from the same period are tracked as retro actions, not stories: retro A5, play from the landing page (`spec-a5-play-from-the-landing-page.md`, PR #137), and retro B1, the R9 warning cites its source (`spec-b1-r9-warning-cites-its-source.md`, PR #172). Both are `done` under `action_items` in `sprint-status.yaml`.
+
+### Story 7.1: Say plainly at Legg frem when the schedule as a whole is unrealistic
+
+As a student,
+I want to be told when my estimates together are far below the references,
+So that I do not approve a plan that cannot hold without noticing.
+
+**Traces:** FR-13, FR-15, R6, R9, S25, AD-10, UX-DR20. **Depends on:** Stories 2.9, 3.2. Added after the build (spec `spec-r1-f1-unrealistic-plan.md`, PR #192; R1 F1).
+
+The engine compares the sum of the six estimates with the sum of the reference durations, with the R9 test (S25) on the totals. It is a headline, not a new warning record: no new log row and no change to the warning count. Approval stays possible (FR-13).
+
+**Acceptance Criteria:**
+
+**Given** a complete plan whose estimates sum far below the references
+**When** the student opens the approval dialog
+**Then** the first thing under the title is "Tidsplanen holder neppe. Anslagene dine gir N uker til sammen, referanseverdiene gir M uker." with N and M from the engine, and "Godkjenn planen" still approves
+
+**Given** the same plan
+**When** Legg frem is shown before approval
+**Then** the same InfoBar shows above the summary
+
+**Given** a plan whose sum is within S25 % of the references, far above them, or not complete
+**When** Legg frem or the dialog is shown
+**Then** no headline shows
+
+### Story 7.2: Space pauses the run from where the student is
+
+As a student using the keyboard or the mouse,
+I want Space to pause and resume the run wherever my focus is outside a text field,
+So that I can stop the build when I need to think.
+
+**Traces:** FR-18, NFR-5, UX-DR23. **Depends on:** Story 4.6. Added after the build (spec `spec-r1-f2-space-pause.md`, PR #202; browser regression test in `e2e/stage2.spec.ts`, PR #212; R1 F2).
+
+**Acceptance Criteria:**
+
+**Given** stage 2 running and focus on a dotted term mark, such as "MNOK" in the top bar
+**When** the student presses Space
+**Then** the run pauses, and focus stays on the term
+
+**Given** Space held down
+**When** the key repeats
+**Then** the run toggles once, and the page does not scroll
+
+**Given** focus on a button, in the adviser field, or inside the open dialog layer
+**When** the student presses Space
+**Then** the button acts as a button, the field takes the space, and the run behind the dialog is left alone, as story 4.6 decided
+
+### Story 7.3: Follow and explore the site during the run
+
+As a student,
+I want to see what is being built, turn the view myself and see who calls out an event,
+So that the run is something I follow, not something I only watch.
+
+**Traces:** FR-18, NFR-4, NFR-5, AD-15, UX-DR22, UX-DR24. **Depends on:** Stories 4.10, 4.11, 4.12. Added after the build (spec `spec-r1-stage2-3d.md`, PR #203; R1 F3, F4, F6). Follow-up: a larger "Gå rundt på byggeplassen" button on the 3D view, because Trond found the walk button hard to see (PR #215, no spec).
+
+The card names the part being built and its week in a caption, outlines the active part and aims the camera at it (F3). The overview camera can be turned, tilted and zoomed (F4); walking (4.12, 4.13) stays the way to go in. The call-out bubble is larger, with a leader line to the speaker (F6). No engine change, no OrbitControls, and at most one extra draw call.
+
+**Acceptance Criteria:**
+
+**Given** stage 2 with WebGL
+**When** the student drags, scrolls or uses the arrow keys on the focused view
+**Then** the camera turns and zooms within limits, and "Tilbakestill visning" (or Home) returns it to the swaying overview
+
+**Given** the frame rising
+**When** the card shows the site
+**Then** the caption names the week, the part and its progress, and the floor being built is outlined
+
+**Given** a click on the crane, a worker or the building (or Enter on the focused view)
+**When** the label shows
+**Then** it names what was picked, and a status line reads it for screen readers
+
+**Given** a call-out
+**When** the bubble shows
+**Then** it is cream with dark text, a leader line ends in a dot on the speaker, and it stays clear of the floor being built
+
+**Given** walking mode, or no WebGL
+**When** stage 2 runs
+**Then** the orbit keys and drag are off while walking, and without WebGL the caption shows with no orbit controls
+
+### Story 7.4: Rådgiver helps at events
+
+As a student,
+I want each event to say what happened and each option what it leads to, and Rådgiver to know the event,
+So that I can decide with the facts in front of me.
+
+**Traces:** FR-16, FR-17, FR-20, FR-32, AD-12, AD-16. **Depends on:** Stories 3.14, 4.7. Added after the build (spec `spec-r1-adviser-events.md`, PR #204; R1 F5, F8). Resolves the story 3.14 deferral on stage 2 facts in `deferred-work.md`.
+
+**Acceptance Criteria:**
+
+**Given** the run waits at any event
+**When** the card shows
+**Then** the event has a detail paragraph, and each option has one consequence line whose figures equal the engine's: finish week and cost change, reserve left, and the milestones in danger
+
+**Given** the run waits at an event
+**When** the student asks "Hva var det arkeologiske funnet?" without a key
+**Then** the prepared answer describes the waiting event and its options, and `guard` passes it against `factsFor`
+
+**Given** the run is playing and no event waits
+**When** the student asks about the event
+**Then** there are no event facts, and the prepared answer says no event is waiting
+
+**Given** any event's detail text
+**When** it is checked
+**Then** it contains no digit
+
+### Story 7.5: Rådgivers egen plan as a third reference path (replaced by 7.6)
+
+As a student,
+I want to see how the adviser's own plan would have gone,
+So that the comparison teaches me something about my plan.
+
+**Traces:** FR-22, FR-26, R12, R25, R26, R29, R34. **Depends on:** Stories 4.8, 5.6. Added after the build (spec `spec-r1-ai-own-plan.md`, PR #195; R1 F7).
+
+**Replaced on 2026-12-11 by story 7.6.** Oskar decided that AI-veien itself plays the AI's own plan, so the third line was removed and `engine/adviser/ownPlan.ts` now serves AI-veien (note in `spec-r1-ai-own-plan.md`; `deferred-work.md` marks the entry superseded). The criteria below are what PR #195 built, kept as history.
+
+**Acceptance Criteria (as built in PR #195):**
+
+**Given** any decided event
+**When** the comparison shows
+**Then** `student` and `ai` are unchanged, and a third line *Rådgivers egen plan* shows week and MNOK against the targets
+
+**Given** a finished playthrough
+**When** the debrief shows
+**Then** the AI section has one line with the adviser plan's final week and cost against the targets
+
+**Given** the same seed, concept and difficulty
+**When** the figures are computed twice
+**Then** they are equal
+
+### Story 7.6: AI-veien is the AI opponent's own best plan
+
+As a student,
+I want AI-veien to be an opponent that plays its own best plan on the same plot and draws,
+So that following Rådgiver on a weak plan does not make my path look as good as the AI's.
+
+**Traces:** FR-22, FR-26, R14, R25, R26, R34, AD-1, AD-10. **Depends on:** Stories 4.5, 4.8, 5.6. Added after the build (spec `spec-f7-ai-own-plan.md`, PR #216, merged through PR #220 on 2026-12-13; R1 F7). Rules revision 16 and example (l); FR-22, FR-26 and stories 4.5, 4.8 and 5.6 were updated in the same change.
+
+Oskar, 2026-12-11: «Trond har rett, ai-en som spiller mot eleven skal velge beste vei, ikke følge eleven. Rådgiveren derimot skal følge eleven og hjelpe den i beslutninger den har tatt og fremtidige beslutninger den skal ta.» Bridge run 3 (R26), R25, R27, R28, R30 and the student's figures are unchanged.
+
+**Acceptance Criteria:**
+
+**Given** a decided event
+**When** the comparison shows
+**Then** Din vei is unchanged, AI-veien shows the opponent's visible forecast at the student's playback week, and Din vei names what Rådgiver recommended
+
+**Given** a finished run
+**When** the debrief shows
+**Then** AI-veien is the opponent's final result, and the bridge still sums exactly
+
+**Given** the reference plan, a student who follows Rådgiver, on easy
+**When** any seed is played
+**Then** Din vei equals AI-veien at every decision and at the end; on an unrealistic plan (seed 115) they differ
+
+### Story 7.7: The debrief shows clearly how it went
+
+As a student,
+I want the debrief to compare the result with my own plan as well as the targets, in colour with words, and the hut to react,
+So that a plan that missed badly does not read as a success.
+
+**Traces:** FR-23, FR-24, FR-38, R29, NFR-5, AD-15, UX-DR24, UX-DR29. **Depends on:** Stories 5.4, 5.5. Added after the build (spec `spec-r1-debrief-outcome.md`, PR #205; R1 F9, F10, F12).
+
+The plan band reuses R29's bands with the approved plan's cost and week in place of the targets. The outcome is bad if any of the four bands is *Klart over*, good if all are *På mål*, and mixed otherwise.
+
+**Acceptance Criteria:**
+
+**Given** a finished playthrough
+**When** stage 3 opens
+**Then** Resultat shows "Mot byggherrens mål" and "Mot din egen plan" side by side with the same figure size, each with a band badge, and the plan block shows planned week and cost, actual, and the gap in weeks and MNOK
+
+**Given** any band
+**When** it shows in Resultat, Budsjettbroen's table, Plan mot faktisk's rows or milestones
+**Then** its colour is green, amber or red from the tokens, and a word, sign or glyph says the same
+
+**Given** outcome bad
+**When** the 3D card shows the hut in stage 3
+**Then** the people slump (one with a hand to the head), the whiteboard shows a falling chart with red figures and bills lie on the table; given good, upright people and a rising green chart; mixed looks as at the start
+
+**Given** the axe tests and the existing debrief tests
+**When** they run
+**Then** they still pass
+
+### Story 7.8: A 12-week floor on the permit phase, and plan against actual in the conclusion
+
+As a student,
+I want the permit phase to refuse a duration the municipality cannot meet, and the conclusion to state my plan's finish week against the actual one,
+So that the gap between my plan and the outcome is impossible to miss.
+
+**Traces:** FR-8, FR-27, S20, R29, R30. **Depends on:** Stories 2.6, 5.6, 7.1, 7.7. Added after the build (spec `spec-f9-plan-gap-and-permit-floor.md`, PR #214, merged through PR #220 on 2026-12-13; R1 F1 and F9). Rules revision 15; FR-27 and story 5.6 were updated in the same change.
+
+Oskar asked (2026-12-11): «burde det ikke legges inn at hver del skal ta x antall uker, feks tar plan 12 uker pga behandlingstid?» He chose "B + minstetid planfase": estimates stay free, the gap is made visible, and only the permit phase gets a floor of 12 weeks (S20, plan- og bygningsloven § 21-7).
+
+**Acceptance Criteria:**
+
+**Given** Tidsplan
+**When** the student enters 8 for the permit and presses Enter
+**Then** the estimate is unchanged, and the floor message shows under the field, is announced, and goes away after a valid commit or "Bruk forslaget"
+
+**Given** any other part
+**When** the student enters 1
+**Then** it is accepted as before, with no message
+
+**Given** a finished run
+**When** Konklusjon shows
+**Then** its sentences include "Planen din sa ferdig uke X, bygget ble ferdig uke Y." after the band sentence, where X is the approved plan week including reserve, as Resultat shows it
+
+### Story 7.9: The four learning goals at the start, and findable later
+
+As a student,
+I want to see the four learning goals before I start, and find them again at any time,
+So that I do not meet them for the first time when the debrief judges me on them.
+
+**Traces:** FR-2, FR-27, R28, AD-16, UX-DR29. **Depends on:** Stories 2.3, 5.6. Added after the build (spec `spec-r1-learning-goals-start.md`, PR #194; R1 F11).
+
+The names are the debrief's: "Tid koster penger", "Ressurser har grenser", "Risiko kan styres", "KI-råd bør veies". Start and debrief read them from one source, `content/goals.ts`.
+
+**Acceptance Criteria:**
+
+**Given** a new playthrough on any difficulty
+**When** the meeting opens
+**Then** the four goal names show in R28 order with their practise lines, before any "Neste"
+
+**Given** the student pressed "Hopp over"
+**When** they press "Læringsmål" in the top bar in any stage
+**Then** the same four goals show, and "Lukk" or Esc closes the dialog with focus back on the button
+
+**Given** any finished run
+**When** the conclusion renders
+**Then** its text is identical to before this change
+
+### Changes built from a spec alone (stories 7.10–7.16)
+
+These changes were built from a spec and merged without a story. Two of them predate round 1 (2026-12-08); the rest were merged on 2026-12-11. They sit here so that every spec in `implementering/` traces to a story.
+
+### Story 7.10: The app works on laptops with display scaling
+
+As a student on a Windows laptop with display scaling,
+I want the game to fit a window down to 1024 × 600,
+So that I can play instead of seeing the desktop notice.
+
+**Traces:** NFR-7, UX-DR25. **Depends on:** Story 2.2. Added after the build (spec `spec-narrow-screens.md`, PR #111, 2026-12-08). Decision (Oskar, 2026-12-08): minimum width 1024 px, minimum height 600 px.
+
+**Acceptance Criteria:**
+
+**Given** the minimum size and 1280 × 720
+**When** each stage 1 step and stage 2 is opened
+**Then** the frame shows with no page sideways scroll, no clipped key figure, rail label or button, and the adviser input on screen
+
+**Given** a width under the minimum
+**When** the app opens
+**Then** the desktop notice shows, as before
+
+**Given** 1280 px and above
+**When** the app opens
+**Then** the frame looks as before
+
+### Story 7.11: Stage 2 polish: Rådgiver speaks about the build
+
+As a student in stage 2,
+I want Rådgiver to answer about the build, run controls that look like buttons and no empty column,
+So that stage 2 reads as one working surface.
+
+**Traces:** FR-16, FR-17, FR-18, AD-12, AD-16, UX-DR19, UX-DR23. **Depends on:** Stories 3.5, 4.6. Added after the build (spec `spec-stage-2-polish.md`, PR #114, 2026-12-08).
+
+Decisions (Oskar, 2026-12-08): the empty field becomes the card "Hendelser så langt"; the stage 2 chips are "Hva betyr prognosen?", "Hva er reserven til?", "Hva gjør jeg når en hendelse kommer?" and "Hva er kritisk linje?"; "Pause"/"Fortsett" is a dark pill and "Hopp til neste hendelse" stays an underlined link.
+
+**Acceptance Criteria:**
+
+**Given** the plan approved and the run started
+**When** stage 2 opens
+**Then** the stage 2 chips replace Legg frem's, and each answer uses the current forecast, reserve and targets
+
+**Given** free text such as "hva er reserven?" in stage 2
+**When** it is asked
+**Then** the stage 2 prepared answer shows, not Legg frem's; with a key the request carries `step: "bygging"` and the run facts, and falls back to the prepared answer
+
+**Given** stage 2 at 1440 × 900 and 1024 × 600
+**When** the surface shows
+**Then** the run controls look like buttons, and the form column holds "Hendelser så langt" ("Ingen hendelser ennå." before the first event), not an empty field
+
+### Story 7.12: Approval dialog below 1024 px, and the term popover gap
+
+As a student,
+I want the desktop notice to win over an open dialog, and a term box that stays open while I move the pointer to it,
+So that the narrow-window rule holds and term explanations are hoverable.
+
+**Traces:** FR-13, NFR-5, NFR-9, UX-DR13, UX-DR17, UX-DR25. **Depends on:** Stories 2.9, 2.10, 7.10. Added after the build (spec `spec-fix-narrow-dialog-and-term-popover-gap.md`, PR #163; faults from the browser check of 2026-12-11, test plan story 2.9 row 12 and story 2.10 row 2, WCAG 1.4.13).
+
+**Acceptance Criteria:**
+
+**Given** the approval dialog open
+**When** the window narrows below 1024 px
+**Then** only the desktop notice shows
+
+**Given** a term box opened by hover
+**When** the pointer moves slowly across the gap from the term to the box
+**Then** the box stays open; keyboard, Esc, scroll and resize behave as before
+
+### Story 7.13: Six small code fixes before hand-over
+
+As the group,
+I want the six deferred fixes owned by Oskar done before hand-over,
+So that the console, the axe run and the adviser have no known faults left.
+
+**Traces:** FR-17, NFR-5, AD-16, UX-DR13, UX-DR24. **Depends on:** Stories 3.9, 6.4. Added after the build (spec `spec-fix-pre-handover-code-fixes.md`, PR #176; six entries in `deferred-work.md`).
+
+**Decision (Oskar, 2026-12-11):** show the reason line under a prepared answer the live path fell back to, as PRD FR-17 says. This replaces story 3.9's "no fallback reason is shown".
+
+**Acceptance Criteria:**
+
+**Given** any surface
+**When** axe runs
+**Then** there are no `region` or `landmark-unique` findings
+
+**Given** the approval dialog open and focus on `body`
+**When** the window widens to 1024 px or more
+**Then** focus is on "Gå tilbake"
+
+**Given** a live question that times out
+**When** the reply shows
+**Then** it is the no-key prepared answer plus `fallbackLine.timeout` on one line
+
+**Given** an adviser answer over 2000 characters
+**When** the next question is sent
+**Then** its history turn holds 2000 characters
+
+**Given** the 3D view
+**When** it loads
+**Then** shadows use `PCFShadowMap`, with no deprecation warning and no visible change
+
+### Story 7.14: The six part names come from one source
+
+As the group,
+I want the six part names written once,
+So that a rename reaches the game and the landing page alike.
+
+**Traces:** FR-7, R6, AD-16. **Depends on:** Story 2.6. Added after the build (spec `spec-part-names-one-source.md`, PR #186; story 2.6 review and retro B1 review finding 13).
+
+**Acceptance Criteria:**
+
+**Given** the landing page
+**When** it renders
+**Then** its six step titles equal `PART_NAME` in R6 order, and the page text is otherwise unchanged
+
+**Given** the source tree
+**When** imports are traced
+**Then** `content/schedule.ts` and `content/durations.ts` no longer import each other
+
+### Story 7.15: The 3D card frames the roof and the limit line at every height
+
+As a student,
+I want to see the whole building and the height limit in the card,
+So that I can judge 8 floors against the limit line.
+
+**Traces:** FR-4, FR-6, S9, UX-DR22. **Depends on:** Story 2.12. Added after the build (spec `spec-fix-3d-card-frame-8-floors.md`, PR #187; manual test plan story 2.12 row 2, "fails in part").
+
+**Acceptance Criteria:**
+
+**Given** 8 floors in any system
+**When** the card shows the building
+**Then** the roof and the limit line are fully inside the card
+
+**Given** 3–7 floors
+**When** the card shows the building
+**Then** the framing still fills the card, and the building is not visibly smaller than before by more than the added margin
+
+### Story 7.16: Rådgiver has its own chips in the debrief
+
+As a student in the debrief,
+I want Rådgiver's chips to be about the finished run,
+So that I can ask why it ended as it did.
+
+**Traces:** FR-16, FR-17, R26, R27, R30, AD-12. **Depends on:** Stories 3.5, 5.4. Added after the build (spec `spec-debrief-own-chips.md`, PR #188).
+
+The three questions are «Hvorfor endte jeg der jeg endte?», «Hva betydde mest?» and «Hvor godt fulgte jeg rådene dine?». Their facts come from the same engine results the debrief shows.
+
+**Acceptance Criteria:**
+
+**Given** the debrief
+**When** Rådgiver's chips show
+**Then** they are the three debrief questions, and each answer's figures equal the figures on the debrief page
+
+**Given** a playthrough
+**When** it goes from stage 2 to stage 3
+**Then** the chips change from the stage 2 set to the debrief set
+
+**Given** no events followed or none recommended
+**When** the third question is answered
+**Then** the answer says so plainly instead of a percentage
+
 ## Coverage: every FR and NFR to stories
 
 Result: **all 38 FRs and all 10 NFRs map to at least one story.** Nothing is unmapped. Stories in bold are the main home of the requirement.
 
 | Req | Stories | Req | Stories |
 |---|---|---|---|
-| FR-1 | **2.3**, 1.13, 2.1, 4.5 | FR-26 | **5.6**, 1.4 |
-| FR-2 | **2.3** | FR-27 | **5.6**, 5.2 |
+| FR-1 | **2.3**, 1.13, 2.1, 4.5 | FR-26 | **5.6**, 1.4, 7.6 |
+| FR-2 | **2.3**, 7.9 | FR-27 | **5.6**, 5.2, 7.8, 7.9 |
 | FR-3 | **2.5**, 1.12 | FR-28 | **5.6**, 5.2 |
-| FR-4 | **2.5**, 1.12 | FR-29 | **5.7** |
+| FR-4 | **2.5**, 1.12, 7.15 | FR-29 | **5.7** |
 | FR-5 | **2.5**, 1.12 | FR-30 | **1.10**, 2.1, 4.1, 4.2 |
-| FR-6 | **2.5**, 1.12, 2.4 | FR-31 | **1.11**, 1.5, 1.9 |
-| FR-7 | **2.6**, 1.12 | FR-32 | **2.7**, **4.9**, 1.1, 1.4, 5.5 |
-| FR-8 | **2.6**, 1.12 | FR-33 | **4.3**, **4.7**, 1.2 |
+| FR-6 | **2.5**, 1.12, 2.4, 7.15 | FR-31 | **1.11**, 1.5, 1.9 |
+| FR-7 | **2.6**, 1.12, 7.14 | FR-32 | **2.7**, **4.9**, 1.1, 1.4, 5.5, 7.4 |
+| FR-8 | **2.6**, 1.12, 7.8 | FR-33 | **4.3**, **4.7**, 1.2 |
 | FR-9 | **3.4**, 3.1 | FR-34 | **4.6**, 1.4, 4.2 |
 | FR-10 | **2.8**, 1.13 | FR-35 | **4.1**, **4.4**, 1.3, 4.7 |
 | FR-11 | **2.8**, 1.13 | FR-36 | **3.2** |
 | FR-12 | **2.8**, 1.13 | FR-37 | **6.6** |
-| FR-13 | **2.9**, 2.1, 3.2, 3.3, 6.2 | FR-38 | **5.3**, **5.4**, 1.5, 1.13 |
+| FR-13 | **2.9**, 2.1, 3.2, 3.3, 6.2, 7.1, 7.12 | FR-38 | **5.3**, **5.4**, 1.5, 1.13, 7.7 |
 | FR-14 | **3.1**, **3.3**, 1.5, 5.3 | NFR-1 | **3.6**, 3.5, 3.7, 3.8, 3.9, 6.2, 6.6 |
-| FR-15 | **3.2**, **3.3**, 5.5, 6.2 | NFR-2 | **3.7**, 3.8, 6.6 |
-| FR-16 | **3.5**, 6.2 | NFR-3 | **6.5** |
-| FR-17 | **3.6**, **3.7**, **3.9**, 6.2, 6.3 | NFR-4 | **6.5**, 2.4, 4.10, 6.3 |
-| FR-18 | **4.6**, 4.2, 4.10, 6.5 | NFR-5 | **6.4**, 2.4, 4.10 |
+| FR-15 | **3.2**, **3.3**, 5.5, 6.2, 7.1 | NFR-2 | **3.7**, 3.8, 6.6 |
+| FR-16 | **3.5**, 6.2, 7.4, 7.11, 7.16 | NFR-3 | **6.5** |
+| FR-17 | **3.6**, **3.7**, **3.9**, 6.2, 6.3, 7.4, 7.11, 7.13, 7.16 | NFR-4 | **6.5**, 2.4, 4.10, 6.3, 7.3 |
+| FR-18 | **4.6**, 4.2, 4.10, 6.5, 7.2, 7.3, 7.11 | NFR-5 | **6.4**, 2.4, 4.10, 7.2, 7.3, 7.7, 7.12, 7.13 |
 | FR-19 | **4.1**, 1.3 | NFR-6 | **2.2**, 2.10, 6.6 |
-| FR-20 | **4.3**, **4.4**, **4.7**, 1.2, 1.3, 4.5 | NFR-7 | **2.2** |
+| FR-20 | **4.3**, **4.4**, **4.7**, 1.2, 1.3, 4.5, 7.4 | NFR-7 | **2.2**, 7.10 |
 | FR-21 | **4.4**, 4.1 | NFR-8 | **1.10**, 1.7, 1.9, 6.1 |
-| FR-22 | **4.5**, **4.8**, 1.4, 4.7 | NFR-9 | **2.10**, 3.5 |
-| FR-23 | **5.5** | NFR-10 | **6.3** |
-| FR-24 | **5.1**, **5.4** | | |
+| FR-22 | **4.5**, **4.8**, 1.4, 4.7, 7.6 | NFR-9 | **2.10**, 3.5, 7.12 |
+| FR-23 | **5.5**, 7.7 | NFR-10 | **6.3** |
+| FR-24 | **5.1**, **5.4**, 7.7 | | |
 | FR-25 | **5.6** | | |
+
+Epic 7 (stories 7.1–7.16) was added after the build. Its stories are listed in plain type: each changes how an FR is met after test round 1, and none is the main home of a requirement. Story 7.5 is left out of the table because story 7.6 replaced it.
 
 **Also covered.**
 
 - Rules: R1–R8 in 1.12; R9 in 3.2; R10–R12, R14, R29 in 1.13; R13 in 4.2; R15–R19 in 4.1; R20–R21, R32 in 4.3; R22–R23, R33 in 4.4; R24, R34 in 4.2; R25 in 4.5; R26 in 5.1; R27–R28 in 5.2; R30 in 5.3; R31 in 2.7 and 4.9.
 - Architecture: AD-1 and AD-2 in 1.10; AD-3 and AD-5 in 1.9; AD-4 in 1.6 and 1.12; AD-6 in 4.1 and 4.2; AD-7 and AD-8 in 2.1; AD-9 in 4.5, 5.1 and 5.3; AD-10 in 3.1 and 3.2; AD-11 and AD-12 in 3.6; AD-13 and AD-14 in 3.7 and 3.9; AD-15 in 2.4 and 4.10; AD-16 in 2.2; AD-17 in 2.2 and 2.5; AD-18 in 1.11; AD-19 in 2.2, 6.1, 6.2 and 6.3; AD-20 in 1.6 and 3.8.
 - UX-DRs: DR1–4 in 2.2; DR5–7 in 2.5; DR8 in 2.6; DR9 in 3.4; DR10 in 2.7; DR11–12 in 2.8; DR13 in 2.9; DR14–15 in 4.7; DR16 in 4.8; DR17 in 2.10; DR18 in 5.7; DR19 in 3.3; DR20 in 2.5 and 3.3; DR21 in 2.3, 2.6, 3.3, 5.5, 5.6, 5.7; DR22 in 2.4; DR23 in 4.6 and 6.4; DR24 in 3.3, 4.6, 4.7, 5.4, 6.4; DR25–26 in 2.2; DR27 in 2.6, 2.7, 5.5; DR28 in 5.4; DR29 in 2.2 and 3.3.
+- Epic 7, added after the build: R6 and R9 in 7.1; R14, R25, R26 and R34 in 7.6; R28 in 7.9; R29 in 7.7 and 7.8; R26, R27 and R30 in 7.16; S20 in 7.8; AD-15 in 7.3 and 7.7; AD-12 in 7.4, 7.11 and 7.16; DR13 in 7.12 and 7.13; DR22 in 7.3 and 7.15; DR23 in 7.2 and 7.11; DR24 in 7.3, 7.7 and 7.13; DR25 in 7.10 and 7.12.
 
 ## Suggested order and parallel work
 

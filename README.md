@@ -44,6 +44,7 @@ cd FraTomtTilTak/app
 npm install
 npm run dev     # serves the app at http://localhost:5173
 npm test        # runs the tests
+npm run coverage  # runs the tests and measures coverage; report in coverage/index.html
 npm run build   # type-checks and builds to dist/
 npm run check:bundle  # after a build: fails if dist/ holds the key name, the SDK or process.env
 npm run lint    # checks lint rules and formatting (Biome); fails on any error or warning
@@ -51,6 +52,8 @@ npm run format  # rewrites files to the shared format
 ```
 
 On every pull request and every push to `main`, GitHub Actions runs `npm run lint`, `npm test`, `npm run build` and `npm run check:bundle` on Node 22 (`.github/workflows/ci.yml`). A red check means one of them failed. Vercel only builds (which includes the type check) and runs neither lint nor tests.
+
+CI runs the tests through `npm run coverage`, which fails if `src/engine` (the simulation rules) drops below the thresholds in `vite.config.ts`; measured on 2026-12-13 at commit `69bfe64`, the whole app had 89 % line and 85 % branch coverage, and `src/engine` had 99.6 % line, 96.8 % branch and 100 % function coverage.
 
 > **Windows 11 with Smart App Control:** Windows may block `biome.exe` ("En programkontrollpolicy har blokkert denne filen" / "An Application Control policy has blocked this file"). Then `npm run lint` and `npm run format` do not run. `npm test` notices that Biome cannot start and skips the 7 lint tests in `src/lint.test.ts` with a message, so the local suite stays green; all other tests and the app itself are unaffected. CI (where `CI=true`) never skips them: it runs lint and tests on Linux for every pull request and push to `main`, so see the CI result on GitHub.
 

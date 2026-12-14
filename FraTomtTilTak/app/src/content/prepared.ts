@@ -71,6 +71,12 @@ export const EVENT_FACT = {
   recommended: 'event.recommended',
 } as const;
 
+/**
+ * R3 follow-up F13: the fact ids for the response with the lowest expected cost, one per known risk of the concept
+ * (ai/facts.ts builds them by the suggestion rule), in the order the Risiko step lists the risks.
+ */
+export const ADVICE_FACT_PREFIX = 'advice.';
+
 /** A term chip: the answer is the term's popover text, word for word. */
 function term(id: TermId, step: AdviserTopic, question: string): PreparedAnswer {
   return {
@@ -164,6 +170,25 @@ export const PREPARED: readonly PreparedAnswer[] = [
         'Det du bør veie, er pris mot byggetid: er ukene et raskere system sparer, verdt merprisen?',
       ].join(' '),
     basis: BASIS.systems,
+  },
+  // R3 follow-up F13 (Trond, 2026-12-14): «hva er billigst» got the steer. Free text only: Konsept keeps its chips.
+  {
+    id: 'konsept-billigst',
+    step: 'konsept',
+    // The question has no word another Konsept answer matches («bæresystem» pulled system questions here), and
+    // the keywords are superlatives only: «pris» also matched off-topic questions (review 2026-12-14).
+    question: 'Hva er billigst?',
+    keywords: ['billigst', 'billigste', 'billig', 'rimeligst', 'rimeligste', 'rimelig', 'raskest', 'raskeste'],
+    render: f =>
+      [
+        'Byggekostnaden er bare en del av regnestykket, fordi hver uke på byggeplassen også koster rigg og drift.',
+        `Ved ${factValue(f, 'floors')} etasjer er ${factValue(f, 'cheapest')} billigst å bygge: ${list(SYSTEMS.map(s => `${SYSTEM_LABEL[s]} koster ${factValue(f, `cost.${s}`)}`))}.`,
+        `Kortest tid på råbygget får du med ${factValue(f, 'fastest')}: ${list(SYSTEMS.map(s => `${SYSTEM_LABEL[s]} tar ${factValue(f, `frame.${s}`)}`))}.`,
+        'Byggekostnaden tar med heis og brannkrav, men ikke tomta eller rigg og drift.',
+        'Det du bør veie, er om ukene et raskere system sparer, er verdt merprisen.',
+      ].join(' '),
+    basis: BASIS.systems,
+    chip: false,
   },
   {
     id: 'konsept-lonner',
@@ -273,6 +298,42 @@ export const PREPARED: readonly PreparedAnswer[] = [
         'Det du bør veie, er at en større reserve gjør planen tryggere, men også får den til å se dyrere og senere ut mot målene.',
       ].join(' '),
     basis: BASIS.reserve,
+  },
+  // R3 follow-up F13 (Trond, 2026-12-14): «hva bør jeg akseptere eller redusere» got the steer. Free text only.
+  {
+    id: 'risiko-tiltak',
+    step: 'risiko',
+    // Only words about the responses match: «bør» and «velge» pulled reserve questions and off-topic ones here
+    // (review 2026-12-14). «billigst» on this step means the cheapest response; the question starts with «Hva» so
+    // that «hva er billigst» ties with konsept-billigst and the open step decides.
+    question: 'Hva foreslår reglene av tiltak?',
+    keywords: [
+      'tiltak',
+      'tiltaket',
+      'tiltakene',
+      'akseptere',
+      'aksepter',
+      'aksepterer',
+      'redusere',
+      'reduser',
+      'reduserer',
+      'overføre',
+      'overfør',
+      'unngå',
+      'billigst',
+      'billigste',
+    ],
+    render: f => {
+      const advice = f.filter(x => x.id.startsWith(ADVICE_FACT_PREFIX)).map(x => x.value);
+      if (!advice.length) throw new Error(`Missing fact: ${ADVICE_FACT_PREFIX}*`);
+      return [
+        'Vanlig praksis i risikostyring er å velge tiltaket med lavest forventet kostnad, fordi du da betaler minst i snitt. Står to likt, velges det med kortest forventet forsinkelse.',
+        `Etter den regelen blir det slik: ${advice.join('; ')}.`,
+        'Det du bør veie, er om du tåler det verste utfallet der du aksepterer, og om reserven din dekker det.',
+      ].join(' ');
+    },
+    basis: BASIS.risk,
+    chip: false,
   },
   // «reserven» (2026-12-13): matching is word for word, so «Hva betyr reserven?» missed this chip.
   { ...term('reserve', 'risiko', 'Hva er en reserve?'), keywords: ['Reserve', 'reserve', 'reserven'] },

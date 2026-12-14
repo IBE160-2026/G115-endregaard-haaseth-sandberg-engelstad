@@ -2,6 +2,22 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## Follow-ups from manual test round 3 (F13–F15) – 2026-12-14
+
+Round 3 (Trond, local build without a key) left three follow-ups. F13: free text now reaches two new prepared answers, the cheapest load-bearing system and the response with the lowest expected cost for each risk, and the live model may answer general building questions in words (FR-17 revised; the figure check is unchanged; the fact limit is 120). F14: «Plan så langt» stays in view on Risiko og reserve and says what is still missing. F15: on the lowest quality step the walk buttons stay, disabled, with the reason. Spec: `implementering/spec-r3-follow-ups.md` (PR #264).
+
+## Manual test round 3 – 2026-12-14
+
+Trond ran round R3 of the manual test plan on a local build (`a266100`, no API key): the full playthrough passed in about 8 minutes with no console errors. Three follow-ups: Rådgiver's prepared answers could not say what is cheapest or which risks to accept (F13), the budget is out of sight further down the risk list (F14), and the «Gå rundt på byggeplassen» button was not found in step 8 (F15, cause not found). Manual checks: `app/docs/manual-test-plan.md` (PR #263).
+
+## «1 uke», not «1 uker», from the calculator – 2026-12-14
+
+The after-run for PR #259 showed «massivtre er 1 uker raskere»: the calculator kept the first fact's unit, so 6 uker − 5 uker gave «1 uker». A count of weeks now takes «uke» for exactly one and «uker» otherwise (also with decimals, «0,9 uker»), and «1 uke» and «6 uker» count as the same unit, so they can be added. The server copy (`api/_lib/calc.js`) and the client copy (`src/ai/calc.ts`) change together; `calc.test.js` checks both.
+
+## Rådgiver sees the fact ids it calculates with – 2026-12-14
+
+The calculation questions (22 and 23) gave 502 after 4–5 s on Production. Vercel's function log had no model error: the calculate tool asks for fact ids, but the prompt listed only label and value, so the model guessed ids, every calculation was refused, and the server gave up after three rounds. Each fact line now starts with its id (`- [cost.steel] Byggekostnad, Stål: 73,1 MNOK`), and the prompt says to keep ids out of the reply. A 502 the model call did not cause now logs its reason (`[adviser] reply rejected (tool rounds | stop reason | bad reply)`). The 13 December model change could not have fixed this. The after-run on Production (PR #259, `implementering/adviser-eval/2026-12-14-1757.md`): 32 of 32 answered, 22 and 23 included, with no guard discards; median 6,4 s, max 11,9 s.
+
 ## Manual test round 2 and the live adviser with `vercel dev` – 2026-12-14
 
 Elisabeth ran round R2 of the manual test plan on Production: the full playthrough passed in 21 minutes with no console errors, Rådgiver answered from the live model, and all twelve follow-ups from round 1 (F1–F12) passed on retest. Story 3.8 row 4 passed too: `vercel dev` with the key gives `{"live":true}` and a live answer. It reads the key from `app/.env`, not `.env.local`, so the README, `.env.example` and the test plan now say `.env`. Manual checks: `app/docs/manual-test-plan.md`.

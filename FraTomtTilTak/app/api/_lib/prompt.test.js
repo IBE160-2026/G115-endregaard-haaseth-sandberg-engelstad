@@ -47,6 +47,23 @@ describe('SYSTEM_PROMPT', () => {
     expect(SYSTEM_PROMPT).toContain('If a good answer needs a figure that is not in the facts');
   });
 
+  it('answers general building questions from well-established knowledge, in words (R3 follow-up F13)', () => {
+    for (const piece of [
+      'Build everything you say about this project',
+      'only on the approved facts',
+      'an experienced building engineer and project manager',
+      'answer it from well-established professional knowledge, also when the facts say nothing about it',
+      'general building knowledge and not a figure from the game',
+      'explain the general part in words, with no figure of its own',
+      'tie it to the choice the student faces in the current step, where you may show figures from the facts',
+      'In "basis", write "generell byggfaglig kunnskap"',
+      'If you are not sure, say so rather than guess',
+    ])
+      expect(SYSTEM_PROMPT).toContain(piece);
+    // The figure rule still covers a general answer.
+    expect(SYSTEM_PROMPT).toContain('Do not use any other digits at all');
+  });
+
   it("says the facts hold the whole plan, the student's step or the run first (story 3.14)", () => {
     expect(SYSTEM_PROMPT).toContain('The facts hold the whole plan');
     expect(SYSTEM_PROMPT).toContain(
@@ -71,9 +88,25 @@ describe('userMessage', () => {
       facts: [{ id: 'frame', label: 'Råbygg, referanse', value: '18 uker' }],
     });
     expect(msg).toContain('<step>tidsplan</step>');
-    expect(msg).toContain('- Råbygg, referanse: 18 uker');
+    expect(msg).toContain('- [frame] Råbygg, referanse: 18 uker');
     expect(msg).toContain('Student: Hei');
     expect(msg).toContain('<question>Hvor lang tid tar råbygget?</question>');
+  });
+});
+
+describe('fact ids for the calculate tool (story 3.15)', () => {
+  it('writes every fact id in the user message, so the model can name it to the tool', () => {
+    const facts = [
+      { id: 'cost.steel', label: 'Byggekostnad, Stål', value: '73,1 MNOK' },
+      { id: 'cost.clt', label: 'Byggekostnad, Massivtre (CLT)', value: '74,3 MNOK' },
+    ];
+    const msg = userMessage({ v: 1, playthroughId: 'p', step: 'konsept', question: 'q', history: [], facts });
+    for (const f of facts) expect(msg).toContain(`- [${f.id}] ${f.label}: ${f.value}`);
+  });
+
+  it('tells the model to call the tool with the ids and to keep them out of the reply', () => {
+    expect(SYSTEM_PROMPT).toContain('Name facts by these ids');
+    expect(SYSTEM_PROMPT).toContain('Never write an id in "answer" or "basis"');
   });
 });
 

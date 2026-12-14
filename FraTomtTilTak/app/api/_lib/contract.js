@@ -29,7 +29,8 @@ export const LIMITS = Object.freeze({
   questionChars: 500,
   historyItems: 6,
   historyChars: 2000,
-  facts: 100,
+  /** 120 since R3 follow-up F13 (2026-12-14): the whole plan with the six comparison facts is 104 in stage 3. */
+  facts: 120,
   factChars: 200,
   idChars: 64,
   /** Calls per playthrough id (PRD §6, AD-14). The client stops at the same number. */

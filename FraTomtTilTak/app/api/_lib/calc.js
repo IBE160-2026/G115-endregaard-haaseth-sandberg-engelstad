@@ -24,6 +24,9 @@ export const CALC_TOOL = {
   },
 };
 
+/** "1 uke" and "6 uker" are the same unit, so they can be added and subtracted. */
+const countUnit = (/** @type {string} */ unit) => (unit === '# uke' ? '# uker' : unit);
+
 // The same figures as src/ai/guard.ts reads: "171,0", "1 234,5" (nb-NO groups), "20".
 const NUMBER = /\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?/;
 
@@ -41,7 +44,7 @@ function operand(f) {
   return {
     value: Number(raw),
     decimals: dot < 0 ? 0 : raw.length - dot - 1,
-    unit: `${f.value.slice(0, m.index)}#${f.value.slice(m.index + m[0].length)}`.trim(),
+    unit: countUnit(`${f.value.slice(0, m.index)}#${f.value.slice(m.index + m[0].length)}`.trim()),
   };
 }
 
@@ -54,8 +57,9 @@ export function formatNumber(/** @type {number} */ n, /** @type {number} */ deci
   return `${sign}${grouped}${frac ? `,${frac}` : ''}`;
 }
 
-/** A difference of two week numbers ("uke #") is a count of weeks. */
-const weeks = (/** @type {number} */ n) => `${formatNumber(n, 0)} ${Math.abs(n) === 1 ? 'uke' : 'uker'}`;
+/** A count of weeks: "1 uke", "6 uker", "5,1 uker". Also what a difference of two week numbers ("uke #") gives. */
+const weeks = (/** @type {number} */ n, decimals = 0) =>
+  `${formatNumber(n, decimals)} ${decimals === 0 && Math.abs(n) === 1 ? 'uke' : 'uker'}`;
 
 /**
  * Computes `op` over the facts named by id. Errors are text the model can read.
@@ -90,5 +94,7 @@ export function calculate(input, facts) {
     if (op === 'difference' && a.unit === 'uke #') return { ok: true, result: weeks(value) };
     return { ok: false, error: 'Only facts whose value starts with a figure can be added' };
   }
+  // A count of weeks takes "uke" or "uker" by the result, not by the first fact: 6 uker − 5 uker = 1 uke.
+  if (a.unit === '# uker') return { ok: true, result: weeks(value, decimals) };
   return { ok: true, result: a.unit.replace('#', formatNumber(value, decimals)) };
 }

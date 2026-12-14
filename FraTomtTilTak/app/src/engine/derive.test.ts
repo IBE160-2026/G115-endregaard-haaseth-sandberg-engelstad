@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { buildingCost, footprint, PARTS, plotArea, plotCost, referenceDurations, totalWeeks } from './concept';
+import {
+  baseCost,
+  buildingCost,
+  constructionWeeks,
+  footprint,
+  PARTS,
+  planCost,
+  planWeek,
+  plotArea,
+  plotCost,
+  referenceDurations,
+  totalWeeks,
+} from './concept';
 import { params, type System } from './data/params';
 import { derive } from './derive';
 import { type Command, type Playthrough, reduce, start } from './playthrough';
@@ -163,5 +175,58 @@ describe('derive: schedule figures (story 2.6)', () => {
   it('a long frame estimate moves the band', () => {
     const long = reduce(estimated, { type: 'setDuration', at, part: 'frame', weeks: 40 });
     expect(derive(long).schedule.weekBand).toBe('clearly');
+  });
+});
+
+describe('derive: the plan so far (R3 follow-up F14)', () => {
+  const base = (state: Playthrough) =>
+    planCost(baseCost(state.draft.concept, constructionWeeks(steel7.durations)), 0, 0);
+
+  it('null while an estimate is missing', () => {
+    expect(derive(start({ seed: 1, difficulty: 'easy' })).planSoFar).toBeNull();
+    const oneMissing = reduce(estimated, { type: 'setDuration', at, part: 'frame', weeks: null });
+    expect(derive(oneMissing).planSoFar).toBeNull();
+  });
+
+  it('nothing chosen and an empty reserve: the base cost and the estimated week, marked as without reserve', () => {
+    const d = derive(estimated);
+    expect(d.plan).toBeNull();
+    expect(d.planSoFar).toEqual({
+      cost: base(estimated),
+      week: planWeek(steel7.durations, 0),
+      reserveFields: 0,
+      unanswered: d.missingResponses.length,
+    });
+    expect(d.missingResponses.length).toBeGreaterThan(1);
+  });
+
+  it('a response adds what it costs now, and each reserve field what it holds; filled fields and open risks are counted', () => {
+    const reduced = reduce(estimated, { type: 'setResponse', at, risk: 'E5', response: 'reduce' });
+    const upfront = derive(reduced).exposure.upfront;
+    expect(upfront).toBeGreaterThan(0);
+    expect(derive(reduced).planSoFar?.cost).toBe(base(estimated) + upfront);
+    const weeksOnly = reduce(reduced, { type: 'setReserveWeeks', at, weeks: 3 });
+    expect(derive(weeksOnly).planSoFar).toEqual({
+      cost: base(estimated) + upfront,
+      week: planWeek(steel7.durations, 3),
+      reserveFields: 1,
+      unanswered: derive(weeksOnly).missingResponses.length,
+    });
+    const both = reduce(weeksOnly, { type: 'setReserveCost', at, cost: 2_000_000 });
+    expect(derive(both).planSoFar).toEqual({
+      cost: base(estimated) + upfront + 2_000_000,
+      week: planWeek(steel7.durations, 3),
+      reserveFields: 2,
+      unanswered: derive(both).missingResponses.length,
+    });
+    // Both reserve fields are filled, and risks are still unanswered: the strip must be able to say so.
+    expect(derive(both).planSoFar?.unanswered).toBeGreaterThan(0);
+    expect(derive(both).plan).toBeNull();
+  });
+
+  it('a complete plan: the plan so far equals the plan, and the plan itself is unchanged by it', () => {
+    const d = derive(complete);
+    expect(d.planSoFar).toEqual({ cost: d.plan?.cost, week: d.plan?.week, reserveFields: 2, unanswered: 0 });
+    expect(d.plan).toEqual(steel7);
   });
 });

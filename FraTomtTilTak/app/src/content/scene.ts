@@ -240,6 +240,12 @@ export const WALK = {
   help: 'W og S eller pil opp og ned for å gå, A og D til siden, Q og E eller pil venstre og høyre for å snu, Shift for å løpe. Dra for å se deg rundt. Mellomrom setter byggingen på pause. Esc går tilbake.',
   walking: 'Du står i døra til brakka og kan gå rundt på plassen.',
   overview: 'Tilbake til oversikten over byggeplassen.',
+  /**
+   * R3 follow-up F15: the 3D view runs on its lowest quality step, where walking is off. The buttons then show
+   * disabled, with this line as the reason.
+   */
+  blocked:
+    'Gåturen er slått av fordi 3D-bildet går på laveste kvalitet, som brukes når maskinen tegner det for sakte. Oversikten virker som før.',
   /** Walking ended by itself: the quality dropped, or the building was handed over. */
   ended: 'Gåturen er avsluttet, og kortet viser oversikten igjen.',
   stage: 'Byggeplassen sett fra der du står',
