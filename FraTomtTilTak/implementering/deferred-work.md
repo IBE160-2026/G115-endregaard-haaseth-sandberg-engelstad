@@ -318,3 +318,6 @@
 - source_spec: `FraTomtTilTak/implementering/spec-r3-follow-ups.md`
   summary: Measure the largest real request to the adviser against the 32 KB body limit (unverified, would be medium).
   evidence: The stage 3 fact list with a full history of plain letters fits; a history of only two-byte letters would not. What settles it: the byte size of real Norwegian answers at the history limit.
+- source_spec: `FraTomtTilTak/implementering/spec-6-6-readme-and-hand-over.md`
+  summary: Two phone-size page-load timeouts in `e2e/smoke.spec.ts` under load are hidden in CI by `retries: 1` in `playwright.config.ts`.
+  evidence: In story 6.6 the first full `npm run e2e` run had 2 phone-size navigation timeouts in `smoke.spec.ts` while other jobs loaded the machine; `smoke.spec.ts` alone then passed 6/6 and a second full run passed. Pre-existing; not caused by 6.6. A slow clean machine following the README may hit it.

@@ -2,7 +2,7 @@
 title: "PRD: Fra tomt til tak"
 status: final
 created: 2026-10-31
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # PRD: Fra tomt til tak
@@ -28,6 +28,8 @@ This PRD turns the product brief `../../briefs/brief-G115-tre-stadier-2026-10-29
 Left as written on purpose, because the app or the measurements do not meet them yet: FR-33's decision-log record of the capacity, NFR-3, NFR-4 and the success metrics in §9.
 
 **Revision 2026-12-14.** FR-17 after manual test round 3 (follow-up F13, Trond): the live model may answer general building questions from well-established knowledge, in words, and free text reaches two new prepared answers without a key. The figure check is unchanged. Not yet run with a key: a new adviser evaluation after the prompt change.
+
+**Revision 2026-12-14, story 6.6.** §13 gains a *Built in* column with the main stories for each row, from the coverage table in `epics.md`. The FR mapping is unchanged.
 
 ## 1. Vision
 
@@ -632,22 +634,24 @@ Assignment coverage (§13) holds after every cut in this list, because each row 
 
 **FR-37: Traceability to the assignment.** This table maps every item in the assignment's data in, data out and decision points to the FRs that cover it, so the examiner can check coverage. It is a requirement on this document, not on the product. *Consequence (testable):* every item in the assignment text has a row, and every FR named in a row exists in §4.
 
-| Assignment item | Covered by |
-|---|---|
-| **Data in:** project scope / WBS | FR-3 to FR-5 (concept), FR-7 (six main parts) |
-| **Data in:** resource capacity | FR-20 (overtime, hiring, crowding), FR-33 (site capacity) |
-| **Data in:** cost and pace parameters | FR-5, FR-6, FR-8, FR-20; parameters in the simulation rules (FR-31) |
-| **Data in:** risks and events | FR-10, FR-11, FR-19, FR-21, FR-35 |
-| **Data in:** milestones | FR-32 |
-| **Data in:** change requests | FR-19, FR-20 |
-| **Data out:** schedules (Gantt) | FR-8, FR-23 |
-| **Data out:** cost forecasts | FR-6, FR-24, FR-34 |
-| **Data out:** risk exposure | FR-11, FR-13, FR-25 |
-| **Data out:** scenario results | FR-22, FR-26, FR-38 |
-| **Data out:** recommended actions | FR-14, FR-15, FR-22, FR-27 |
-| **Decision point:** planning strategy | FR-3 to FR-5, FR-8, FR-12, FR-13 |
-| **Decision point:** risk response | FR-11, FR-20, FR-36 |
-| **Decision point:** resource allocation | FR-20, FR-33 |
-| **Decision point:** change approval | FR-20 |
-| **Security / login, version control and audit log** | FR-29 (decision log); no login, because the product is public and uses a fictional scenario (§7) |
-| **AI supporting decisions in scheduling, resources and risk** | §4.6 (FR-14 to FR-17), §4.10 |
+*Built in* names the stories that are the main home of those FRs, taken from the coverage table in `../../epics.md` (the stories in bold there). Each story's spec, with its review log and the code it touched, is in `../../../implementering/` (story 2.5 is `spec-2-5-*.md`). Epic 7 (stories 7.1 to 7.16) changed several of these after test round 1, for example AI-veien now plays the AI's own plan (story 7.6) instead of what 4.5 and 4.8 describe; the coverage table in `../../epics.md` lists those stories per FR. *Added 2026-12-14 (story 6.6).*
+
+| Assignment item | Covered by | Built in |
+|---|---|---|
+| **Data in:** project scope / WBS | FR-3 to FR-5 (concept), FR-7 (six main parts) | Stories 2.5, 2.6 |
+| **Data in:** resource capacity | FR-20 (overtime, hiring, crowding), FR-33 (site capacity) | Stories 4.3, 4.4, 4.7 |
+| **Data in:** cost and pace parameters | FR-5, FR-6, FR-8, FR-20; parameters in the simulation rules (FR-31) | Stories 1.11, 2.5, 2.6, 4.3, 4.4, 4.7 |
+| **Data in:** risks and events | FR-10, FR-11, FR-19, FR-21, FR-35 | Stories 2.8, 4.1, 4.4 |
+| **Data in:** milestones | FR-32 | Stories 2.7, 4.9 |
+| **Data in:** change requests | FR-19, FR-20 | Stories 4.1, 4.3, 4.4, 4.7 |
+| **Data out:** schedules (Gantt) | FR-8, FR-23 | Stories 2.6, 5.5 |
+| **Data out:** cost forecasts | FR-6, FR-24, FR-34 | Stories 2.5, 4.6, 5.1, 5.4 |
+| **Data out:** risk exposure | FR-11, FR-13, FR-25 | Stories 2.8, 2.9, 5.6 |
+| **Data out:** scenario results | FR-22, FR-26, FR-38 | Stories 4.5, 4.8, 5.3, 5.4, 5.6 |
+| **Data out:** recommended actions | FR-14, FR-15, FR-22, FR-27 | Stories 3.1, 3.2, 3.3, 4.5, 4.8, 5.6 |
+| **Decision point:** planning strategy | FR-3 to FR-5, FR-8, FR-12, FR-13 | Stories 2.5, 2.6, 2.8, 2.9 |
+| **Decision point:** risk response | FR-11, FR-20, FR-36 | Stories 2.8, 3.2, 4.3, 4.4, 4.7 |
+| **Decision point:** resource allocation | FR-20, FR-33 | Stories 4.3, 4.4, 4.7 |
+| **Decision point:** change approval | FR-20 | Stories 4.3, 4.4, 4.7 |
+| **Security / login, version control and audit log** | FR-29 (decision log); no login, because the product is public and uses a fictional scenario (§7) | Story 5.7 |
+| **AI supporting decisions in scheduling, resources and risk** | §4.6 (FR-14 to FR-17), §4.10 | Stories 3.1, 3.2, 3.3, 3.5, 3.6, 3.7, 3.9; the §4.10 learning goals in 5.6 |

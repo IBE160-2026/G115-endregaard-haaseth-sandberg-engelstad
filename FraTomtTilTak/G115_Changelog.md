@@ -2,6 +2,11 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## v1.0, the hand-in version – 2026-12-14
+
+Version 1.0.0 is the version handed in (PR #146). Since v0.5 the app was rebuilt as *Fra tomt til tak* in epics 0 to 7, from the rule gaps to the rebuild after test round 1; the entries below give each step. All 38 FRs are built, except FR-33's decision-log record of the capacity, which the PRD leaves as written. CI runs lint, the 1999 tests with coverage, the build, the bundle scan and the browser tests, and manual test rounds R2 to R4 passed (R3 with follow-ups, retested in R4).
+Story 6.6: the README says what is built, how to run and play it, and where the process evidence is; PRD §13 names the stories each assignment item is built in; the architecture document follows the build (AD-13, AD-15, AD-19, Deferred). A scan of the tree and the whole git history found no real key. Spec: `implementering/spec-6-6-readme-and-hand-over.md`.
+
 ## Manual test round 4: retest of F13–F15 – 2026-12-14
 
 Trond retested the three follow-ups from round 3 after PR #264 was merged: the seven rows under "R3 follow-ups F13–F15" in the manual test plan all passed, six on a local build without a key (main `9f16160`) and the general building question on Production with the live model. Not covered: the automatic drop to the lowest quality step on Trond's machine, which was the likely cause of F15, and the adviser evaluation. Manual checks: `app/docs/manual-test-plan.md`.

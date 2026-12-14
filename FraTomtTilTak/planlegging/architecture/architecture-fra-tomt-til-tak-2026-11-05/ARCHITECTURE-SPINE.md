@@ -7,7 +7,7 @@ paradigm: 'Functional core, imperative shell, with ports and adapters at the AI 
 scope: 'The whole simulator: engine, adviser, view, server function, deployment'
 status: final
 created: '2026-11-05'
-updated: '2026-12-13'
+updated: '2026-12-14'
 binds: ['FR-1..FR-38', 'NFR-1..NFR-10']
 sources:
   - ../../prds/prd-fra-tomt-til-tak-2026-10-31/prd.md
@@ -129,7 +129,7 @@ Arrows are the only allowed imports. `engine` imports nothing outside itself. `a
 
 - **Binds:** NFR-1, NFR-2, FR-17
 - **Prevents:** A key in the bundle, the SDK in the client, and client and server drifting apart.
-- **Rule:** The server function lives in `FraTomtTilTak/app/api`, inside the app's Vercel Root Directory, and uses the app's `package.json`. `api/_lib/adviser.js` is the only code that reads `FTTT_API_KEY` (from `process.env`) or imports `@anthropic-ai/sdk`. The key never gets a `VITE_` prefix, never reaches `src`, and is never logged; only the status code of a failed model call is logged. Everything under `api/` is plain JavaScript (ESM, types in JSDoc), because Vercel's Node builder cannot use the app's TypeScript 7 (build log 2026-11-03). Helpers and tests sit in `api/_lib`, which Vercel does not route. `api/_lib/contract.js` is the source of the contract below; `src/ai/contract.ts` mirrors it by hand, and the two are kept in step. The model is `claude-haiku-5-5`, fixed as `MODEL` in `api/_lib/adviser.js`. Code worth keeping from the archive is copied in and adapted, never imported. The status route reports `live: false` with no key, and the POST route answers 503. *Revised 2026-11-25:* was a separate `app/server` package on TypeScript ~5.9.3 reading `ANTHROPIC_API_KEY` and `ADVISER_MODEL`.
+- **Rule:** The server function lives in `FraTomtTilTak/app/api`, inside the app's Vercel Root Directory, and uses the app's `package.json`. `api/_lib/adviser.js` is the only code that reads `FTTT_API_KEY` (from `process.env`) or imports `@anthropic-ai/sdk`. The key never gets a `VITE_` prefix, never reaches `src`, and is never logged; only the status code of a failed model call is logged. Everything under `api/` is plain JavaScript (ESM, types in JSDoc), because Vercel's Node builder cannot use the app's TypeScript 7 (build log 2026-11-03). Helpers and tests sit in `api/_lib`, which Vercel does not route. `api/_lib/contract.js` is the source of the contract below; `src/ai/contract.ts` mirrors it by hand, and the two are kept in step. The model id is `claude-sonnet-5-5`, fixed as `MODEL` in `api/_lib/adviser.js`. The call runs at effort medium (`output_config`), and on a refusal the API's server-side fallback (`FALLBACK_BETA`) may answer with a model Anthropic picks. Code worth keeping from the archive is copied in and adapted, never imported. The status route reports `live: false` with no key, and the POST route answers 503. *Revised 2026-11-25:* was a separate `app/server` package on TypeScript ~5.9.3 reading `ANTHROPIC_API_KEY` and `ADVISER_MODEL`. *Revised 2026-12-14:* the model was `claude-haiku-5-5` until 2026-12-13, when Oskar changed it (Open Question 4); this rule had not followed.
 
 ```ts
 // GET /api/adviser/status -> { live: boolean }
@@ -158,6 +158,7 @@ interface AdviserReply { answer: string; basis: string; onTopic: boolean } // 20
 - **Prevents:** Game logic in the scene, and a playthrough that fails without WebGL.
 - **Rule:** `SceneState` is computed by a pure `sceneState(view)` and is the view's only input. `View3d` is `update(SceneState)`, `setActive(on)`, `dispose()` (plus the optional walking calls in the amendment below); it has no callbacks to the shell and imports no engine types beyond what `SceneState` names. Everything animated is presentation time. `three` is loaded lazily, so a failed load or missing WebGL gives the static illustration and the run continues. `describeScene` in `src/content` gives the text alternative from the same `SceneState`. The v0.5 automatic quality drop stays. No camera input is needed to play.
 - **Walking mode (amended 2026-12-07, story 4.12):** The student may choose to walk around the site in first person. Walking is presentation: the keys, the pointer and where the student stands live in the view and never reach the engine or the playthrough log. The building, the crew and the events still come from the shell's state, and the event card and its options are the same as without walking. Walking is opt-in and the run never waits for it, so a student who does not walk, and a machine without WebGL, play the same game. Source: Oskar, 2026-12-07; prototype on `/byggeplass.html` (draft PR #101). In the game (story 4.12, 2026-12-09) `View3d` gains four optional calls for it, `canWalk()`, `walk(on)`, `key(code, down)` and `look(dx, dy)`, which the card sends from its own keys and pointer. When walking ends by itself (low quality, the site gone), the view fires `walkend` on its host element for the card. It still never calls the shell. The meetings are shown from the site hut through `SceneState.place: 'hut'` (Oppdrag, Legg frem and stage 3), which the shell sets from the step and stage alone.
+- **Orbit, zoom and pick (amended 2026-12-14, R1 follow-up F4, story 7.3):** In stage 2 the student may also turn, tilt and zoom the overview, and click or press Enter on a thing on the site to have it named. Like walking, this is presentation: the camera and the picked thing live in the view and never reach the engine or the playthrough log, and the run never waits for it. `View3d` (`ui/scene/sceneState.ts`) gains optional calls for it: `canOrbit()`, `orbit(dx, dy)`, `zoom(deltaY, factor)`, `orbitKey(key)`, `resetView()`, `viewMoved()`, `pick(x, y)`, `cycle()` and `showLabel(html)`. The card sends them from its own pointer, wheel and keys, and builds the label text from the state it shows; the view still never calls the shell. *Revised 2026-12-14:* the rule above named only `update`, `setActive`, `dispose` and the walking calls.
 
 ### AD-16 — UI strings are Norwegian and live in one place
 
@@ -177,11 +178,11 @@ interface AdviserReply { answer: string; basis: string; onTopic: boolean } // 20
 - **Prevents:** Implementation drifting from the group's hand-checked rules.
 - **Rule:** Each worked example in rules §4 runs in `engine/worked-examples.test.ts` with values copied from the document and `Draws` injected. A failing example is fixed in the code or, if the rule changes, in the document first. The function implementing a rule has a doc comment starting with its id (`/** R16: … */`), and the test title starts with the id. A test reads `simulation-rules.md` and fails if an `R` id has no test.
 
-### AD-19 — Three test layers
+### AD-19 — Four test layers
 
 - **Binds:** NFR-8, NFR-10, SM-3, instructor feedback
 - **Prevents:** Logic tested through the DOM, and flows tested nowhere.
-- **Rule:** (1) Vitest in Node for `engine`, `content`, `ai` with a fake `fetch`, and `api` with an injected client; no network and no key. (2) DOM tests under jsdom, set per file, that drive click flows through `mountApp` with a fake `View3d` and adviser port, one per UX flow, including the no-key path. (3) A manual test plan in `FraTomtTilTak/app/docs/manual-test-plan.md` [ASSUMPTION] for the 3D view, free-text answers and a full playthrough, with results recorded per round (NFR-10). The purity scan from AD-1 runs in layer 1.
+- **Rule:** (1) Vitest in Node for `engine`, `content`, `ai` with a fake `fetch`, and `api` with an injected client; no network and no key. (2) DOM tests under jsdom, set per file, that drive click flows through `mountApp` with a fake `View3d` and adviser port, one per UX flow, including the no-key path. (3) A manual test plan in `FraTomtTilTak/app/docs/manual-test-plan.md` [ASSUMPTION] for the 3D view, free-text answers and a full playthrough, with results recorded per round (NFR-10). (4) Playwright browser tests in `e2e/`, which start the Vite dev server and drive the real app in Chromium at desktop and phone size: pages load without errors, the playthrough runs, and axe finds no serious or critical accessibility problems (`npm run e2e`, its own CI job). The purity scan from AD-1 runs in layer 1. *Revised 2026-12-14:* `e2e/` was added on 2026-12-07 outside a story (`69e0eed`) and was not named here; the heading said three layers.
 
 ### AD-20 — Vercel is the one deployment, and local needs nothing
 
@@ -345,7 +346,7 @@ graph LR
 - **Prompt caching and token budget per call.** Wait for measured cost.
 - **Dependency bumps** (three 0.187, vite 8.3.6, vitest 5.1). Routine; no decision depends on them.
 - **Delivery order and when v0.5 is deleted.** Epic planning decides. Whatever the order, AD-4 bans new imports of the old engine.
-- **CI.** A root GitHub Action for tests and build of the app, which includes the `api/` tests [ASSUMPTION]; add it when the first engine tests land. Vercel does not run tests.
+- **CI.** A root GitHub Action for tests and build of the app, which includes the `api/` tests [ASSUMPTION]; add it when the first engine tests land. Vercel does not run tests. *Revised 2026-12-14:* built. `.github/workflows/ci.yml` came with story 1.8 and now runs two jobs on every pull request and push to `main`: lint, tests with coverage (`api/` included), build and bundle scan in one, and the Playwright browser tests in the other.
 - **Rate-limit store outside memory.** Only if the deployed app is abused; the prepaid credit caps cost until then.
 - **Renaming `FraTomtTilTak/app`.** Cosmetic; it touches `vercel.json` only.
-- **Save and resume, the AI's own plan, the HMS check, analytics.** Out of MVP per PRD §8.3.
+- **Save and resume, the HMS check, analytics.** Out of MVP per PRD §8.3. *Revised 2026-12-14:* the AI's own plan was on this list; it is built. Oskar moved it into scope on 2026-12-11 (F7, rules revision 16), and AI-veien now plays the reference plan from `engine/adviser/ownPlan.ts` through AD-9's replay (story 7.6, PR #220).
