@@ -171,6 +171,48 @@ describe('story 4.7 decideEvent', () => {
       expect(reduce(state, { type: 'finishRun', at: 9 }).stage).toBe('debrief');
     }
   });
+
+  const hires = (state: Playthrough) => optionsAt(state).some(o => o.id === 'hire');
+  const seedWhere = (ok: (state: Playthrough) => boolean) => {
+    for (let seed = 0; seed < 300; seed++) if (ok(runningC(seed))) return seed;
+    throw new Error('no seed');
+  };
+
+  it('FR-33 reachCapacity logs one capacityReached entry for the pending event, the first time only', () => {
+    const state = runningC(seedWhere(hires));
+    const p = pendingEvent(state)!;
+    const next = reduce(state, { type: 'reachCapacity', at: 6, index: p.index });
+    expect(next.log).toHaveLength(state.log.length + 1);
+    expect(next.log.at(-1)).toEqual({
+      at: 6,
+      kind: 'capacityReached',
+      index: p.index,
+      part: p.event.part,
+      recommendation: null,
+      warnings: [],
+    });
+    expect(Object.isFrozen(next.log.at(-1))).toBe(true);
+    // Again, for the same event or a later one: unchanged.
+    expect(reduce(next, { type: 'reachCapacity', at: 7, index: p.index })).toBe(next);
+    const decided = reduce(next, { type: 'decideEvent', at: 8, index: p.index, option: optionsAt(next)[0].id });
+    const later = pendingEvent(decided);
+    if (later) expect(reduce(decided, { type: 'reachCapacity', at: 9, index: later.index })).toBe(decided);
+  });
+
+  it('FR-33 reachCapacity is refused with the wrong index, an event without hiring, no pending event, or outside stage 2', () => {
+    const noHire = runningC(seedWhere(s => !hires(s)));
+    expect(reduce(noHire, { type: 'reachCapacity', at: 6, index: 0 })).toBe(noHire);
+    const state = runningC(seedWhere(hires));
+    expect(reduce(state, { type: 'reachCapacity', at: 6, index: 1 })).toBe(state);
+    const approved = approvedC();
+    expect(reduce(approved, { type: 'reachCapacity', at: 6, index: 0 })).toBe(approved);
+    let done = state;
+    while (pendingEvent(done)) {
+      const p = pendingEvent(done)!;
+      done = reduce(done, { type: 'decideEvent', at: 5, index: p.index, option: optionsAt(done)[0].id });
+    }
+    expect(reduce(done, { type: 'reachCapacity', at: 6, index: 0 })).toBe(done);
+  });
 });
 
 describe('R34 fixes after the stage 2 screenshots', () => {

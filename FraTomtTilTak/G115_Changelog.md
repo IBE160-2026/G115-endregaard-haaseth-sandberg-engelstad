@@ -2,13 +2,28 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## v1.0, the hand-in version – 2026-12-14
+
+Version 1.0.0 is the version handed in (PR #146). Since v0.5 the app was rebuilt as *Fra tomt til tak* in epics 0 to 7, from the rule gaps to the rebuild after test round 1; the entries below give each step. All 38 FRs are built; FR-33's decision-log record of the capacity was the last, added the same day. CI runs lint, the 2062 tests with coverage, the build, the bundle scan and the browser tests, manual test rounds R2 to R4 passed (R3 with follow-ups, retested in R4), and in round R5 a tester outside the group played the published app.
+Story 6.6: the README says what is built, how to run and play it, and where the process evidence is; PRD §13 names the stories each assignment item is built in; the architecture document follows the build (AD-13, AD-15, AD-19, Deferred). A scan of the tree and the whole git history found no real key. Spec: `implementering/spec-6-6-readme-and-hand-over.md`.
+Small fixes after the requirement check: the first time hiring reaches the site capacity is a row in the decision log and the CSV (FR-33), Rådgiver's reserve-share fact says it is the base share before the expected delay, and every 502 from Rådgiver logs which call failed and why, without the key or the question. Spec: `implementering/spec-prd-small-fixes.md`.
+
+## Reflection report and housekeeping before hand-in – 2026-12-13 to 2026-12-14
+
+The group wrote the reflection report `G115_Refleksjonsrapport.md` section by section: Elisabeth (PR #229, #231, #234, #242), Hedda (PR #241, #255), Oskar (PR #238, #245, #246) and Trond (PR #247, sections 1, 6, 7.3 and 7.4), with the group's input quoted word for word in 7.4 (PR #232) and the appendices in section 8 (PR #254). PR #258 cut it from 8677 to 4955 words in sections 2–7, within the 3000–5000 in the template, by taking out AI-written fact lists and whole sentences; 7.4 is unchanged. `refleksjon-prd.md` (the answers to Bård's PRD feedback) is final, with every member's input and approval (PR #233, #249).
+Housekeeping: resolved items ticked in every member's `issues.md` and the model named as Sonnet in the documents that describe the current state (PR #257, #267, #271); `.mailmap` joins Trond's two commit identities (PR #272); Trond's reflection note moved from the repository root to `.logs/trond-engelstad/` (PR #273). No app code.
+
+## Traceability and coverage – 2026-12-14
+
+The rebuild after test round 1 is now in the plan, not only in specs and PRs: `epics.md` has Epic 7 "Rebuild after test round 1", with one story per spec (7.1–7.14), each with traces, the spec, the PR and acceptance criteria, and `sprint-status.yaml` and the architecture document follow (PR #243). `npm run coverage` measures how much of the code the tests reach: about 89 % of the lines in the whole app and 99,5 % in `src/engine`; CI fails if the engine falls below a floor 3 points under today's figures (PR #244). Spec: `implementering/spec-coverage-measurement.md`.
+
 ## An independent tester (round 5) – 2026-12-14
 
-Trond Skistad, who is not in the group, tested the app on 2026-12-14 at 20:35. His feedback, passed on by Trond Engelstad: the app was impressive and easy to understand, every function he tried worked, and Rådgiver gave different answers to different questions. He used the latest version on Production on an HP EliteBook with Chrome, played through on the easiest and the hardest difficulty, and tried Rådgiver, the 3D view and the download; he also looked at the repository. Manual checks: `app/docs/manual-test-plan.md`.
+Trond Skistad, who is not in the group, tested the app on 2026-12-14 at 20:35. His feedback, passed on by Trond Engelstad: the app was impressive and easy to understand, every function he tried worked, and Rådgiver gave different answers to different questions. He used the latest version on Production on an HP EliteBook with Chrome, played through on the easiest and the hardest difficulty, and tried Rådgiver, the 3D view and the download; he also looked at the repository. Manual checks: `app/docs/manual-test-plan.md` (PR #270).
 
 ## Known gap: screen reader announcements in Safari – 2026-12-14
 
-With VoiceOver in Safari, Rådgiver's messages and the event title are not read out on their own (WCAG 4.1.3); in Chrome the free-text answer is. Hedda found it in screen reader rounds 1 and 2 (rows 2 and 5). The group chose to document it as a known gap rather than merge an untested fix the day before hand-over: it is in the README's Status section and in the reflection report (3.1, Utfordring 4). No code changed.
+With VoiceOver in Safari, Rådgiver's messages and the event title are not read out on their own (WCAG 4.1.3); in Chrome the free-text answer is. Hedda found it in screen reader rounds 1 and 2 (rows 2 and 5). The group chose to document it as a known gap rather than merge an untested fix the day before hand-over: it is in the README's Status section and in the reflection report (3.1, Utfordring 4). No code changed (PR #269).
 
 ## Five code points before hand-over – 2026-12-14
 
@@ -16,7 +31,7 @@ A shown dialog pauses the run, «Bekreft valg» resets hiring, the view's walk b
 
 ## Manual test round 4: retest of F13–F15 – 2026-12-14
 
-Trond retested the three follow-ups from round 3 after PR #264 was merged: the seven rows under "R3 follow-ups F13–F15" in the manual test plan all passed, six on a local build without a key (main `9f16160`) and the general building question on Production with the live model. Not covered: the automatic drop to the lowest quality step on Trond's machine, which was the likely cause of F15, and the adviser evaluation. Manual checks: `app/docs/manual-test-plan.md`.
+Trond retested the three follow-ups from round 3 after PR #264 was merged: the seven rows under "R3 follow-ups F13–F15" in the manual test plan all passed, six on a local build without a key (main `9f16160`) and the general building question on Production with the live model. Not covered: the automatic drop to the lowest quality step on Trond's machine, which was the likely cause of F15, and the adviser evaluation. Manual checks: `app/docs/manual-test-plan.md` (PR #266).
 
 ## Follow-ups from manual test round 3 (F13–F15) – 2026-12-14
 
@@ -28,15 +43,15 @@ Trond ran round R3 of the manual test plan on a local build (`a266100`, no API k
 
 ## «1 uke», not «1 uker», from the calculator – 2026-12-14
 
-The after-run for PR #259 showed «massivtre er 1 uker raskere»: the calculator kept the first fact's unit, so 6 uker − 5 uker gave «1 uker». A count of weeks now takes «uke» for exactly one and «uker» otherwise (also with decimals, «0,9 uker»), and «1 uke» and «6 uker» count as the same unit, so they can be added. The server copy (`api/_lib/calc.js`) and the client copy (`src/ai/calc.ts`) change together; `calc.test.js` checks both.
+The after-run for PR #259 showed «massivtre er 1 uker raskere»: the calculator kept the first fact's unit, so 6 uker − 5 uker gave «1 uker». A count of weeks now takes «uke» for exactly one and «uker» otherwise (also with decimals, «0,9 uker»), and «1 uke» and «6 uker» count as the same unit, so they can be added. The server copy (`api/_lib/calc.js`) and the client copy (`src/ai/calc.ts`) change together; `calc.test.js` checks both (PR #261).
 
 ## Rådgiver sees the fact ids it calculates with – 2026-12-14
 
-The calculation questions (22 and 23) gave 502 after 4–5 s on Production. Vercel's function log had no model error: the calculate tool asks for fact ids, but the prompt listed only label and value, so the model guessed ids, every calculation was refused, and the server gave up after three rounds. Each fact line now starts with its id (`- [cost.steel] Byggekostnad, Stål: 73,1 MNOK`), and the prompt says to keep ids out of the reply. A 502 the model call did not cause now logs its reason (`[adviser] reply rejected (tool rounds | stop reason | bad reply)`). The 13 December model change could not have fixed this. The after-run on Production (PR #259, `implementering/adviser-eval/2026-12-14-1757.md`): 32 of 32 answered, 22 and 23 included, with no guard discards; median 6,4 s, max 11,9 s.
+The calculation questions (22 and 23) gave 502 after 4–5 s on Production. Vercel's function log had no model error: the calculate tool asks for fact ids, but the prompt listed only label and value, so the model guessed ids, every calculation was refused, and the server gave up after three rounds. Each fact line now starts with its id (`- [cost.steel] Byggekostnad, Stål: 73,1 MNOK`), and the prompt says to keep ids out of the reply. A 502 the model call did not cause now logs its reason (`[adviser] reply rejected (tool rounds | stop reason | bad reply)`). The 13 December model change could not have fixed this. The after-run on Production (PR #259, `implementering/adviser-eval/2026-12-14-1757.md`): 32 of 32 answered, 22 and 23 included, with no guard discards; median 6,4 s, max 11,9 s (PR #260).
 
 ## Manual test round 2 and the live adviser with `vercel dev` – 2026-12-14
 
-Elisabeth ran round R2 of the manual test plan on Production: the full playthrough passed in 21 minutes with no console errors, Rådgiver answered from the live model, and all twelve follow-ups from round 1 (F1–F12) passed on retest. Story 3.8 row 4 passed too: `vercel dev` with the key gives `{"live":true}` and a live answer. It reads the key from `app/.env`, not `.env.local`, so the README, `.env.example` and the test plan now say `.env`. Manual checks: `app/docs/manual-test-plan.md`.
+Elisabeth ran round R2 of the manual test plan on Production: the full playthrough passed in 21 minutes with no console errors, Rådgiver answered from the live model, and all twelve follow-ups from round 1 (F1–F12) passed on retest. Story 3.8 row 4 passed too: `vercel dev` with the key gives `{"live":true}` and a live answer. It reads the key from `app/.env`, not `.env.local`, so the README, `.env.example` and the test plan now say `.env`. Manual checks: `app/docs/manual-test-plan.md` (PR #256).
 
 ## 3D card at display scaling, walk button and front door – 2026-12-13
 
@@ -44,11 +59,11 @@ The manual check round 2 found three faults. At Windows scaling 125 % and 150 % 
 
 ## The PRD says what is delivered – 2026-12-13
 
-Before hand-in, three agents checked every requirement in the PRD against the code on `main`. All 38 FRs are built; where the PRD text lagged behind, it now says what the app does (FR-2, FR-4, FR-10 to FR-15, FR-17, FR-18, FR-27, UJ-2, §7 and §8.3, including the walking mode as an optional view). FR-33's decision-log record, NFR-3, NFR-4 and the success metrics stay as written, because the app or the measurements do not meet them yet.
+Before hand-in, three agents checked every requirement in the PRD against the code on `main`. All 38 FRs are built; where the PRD text lagged behind, it now says what the app does (FR-2, FR-4, FR-10 to FR-15, FR-17, FR-18, FR-27, UJ-2, §7 and §8.3, including the walking mode as an optional view). FR-33's decision-log record, NFR-3, NFR-4 and the success metrics stay as written, because the app or the measurements do not meet them yet (PR #250).
 
 ## Rådgiver on Sonnet 5.5, 30 s per question – 2026-12-13
 
-The after-run for story 3.14 against Production (PR #236, `implementering/adviser-eval/2026-12-13-1943.md`) had seven of 32 answers past the server's 7 s limit and both calculation questions failing. Oskar raised the limit to 30 s and chose a stronger model: Rådgiver now runs on `claude-sonnet-5-5` at effort medium, with the API's server-side fallback if a request is refused. The client waits 31 s, and 45 s with the 3.17 retry, before it shows a prepared answer. Recorded in G115_Dilemmas.md; to be measured again after deploy.
+The after-run for story 3.14 against Production (PR #236, `implementering/adviser-eval/2026-12-13-1943.md`) had seven of 32 answers past the server's 7 s limit and both calculation questions failing. Oskar raised the limit to 30 s and chose a stronger model: Rådgiver now runs on `claude-sonnet-5-5` at effort medium, with the API's server-side fallback if a request is refused. The client waits 31 s, and 45 s with the 3.17 retry, before it shows a prepared answer (PR #237). Recorded in G115_Dilemmas.md. Measured again on Production (PR #239, `implementering/adviser-eval/2026-12-13-2026.md`): 30 of 32 answered against 23 of 32 before, no timeouts, and stage 2 answered 4 of 4; the two calculation questions still gave 502, which PR #259 fixed. The README got the right model and time limit, and a section on playing with and without the live adviser (PR #248).
 
 ## AI-veien as the AI's own run, and plan against actual (F7, F9) – 2026-12-13
 
@@ -81,8 +96,8 @@ Revision 13: R30 names the Konsept pair it compares (retro B2, PR #178). Revisio
 ## Epic 6: tests, accessibility and measuring – 2026-12-08 to 2026-12-13
 
 Sara's playthrough (story 6.1, PR #122) and the warned-plan and no-key flows (story 6.2, PR #125) run as DOM click flows from the start screen to the debrief. Story 6.4 runs axe-core on 13 surfaces and adds a manual accessibility plan (PR #127). Story 6.5 adds a measuring panel (`&maaling`) with time per stage and frame rate, and a test protocol (PR #138). Code reviews of 4.13, 6.1, 6.2 and 6.4 in PR #147–#149 and #151.
-Playwright browser tests, axe and screenshots run in CI (PR #81). The landing page now opens the real game (`?spill`), and the old static prototype is deleted (retro A5, PR #137). Story 6.3 (manual test plan and round 1, Trond, 11 Dec) is done in PR #136, with where each R1 follow-up was handled; story 6.6 (README and hand-over) is still in progress (draft PR #146).
-On 13 Dec the manual test plan got the live checks for 3.8 and 3.9 without a key (PR #223, into #136), and a check with a real GPU, 125 % Windows scaling, target size and story 4.13, with 21 screenshots (PR #225, #228). Still open: a screen reader run, 150 % scaling and `vercel dev` with the key.
+Playwright browser tests, axe and screenshots run in CI (PR #81). The landing page now opens the real game (`?spill`), and the old static prototype is deleted (retro A5, PR #137). Story 6.3 (manual test plan and round 1, Trond, 11 Dec) is done in PR #136, with where each R1 follow-up was handled; story 6.6 (README and hand-over) was finished on 14 Dec (PR #146, see v1.0).
+On 13 Dec the manual test plan got the live checks for 3.8 and 3.9 without a key (PR #223, into #136), and a check with a real GPU, 125 % Windows scaling, target size and story 4.13, with 21 screenshots (PR #225, #228). Oskar's checks on a real GPU (PR #240) passed F7/F9 rows 1–11 and the keyboard rows; 2.12 row 7 and performance round 1 failed, because the 3D card measures its frame rate only once. Hedda's screen reader round 1 with VoiceOver (PR #221) found that Safari does not read out Rådgiver's messages (the known gap above). `vercel dev` with the key passed in round 2 (PR #256).
 
 ## Epic 5: the debrief – 2026-12-07 to 2026-12-11
 

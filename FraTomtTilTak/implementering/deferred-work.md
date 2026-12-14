@@ -225,6 +225,7 @@
   owner: Elisabeth (holds the key)
   target: story 6.3, the live run
   finding 2026-12-13: both calculation questions (22, 23) got 502 in 4–5 s, with Haiku 5.5 (`2026-12-13-1943.md`) and with Sonnet 5.5 (`2026-12-13-2026.md`), far under the time limit. Likely in the tool loop (`api/_lib/adviser.js`), not the model. Read the Vercel function logs for `[adviser] model call failed`, or run the eval locally with the key, to see which 502 path it is.
+  update 2026-12-14 (spec-prd-small-fixes.md): every 502 now logs its call number and either the API status and error type or the non-API reason (`tool rounds`, `stop <reason>`, `no JSON reply`), so the next live run shows which path 22 and 23 take.
 - source_spec: `implementering/spec-3-17-radgiver-corrects-itself-once.md`
   summary: Check in a live round that a retry with the rejected figures gets a reply that passes the guard, and how often (the eval runner is single-shot, so this needs a hand count or a retry column).
   evidence: Unverified (maybe-false, medium if true). The retry is tested with a fake fetch only. To settle it, run a few guard-failing questions live with a key and count how many retries pass.
@@ -326,3 +327,6 @@
 - source_spec: `FraTomtTilTak/implementering/spec-r3-follow-ups.md`
   summary: Measure the largest real request to the adviser against the 32 KB body limit (unverified, would be medium).
   evidence: The stage 3 fact list with a full history of plain letters fits; a history of only two-byte letters would not. What settles it: the byte size of real Norwegian answers at the history limit.
+- source_spec: `FraTomtTilTak/implementering/spec-6-6-readme-and-hand-over.md`
+  summary: Two phone-size page-load timeouts in `e2e/smoke.spec.ts` under load are hidden in CI by `retries: 1` in `playwright.config.ts`.
+  evidence: In story 6.6 the first full `npm run e2e` run had 2 phone-size navigation timeouts in `smoke.spec.ts` while other jobs loaded the machine; `smoke.spec.ts` alone then passed 6/6 and a second full run passed. Pre-existing; not caused by 6.6. A slow clean machine following the README may hit it.

@@ -79,6 +79,17 @@ export type LogEntry =
       /** The R12 reference duration each filled part got. */
       readonly recommendation: { readonly ruleId: 'R12'; readonly weeks: Readonly<Partial<Record<Part, number>>> };
       readonly warnings: readonly WarningKey[];
+    }
+  | {
+      readonly at: number;
+      /** FR-33: the first time the hire stepper reached the site capacity (`maxHire()`, R32). Logged once. */
+      readonly kind: 'capacityReached';
+      /** The pending event's index in firing order. */
+      readonly index: number;
+      /** The part the event hit. */
+      readonly part: Part;
+      readonly recommendation: null;
+      readonly warnings: readonly WarningKey[];
     };
 
 /** Story 4.7: a stage 2 decision (AD-8). The only record of it: `decisionsOf` and the replay read it from here. */
@@ -135,7 +146,9 @@ export type Command =
       readonly index: number;
       readonly option: OptionId;
       readonly h?: number;
-    };
+    }
+  /** FR-33: the hire stepper reached the site capacity for the pending event. */
+  | { readonly type: 'reachCapacity'; readonly at: number; readonly index: number };
 
 /** The floors a student can choose. */
 const FLOORS = { min: 3, max: 8 } as const;
@@ -260,6 +273,26 @@ function decide(state: Playthrough, command: Extract<Command, { type: 'decideEve
   return deepFreeze({ ...state, log: [...state.log, entry] });
 }
 
+/** FR-33: `reachCapacity`, logged only for the pending event and only the first time in the playthrough. */
+function reachCapacity(state: Playthrough, command: Extract<Command, { type: 'reachCapacity' }>): Playthrough {
+  const pending = pendingEvent(state);
+  const plan = state.approved;
+  if (!pending || !plan || command.index !== pending.index) return state;
+  if (state.log.some(e => e.kind === 'capacityReached')) return state;
+  // Only an event that offers hiring has a stepper to reach the capacity with.
+  const ctx = { concept: plan.concept, choices: plan.choices, W: pending.W, mode: pending.mode };
+  if (!eventOptions(pending.event, ctx).some(o => o.id === 'hire')) return state;
+  const entry: LogEntry = {
+    at: command.at,
+    kind: 'capacityReached',
+    index: pending.index,
+    part: pending.event.part,
+    recommendation: null,
+    warnings: [],
+  };
+  return deepFreeze({ ...state, log: [...state.log, entry] });
+}
+
 /** A new draft: a neutral middle concept, nothing estimated, chosen or reserved. */
 const START_CONCEPT: Concept = { floors: 5, system: 'cast' };
 
@@ -347,6 +380,7 @@ export function reduce(state: Playthrough, command: Command): Playthrough {
       : state;
   }
   if (command.type === 'decideEvent') return decide(state, command);
+  if (command.type === 'reachCapacity') return reachCapacity(state, command);
   if (state.approved !== null) return state;
   const { draft } = state;
   switch (command.type) {
