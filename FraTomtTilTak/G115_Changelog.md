@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## An independent tester (round 5) – 2026-12-14
+
+Trond Skistad, who is not in the group, tested the app on 2026-12-14 at 20:35. His feedback, passed on by Trond Engelstad: the app was impressive and easy to understand, every function he tried worked, and Rådgiver gave different answers to different questions. The build, the machine and what he tried were not recorded. Manual checks: `app/docs/manual-test-plan.md`.
+
 ## Manual test round 4: retest of F13–F15 – 2026-12-14
 
 Trond retested the three follow-ups from round 3 after PR #264 was merged: the seven rows under "R3 follow-ups F13–F15" in the manual test plan all passed, six on a local build without a key (main `9f16160`) and the general building question on Production with the live model. Not covered: the automatic drop to the lowest quality step on Trond's machine, which was the likely cause of F15, and the adviser evaluation. Manual checks: `app/docs/manual-test-plan.md`.
