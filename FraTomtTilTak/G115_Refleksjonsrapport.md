@@ -36,7 +36,7 @@ Hovedmålet er at studenten skal oppleve hvorfor byggeprosjekter går over tid o
 ### 2.2 Arbeidsmetodikk
 
 Gruppen møttes på teams minst en gang i uken og benyttet chatten i teams for å avklare eller informere om hva man jobbet med ved behov.
-Noen av oppgavene fordelte vi i arbeidsmøtene, noe avklarte vi chattene, eller så benyttet vi BMAD help for å se hvor vi var i løypen og hvilke oppgaver man kunne fortsette på.
+Noen av oppgavene fordelte vi i arbeidsmøtene, noe avklarte vi chattene, eller så benyttet vi BMAD help for å se hvor vi var i løypen og hvilke oppgaver man kunne fortsette på. Vi benyttet også Gitub for å sjekke status, hva som ble jobbet med og hva som var ferdig (feks logger, pull requests).
 
 Alle i gruppen kjøpte claude abonnement, som ble benyttet i prosjekt arbeidet. KI agenten ble benyttet til å utføre oppgaven etter BMAD rammeverket, samt var et viktig verktøy for å kunne holde seg oppdatert i hva de andre gruppen hadde gjort og hvor man skulle jobbe videre i prosjektet.
 
@@ -84,6 +84,8 @@ Vi stolte ikke på at koden var riktig fordi KI sa det. Regneeksemplene ble test
 
 Arbeidsgruppen består av studenter som jobber fulltid ved siden av studiet, og har arbeidstid til forskjellige tider på døgnet. Dette ga litt utfordringer med å finne tidspunkter som kunne passe for alle. Opplevde samarbeidet i gruppen som greit, hvor alle bidro inn i prosjektet. Det var utfordrende at vi ikke hadde et helt klart mål på hvordan vi ønsket at det skulle se ut til slutt, og at man derfor kanskje "safet" litt i avgjørelser man tok underveis i prosjektet.
 
+Det spiller også inn på samarbeidet at man ikke kjenner hverandre fra start, og det kan være litt utfordringer med å finne gruppedynamikken, få til en god kommunkasjon og samarbeidsform.  Slikt går seg gjerne litt mer til når man blir mer trygg og kjent med de man er på gruppe med.
+
 Vi forsøkte ulike løsninger, men landet på beste metode var å diskutere hva vi ønsker å oppnå frem til neste møte, uten å deligere spesefikke oppgaver -nettopp pga alt bygger på et tidligere steg. Eksempelvis med epics, hvor vi tidlig så at ved å eksempelvis tildele Trond epics i 3 og Oskar med epics i 4 hvor Trond venter til siste dagen før møte. Det resluterer da at Oskar enten må vente til han er ferdig, eller bygge noe som kanskje kolliderer med Trond sine ideer. Løsningen ble som da nevnt å bygge en visjon i møte og frem til møste jobbet man videre fra tidligere manns arbeid.
 
 ### 3.3 KI-spesifikke utfordringer    
@@ -99,6 +101,7 @@ En annen utfordring vi ofte møtte er feilmeldinger, eller konflikter som krevde
 **Effektivitet og produktivitet:** Med KI bygde vi uten programmeringsbakgrunn, et spill i et omfang vi ikke hadde klart alene. Den gjorde også att den ""ikke-verdiskapende" jobben med koding. Det gjorde at vi kunne jobbe mot hva prosjektet skulle inneholde og bygges, ikke å faktisk bruke tid på hver kodelinje.
 
 **Læring og forståelse:** KI fungerte som en veileder underveis. Ved å kunne spørre opp feks hva begreper betyr, hvorfor man gjør xx valg gir det oss enorm læring innen faget.
+Vi lærte eksempelvis BMAD som profesjonnelle jobber etter, nettopp gjennom KI. KI bidro nettopp her med forståelse for hva som krevdes i hvert steg, og hjalp oss med valgene i hvert steg.
 
 **Kvalitet på koden:** Våres opplevelse ga inntrykk at KI gjorde en idè om til en kode. Noe annet svært viktig som vi la merke til er at den holder god styr på regler vi har etablert tidligere i prosessen som kan kollidere med nye tanker.
 KI kjører uttallige tester for oss. Den gjør det mulig å enkelt lokalisere hvor feilen ligger.
@@ -110,7 +113,7 @@ KI kjører uttallige tester for oss. Den gjør det mulig å enkelt lokalisere hv
 - **Hull i fagkunnskapen.** KI la 2 MNOK ekstra på massivtre for brannkrav, men glemte at stål også trenger brannbeskyttelse. Feilen ble rettet først da Oskar spurte: «Er ikke massivt tre bedre enn stål ifht bærende evne ved brannkrav?»
 - **Tester som bare sjekker det KI selv har forstått.** Alle enhetstestene var grønne, men nettlesersjekken 11. desember fant to feil på smale skjermer.
 
-**Avhengighet og forståelse:** I starte var vi alt for avhengige av KI: vi fulgte den helt ut, nettopp fordi vi ikke forstod hverken prosjektoppgaven, hvordan man programerte eller KI sin rolle. Når vi fikk dypere forståelse torr jeg vi klarte å se forbi KI sin isloerte alternativ og fokusere på hvordan hver enkel ting påvirket det store bildet. Tilbake til spørsmålet var vi likevell alltid avhengig av KI, vi ville aldri kunne løst en sånnn oppgave på noen måneder uten KI. Jeg tror ikke KI på noe som helst måte hindret læring, heller at den skapte læring om man interesserte seg.
+**Avhengighet og forståelse:** I starte var vi alt for avhengige av KI: vi fulgte den helt ut, nettopp fordi vi ikke forstod hverken prosjektoppgaven, hvordan man programerte eller KI sin rolle. Når vi fikk dypere forståelse torr jeg vi klarte å se forbi KI sin isloerte alternativ og fokusere på hvordan hver enkel ting påvirket det store bildet. Vi forstod at alt er byggsteiner, så legger man inn godt grunnlag vil den til større grad ta riktige vurderinger. Tilbake til spørsmålet var vi likevell alltid avhengig av KI, vi ville aldri kunne løst en sånnn oppgave på noen måneder uten KI. Jeg tror ikke KI på noe som helst måte hindret læring, heller at den skapte læring om man interesserte seg.
 
 **Kreativitet og problemløsning:** Jeg tror faktisk KI ikke hindret kvalitet, heller skapt det. Den lot de kreative tankene jeg normalt ville forkastet pga gjennomføringsmulighet til faktisk mulig, ved å bruke dens verktøy.
 
@@ -171,6 +174,8 @@ Da valgte vi å legge hele koden til side, bruke AI til å endre mappe- og filst
 **Vedlikehold:** Dette har gått bra. Dette fordi vi konsekvent bruker AI, og alle har valgt å bruke Claude. Vi har hatt god kontroll på produktet, så når vi får feil har en av oss satt i gang Claude og rettet fortløpende.
 
 **Vercel:** Denne har Elisabeth hatt ansvar for, og dette har vært den delen av prosjektet vi 3 andre har hatt minst innsikt i. Da har vi delt skjerm oss imellom, delt bilder eller diskutert slik at alle har fått noe innsikt i bruken.
+
+På generell basis synes vi at vi har god kvalitet og har vedlikeholdt prosjektet på en god måte.
 
 ### 6.2 Standarder og beste praksis 
 
@@ -282,16 +287,50 @@ Jeg opplevde at selve faget og prosjektoppgaven krevde mye tid og ressurser, sel
 - GitHub: https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad
 - Appen: https://g115-endregaard-haaseth-sandberg-en.vercel.app
 
-**B. Skjermbilder** fra 13. desember, med 3D, ligger med forklaring i [`app/docs/skjermbilder/2026-12-13/`](app/docs/skjermbilder/2026-12-13/README.md) og [`app/docs/skjermbilder/2026-12-13-oskar/`](app/docs/skjermbilder/2026-12-13-oskar/README.md).
+**B. Skjermbilder** Tatt 13. desember i Edge med laptopens eget skjermkort, så 3D vises. Bildene fra Elisabeths sjekk ligger med forklaring i [`app/docs/skjermbilder/2026-12-13/`](app/docs/skjermbilder/2026-12-13/README.md), og bildene fra Oskars sjekk ligger i [`app/docs/skjermbilder/2026-12-13-oskar/`](app/docs/skjermbilder/2026-12-13-oskar/README.md). Skjermbildene fra nettlesersjekken 11. desember er tatt uten GPU og viser derfor ikke 3D.
 
-**C. Test og dokumentasjon**
+1. Startskjermen: `1440-start.png`
+2. Stadium 1: konsept, tidsplan med Gantt-diagram og legg frem: `1440-konsept.png`, `1440-tidsplan.png`, `1440-leggfrem.png`, og de samme stegene ved 125 % skalering (`skalering-125-*.png`). Risiko og reserve: `1440-risiko.png`.
+3. 3D-byggeplassen: `gpu-3d-godkjent-plan.png`, `gpu-3d-uke39.png`, `gpu-3d-uke52.png`, og byggegropen, lysene og de innredede rommene mens man går (`4-13-*.png`)
+4. Rådgiveren med et varsel og grunnlaget for det: `skalering-125-tidsplan.png`. Uten nøkkel gir rådgiveren forberedte svar: `oppdrag-forberedte-svar.png`.
+5. Stadium 2: `skalering-125-stadium2.png` viser prognosen, og `1440-hendelse.png` viser en hendelse med valg.
+6. Debriefen: `1440-resultat.png` viser resultatet og starten på budsjettbroen, og `1440-viktigst.png` viser beslutningene som betydde mest.
+7. Skalering 150 % og rettingene etter den manuelle sjekken: `skalering-150-*.png` (før) og `skalering-*-hendelse-etter-fiks.png` (etter). Etter rettingen ligger gå-knappen over snakkeboblen, og ingenting på 3D-kortet kappes.
+8. Fra Oskars sjekk: AI-veien og plan mot faktisk (`f7f9-*.png`), byblokken (`byblokk-*.png`), bygget steg for steg (`2-14-*.png`), inn og ut inngangsdøra (`4-13-*.png`), tastaturet (`6-4-hopp-til-radgiver.png`) og ytelsesmålingen (`ytelse-maaling.png`).
 
-- Manuell testplan med runde 1 og 2: `app/docs/manual-test-plan.md`
-- Kvalitetstest av rådgiveren: `implementering/adviser-eval/`
-- Planlegging (brief, PRD, UX, arkitektur, epics): `planlegging/`
-- Specs, sprintstatus og retroer: `implementering/`
-- KI-bruken: `G115_Dilemmas.md`, `G115_FinalPrompt.md`, `G115_Changelog.md` og øktloggene i `.logs/<navn>/`
+**C. Testresultater**
+
+| Vedlegg                      | Hva det viser                                                            | Fil                                                |
+| ---------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------- |
+| Manuell testplan             | Testradene og kjente avvik                                               | `app/docs/manual-test-plan.md`                   |
+| Kvalitetstest av rådgiveren | 32 spørsmål mot produksjon, 8. desember                                | `implementering/adviser-eval/2026-12-08-1705.md` |
+| Kvalitetstest, siste kjøring | De samme 32 spørsmålene, 13. desember: 30 besvart, 2 uten svar           | `implementering/adviser-eval/2026-12-13-2026.md` |
+| Live-runde SM-5              | Første runde med rådgiveren i produksjon, 7. desember                  | `implementering/b7-sm5-live-round-2026-12-07.md` |
+| Ytelse og tidsbruk           | Protokoll og resultatark for hastighet og lengden på en gjennomspilling | `app/docs/performance-and-timing.md`             |
+| Automatiske tester           | Enhetstester, nettlesertester og tilgjengelighet                         | `app/src/**/*.test.ts`, `app/e2e/`             |
+
+**D. Planlegging og prosess**
+
+| Vedlegg                                | Fil                                                                                          |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Brief, research, PRD, UX og arkitektur | `planlegging/`                                                                             |
+| Epics og stories                       | `planlegging/epics.md`                                                                     |
+| Story-specs med Review Triage Log      | `implementering/spec-*.md`                                                                 |
+| Sprintstatus                           | `implementering/sprint-status.yaml`                                                        |
+| Retroer                                | `implementering/epic-1-retro-2026-11-30.md`, `implementering/epic-3-retro-2026-12-07.md` |
+| Utsatte forbedringer                   | `implementering/deferred-work.md`                                                          |
+| Endringslogg                           | `G115_Changelog.md`                                                                        |
+
+**E. Dokumentasjon av KI-bruken**
+
+| Vedlegg                                                  | Fil                                                                    |
+| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Valg KI la fram, og svarene våre                        | `G115_Dilemmas.md`                                                   |
+| Den samlede prompten                                     | `G115_FinalPrompt.md`                                                |
+| Beslutninger per planleggingsdokument                    | `.memlog.md`-filene i `planlegging/`                               |
+| Sesjonslogger per person                                 | `.logs/<navn>/` i roten av repoet                                    |
+| Svar på Bårds PRD-spørsmål og innspillene fra gruppa | `planlegging/prds/prd-fra-tomt-til-tak-2026-10-31/refleksjon-prd.md` |
 
 ---
 
-**Ordantall:** ca. 4900 (mål: 3000–5000)
+**Ordantall:** ca. 4950 i punkt 2–7 (intro og vedlegg teller ikke; mål: 3000–5000)
