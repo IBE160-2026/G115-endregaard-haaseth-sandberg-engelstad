@@ -49,3 +49,27 @@ Trond Skistad, en venn av Trond som ikke er med i gruppa, har testet appen (PR #
 
 ### Åpne punkter
 - Vurder git-tag `v1.0` når PR #146 er flettet (står allerede i issues.md).
+
+## 2026-12-14 kl. 21:26 — Oskar Lia
+
+### Oppgave
+Oskar: R5 er en utenforstående, så det stemmer. Push grenen, flett PR #146 med det samme (gruppa er enig) og løs åpne punkter.
+
+### Plan
+- Push, sett PR #146 som klar og flett når CI er grønn. Oskar eier PR-en, og GitHub lar ikke eieren godkjenne sin egen.
+- Lukk punktene i `issues.md` som er løst, og sett tag `v1.0` på flettecommiten.
+
+### Resultat
+- PR #146 er satt som klar, med ny tittel og beskrivelse.
+- Lukket i `issues.md`, alle kontrollert mot GitHub og repoet:
+  - 6.6-punktene fra 11. og 13. desember;
+  - `.claude/worktrees/` i `.gitignore`;
+  - fletting av #243, #244 og #253;
+  - README-krasjet med #248;
+  - gjennomlesingen av refleksjonsrapporten (#258);
+  - `v1.0`-taggen.
+- Fjernet en duplikatlinje som oppsto da jeg løste konflikten i `issues.md`.
+- Ikke rørt: kodefeil og testrunder som trenger en person (24 åpne punkter står igjen).
+
+### Åpne punkter
+Ingen nye.
