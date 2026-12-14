@@ -38,4 +38,4 @@ Oskar fikk vite at intro og vedlegg ikke teller med i ordantallet, og ba om en n
 - Commit `4b10a1a`. Oskar godkjente utformingen, så den er pushet til PR #258 sammen med siste `main` (merge `d4dc86b`, rapporten uendret av mergen). PR-beskrivelsen er oppdatert med de nye tallene.
 
 ### Åpne punkter
-- PR #258 er satt som utkast (draft) til alle fire har lest. Når alle har lest: sett den som klar (`gh pr ready 258`), og la en av de andre godkjenne og flette før innlevering (står allerede i issues.md).
+- PR #258 ble satt som utkast mens gruppa leste. Alle har lest, så den er satt som klar igjen. En av de andre må godkjenne og flette før innlevering (står allerede i issues.md).
