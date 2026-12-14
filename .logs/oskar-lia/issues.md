@@ -190,3 +190,6 @@
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — FR-33: når byggeplassen når kapasiteten, føres det ikke i beslutningsloggen (PRD-sjekken)
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — NFR-4: kvalitetsnedtrappingen i 3D-kortet måler bare én gang (`view3d.ts:61-64`), så den slår ikke inn i stadium 2
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — testplanen markerer Tronds 30 min som «Pass» mot SM-1 (krever ≤ 25 min og testere utenfor gruppa); SM-1, SM-2, NFR-3 og SM-4 er ikke målt
+- [ ] 2026-12-14 [readme-og-overlevering](965-2026-12-14-21-16-24-readme-og-overlevering.md) — en navngitt person utenfor gruppa følger README-en på en ren maskin uten nøkkel før innlevering; en liten PR fører resultatet og setter 6-6 til `done`
+- [ ] 2026-12-14 [readme-og-overlevering](965-2026-12-14-21-16-24-readme-og-overlevering.md) — vurder git-tag `v1.0` for innleveringsversjonen når PR #146 er flettet
+- [ ] 2026-12-14 [readme-og-overlevering](965-2026-12-14-21-16-24-readme-og-overlevering.md) — `app/docs/skjermbilder/2026-12-13/1440-start.png` er et helt hvitt bilde
