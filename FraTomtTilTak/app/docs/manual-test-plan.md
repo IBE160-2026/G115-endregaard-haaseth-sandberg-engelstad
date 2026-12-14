@@ -763,7 +763,7 @@ Screenshots: [`skjermbilder/2026-12-13-oskar`](skjermbilder/2026-12-13-oskar/REA
 ## R3 follow-ups F13–F15 (2026-12-14)
 
 What handles the three follow-ups from round 3 (spec `implementering/spec-r3-follow-ups.md`). The round's own rows
-(R3 under "Test rounds") are on the branch `docs/manuell-test-r3` until it is merged. Checked by the automated tests and by screenshots from Chromium with software WebGL; not yet
+are R3 under "Test rounds" (PR #263). Checked by the automated tests and by screenshots from Chromium with software WebGL; not yet
 retested by hand.
 
 | #   | Action                                                                                                 | Expected                                                                                                                                                  | Result |
