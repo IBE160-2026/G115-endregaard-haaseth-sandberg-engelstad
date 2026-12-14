@@ -26,7 +26,7 @@ The figures come from the [simulation rules](planlegging/prds/prd-fra-tomt-til-t
 Rådgiver has two layers:
 
 - **Rules (always on).** Suggestions, warnings and recommendations are computed by rules from the building-block model and the reference values, so they are correct, testable and work with no key.
-- **Language model (only with a key).** Free-text questions go to Claude (`claude-haiku-5-5`) through one server function, and the answers have to stay within the approved facts. Without a key every question gets a prepared answer, marked *Forberedt svar*.
+- **Language model (only with a key).** Free-text questions go to Claude (`claude-sonnet-5-5`, `claude-haiku-5-5` until 2026-12-13) through one server function, and the answers have to stay within the approved facts. Without a key every question gets a prepared answer, marked *Forberedt svar*.
 
 ---
 

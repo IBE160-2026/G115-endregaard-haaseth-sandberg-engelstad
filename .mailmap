@@ -1,0 +1,5 @@
+# Samler identitetene til ett gruppemedlem, slik at `git shortlog` og `git log` teller dem som én.
+# Format: Riktig navn <riktig e-post> Navn i commit <e-post i commit>
+# GitHubs bidragsoversikt bruker ikke denne fila; der kobles commits via e-postene på GitHub-kontoen.
+Trond Engelstad <trond.engelstad@himolde.no> Trond Engelstad <trond.engelstad@gmail.com>
+Trond Engelstad <trond.engelstad@himolde.no> Treng4382 <trond.engelstad@himolde.no>
