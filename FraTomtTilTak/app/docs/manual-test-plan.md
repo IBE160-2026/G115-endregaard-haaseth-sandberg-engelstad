@@ -12,6 +12,7 @@ One row per round. A round may cover the whole plan or only some sections. Recor
 | Round | Date       | Tester | Build (commit, URL)                                                                             | Machine and browser | Scope                                                                                                         | Result | Follow-ups   |
 | ----- | ---------- | ------ | ----------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------- | ------ | ------------ |
 | R1    | 2026-12-11 | Trond  | Production, https://g115-endregaard-haaseth-sandberg-en.vercel.app (main `b8f2bdd` at the time) | Lenovo P1, Chrome   | Full playthrough only. A deliberately unrealistic plan (about 5 weeks), recommended responses, reserve 1 MNOK | Fail   | F1–F12 below |
+| R2    | 2026-12-14 | Elisabeth | Production, https://g115-endregaard-haaseth-sandberg-en.vercel.app (main `84a358c`; the app code is the same as in `34c35e1`) | Windows laptop, Edge InPrivate (no stored site data) | Full playthrough, with a retest of F1–F12 from R1 | Pass | None |
 
 How to run a round:
 
@@ -46,6 +47,15 @@ Handled since R1 (2026-12-13, from `G115_Changelog.md`): F1 PR #192; F2 PR #202 
 F5 and F8 PR #204; F7 and F9 PR #220; F10 and F12 PR #205; F11 PR #194. Round 2 retests them: F2 in step 7 of the full
 playthrough, F7 and F9 in "AI-veien and plan against actual".
 
+### R2 retest of the R1 follow-ups (Elisabeth, 2026-12-14)
+
+All twelve passed in the full playthrough: F11 at the start (the learning goals are clear), F1 in step 6 (the warning
+says clearly that the plan is unrealistic), F2–F4 in step 7 (Space pauses the run, the site shows what is going on,
+the 3D view and «Gå rundt på byggeplassen» can be used), F5–F8 in step 8 (the speech bubble is easy to see and does
+not cover the walk button, Rådgiver has figures on the archaeological find and says what each choice leads to,
+AI-veien plays its own plan), F9, F10 and F12 in step 9 (the result is judged against the plan, green and red, the
+site office reacts). Walking: no column stands in the front door. The other sections were not in scope for R2.
+
 ## Full playthrough (stages 1–3)
 
 One playthrough from the landing page to the downloaded log, as a student meets it. Use a clean browser
@@ -54,18 +64,18 @@ checks it in detail.
 
 | #   | Action                                                                                          | Expected                                                                                                                  | Result                                                                  |
 | --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 1   | Open the URL; press "Start ny gjennomspilling"                                                  | The site office meeting opens; the 3D card loads (3D card)                                                                | Pass R1 (a difficulty choice comes before the meeting; not in the plan) |
-| 2   | Read two meeting lines, then "Hopp over"                                                        | Konsept opens with the order's targets in the top bar                                                                     | Pass R1                                                                 |
-| 3   | Konsept: choose floors and a system; ask Rådgiver one question; "Neste: Tidsplan"               | The building follows the choice (Building step by step); an answer with "Grunnlag: …" or a prepared answer (Live adviser) | Pass R1 (did not notice whether the answer began with "Grunnlag:")      |
-| 4   | Tidsplan: an estimate for each part, 2 milestones; ask one question; "Neste: Risiko og reserve" | The Gantt chart follows the estimates (Tidsplan step, milestones); duration reasons show (Duration reasons)               | Pass R1                                                                 |
-| 5   | Risiko og reserve: a response to each risk, a reserve; ask one question; "Neste: Legg frem"     | Expected costs and the suggested reserve update as you choose (Risiko og reserve step)                                    | Pass R1                                                                 |
-| 6   | Legg frem: read the warnings; "Godkjenn planen", then confirm                                   | The approval dialog names any open warnings; stage 2 opens (Legg frem and plan approval)                                  | Pass R1 (F1)                                                            |
-| 7   | "Start byggingen"; let it run, pause with Space, then "Hopp til neste hendelse"                 | The building rises with the site around it; the run stops at the first event (Stage 2 polish)                             | Fail R1 (F2, F3, F4)                                                    |
-| 8   | At each event: read the card, choose an option, confirm, then "Fortsett byggingen"              | The person concerned calls it out before the card opens; the path comparison shows after each choice                      | Pass R1 with follow-ups (F5–F8)                                         |
-| 9   | The last event is decided and the run ends                                                      | Stage 3: Resultat, Budsjettbroen, Det som betydde mest, Plan mot faktisk (Debrief on real data)                           | Pass R1 with follow-ups (F9–F12)                                        |
-| 10  | "Last ned beslutningsloggen"                                                                    | One CSV file with one row per decision; it opens in Excel with Norwegian letters intact                                   | Pass R1 (æ, ø and å intact in Excel)                                    |
-| 11  | Stop the stopwatch                                                                              | The whole playthrough fits in one teaching session (SM-1); write the time in Result                                       | Pass R1: 30 min, including writing notes during the test                |
-| 12  | Any time: the console (F12)                                                                     | No red errors                                                                                                             | Skip R1: the console was not watched                                    |
+| 1   | Open the URL; press "Start ny gjennomspilling"                                                  | The site office meeting opens; the 3D card loads (3D card)                                                                | Pass R2 (difficulty choice, then the meeting; the learning goals are clear at the start, F11) |
+| 2   | Read two meeting lines, then "Hopp over"                                                        | Konsept opens with the order's targets in the top bar                                                                     | Pass R2 |
+| 3   | Konsept: choose floors and a system; ask Rådgiver one question; "Neste: Tidsplan"               | The building follows the choice (Building step by step); an answer with "Grunnlag: …" or a prepared answer (Live adviser) | Pass R2 (the building followed the choice; the term box opens and closes; Rådgiver answered) |
+| 4   | Tidsplan: an estimate for each part, 2 milestones; ask one question; "Neste: Risiko og reserve" | The Gantt chart follows the estimates (Tidsplan step, milestones); duration reasons show (Duration reasons)               | Pass R2 |
+| 5   | Risiko og reserve: a response to each risk, a reserve; ask one question; "Neste: Legg frem"     | Expected costs and the suggested reserve update as you choose (Risiko og reserve step)                                    | Pass R2 (Legg frem does not open with an empty reserve field) |
+| 6   | Legg frem: read the warnings; "Godkjenn planen", then confirm                                   | The approval dialog names any open warnings; stage 2 opens (Legg frem and plan approval)                                  | Pass R2 (F1: the warning says the plan is unrealistic; after approval every field is locked) |
+| 7   | "Start byggingen"; let it run, pause with Space, then "Hopp til neste hendelse"                 | The building rises with the site around it; the run stops at the first event (Stage 2 polish)                             | Pass R2 (F2: Space pauses; F3 and F4: the site can be followed and walked) |
+| 8   | At each event: read the card, choose an option, confirm, then "Fortsett byggingen"              | The person concerned calls it out before the card opens; the path comparison shows after each choice                      | Pass R2 (F5–F8; no column in the front door) |
+| 9   | The last event is decided and the run ends                                                      | Stage 3: Resultat, Budsjettbroen, Det som betydde mest, Plan mot faktisk (Debrief on real data)                           | Pass R2 (F9, F10, F12) |
+| 10  | "Last ned beslutningsloggen"                                                                    | One CSV file with one row per decision; it opens in Excel with Norwegian letters intact                                   | Pass R2 (æ, ø and å intact in Excel) |
+| 11  | Stop the stopwatch                                                                              | The whole playthrough fits in one teaching session (SM-1); write the time in Result                                       | Pass R2: 21 min |
+| 12  | Any time: the console (F12)                                                                     | No red errors                                                                                                             | Pass R2: no red errors during the whole playthrough |
 
 ## 3D card (story 2.4)
 
