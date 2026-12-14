@@ -54,7 +54,9 @@ says clearly that the plan is unrealistic), F2–F4 in step 7 (Space pauses the 
 the 3D view and «Gå rundt på byggeplassen» can be used), F5–F8 in step 8 (the speech bubble is easy to see and does
 not cover the walk button, Rådgiver has figures on the archaeological find and says what each choice leads to,
 AI-veien plays its own plan), F9, F10 and F12 in step 9 (the result is judged against the plan, green and red, the
-site office reacts). Walking: no column stands in the front door. The other sections were not in scope for R2.
+site office reacts). Walking: no column stands in the front door. Rådgiver answered from the live model (the key is set
+on Production) at every step, not with prepared answers. That is not the SM-5 round: its 20 questions and two judges
+are still open. The other sections were not in scope for R2.
 
 ## Full playthrough (stages 1–3)
 
@@ -66,7 +68,7 @@ checks it in detail.
 | --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | 1   | Open the URL; press "Start ny gjennomspilling"                                                  | The site office meeting opens; the 3D card loads (3D card)                                                                | Pass R2 (difficulty choice, then the meeting; the learning goals are clear at the start, F11) |
 | 2   | Read two meeting lines, then "Hopp over"                                                        | Konsept opens with the order's targets in the top bar                                                                     | Pass R2 |
-| 3   | Konsept: choose floors and a system; ask Rådgiver one question; "Neste: Tidsplan"               | The building follows the choice (Building step by step); an answer with "Grunnlag: …" or a prepared answer (Live adviser) | Pass R2 (the building followed the choice; the term box opens and closes; Rådgiver answered) |
+| 3   | Konsept: choose floors and a system; ask Rådgiver one question; "Neste: Tidsplan"               | The building follows the choice (Building step by step); an answer with "Grunnlag: …" or a prepared answer (Live adviser) | Pass R2 (the building followed the choice; the term box opens and closes; Rådgiver answered from the live model, not a prepared answer) |
 | 4   | Tidsplan: an estimate for each part, 2 milestones; ask one question; "Neste: Risiko og reserve" | The Gantt chart follows the estimates (Tidsplan step, milestones); duration reasons show (Duration reasons)               | Pass R2 |
 | 5   | Risiko og reserve: a response to each risk, a reserve; ask one question; "Neste: Legg frem"     | Expected costs and the suggested reserve update as you choose (Risiko og reserve step)                                    | Pass R2 (Legg frem does not open with an empty reserve field) |
 | 6   | Legg frem: read the warnings; "Godkjenn planen", then confirm                                   | The approval dialog names any open warnings; stage 2 opens (Legg frem and plan approval)                                  | Pass R2 (F1: the warning says the plan is unrealistic; after approval every field is locked) |
