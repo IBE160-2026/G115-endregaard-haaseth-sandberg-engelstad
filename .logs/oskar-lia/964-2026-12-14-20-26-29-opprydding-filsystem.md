@@ -1,0 +1,23 @@
+# Opprydding i filsystem og grener
+
+## 2026-12-14 kl. 20:26 — Oskar Lia
+
+### Oppgave
+Oskar spurte hvordan filsystemet så ut og om noe burde ryddes, og ba så om å rydde det som var trygt: ferdige worktrees, `dist/` og `node_modules/` i rota, lokale grener som er merget og remote-grener som er merget.
+
+### Plan
+- Kartla mappene som git følger, ignorerte mapper, worktrees og grener, og sjekket merge-status mot `origin/main` og PR-er på GitHub.
+- For grener som var squash-merget: sjekket at commits lagt til etter merge allerede fantes i main før grenen ble slettet.
+- Ryddet bare det som var merget og uten ulagrede endringer. `wt-fiks` ble ikke rørt.
+
+### Resultat
+- **Worktrees:** fjernet seks (`agent-a3495895…`, `agent-a63a6747…`, `agent-a99dabe7…`, `agent-abeee1c1…`, `issues-cleanup`, `refleksjonsrapport`). Igjen er `final-code-points` (PR #253), `story-6-6` (PR #146) og `wt-fiks`.
+- **`dist/` og `node_modules/` i rota** er slettet, 112 MB. De var git-ignorerte rester fra 29.10., før appen ble flyttet til `FraTomtTilTak/app/`.
+- **Lokale grener:** slettet 78. Igjen: `main`, `docs/refleksjonsrapport-renskriv`, `fix/final-code-points`, `docs/6-6-readme-and-hand-over`, `docs/issues-avkrysning-oskar` (de tre siste har åpne PR-er), `fiks/prd-smafeil` og `fix/pre-handover-fixes`.
+- **Remote-grener:** slettet 16 som var merget og uten åpen PR, blant dem `exp/f7-f9-debrief`, `test/coverage`, `fiks/r3-funn` og `logg/grenrydding`.
+- `fix/pre-handover-fixes` ble beholdt fordi commit `468dac6` har loggen «Sensorvurdering del 1» (11.12., foreløpige karakterer etter sensorveiledningen), og den finnes ikke i main.
+
+### Åpne punkter
+- `fiks/prd-smafeil` (worktree `wt-fiks` i scratchpad-mappa til en annen økt) har 6 endrede kodefiler og `spec-prd-small-fixes.md` som ikke er committet og ikke har PR. Arbeidet må fullføres eller forkastes med vilje.
+- Loggen «Sensorvurdering del 1» finnes bare på `fix/pre-handover-fixes` (`468dac6`). Den bør tas inn i main eller forkastes med vilje før grenen slettes.
+- Seksjonen «Reminder: reflection note before submission» i `CLAUDE.md` er utdatert, fordi `refleksjon-prd.md` har `status: final`. Den kan fjernes.
