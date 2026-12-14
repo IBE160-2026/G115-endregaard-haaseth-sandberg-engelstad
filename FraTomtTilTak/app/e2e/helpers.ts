@@ -38,8 +38,8 @@ export async function setField(page: Page, selector: string, value?: string): Pr
 }
 
 /** Plays stage 1 with plan (c): 7 floors in steel, the estimates, every known risk accepted, 4 weeks and 3 MNOK. */
-export async function approvePlanC(page: Page): Promise<void> {
-  await page.goto('/?ramme&seed=115');
+export async function approvePlanC(page: Page, url = '/?ramme&seed=115'): Promise<void> {
+  await page.goto(url);
   await page.locator('[data-action="start"]').click();
   await page.locator('[data-action="meetingSkip"]').click();
   await setField(page, '#floors-slider', '7');

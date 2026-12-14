@@ -11,6 +11,7 @@ import {
   ASK,
   BASIS,
   CHIPS_LABEL,
+  fallbackLine,
   QUESTION_PREFIX,
   forslagText,
   greetingText,
@@ -82,7 +83,7 @@ function textOf(m: AdviserMessage): AdviserText | null {
     case 'forslag':
       return forslagText(m.step, m.records);
     case 'varsel':
-      return varselText(m.record);
+      return varselText(m.record, m.concept);
     case 'vurdering':
       return vurderingText(m.cost, m.week, m.openWarnings);
     case 'svar': {
@@ -147,5 +148,8 @@ export function adviserMessageHtml(m: AdviserMessage): string {
   const text = m.kind === 'svar' || m.kind === 'modelSvar' ? escapeHtml(said.text) : said.text;
   const basis = m.kind === 'modelSvar' ? escapeHtml(said.basis) : said.basis;
   const prepared = m.kind === 'steer' || (m.kind === 'svar' && m.prepared) ? ' data-prepared="true"' : '';
-  return `<li class="adviser-message" data-kind="${m.kind}"${prepared}${severity}>${label}<p class="adviser-message-text">${text}</p><p class="adviser-message-basis">${basis}</p></li>`;
+  // FR-17: why the live path fell back, in one line under the answer; the basis stays last.
+  const reason = (m.kind === 'steer' || m.kind === 'svar') && m.why ? fallbackLine[m.why] : '';
+  const why = reason ? `<p class="adviser-message-why">${reason}</p>` : '';
+  return `<li class="adviser-message" data-kind="${m.kind}"${prepared}${severity}>${label}<p class="adviser-message-text">${text}</p>${why}<p class="adviser-message-basis">${basis}</p></li>`;
 }

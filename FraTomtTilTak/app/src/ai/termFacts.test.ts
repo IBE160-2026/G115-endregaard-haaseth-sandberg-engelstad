@@ -5,7 +5,7 @@ import { contextFactsFor, factsFor } from './facts';
 import { termFacts } from './termFacts';
 
 /** The server's limits (api/_lib/contract.js LIMITS; src may not import api, see architecture.test.ts). */
-const LIMITS = { facts: 100, factChars: 200 };
+const LIMITS = { facts: 120, factChars: 200 };
 
 describe('the term explanations as facts (story 3.16)', () => {
   it('one fact per term, the popover text word for word, then the five words only Rådgiver explains', () => {

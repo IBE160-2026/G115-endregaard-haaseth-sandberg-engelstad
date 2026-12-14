@@ -13,7 +13,9 @@ import { formatInt, formatNokAsMnok, formatNokAsMnokFine, formatWeek, formatWeek
 import { CARD, OPTION_NAME } from './events';
 import { BAND_NAME, STEPS } from './frame';
 import { RESPONSE_NAME, RISK_NAME } from './risk';
-import { durationReasons } from './durations';
+import type { Concept } from '../engine/concept';
+import type { ScheduleSourceId } from '../engine/data/references';
+import { durationReasons, scheduleSourceText } from './durations';
 import { PART_NAME } from './schedule';
 import type { AdviserTopic } from './prepared';
 
@@ -25,7 +27,7 @@ export const PREPARED_CAPTION = 'Forberedt svar';
 /** One line saying why a prepared answer is shown (FR-17). Never an error message. */
 export const fallbackLine: Record<FallbackReason, string> = {
   offline: 'Rådgiveren svarer med forberedte svar i denne versjonen.',
-  unavailable: 'Språkmodellen svarer ikke akkurat nå, så du får et forberedt svar.',
+  unavailable: 'Språkmodellen er opptatt akkurat nå, så du får et forberedt svar.',
   timeout: 'Språkmodellen brukte for lang tid, så du får et forberedt svar.',
   limit: 'Du har brukt opp spørsmålene til språkmodellen i denne spillrunden, så du får forberedte svar.',
   guard: 'Svaret inneholdt et tall som ikke stemmer med prosjektet, så du får et forberedt svar.',
@@ -113,6 +115,10 @@ export const BASIS = {
   options: basis('prognosen for hvert valg, regnet etter simuleringsreglene'),
   capacity: basis('plassen på byggeplassen i simuleringsreglene'),
   overtime: basis('grensen for overtid i simuleringsreglene'),
+  // Stage 3: the debrief's chips.
+  debriefResult: basis('sluttresultatet og budsjettbroen i debriefen, regnet etter simuleringsreglene'),
+  debriefImpact: basis('rangeringen av beslutningene i debriefen, regnet etter simuleringsreglene'),
+  debriefTrust: basis('opptellingen av forslagene og anbefalingene mine i debriefen'),
   // Story 3.6: the fixed line when no prepared answer fits.
   prepared: basis('de forberedte svarene for dette steget'),
 } as const;
@@ -136,10 +142,11 @@ const STEER: Record<AdviserTopic, { topic: string; ask: string }> = {
   risiko: { topic: 'risikoene og reserven', ask: 'hvordan forventet kostnad regnes' },
   leggFrem: { topic: 'planen mot målene', ask: 'hvilke varsler som er åpne' },
   bygging: { topic: 'prognosen, reserven og hendelsene', ask: 'hva prognosen betyr' },
+  debrief: { topic: 'resultatet av runden og hva som påvirket det', ask: 'hva som betydde mest' },
 };
 
-/** The name the steer uses for a topic: the step's label, or "Bygging" in stage 2. */
-const TOPIC_NAME: Record<AdviserTopic, string> = { ...STEPS, bygging: 'Bygging' };
+/** The name the steer uses for a topic: the step's label, "Bygging" in stage 2 or "Evaluering" in stage 3. */
+const TOPIC_NAME: Record<AdviserTopic, string> = { ...STEPS, bygging: 'Bygging', debrief: 'Evaluering' };
 
 /** The answer to an off-topic question: back to the current step and its suggested questions. */
 export const steerText = (step: AdviserTopic): AdviserText => ({
@@ -244,9 +251,10 @@ export function forslagText(step: Step, records: readonly Suggestion[]): Adviser
 /**
  * A Varsel for every warn() record (story 3.3 part 2): a zoning breach (R4), an estimate far from its
  * reference (R9), an empty reserve or a response that costs more than its risk (FR-36), and a missed
- * target (FR-13). Each says its figures in words and ends with the source.
+ * target (FR-13). Each says its figures in words and ends with the source. The concept is the one the
+ * warning was raised on: an estimate's Varsel cites its reference's source beside the student's floor size (B1).
  */
-export function varselText(r: Warning): AdviserText {
+export function varselText(r: Warning, concept: Concept): AdviserText {
   const v = r.values;
   if (r.ruleId === 'R4' && r.subject === 'height') {
     return {
@@ -261,8 +269,10 @@ export function varselText(r: Warning): AdviserText {
     };
   }
   if (r.ruleId === 'R9') {
+    const part = r.subject as Part;
+    const source = scheduleSourceText(v.source as ScheduleSourceId, part, concept);
     return {
-      text: `${PART_NAME[r.subject as Part]} er langt fra referansen: du har ${formatWeeks(num(v.estimate))}, referansen er ${formatWeeks(num(v.reference))}. Sjekk estimatet; du kan likevel gå videre.`,
+      text: `${PART_NAME[part]} er langt fra referansen: du har ${formatWeeks(num(v.estimate))}, referansen er ${formatWeeks(num(v.reference))}. ${source} Sjekk estimatet; du kan likevel gå videre.`,
       basis: BASIS.schedule,
     };
   }

@@ -1,19 +1,16 @@
 // Student-facing text for the Tidsplan step and its Gantt chart (AD-16, story 2.6). Norwegian, "du",
-// numbers first, no exclamation marks. Part names as on the landing page; wording from EXPERIENCE.md.
+// numbers first, no exclamation marks. Part names from parts.ts, shared with the landing page; wording
+// from EXPERIENCE.md.
 
 import type { Warning } from '../engine/adviser/warn';
 import type { Part } from '../engine/data/params';
+import type { ScheduleSourceId } from '../engine/data/references';
+import { scheduleSourceShort } from './durations';
 import { formatNokAsMnok, formatWeek, formatWeeks } from './format';
+import { PART_NAME } from './parts';
 
-/** The six main parts as the student reads them, in R6 order. */
-export const PART_NAME: Record<Part, string> = {
-  permit: 'Prosjektering og tillatelse',
-  ground: 'Grunnarbeid',
-  frame: 'Råbygg',
-  envelope: 'Tett bygg',
-  interior: 'Teknikk og innredning',
-  handover: 'Overlevering',
-};
+/** The six main part names live in parts.ts; re-exported so existing imports keep working. */
+export { PART_NAME };
 
 /** The milestone for each part, the fixed list in R31. */
 export const MILESTONE_NAME: Record<Part, string> = {
@@ -48,6 +45,8 @@ export const SCHEDULE = {
     'Anslå hvor mange hele uker hver hoveddel tar. Diagrammet oppdateres når du trykker Enter eller går ut av feltet.',
   fieldsLegend: 'Varighet per hoveddel',
   weeksUnit: 'hele uker',
+  /** The unit of a field with a floor above one week (the permit phase, §1.1), so the minimum shows before a refusal. */
+  weeksUnitMin: (weeks: number) => `hele uker, minst ${weeks}`,
   next: 'Neste: Risiko og reserve',
   tableCaption: 'Tidsplanen mot målet',
 } as const;
@@ -116,13 +115,13 @@ export const GANTT = {
 
 /**
  * The yellow InfoBar for an estimate far from its reference, saying whether it is shorter or longer (story 3.3 part 2, EXPERIENCE.md
- * "non-blocking warning"): it warns, and "Neste" stays enabled.
+ * "non-blocking warning"): it warns, and "Neste" stays enabled. The reference names its source in short (B1).
  */
 export function scheduleWarningInfo(r: Warning): { lead: string; text: string } {
   const estimate = Number(r.values.estimate);
   const reference = Number(r.values.reference);
   return {
     lead: estimate < reference ? 'Mye kortere enn referansen.' : 'Mye lengre enn referansen.',
-    text: `${PART_NAME[r.subject as Part]}: du har ${formatWeeks(estimate)}, referansen er ${formatWeeks(reference)}.`,
+    text: `${PART_NAME[r.subject as Part]}: du har ${formatWeeks(estimate)}, referansen er ${formatWeeks(reference)} (${scheduleSourceShort(r.values.source as ScheduleSourceId)}).`,
   };
 }

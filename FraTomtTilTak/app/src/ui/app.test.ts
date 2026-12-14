@@ -167,10 +167,10 @@ describe('mountFrame', () => {
     const step = vi.fn();
     const other = vi.fn();
     mountFrame(root, { step, other });
-    const label = root.querySelector<HTMLElement>('[data-step="konsept"] .step-label')!;
+    const label = root.querySelector<HTMLElement>('[data-step="oppdrag"] .step-label')!;
     label.click();
     expect(step).toHaveBeenCalledTimes(1);
-    expect(step).toHaveBeenCalledWith(root.querySelector('[data-step="konsept"]'));
+    expect(step).toHaveBeenCalledWith(root.querySelector('[data-step="oppdrag"]'));
     expect(other).not.toHaveBeenCalled();
   });
 

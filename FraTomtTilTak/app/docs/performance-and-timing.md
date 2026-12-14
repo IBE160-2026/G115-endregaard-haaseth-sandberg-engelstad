@@ -37,9 +37,28 @@ use the same constant.
 
 Pass: at least 30 fps in stage 2, or the quality steps down by itself and then holds at least 30 fps.
 
-| Date | Laptop (model, GPU) | Browser | Window size, display scaling | fps (last / lowest) | Step at the end | Pass? | Copied line |
-| ---- | ------------------- | ------- | ---------------------------- | ------------------- | --------------- | ----- | ----------- |
-|      |                     |         |                              |                     |                 |       |             |
+| Date       | Laptop (model, GPU)                                 | Browser                                  | Window size, display scaling                                                                                                       | fps (last / lowest)                                    | Step at the end | Pass?         | Copied line                                                                                                               |
+| ---------- | --------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-13 | Lenovo 83DJ (Core Ultra 5 125H), Intel Arc Graphics | Edge 159 through Playwright, in a window | 1272 × 668 CSS px at 150 % (the maximised window of the 1920 × 1200 laptop screen); stand-in on a 60 Hz external screen, see below | 61 / 3 (panel); in stage 2 median 34, lowest second 10 | høy             | No (stand-in) | `Planlegging 0:08 · Gjennomføring 2:43 · Evaluering 0:01 · Totalt 2:53 · Bilder per sekund 61 (laveste 3) · Kvalitet høy` |
+
+Round 1, 2026-12-13, Claude for Oskar Lia, build `ba0024b` (`npm run dev`), seed 115, plan (c), the first option at
+each event about 5 s after it showed. WebGL ran on the laptop's own GPU (ANGLE, Intel Arc Graphics, Direct3D 11), on
+mains power. Stage 1 was scripted (8 s), so only the frame rate counts here, not the times.
+
+- **On the laptop screen (not valid):** the maximised window at 150 % gave 54–61 fps for the first 24 s of stage 2,
+  then 1–2 fps to the end. The page stayed "visible" and its main thread idle; the laptop screen had VS Code in front
+  of the Edge window, and a covered window gets almost no frames. A rerun started behind VS Code and gave 2 fps from the
+  start. So this machine's figure on its own screen is still open.
+- **Stand-in:** the same window size and pixel ratio (1272 × 668 CSS px, device pixel ratio 1,5, so the same pixels to
+  draw) on the 60 Hz external screen, driven by the same GPU, 2 min 43 s of stage 2. Before the groundworks (weeks
+  0–12) 54–61 fps; from the groundworks on mostly 25–38 fps, with dips to 10–17 fps around the events. Over the 160
+  seconds of stage 2: median 34, 10th percentile 26, lowest 10; 35 seconds under 30. The quality stayed on høy all the
+  way: the card samples its frame rate once, in the first seconds it shows, and here those fell before the groundworks,
+  at about 60 fps. The panel's lowest second (3) is from the load in stage 1.
+- **Fail:** stage 2 is under 30 fps a fifth of the time, and the view does not step down. **Follow-up:** the automatic
+  step down only looks at the first seconds the card shows (3 s wait, 4 s sample), so the heavier site later in stage 2
+  never triggers it (the same as City block row 7 in the manual test plan). Rerun by hand on the laptop screen with
+  nothing in front of the window.
 
 ## Round 2: five testers outside the group (NFR-3, SM-1, SM-2)
 
@@ -86,7 +105,7 @@ approves or changes these in the PR.**
 
 ## Results
 
-| Round | Date | Who ran it | Result | Follow-up |
-| ----- | ---- | ---------- | ------ | --------- |
-| 1     |      |            |        |           |
-| 2     |      |            |        |           |
+| Round | Date       | Who ran it           | Result                                                                        | Follow-up                                                                                                |
+| ----- | ---------- | -------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1     | 2026-12-13 | Claude for Oskar Lia | Fail (stand-in): median 34 fps in stage 2, 35 of 160 s under 30, stays on høy | The step down samples only once per card; rerun on the laptop screen with nothing in front of the window |
+| 2     |            |                      |                                                                               |                                                                                                          |

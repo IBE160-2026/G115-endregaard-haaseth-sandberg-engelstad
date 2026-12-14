@@ -5,10 +5,12 @@ import {
   buildProgress,
   inHut,
   inHutOn,
+  moodOf,
   lookChanged,
   sceneLook,
   sceneState,
   walkable,
+  walkBlockedByQuality,
   wipes,
 } from './sceneState';
 
@@ -177,6 +179,15 @@ describe('story 4.12 the hut', () => {
   it('the start meeting and Legg frem are held in the hut; the other steps are not', () => {
     expect(STEP_ORDER.filter(inHutOn)).toEqual(['oppdrag', 'leggFrem']);
   });
+
+  it('R1 F12: the closing meeting carries a good or bad outcome; a mixed one shows the room as at the start', () => {
+    const s = sceneState(null);
+    expect(moodOf('bad')).toBe('bad');
+    expect(moodOf('good')).toBe('good');
+    expect(moodOf('mixed')).toBeUndefined();
+    expect(inHut(s, moodOf('bad'))).toEqual({ ...s, place: 'hut', mood: 'bad' });
+    expect(inHut(s, moodOf('mixed'))).toEqual({ ...s, place: 'hut' });
+  });
 });
 
 describe('story 4.12 walkable', () => {
@@ -204,5 +215,15 @@ describe('story 4.12 walkable', () => {
     expect(walkable(sceneState(facts), true)).toBe(false);
     expect(walkable(sceneState(null), true)).toBe(false);
     expect(walkable(null, true)).toBe(false);
+  });
+
+  it('F15: blocked by quality only where the low step alone stops walking', () => {
+    const open = sceneState({ ...facts, progress, site: site(true) });
+    expect(walkBlockedByQuality(open, false)).toBe(true);
+    expect(walkBlockedByQuality(open, true)).toBe(false);
+    expect(walkBlockedByQuality(sceneState({ ...facts, progress, site: site(false) }), false)).toBe(false);
+    expect(walkBlockedByQuality(sceneState({ ...facts, progress }), false)).toBe(false);
+    expect(walkBlockedByQuality(sceneState(facts), false)).toBe(false);
+    expect(walkBlockedByQuality(null, false)).toBe(false);
   });
 });

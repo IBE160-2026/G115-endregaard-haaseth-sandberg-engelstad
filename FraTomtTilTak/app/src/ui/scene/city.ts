@@ -256,17 +256,46 @@ export function swayAngle(seconds: number): number {
   return SWAY.centre + SWAY.amplitude * Math.sin((2 * Math.PI * seconds) / SWAY.period);
 }
 
-/** Where the camera looks at and from how far, for a building of `heightM` on a plot (story 2.4's framing). */
+/** The overview camera's vertical field of view, degrees (view3d.ts's lens outside walk mode). */
+export const OVERVIEW_FOV = 32;
+
+/** How far the roof reaches above the top floor, metres: the plant room in building.ts (the parapet is 1.1 m). */
+export const ROOF_M = 2;
+
+/** The camera rises this many metres per metre of distance, so it looks down on the site. */
+const RISE = 0.32;
+
+/** The highest point stays this share of the half-picture inside the top edge. */
+const TOP_MARGIN = 0.08;
+
+/** The highest point the overview must keep in the picture: the roof or the limit line, whichever is higher. */
+export function frameTop(buildingM: number | null, limitM: number): number {
+  return buildingM === null ? limitM : Math.max(buildingM + ROOF_M, limitM);
+}
+
+/**
+ * Where the camera looks at and from how far, for a building of `heightM` on a plot (story 2.4's framing).
+ * The camera backs off when `topM` (from frameTop) would otherwise reach the top edge of the picture.
+ */
 export function framing(
   heightM: number,
   plotWidthM: number,
   plotDepthM: number,
+  topM = heightM,
 ): { targetY: number; distance: number } {
   const span = Math.max(plotWidthM, plotDepthM, heightM);
-  return { targetY: heightM * 0.42, distance: span * 1.45 + 24 };
+  const targetY = heightM * 0.42;
+  // The top edge, less the margin, drops this many metres per metre away from the camera. The edge holds
+  // the camera's horizontal right axis, so a point fits when it is below the edge at its depth.
+  const halfFov = (OVERVIEW_FOV * Math.PI) / 360;
+  const drop = Math.tan(Math.atan(RISE) - Math.atan(Math.tan(halfFov) * (1 - TOP_MARGIN)));
+  // The farthest a top corner can lie behind the target, seen from any angle: half the plot's diagonal.
+  const behind = Math.hypot(plotWidthM, plotDepthM) / 2;
+  const fits = (topM - targetY + behind * drop) / (RISE - drop);
+  return { targetY, distance: Math.max(span * 1.45 + 24, fits) };
 }
 
 /** The camera position at `angle` for a framing. */
 export function cameraAt(angle: number, f: { targetY: number; distance: number }): [number, number, number] {
-  return [Math.sin(angle) * f.distance, f.targetY + f.distance * 0.32, Math.cos(angle) * f.distance];
+  return [Math.sin(angle) * f.distance, f.targetY + f.distance * RISE, Math.cos(angle) * f.distance];
 }

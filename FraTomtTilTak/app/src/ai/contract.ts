@@ -40,13 +40,15 @@ export interface AdviserReply {
 export const CLIENT_LIMITS = {
   questionChars: 500,
   historyItems: 6,
+  /** One history turn's text at most; the server rejects a longer one with 400 (api/_lib/contract.js). */
+  historyChars: 2000,
   /** Calls per playthrough (PRD §6, AD-14). */
   callsPerPlaythrough: 20,
-  /** One call to the model never takes longer than this (FR-17). */
-  timeoutMs: 8000,
+  /** One call to the model never takes longer than this (FR-17); the server gives up at 30 s. */
+  timeoutMs: 31_000,
   /** Story 3.17: the whole question, a retry included, takes at most this long; a retry needs this much left. */
-  totalMs: 15_000,
-  retryMinMs: 2000,
+  totalMs: 45_000,
+  retryMinMs: 5000,
   /** Story 3.17: the server's limits on a retry (api/_lib/contract.js). */
   retryFigures: 10,
   retryFigureChars: 20,

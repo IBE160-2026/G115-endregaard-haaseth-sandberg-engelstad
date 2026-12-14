@@ -35,6 +35,8 @@ export function onAction(root: ClickRoot, handlers: ActionHandlers): void {
     if (!el || !action || !Object.hasOwn(handlers, action)) return;
     // Nothing behind a modal dialog acts, also where the browser does not support `inert`.
     if (el.closest?.('[inert]')) return;
+    // An aria-disabled control stays focusable and clickable, so it is refused here, for every handler.
+    if (el.getAttribute?.('aria-disabled') === 'true') return;
     handlers[action](el);
   });
 }

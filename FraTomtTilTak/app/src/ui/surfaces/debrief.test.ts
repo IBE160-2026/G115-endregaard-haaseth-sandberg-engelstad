@@ -5,13 +5,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../landing', () => ({ mountLanding: vi.fn() }));
 
 import { BAND_NAME } from '../../content/frame';
-import { BRIDGE, DEBRIEF_SECTIONS, IMPACT } from '../../content/debrief';
+import { BRIDGE, DEBRIEF_SECTIONS, IMPACT, planGapCost, shownCauseTenths } from '../../content/debrief';
+import { shownNokDifference } from '../../content/format';
 import { params } from '../../engine/data/params';
 import type { DebriefView, ImpactRow } from '../../engine/debrief/types';
 import { costBand, weekBand } from '../../engine/targets';
 import { mountApp } from '../app';
 import { debriefFiguresHtml, debriefRailHtml } from '../frame';
 import { bridgeBars, debriefHtml } from './debrief';
+import { debriefCloseHtml } from './debriefClose';
 import { DEBRIEF_FIXTURE } from './debrief.fixture';
 
 const nbsp = (s: string | null | undefined) => (s ?? '').replaceAll(' ', ' ').replace(/\s+/g, ' ').trim();
@@ -21,11 +23,11 @@ function render(html: string): HTMLElement {
   return document.querySelector<HTMLElement>('#app')!;
 }
 
-/** Stage 3's parts as the app shows them: top bar, rail, and the page with a stand-in for section 4 (5.5). */
+/** Stage 3's parts as the app shows them: top bar, rail, a stand-in for section 4 (5.5), then 5–8 (5.6). */
 const stage3Html = (view: DebriefView) => `
 <header class="top-bar"><div class="key-figures">${debriefFiguresHtml(view)}</div></header>
 <nav class="step-rail"><ol class="steps">${debriefRailHtml()}</ol></nav>
-${debriefHtml(view, `<section class="card debrief-section" id="debrief-plan" aria-labelledby="debrief-plan-title"><h2 id="debrief-plan-title">${DEBRIEF_SECTIONS.plan}</h2></section>`)}`;
+${debriefHtml(view, `<section class="card debrief-section" id="debrief-plan" aria-labelledby="debrief-plan-title"><h2 id="debrief-plan-title">${DEBRIEF_SECTIONS.plan}</h2></section>${debriefCloseHtml(view)}`)}`;
 
 const q = (root: ParentNode, sel: string) => root.querySelector<HTMLElement>(sel)!;
 const texts = (root: ParentNode, sel: string) => [...root.querySelectorAll(sel)].map(el => nbsp(el.textContent));
@@ -38,8 +40,8 @@ describe('the fixture (examples (d) and (k))', () => {
     expect(v.bridge.causes.map(c => [c.cause, c.nok])).toEqual([
       ['plan', -7_646_000],
       ['estimate', 4_800_000],
-      ['events', 5_646_000],
-      ['decisions', 554_000],
+      ['events', 5_536_000],
+      ['decisions', 664_000],
     ]);
     expect(v.bridge.reserve).toEqual({ budget: 3_000_000, used: 3_000_000 });
   });
@@ -94,6 +96,119 @@ describe('Resultat (example (d))', () => {
   });
 });
 
+describe('R1 follow-ups F9 and F10: against the plan, in colour with words and glyphs', () => {
+  /** Trond's R1 playthrough in shape: a 5-week plan, the result on the client's targets. */
+  const r1: DebriefView = {
+    ...DEBRIEF_FIXTURE,
+    final: { cost: 170_000_000, week: 66 },
+    bands: { cost: 'on', week: 'on' },
+    planResult: {
+      plan: { week: 5, cost: 150_000_000 },
+      reserve: { weeks: 0, cost: 0 },
+      gap: { weeks: 61, nok: 20_000_000 },
+      bands: { cost: 'clearly', week: 'clearly' },
+    },
+    outcome: 'bad',
+  };
+
+  it('shows both comparisons side by side, the plan block with planned figures and the gap', () => {
+    const root = render(debriefHtml(r1));
+    expect(texts(root, '.debrief-compare-block h3')).toEqual(['Mot byggherrens mål', 'Mot din egen plan']);
+    const plan = q(root, '[data-compare="plan"]');
+    expect(texts(plan, '.debrief-figure')).toEqual(['170,0 MNOK', 'uke 66']);
+    expect(texts(plan, '.debrief-target')).toEqual(['plan 150,0 MNOK', 'plan uke 5']);
+    expect(texts(plan, '.debrief-gap')).toEqual(['20,0 MNOK mer enn planen', '61 uker senere enn planen']);
+    expect(texts(plan, '.badge')).toEqual([BAND_NAME.clearly, BAND_NAME.clearly]);
+    expect(texts(root, '[data-compare="targets"] .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
+  });
+
+  it('targets met but the plan badly missed does not read as a plain success', () => {
+    const root = render(debriefHtml(r1));
+    const verdict = q(root, '.debrief-verdict');
+    expect(verdict.dataset.outcome).toBe('bad');
+    expect(verdict.dataset.tone).toBe('clearly');
+    expect(nbsp(verdict.textContent)).toBe(
+      '✗Prosjektet nådde byggherrens mål, men bygget ble ferdig 61 uker senere og kostet 20,0 MNOK mer enn planen din.',
+    );
+  });
+
+  it('round 2: over the target on cost only, late on the plan, names each dimension', () => {
+    const view: DebriefView = {
+      ...r1,
+      bands: { cost: 'slightly', week: 'on' },
+      planResult: { ...r1.planResult, gap: { weeks: 47, nok: 0 } },
+    };
+    expect(nbsp(q(render(debriefHtml(view)), '.debrief-verdict').textContent)).toBe(
+      '✗Sluttkostnaden endte over byggherrens mål, og bygget ble ferdig 47 uker senere enn planen din.',
+    );
+  });
+
+  it('round 2: the plan figures say they include the reserve when there is one', () => {
+    const plan = q(render(debriefHtml(DEBRIEF_FIXTURE)), '[data-compare="plan"]');
+    expect(texts(plan, '.debrief-target')).toEqual(['plan 166,4 MNOK med reserve', 'plan uke 53 med reserve']);
+  });
+
+  it('round 2: no reserve reads as none set aside, not as 0,0 of 0,0 used', () => {
+    const view: DebriefView = {
+      ...DEBRIEF_FIXTURE,
+      bridge: { ...DEBRIEF_FIXTURE.bridge, reserve: { budget: 0, used: 0 } },
+    };
+    expect(nbsp(q(render(debriefHtml(view)), '[data-reserve]').textContent)).toBe('Du satte ikke av reserve.');
+    expect(render(debriefHtml(view)).querySelector('[data-plan-costs]')).toBeNull();
+  });
+
+  it('round 3: the bridge gives the plan without and with the reserve; gaps come from the shown figures', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    expect(nbsp(q(root, '[data-plan-costs]').textContent)).toBe(
+      'Planen uten reserve: 163,4 MNOK; med reserve: 166,4 MNOK.',
+    );
+    // Run 1 of the playtest: 196,849 against a plan of 193,860 is shown 196,8 and 193,9, so the gap reads 2,9.
+    expect(shownNokDifference(196_849_000, 193_860_000)).toBe(2_900_000);
+    expect(nbsp(planGapCost(shownNokDifference(196_849_000, 193_860_000)))).toBe('2,9 MNOK mer enn planen');
+  });
+
+  it('all on reads as within both, with a tick; ahead of the plan reads as earlier', () => {
+    const view: DebriefView = {
+      ...r1,
+      planResult: {
+        plan: { week: 68, cost: 170_000_000 },
+        reserve: { weeks: 0, cost: 0 },
+        gap: { weeks: -2, nok: 0 },
+        bands: { cost: 'on', week: 'on' },
+      },
+      outcome: 'good',
+    };
+    const root = render(debriefHtml(view));
+    expect(nbsp(q(root, '.debrief-verdict').textContent)).toBe(
+      '✓Prosjektet endte innenfor både byggherrens mål og din egen plan.',
+    );
+    expect(texts(root, '[data-compare="plan"] .debrief-gap')).toEqual([
+      'Samme kostnad som planen',
+      '2 uker tidligere enn planen',
+    ]);
+  });
+
+  it('every tinted result item carries its band in a word and a decorative glyph', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    const items = [...root.querySelectorAll<HTMLElement>('.debrief-result-item')];
+    expect(items).toHaveLength(4);
+    for (const item of items) {
+      const band = item.dataset.tone as keyof typeof BAND_NAME;
+      expect(nbsp(q(item, '.badge').textContent)).toBe(BAND_NAME[band]);
+      expect(q(item, '.tone-icon').getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('the bridge table marks increases and decreases, with the sign on each value', () => {
+    const root = render(debriefHtml(DEBRIEF_FIXTURE));
+    expect(q(root, 'tr[data-step="plan"]').dataset.tone).toBe('down');
+    expect(nbsp(q(root, 'tr[data-step="plan"] td').textContent)).toMatch(/^−/);
+    expect(q(root, 'tr[data-step="estimate"]').dataset.tone).toBe('up');
+    expect(nbsp(q(root, 'tr[data-step="estimate"] td').textContent)).toMatch(/^\+/);
+    expect(q(root, 'tr[data-step="target"]').hasAttribute('data-tone')).toBe(false);
+  });
+});
+
 describe('Budsjettbroen (example (d))', () => {
   it('draws target, the four causes in order and final, each labelled in MNOK; reserve as a line', () => {
     const root = render(debriefHtml(DEBRIEF_FIXTURE));
@@ -110,8 +225,8 @@ describe('Budsjettbroen (example (d))', () => {
       '171,0 MNOK',
       '−7,6 MNOK',
       '+4,8 MNOK',
-      '+5,6 MNOK',
-      '+0,6 MNOK',
+      '+5,5 MNOK',
+      '+0,7 MNOK',
       '174,4 MNOK',
     ]);
     expect(nbsp(q(root, '[data-reserve]').textContent)).toContain('3,0 av 3,0 MNOK brukt');
@@ -135,7 +250,7 @@ describe('Budsjettbroen (example (d))', () => {
     const svg = q(root, '.waterfall');
     expect(svg.getAttribute('role')).toBe('img');
     const label = nbsp(svg.getAttribute('aria-label'));
-    for (const v of ['171,0 MNOK', '−7,6 MNOK', '+4,8 MNOK', '+5,6 MNOK', '+0,6 MNOK', '174,4 MNOK']) {
+    for (const v of ['171,0 MNOK', '−7,6 MNOK', '+4,8 MNOK', '+5,5 MNOK', '+0,7 MNOK', '174,4 MNOK']) {
       expect(label).toContain(v);
     }
   });
@@ -164,8 +279,8 @@ describe('Det som betydde mest (example (k))', () => {
     const items = root.querySelectorAll('[data-section="viktigst"] li');
     expect(items).toHaveLength(3);
     const wording = texts(root, '[data-section="viktigst"] .impact-wording');
-    expect(wording[0]).toBe('Planen skjulte 6 uker og 1,8 MNOK');
-    expect(wording[1]).toBe('Planen skjulte 5 uker og 1,5 MNOK');
+    expect(wording[0]).toBe('Planen skjulte 6 uker og 1,8 MNOK (faktisk varighet mot anslaget)');
+    expect(wording[1]).toBe('Planen skjulte 5 uker og 1,5 MNOK (faktisk varighet mot anslaget)');
     expect(wording[2]).toBe('Med Redusere i stedet: 1,0 MNOK og 2 uker mindre');
     expect(texts(root, '.impact-name')).toEqual([
       'Grunnarbeid, anslag',
@@ -204,7 +319,7 @@ describe('On target', () => {
       },
     };
     const root = render(stage3Html(view));
-    expect(texts(root, '[data-section="resultat"] .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
+    expect(texts(root, '[data-compare="targets"] .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
     expect(texts(root, '.top-bar .badge')).toEqual([BAND_NAME.on, BAND_NAME.on]);
     expect(q(root, 'rect[data-step="plan"]').getAttribute('class')).toContain('wf-down');
     expect(q(root, 'rect[data-step="decisions"]').getAttribute('class')).toContain('wf-down');
@@ -249,8 +364,8 @@ describe('waterfall running totals (example (d))', () => {
       ['target', null, 171_000_000],
       ['plan', 171_000_000, 163_354_000],
       ['estimate', 163_354_000, 168_154_000],
-      ['events', 168_154_000, 173_800_000],
-      ['decisions', 173_800_000, 174_354_000],
+      ['events', 168_154_000, 173_690_000],
+      ['decisions', 173_690_000, 174_354_000],
       ['final', null, 174_354_000],
     ]);
   });
@@ -262,8 +377,10 @@ describe('waterfall running totals (example (d))', () => {
   });
 
   it('a cause that rounds to 0,0 MNOK is neutral, neither up nor down', () => {
+    // R26: the final cost is the target plus the causes, so the shown steps can add up to it.
     const view: DebriefView = {
       ...DEBRIEF_FIXTURE,
+      final: { ...DEBRIEF_FIXTURE.final, cost: DEBRIEF_FIXTURE.targets.cost - 7_646_000 + 4_800_000 + 40_000 },
       bridge: {
         ...DEBRIEF_FIXTURE.bridge,
         causes: [
@@ -298,5 +415,43 @@ describe('Det som betydde mest: empty and small', () => {
     for (const r of DEBRIEF_FIXTURE.impact) {
       expect(r.small).toBe(Math.abs(r.nok) < costLimit && Math.abs(r.weeks) * 10 < delay);
     }
+  });
+});
+
+describe('Budsjettbroen: shown steps add up (playtest of 97cc61f)', () => {
+  it('rounds the causes by largest remainder so Mål + steps = Resultat as shown', () => {
+    // Exact steps −4,94 + 1,83 + 5,45 + 0 = 2,34 MNOK: rounded one by one they read −4,9 + 1,8 + 5,5 + 0,0 = 2,4,
+    // but Resultat reads 173,3. Largest remainder takes the tenth from the step with the smallest remainder.
+    const view: DebriefView = {
+      ...DEBRIEF_FIXTURE,
+      targets: { ...DEBRIEF_FIXTURE.targets, cost: 171_000_000 },
+      final: { ...DEBRIEF_FIXTURE.final, cost: 173_340_000 },
+      bridge: {
+        ...DEBRIEF_FIXTURE.bridge,
+        causes: [
+          { cause: 'plan', nok: -4_940_000 },
+          { cause: 'estimate', nok: 1_830_000 },
+          { cause: 'events', nok: 5_450_000 },
+          { cause: 'decisions', nok: 0 },
+        ],
+      },
+    };
+    const bars = bridgeBars(view);
+    expect(bars.map(b => nbsp(b.value))).toEqual([
+      '171,0 MNOK',
+      '−4,9 MNOK',
+      '+1,8 MNOK',
+      '+5,4 MNOK',
+      '0,0 MNOK',
+      '173,3 MNOK',
+    ]);
+    // Display only: the bars still run on the engine's exact NOK.
+    expect(bars.find(b => b.id === 'events')?.nok).toBe(5_450_000);
+  });
+
+  it('gives missing tenths to the largest remainders and takes extra ones from the smallest', () => {
+    expect(shownCauseTenths([-4_940_000, 1_830_000, 5_450_000, 0], 23)).toEqual([-49, 18, 54, 0]);
+    expect(shownCauseTenths([140_000, 140_000, 140_000, 0], 5)).toEqual([2, 2, 1, 0]);
+    expect(shownCauseTenths([1_000_000, -500_000, 0, 0], 5)).toEqual([10, -5, 0, 0]);
   });
 });

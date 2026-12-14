@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { PARTS, referenceDurations } from '../concept';
-import type { Part, Response, Risk, System } from '../data/params';
+import { minEstimate, PARTS, referenceDurations, totalWeeks } from '../concept';
+import { type Part, params, type Response, type Risk, type System } from '../data/params';
 import { derive } from '../derive';
 import { type Playthrough, reduce, start } from '../playthrough';
 import { knownRisks, responseOutcomes, suggestedReserve, suggestedResponses } from '../risks';
-import { warn } from './warn';
+import { unrealisticSchedule, warn } from './warn';
 
 /** A fresh playthrough with the given concept and nothing else filled. */
 function at(floors: number, system: System): Playthrough {
@@ -49,15 +49,20 @@ describe('R4 zoning warnings', () => {
   });
 });
 
-describe('R9 schedule warnings (without citations)', () => {
+describe('R9 schedule warnings with their source (B1)', () => {
   it('R9 reference 10: estimates 8 and 12 are within the band, no warning', () => {
     expect(byRule(estimate(at(7, 'steel'), 'envelope', 8), 'R9')).toEqual([]);
     expect(byRule(estimate(at(7, 'steel'), 'envelope', 12), 'R9')).toEqual([]);
   });
 
-  it('R9 reference 10: estimate 7 warns with the estimate and the reference', () => {
+  it('R9 reference 10: estimate 7 warns with the estimate, the reference and the source', () => {
     expect(byRule(estimate(at(7, 'steel'), 'envelope', 7), 'R9')).toEqual([
-      { kind: 'warning', ruleId: 'R9', subject: 'envelope', values: { estimate: 7, reference: 10 } },
+      {
+        kind: 'warning',
+        ruleId: 'R9',
+        subject: 'envelope',
+        values: { estimate: 7, reference: 10, source: 'elvebredden' },
+      },
     ]);
   });
 
@@ -67,9 +72,17 @@ describe('R9 schedule warnings (without citations)', () => {
     s = estimate(s, 'permit', 20);
     s = estimate(s, 'frame', 8);
     expect(byRule(s, 'R9').map(r => [r.subject, r.values])).toEqual([
-      ['permit', { estimate: 20, reference: 12 }],
-      ['handover', { estimate: 1, reference: 5 }],
+      ['permit', { estimate: 20, reference: 12, source: 'pbl-21-7' }],
+      ['handover', { estimate: 1, reference: 5, source: 'elvebredden' }],
     ]);
+  });
+
+  it('R9 a frame cites Elvebredden for steel and precast, Valle Wood for CLT and TU 2015 for cast', () => {
+    expect(byRule(estimate(at(7, 'steel'), 'frame', 5), 'R9')).toEqual([
+      { kind: 'warning', ruleId: 'R9', subject: 'frame', values: { estimate: 5, reference: 8, source: 'elvebredden' } },
+    ]);
+    const frameSource = (system: System) => byRule(estimate(at(7, system), 'frame', 1), 'R9')[0].values.source;
+    expect((['precast', 'clt', 'cast'] as const).map(frameSource)).toEqual(['elvebredden', 'valle-wood', 'tu-2015']);
   });
 });
 
@@ -215,6 +228,11 @@ describe('AD-10 warning records are data', () => {
       'on',
       'slightly',
       'clearly',
+      // B1: the source an R9 record cites.
+      'elvebredden',
+      'valle-wood',
+      'tu-2015',
+      'pbl-21-7',
     ]);
     const states = [
       suggestedDraft(8, 'steel', { durations: { envelope: 7, interior: 14 }, reserveCost: 20_000_000 }),
@@ -245,5 +263,63 @@ describe('AD-10 warning records are data', () => {
       expect(Object.isFrozen(r)).toBe(true);
       expect(Object.isFrozen(r.values)).toBe(true);
     }
+  });
+});
+
+// R1 follow-up F1: the schedule as a whole against the references, by the R9 test (S25) on the R6 sums.
+describe('unrealisticSchedule: the whole schedule far below the references (R1 F1)', () => {
+  const concept = { floors: 7, system: 'steel' } as const;
+  const reference = totalWeeks(referenceDurations(concept));
+
+  /** The suggested draft with the estimates cut by `cut` weeks in all, from the permit on, each part at its shortest. */
+  function cutBy(cut: number): Playthrough {
+    const durations: Record<Part, number> = { ...referenceDurations(concept) };
+    let left = cut;
+    for (const part of PARTS) {
+      const take = Math.min(left, durations[part] - minEstimate(part));
+      durations[part] -= take;
+      left -= take;
+    }
+    if (left > 0) throw new Error('Cut too large');
+    return suggestedDraft(concept.floors, concept.system, { durations });
+  }
+
+  it('F1 the shortest estimate per part gives both sums, frozen, with R9 warnings open', () => {
+    let s = at(concept.floors, concept.system);
+    for (const part of PARTS) s = estimate(s, part, minEstimate(part));
+    const r = unrealisticSchedule(s);
+    // Simulation rules §1.1: the permit estimate is at least 12 weeks (S20), each of the five other parts at least 1.
+    expect(r).toEqual({ estimate: 12 + 5, reference });
+    expect(Object.isFrozen(r)).toBe(true);
+    expect(byRule(s, 'R9').length).toBeGreaterThan(0);
+  });
+
+  it('F1 the boundary is the R9 one: S25 % below is within, one week more is far below', () => {
+    const within = Math.floor((reference * params.S25.value) / 100);
+    expect(unrealisticSchedule(cutBy(within))).toBeNull();
+    expect(unrealisticSchedule(cutBy(within + 1))).toEqual({ estimate: reference - within - 1, reference });
+  });
+
+  it('F1 one part far off with the sum within S25 % gives an R9 warning but no headline', () => {
+    const s = suggestedDraft(concept.floors, concept.system, { durations: { handover: 1 } });
+    expect(byRule(s, 'R9').map(r => r.subject)).toEqual(['handover']);
+    expect(unrealisticSchedule(s)).toBeNull();
+  });
+
+  it('F1 a sum far above the references gives no headline', () => {
+    const s = suggestedDraft(concept.floors, concept.system, {
+      durations: { permit: referenceDurations(concept).permit + reference },
+    });
+    expect(unrealisticSchedule(s)).toBeNull();
+  });
+
+  it('F1 an unfilled estimate gives no headline', () => {
+    let s = at(concept.floors, concept.system);
+    for (const part of PARTS.slice(1)) s = estimate(s, part, 1);
+    expect(unrealisticSchedule(s)).toBeNull();
+  });
+
+  it('F1 the reference durations themselves give no headline', () => {
+    expect(unrealisticSchedule(cutBy(0))).toBeNull();
   });
 });

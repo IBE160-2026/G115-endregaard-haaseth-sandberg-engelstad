@@ -53,6 +53,9 @@ export const SITE_PARTS = {
   tipper: 'tipper',
   mixer: 'mixer',
   flatbed: 'flatbed',
+  hut: 'hut',
+  fence: 'fence',
+  yard: 'yard',
 } as const;
 
 /** The speaker's figure per spot: the site manager at the hut, the client at the gate, a worker elsewhere. */
@@ -110,8 +113,15 @@ export function createSite(concept: Concept): Site {
   const pal = new Palette();
   const group = new THREE.Group();
   const fixed = new THREE.Group();
-  fixed.add(buildFence(l, pal), buildYard(l, pal));
-  buildHut(fixed, l, pal);
+  // R1 follow-up F4: the fence, the yard and the hut are named, so a click on them can name them.
+  const fence = buildFence(l, pal);
+  fence.name = SITE_PARTS.fence;
+  const yard = buildYard(l, pal);
+  yard.name = SITE_PARTS.yard;
+  const hut = new THREE.Group();
+  hut.name = SITE_PARTS.hut;
+  buildHut(hut, l, pal);
+  fixed.add(fence, yard, hut);
   const crane: Crane = createCrane(l, pal);
   const excavator: Excavator = createExcavator(pal);
   excavator.group.position.set(l.pit.x0 + 4, 0, (l.pit.z0 + l.pit.z1) / 2 + 2);

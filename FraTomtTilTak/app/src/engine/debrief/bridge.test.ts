@@ -48,11 +48,6 @@ const sum = (xs: number[]) => xs.reduce((a, x) => a + x, 0);
 const pick = ({ cost, week }: { cost: number; week: number }) => ({ cost, week });
 
 describe('R26 the budget bridge', () => {
-  // Examples (d) and (g) also give run 3 (173.800 and 172.900) and causes 3 and 4 (+5.646 / +4.746 and
-  // +0.554). In the AI's own run E5 offers heavy overtime, which R25 ranks best, so run 3 is 0.110 lower
-  // here and the split between causes 3 and 4 differs; their sum does not. Open for the group (spec 5.1).
-  it.todo('R26 examples (d), (g): run 3 173.800 and 172.900, causes 3 and 4 +5.646 / +4.746 and +0.554');
-
   it('R26 example (d): plan 163.354/49, run 2 168.154/65, final 174.354/69; causes −7.646, +4.800, then +6.200 together; sum +3.354', () => {
     const b = bridge(planC, tableCD(), 'easy', [delay, impactE5, laterE8]);
     expect(b.runs.plan).toEqual({ cost: 163_354_000, week: 49 });
@@ -82,12 +77,13 @@ describe('R26 the budget bridge', () => {
     expect(sum(costs(b))).toBe(2_454_000);
   });
 
-  it('R26 per the story 5.1 Decision: run 3 173.690 (67) in (d), causes −7.646, +4.800, +5.536, +0.664; 172.790 (68) in (g)', () => {
+  it('R26 examples (d), (g): run 3 173.690 (67) and 172.790 (68); causes −7.646, +4.800, +5.536, +0.664 and +4.636, +0.664', () => {
     const d = bridge(planC, tableCD(), 'easy', [delay, impactE5, laterE8]);
     expect(d.runs.ai).toEqual({ cost: 173_690_000, week: 67 });
     expect(costs(d)).toEqual([-7_646_000, 4_800_000, 5_536_000, 664_000]);
     const g = bridge(planC, tableCD([0.2, 0.2]), 'easy', [delay, impactE5, takeO1, laterE8]);
     expect(g.runs.ai).toEqual({ cost: 172_790_000, week: 68 });
+    expect(costs(g)).toEqual([-7_646_000, 4_800_000, 4_636_000, 664_000]);
   });
 
   it('R26 a student who follows the AI has no decisions cause', () => {

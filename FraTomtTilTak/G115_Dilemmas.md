@@ -2,6 +2,54 @@
 
 The choices the AI (Claude Code) put to the group, with the group's reply word for word, one section per simulator version (newest first). Each entry has at most four lines: the prompt, the reply, and what came of it.
 
+## Follow-ups from manual test round 3 (F13–F15) – 2026-12-14
+
+1. **Scope (bmad-build scope check).** Prompt: the three follow-ups could each ship alone; the AI recommended splitting, F15 first. Reply: «Alle tre i én omgang». Result: one spec and one branch (`spec-r3-follow-ups.md`, `fiks/r3-funn`).
+2. **F15, walking on the lowest quality step.** Prompt: the button was gone because the 3D card had dropped to the low step, where walking is off by design (story 4.12); allow walking there too (recommended), or show the button disabled with the reason. Reply: «Vis knappen deaktivert med forklaring». Result: both walk buttons stay, disabled, with a line that says why.
+3. **F13, how far Rådgiver goes.** Prompt: round 3 ran without a key, so only prepared answers were tried; add prepared answers only (recommended), or also loosen the live model. Reply: «Også løsne den levende modellen». Result: two new prepared answers, and the prompt lets the model answer general building questions; FR-17 revised. The AI kept the figure check, so a general answer explains in words: its own choice, for the group to review. The evaluation with a key is not run yet.
+
+## Rådgiver's model and time limit (3.14 after-run) – 2026-12-13
+
+1. **Time limit and model.** Prompt: the after-run against Production (`implementering/adviser-eval/2026-12-13-1943.md`) had seven of 32 answers at 504 (the server's 7 s limit), both calculation questions at 502, and a median of 5,7 s, against 3,8 s on 2026-12-08. Oskar asked whether to undo the choice; the AI answered that F7/F9 (#220) did not cause it and recommended fixing the time limit and the calculations instead.
+   Reply: «La oss oppgradere tiden for serveren til 30 sekunder. I forhold til regnefuksjon, vi benytter Haiku 5.5 tror jeg. Kan vi sette opp en sterkere modell eksempelvis?» Then, asked to choose between Sonnet 5.5 (recommended), Opus 5.5 and keeping Haiku 5.5 at a higher effort: «Sonnet 5.5 (anbefalt)».
+   Result: `claude-sonnet-5-5` at effort medium with the server-side fallback on a refusal; the server allows 30 s per question and the client 31 s (45 s with the retry). It costs about 20 times more per token than Haiku 5.5, from Elisabeth's prepaid credit. To be measured again after deploy.
+
+## AI-veien plays its own plan (manual test round 1, F7) – 2026-12-11
+
+1. **Whose plan AI-veien plays (FR-22, FR-26).** Prompt: the manual test found AI-veien equal to Din vei when the student followed the recommendation, because both started from the student's plan. Trond held that the AI should not start from an unrealistic plan, and PR #195 added a third line, *Rådgivers egen plan* (the student's concept, the student's difficulty). The AI offered options for which plan AI-veien plays and how it chooses.
+   Reply: «Trond har rett, ai-en som spiller mot eleven skal velge beste vei, ikke følge eleven. Rådgiveren derimot skal følge eleven og hjelpe den i beslutninger den har tatt og fremtidige beslutninger den skal ta.» Chosen option: «AI-veien bruker referanseplanen og velger alltid best, både i spillet og i debriefen».
+   Result: rules revision 16 and example (l). AI-veien plays the reference plan (R14) on the same draws and always takes the best option; Rådgiver's recommendation moves to Din vei; the bridge (run 3) is unchanged; #195's third line is replaced (`spec-f7-ai-own-plan.md`). Oskar decided this. The agent (Claude Code) chose the rest, for review: the same-week rule (only as many of AI-veien's events in the student's decision week count as the student has met), the student texts, and example (l)'s layout.
+
+## Plan gap and permit floor (test round 1, F1 and F9) – 2026-12-11
+
+1. **A minimum time per part, or a visible gap.** Prompt: in manual test round 1 a plan of about 5 weeks against week 67 could be approved, and the debrief read as good because the building finished within week 67. Oskar asked: "burde det ikke legges inn at hver del skal ta x antall uker, feks tar plan 12 uker pga behandlingstid?" The AI offered A, a minimum duration for each part, and B, free estimates with the gap between plan and result made visible; the A floor could also be kept for the permit phase alone.
+   Reply: «B + minstetid planfase»
+   Result: rules revision 15. The permit estimate is at least 12 weeks (S20: pbl § 21-7 gives the municipality up to 12 weeks, and a plan must allow for all of them), with a message under the field; parts 2–6 keep a floor of 1 week, since underestimating is the lesson. Konklusjon says "Planen din sa ferdig uke X, bygget ble ferdig uke Y." (`spec-f9-plan-gap-and-permit-floor.md`). Oskar decided.
+
+## Manual test round 1 and the rebuild (Trond) – 2026-12-11
+
+1. **FR-32 *Ikke nådd* (retro A1).** Prompt: the PRD said only "when the week passes first", so a part that finished late could read as *Nådd*. The AI proposed new wording that matches R31 and the code.
+   Reply: "During stage 2 each milestone has one status: Planlagt while the forecast (FR-34) meets its week, I fare when it does not, Nådd when the main part finishes on or before the week, and Ikke nådd as soon as the week passes with the main part unfinished. A milestone that is Ikke nådd stays so when the main part finishes later; it never becomes Nådd."
+   Result: in `prd.md` FR-32 (PR #169). The proposed debrief line ("weeks early / weeks late") was not approved and stays with the group.
+2. **Split the twelve follow-ups or build all (bmad-build scope check).** Prompt: F1–F12 were seven parts that could each ship alone. The AI recommended splitting, starting with F2 and F1, and leaving F7 (the AI's own plan) and the heavy 3D work to last.
+   Reply: "1. fiks 2. fiks 3. fiks. 4. fiks. 5. Fiks 6.fiks. 7. fiks. start nå"
+   Result: seven agents, one PR each (#192, #194, #195, #202–#205). For F9 and F7 the AI chose the additive option (compare with the student's plan too; add "Rådgivers egen plan"), so R28 and FR-22 are unchanged. Later replaced: Oskar decided that AI-veien plays the reference plan (see "AI-veien plays its own plan" above, PR #220).
+3. **Review before merge.** Prompt: the AI recommended that Oskar, Hedda and Elisabeth review #203, #204 and #205 first, since no reviewer agents had checked them.
+   Reply: "merg alt og push"
+   Result: all merged on 2026-12-11. The AI resolved the conflicts and main stayed green (`781897d`, 1845 tests). Test round 2 on a real GPU and with the key has to cover what no one has seen yet.
+
+## R9 warning citations (epic 3 retro B1) – 2026-12-11
+
+1. **What the schedule warning cites (R9).** Prompt: the warning said only "referansen er N uker", so two story 3.2 criteria were unmet. The AI asked which source each main part cites per system and offered A (recommended): the same sources as Rådgiver's duration reasons in story 3.10, with precast citing Elvebredden (steel + hollow-core); B: one whole-project comparable per system (Statens hus for steel and precast, Lumber 5 for CLT, TU 2015 for cast-in-place); or C: as A, but precast cites no project.
+   Reply: «A: som story 3.10 (anbefalt)»
+   Result: the permit cites pbl § 21-7, the shares Elvebredden, the frame Elvebredden (steel, precast), Valle Wood (CLT) or TU 2015 (cast-in-place). The Varsel, the Tidsplan InfoBar and Plan mot faktisk name the source (`spec-b1-r9-warning-cites-its-source.md`). Oskar decided.
+
+## Claude key per environment (F-3) – 2026-12-11
+
+1. **Production, Preview or both (F-3).** Prompt: since 2026-12-07 the key had been in Production only, although the 2026-12-06 decision said Preview only. The AI recommended both, but not Development: Production for examiners and testers, Preview so Rådgiver changes can be checked before merge (previews need a Vercel login), and `.env.local` for local work.
+   Reply: "f-3 kan ikke nøkkel stå i både production og preview? hva anbefaler du?", then "ja, jeg har lagt inn nøkkelen i preview nå"
+   Result: `FTTT_API_KEY` is set for Production and Preview, as a Secret (`vercel env ls`). F-3 in `implementering/b7-sm5-live-round-2026-12-07.md` is closed; the README is updated in story 6.6. Elisabeth decided.
+
 ## Height premium, story 2.13 – 2026-12-07
 
 1. **Is one more floor worth it (R5, S44).** Prompt: the AI offered B1 (each floor adds area, valued at about 100 000 kr/m²) or B2 (area fixed at 100 workplaces; a height premium per floor and a calculation from Rådgiver), and 2 % per floor from the 3rd floor (range 1–3 %, from Currie & Brown and RBA 2020) or 1 %.
@@ -21,6 +69,12 @@ Oskar worked alone this day and decided these himself. On 2026-12-08 he set them
 3. **Hiring cost, following a hire, and the card (R21, R27).** Prompt: should hiring cost more, as Oskar asked on 2026-11-25 (a) keep, b) +25 % agency premium, c) a fixed start-up cost)? Does a student who hires a number other than 12 follow an AI hire recommendation? Does the card follow the stepper's h?
    Reply: "1. behold det som idg, i refleksjonen begrunner vi det med hoteller og overnattinger, verktøy og utstyr osv, du ser tegningen . 2 a ja innleie, de kan velge antall arbeidere inntil en maks og får et regnestykket av ki. 3. usikker hva som menes"
    Result: rules revision 11. R21 is unchanged, with the rationale added. R27 counts any hire as following. The card follows the stepper's h. Question 3 was read from reply 2 ("får et regnestykke av KI"), which the epics story 4.7 criteria already say.
+
+## R30 closeness pair, story 3.1 – 2026-12-01
+
+1. **Which two options R30 compares in Konsept, and S42.** Prompt: R30 says "two options for a choice" but not which two in stage 1. The AI offered option A: at the student's floors, the best system by suggested plan against the second best. It also showed that S42 = 2 % makes Konsept say "both work" at every floor count from 3 to 7.
+   Reply: Hedda chose option A: "rådgiveren tilpasser da anbefalingene til studentens valg" (her rationale as logged; the exact prompt reply was not kept). The group decision (retro A8 and B2) came from Oskar on 2026-12-08: "trenger ingen presentasjon, vårt valg er gjeldene og sett det som et utgangspunkt".
+   Result: `suggest.ts` builds option A, and S42 stays 2 %, so "both work" at every allowed height is accepted. R30 in `simulation-rules.md` names the pair since revision 13 (2026-12-11). Oskar decided alone, not at a group meeting.
 
 ## R34 visible forecast, story 1.4 – 2026-11-24
 

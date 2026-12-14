@@ -6,6 +6,9 @@ import type { Part, Response, Risk, System } from '../data/params';
 import type { GameEvent } from '../events';
 import type { OptionId } from '../options';
 import type { Band, Targets } from '../targets';
+import type { Goal } from './goals';
+import type { Outcome, PlanResult } from './outcome';
+import type { Trust } from './trust';
 
 /** The four bridge causes (R26), in the fixed order the debrief shows them. */
 export type BridgeCause = 'plan' | 'estimate' | 'events' | 'decisions';
@@ -61,13 +64,57 @@ export interface ImpactRow {
   readonly small: boolean;
 }
 
-/** Everything the debrief shows: the result with its bands, the bridge and the ranked impacts. */
+/** FR-25: a known risk (R10 order) with the response chosen in stage 1 and whether it occurred in the run. */
+export interface RiskRow {
+  readonly id: Risk['id'];
+  /** The stage 1 response; a risk without one counts as accepted. */
+  readonly response: Response;
+  readonly occurred: boolean;
+}
+
+/** FR-25: a decided stage 2 event, in firing order, with the option chosen (and the workers for hiring). */
+export interface EventRow {
+  readonly id: EventId;
+  readonly option: EventOption;
+  readonly h?: number;
+}
+
+/**
+ * Everything the debrief shows: the result with its bands, the bridge and the ranked impacts, then story
+ * 5.6's risks, the AI path, the trust count and the learning goals.
+ */
 export interface DebriefView {
   readonly targets: Targets;
   readonly final: { readonly cost: number; readonly week: number };
   /** R29, from `costBand` and `weekBand`. */
   readonly bands: { readonly cost: Band; readonly week: Band };
+  /** R1 follow-up F9: the result against the student's approved plan, with the gap and its bands. */
+  readonly planResult: PlanResult;
+  /**
+   * Round 3 (exp): at least one approved estimate is well below its reference, by R9's test (S25) on the low side,
+   * the same test as the "too low" warnings. Konklusjon gives the estimating advice only then.
+   */
+  readonly estimateBelowReference: boolean;
+  /** F9, F12: the four bands summed up (targets and plan). */
+  readonly outcome: Outcome;
   readonly bridge: Bridge;
   /** R30: every decision, largest absolute cost impact first; ties go to the earlier part, then the earlier decision. */
   readonly impact: readonly ImpactRow[];
+  /**
+   * FR-26: AI-veien's final result (R24) and its bands (R29): the AI opponent's own plan through its own events
+   * on the same draws (F7, revision 16). Not the bridge's run 3, which is Rådgiver's run on the student's plan.
+   */
+  readonly ai: { readonly cost: number; readonly week: number };
+  readonly aiBands: { readonly cost: Band; readonly week: Band };
+  /** Round 2 (exp): AI-veien's own plan (week and cost incl. reserve) and its choice at each of its events. */
+  readonly aiPlan: { readonly cost: number; readonly week: number };
+  readonly aiEvents: readonly EventRow[];
+  /** R27, FR-28. */
+  readonly trust: Trust;
+  /** R28, FR-27: the four goals in PRD §4.10 order. */
+  readonly goals: readonly Goal[];
+  /** FR-25: every known risk in R10 order. */
+  readonly risks: readonly RiskRow[];
+  /** FR-25: every decided event in firing order. */
+  readonly events: readonly EventRow[];
 }

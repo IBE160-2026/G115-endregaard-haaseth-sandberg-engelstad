@@ -11,11 +11,13 @@ vi.mock('../engine/playthrough', async importOriginal => {
   return { ...actual, start: vi.fn(actual.start), reduce: vi.fn(actual.reduce) };
 });
 
-import { formatNokAsMnok, formatNokAsMnokFine } from '../content/format';
-import { exposureText, optionText, RESPONSE_NAME, RISK, RISK_NAME } from '../content/risk';
+import { formatNokAsMnok, formatNokAsMnokFine, formatWeek } from '../content/format';
+import { exposureText, optionText, PLAN_SO_FAR, planSoFarText, RESPONSE_NAME, RISK, RISK_NAME } from '../content/risk';
+import { planSoFarHtml } from './surfaces/risk';
 import { knownRisks, responseOutcomes } from '../engine/risks';
 import { BAND_NAME, EMPTY_VALUE, STEPS } from '../content/frame';
 import { derive } from '../engine/derive';
+import { start } from '../engine/playthrough';
 import { mountApp } from './app';
 import {
   current,
@@ -100,6 +102,98 @@ describe('Risiko og reserve step', () => {
     expect(root.querySelector('.infobar')).toBeNull();
     expect(figure(root, 'risk')).toBe(exposureNow());
     expect(q(root, '[data-region="view3d"]').hidden).toBe(false);
+  });
+
+  // R3 follow-up F14: the plan so far, in view while the risks scroll.
+  const soFar = (root: HTMLElement) => q(root, '[data-region="plan-so-far"]');
+
+  it('F14: opens with the base cost and the finish week against the targets, marked as without reserve', () => {
+    const root = risiko();
+    const d = derive(current());
+    expect(d.plan).toBeNull();
+    expect(d.planSoFar).not.toBeNull();
+    expect(soFar(root).textContent).toContain(PLAN_SO_FAR.label);
+    expect(q(soFar(root), '[data-so-far="cost"]').textContent).toContain(
+      `${formatNokAsMnok(d.planSoFar?.cost ?? 0)} / ${formatNokAsMnok(d.targets.cost)}`,
+    );
+    expect(q(soFar(root), '[data-so-far="week"]').textContent).toContain(
+      `${formatWeek(d.planSoFar?.week ?? 0)} / ${formatWeek(d.targets.week)}`,
+    );
+    expect(soFar(root).textContent).toContain(PLAN_SO_FAR.withoutReserve);
+    expect(soFar(root).textContent).toContain(PLAN_SO_FAR.unanswered(d.missingResponses.length));
+    // It lies inside the form, after the primary button, and is not a live region (the table announces).
+    expect(soFar(root).closest('[data-region="form"]')).not.toBeNull();
+    expect(soFar(root).closest('[aria-live]')).toBeNull();
+    // The top bar keeps the dash until the plan is complete.
+    expect(figure(root, 'budget')).toContain(EMPTY_VALUE);
+  });
+
+  it('F14: a response and the reserve change the strip at once, and the node stays', () => {
+    const root = risiko();
+    const node = soFar(root);
+    const before = q(node, '[data-so-far="cost"]').textContent;
+    fire(radio(root, 'E5', 'avoid'));
+    const afterAvoid = q(soFar(root), '[data-so-far="cost"]').textContent;
+    expect(afterAvoid).not.toBe(before);
+    expect(afterAvoid).toContain(
+      `${formatNokAsMnok(derive(current()).planSoFar?.cost ?? 0)} / ${formatNokAsMnok(derive(current()).targets.cost)}`,
+    );
+    const weekBefore = q(soFar(root), '[data-so-far="week"]').textContent;
+    fire(weeks(root), '6');
+    expect(q(soFar(root), '[data-so-far="week"]').textContent).not.toBe(weekBefore);
+    // One reserve field is in the figure, and the note says the reserve is only partly filled in.
+    expect(soFar(root).textContent).toContain(PLAN_SO_FAR.partReserve);
+    fire(cost(root), '4,5');
+    expect(soFar(root).textContent).toContain(PLAN_SO_FAR.withReserve);
+    // The reserve is set, but three risks have no response: the strip does not look final.
+    expect(derive(current()).missingResponses).toHaveLength(3);
+    expect(soFar(root).textContent).toContain(PLAN_SO_FAR.unanswered(3));
+    for (const id of risks(root)) fire(radio(root, id as string, 'accept'));
+    expect(soFar(root).textContent).not.toContain('uten tiltak');
+    expect(soFar(root)).toBe(node);
+    // An input that changes no figure leaves the strip's nodes in place: it is written only on change.
+    const figureNode = q(soFar(root), '[data-so-far="cost"]');
+    fire(weeks(root), '6');
+    expect(q(soFar(root), '[data-so-far="cost"]')).toBe(figureNode);
+  });
+
+  it('F14: over a target is said in words; a complete plan shows the same figures as the table', () => {
+    const root = risiko();
+    complete(root);
+    const flagged = (name: string) => q(soFar(root), `[data-so-far="${name}"]`).classList.contains('is-over');
+    const d = () => derive(current());
+    // Each figure is flagged exactly when it is over its target, and then says so in words.
+    expect(flagged('cost')).toBe((d().plan?.cost ?? 0) > d().targets.cost);
+    expect(flagged('week')).toBe((d().plan?.week ?? 0) > d().targets.week);
+    fire(cost(root), '0');
+    fire(weeks(root), '0');
+    expect(flagged('cost')).toBe((d().plan?.cost ?? 0) > d().targets.cost);
+    expect(flagged('week')).toBe((d().plan?.week ?? 0) > d().targets.week);
+    fire(cost(root), '90');
+    const over = q(soFar(root), '[data-so-far="cost"]');
+    expect((d().plan?.cost ?? 0) > d().targets.cost).toBe(true);
+    expect(over.classList.contains('is-over')).toBe(true);
+    expect(over.textContent).toContain(PLAN_SO_FAR.over);
+    expect(soFar(root).querySelectorAll('.plan-so-far-over')).toHaveLength(
+      [flagged('cost'), flagged('week')].filter(Boolean).length,
+    );
+    expect(over.textContent).toContain(formatNokAsMnok(derive(current()).plan?.cost ?? 0));
+    expect(cell(root, 'planCost')).toContain(formatNokAsMnok(derive(current()).plan?.cost ?? 0));
+  });
+
+  it('F14: the dash when an estimate is missing', () => {
+    expect(planSoFarText(null, { cost: 1, week: 1 })).toBeNull();
+    // Over the target by less than the figure shows: equal figures are not flagged.
+    const near = { cost: 171_040_000, week: 67, reserveFields: 2 as const, unanswered: 0 };
+    expect(planSoFarText(near, { cost: 171_000_000, week: 67 })).toMatchObject({ costOver: false, weekOver: false });
+    expect(planSoFarText({ ...near, cost: 171_100_000, week: 68 }, { cost: 171_000_000, week: 67 })).toMatchObject({
+      costOver: true,
+      weekOver: true,
+    });
+    expect(PLAN_SO_FAR.unanswered(1)).toContain('1 risiko uten tiltak');
+    const html = planSoFarHtml(start({ seed: 1, difficulty: 'easy' }));
+    expect(html).toContain(PLAN_SO_FAR.empty);
+    expect(html).not.toContain('data-so-far');
   });
 
   it('every offered option of every risk shows the texts of its responseOutcomes', () => {

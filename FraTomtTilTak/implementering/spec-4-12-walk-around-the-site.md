@@ -160,3 +160,12 @@ Oskar 2026-12-09: "ja kjør 4.12". Decisions in this story:
 **Commands:**
 - `cd FraTomtTilTak/app && npm run lint && npm test && npm run build` -- expected: all green
 - `cd FraTomtTilTak/app && npm run e2e` -- expected: green (stage 2 and axe unchanged)
+
+## Review 2026-12-11 (the rest)
+
+After PR #168 (drag and focus), the remaining findings of the 2026-12-11 review are closed on `fix/4-12-review-rest`:
+
+- **Focus at stage 3:** when walking ends because the run reached stage 3, the app replaces the form after the card has moved focus to the old title. The card now checks again at the end of the task, and a focus lost to body goes to the new title (`focusStepTitle` in `card.ts`). Two tests in `card.test.ts`; the first fails on the old code.
+- **Walking in view3d, and the event card while walking:** new `e2e/walk.spec.ts` with WebGL (`?kvalitet=middels`, fixed step). Holding W changes the picture, the event card is in view and does not overlap the 3D card, a decision keeps the walk, and Esc returns focus to the button.
+- **Legg frem → Risiko:** `app.hut.test.ts` goes back by the rail; the card leaves the hut, and is back in it with Legg frem.
+- **Pause and skip hidden while walking:** between events the run's panel (status, Pause/Fortsett, Hopp til neste hendelse) stays in a narrow column beside the walk; "Hendelser så langt" and the adviser come back with the overview. The help line names Space for pause. Covered by the same e2e test.

@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 19:27
-last_updated: 2026-12-09
+last_updated: 2026-12-13
 project: G115-endregaard-haaseth-sandberg
 project_key: NOKEY
 tracking_system: file-system
@@ -54,7 +54,7 @@ development_status:
   1-13-risks-responses-suggested-reserve-targets-and-bands: done
   epic-1-retrospective: done
 
-  epic-2: in-progress
+  epic-2: done
   2-1-playthrough-state-commands-and-decision-log: done
   2-2-frame-design-tokens-and-app-shell: done
   2-3-start-screen-and-site-office-meeting: done
@@ -71,7 +71,7 @@ development_status:
   2-14-the-building-takes-shape-step-by-step: done
   epic-2-retrospective: optional
 
-  epic-3: in-progress
+  epic-3: done
   3-1-suggestion-rules: done
   3-2-warning-rules-with-reference-values: done
   3-3-adviser-window-with-suggestions-and-warnings: done
@@ -81,6 +81,7 @@ development_status:
   3-7-adviser-server-function: done
   3-8-vercel-services-and-local-proxy: done
   3-9-live-adviser-client: done
+  3-10-radgiver-argues-for-each-duration: done
   3-11-radgiver-teaches-in-a-larger-window: done
   3-12-targets-as-facts-on-every-step: done
   3-13-radgiver-quality-test: done
@@ -90,7 +91,7 @@ development_status:
   3-17-radgiver-corrects-itself-once: done
   epic-3-retrospective: done
 
-  epic-4: in-progress
+  epic-4: done
   4-1-event-selection: done
   4-2-replay-and-forecasts: done
   4-3-overtime-and-hiring: done
@@ -102,35 +103,56 @@ development_status:
   4-9-milestone-status-during-the-run: done
   4-10-construction-progress-in-3d: done
   4-11-a-working-construction-site-in-3d: done
-  4-12-walk-around-the-site: review
-  4-13-prototype-building-in-walk-mode: review
+  4-12-walk-around-the-site: done
+  4-13-prototype-building-in-walk-mode: done
   epic-4-retrospective: optional
 
-  epic-5: in-progress
+  epic-5: done
   5-1-budget-bridge-calculation: done
   5-2-ai-trust-and-learning-goals: done
   5-3-decision-impact: done
   5-4-debrief-result-bridge-and-what-mattered-most: done
   5-5-debrief-plan-against-actual-milestones-and-past-warnings: done
-  5-6-debrief-risks-ai-path-trust-and-conclusion: backlog
+  5-6-debrief-risks-ai-path-trust-and-conclusion: done
   5-7-decision-log-view-and-download: done
   epic-5-retrospective: optional
 
   epic-6: in-progress
-  6-1-dom-click-flow-sara-s-playthrough: review
-  6-2-dom-click-flows-warned-plan-and-no-key: review
-  6-3-manual-test-plan-and-first-round: backlog
-  6-4-accessibility-check: review
-  6-5-performance-and-session-timing: review
-  6-6-readme-and-hand-over: backlog
+  6-1-dom-click-flow-sara-s-playthrough: done
+  6-2-dom-click-flows-warned-plan-and-no-key: done
+  6-3-manual-test-plan-and-first-round: done
+  6-4-accessibility-check: done
+  6-5-performance-and-session-timing: done
+  6-6-readme-and-hand-over: in-progress
   epic-6-retrospective: optional
+
+  # Epic 7 was added after the build (2026-12-13): one story per spec merged
+  # without a story. PR numbers are in epics.md under each story.
+  epic-7: done
+  7-1-schedule-unrealistic-at-legg-frem: done
+  7-2-space-pauses-the-run: done
+  7-3-follow-and-explore-the-site-during-the-run: done
+  7-4-radgiver-helps-at-events: done
+  7-5-radgivers-egen-plan-third-reference-path: done # replaced by 7-6 (PR #216)
+  7-6-ai-veien-is-the-ai-opponents-own-plan: done
+  7-7-debrief-shows-how-it-went: done
+  7-8-permit-floor-and-plan-against-actual: done
+  7-9-learning-goals-at-the-start: done
+  7-10-laptops-with-display-scaling: done
+  7-11-stage-2-polish: done
+  7-12-approval-dialog-below-1024-and-term-popover-gap: done
+  7-13-six-small-fixes-before-hand-over: done
+  7-14-part-names-from-one-source: done
+  7-15-3d-card-frames-roof-and-limit-line: done
+  7-16-radgiver-chips-in-the-debrief: done
+  epic-7-retrospective: optional
 action_items:
   - id: "epic-1-retro-item-1-a1-one-prd-pull-request-so-fr-32-to-fr-3"
     epic: 1
     action: "A1: One PRD pull request so FR-32 to FR-35 point at R31 to R34 as written
       (plus the Ikke naadd later-finish case and week 0 without reserve in FR-34)"
     owner: "Hedda"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-1-retro-item-2-a2-in-story-2-7-update-experience-md-mil"
     epic: 1
@@ -181,9 +203,11 @@ action_items:
   - id: "epic-1-retro-item-8-a8-group-decision-on-r30-closeness-pair"
     epic: 1
     action: "A8: Group decision on R30 closeness pair, R27 with h not 12, R13 reserve
-      timing and the R21 revision before stories 3.2, 4.2 and 4.3"
+      timing and the R21 revision before stories 3.2, 4.2 and 4.3. Resolved: R13 in
+      rules revision 10, R27 and R21 in revision 11, the R30 pair stays option A
+      (Oskar, 2026-12-08: the current choices stand)"
     owner: "group"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-1-retro-2026-11-30.md"
   - id: "epic-1-retro-item-9-a9-give-every-own-pr-deferral-an-owner-a"
     epic: 1
@@ -198,13 +222,14 @@ action_items:
       Elvebredden floor size to references.ts, and build the citation before story
       5.5"
     owner: "group (decide), Hedda (build)"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-11-b2-decide-the-r30-closeness-pair-a8-and"
     epic: 3
-    action: "B2: Decide the R30 closeness pair (A8) and S42 at the next group meeting"
+    action: "B2: Decide the R30 closeness pair (A8) and S42 at the next group meeting.
+      Resolved with A8: option A and S42 = 2 % stand (Oskar, 2026-12-08)"
     owner: "group"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-12-b3-split-ui-app-test-ts-by-surface-and-m"
     epic: 3
@@ -216,15 +241,16 @@ action_items:
   - id: "epic-3-retro-item-13-b5-claim-a-story-before-building-it-push"
     epic: 3
     action: "B5: Claim a story before building it (push sprint status in-progress
-      or open a draft PR)"
+      or open a draft PR). Closed 2026-12-11 as adopted: the group works this way (Elisabeth)"
     owner: "each member"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-14-b6-set-a-story-to-done-in-sprint-status"
     epic: 3
-    action: "B6: Set a story to done in sprint status in the PR that merges it"
+    action: "B6: Set a story to done in sprint status in the PR that merges it.
+      Closed 2026-12-11 as adopted: the group works this way (Elisabeth)"
     owner: "whoever merges"
-    status: open
+    status: done
     ref: "FraTomtTilTak/implementering/epic-3-retro-2026-12-07.md"
   - id: "epic-3-retro-item-15-b7-run-and-record-the-sm-5-live-round-an"
     epic: 3

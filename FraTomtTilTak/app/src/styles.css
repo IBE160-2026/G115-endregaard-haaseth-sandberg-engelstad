@@ -64,6 +64,11 @@
   --view-building-side: #3a322a;
   --view-building-roof: #5a5246;
   --view-window: #f2c779;
+  /* R1 follow-ups F4 and F6: the call-out bubble and the labels in the 3D card are cream, as speech bubbles in the
+     adviser are. Resolved here, at the root, so the card's remapping of the cream tokens does not reach them. */
+  --bubble-fill: var(--surface-sunken);
+  --bubble-ink: var(--ink-primary);
+  --bubble-who: var(--accent-strong);
 
   /* Typography: Instrument Serif for names, titles and key figures; Inter for what you read or type.
      Both are served from the app (@fontsource, OFL). Tabular numerals for every figure. */
@@ -509,6 +514,14 @@ body:has(.app-frame) {
   color: var(--ink-secondary);
 }
 
+/* FR-17: why a live question got a prepared answer, one line under it; plain, never styled as an error. */
+.app-frame .adviser-message .adviser-message-why {
+  margin-top: var(--space-1);
+  font: var(--type-caption);
+  font-style: italic;
+  color: var(--ink-secondary);
+}
+
 .app-frame .adviser-message .adviser-message-basis {
   margin-top: var(--space-1);
   font: var(--type-caption);
@@ -604,7 +617,8 @@ body:has(.app-frame) {
     display: none;
   }
 
-  .dialog-layer {
+  /* :not([hidden]) lifts this over the later `.dialog-layer { display: grid }`, which would win on order */
+  .dialog-layer:not([hidden]) {
     display: none;
   }
 
@@ -717,6 +731,60 @@ body:has(.app-frame) {
   flex-direction: column;
   overflow: hidden;
   padding: 0;
+  /* Its height comes from the main grid, never from its content, so it can be a size container (below). */
+  position: relative;
+  container: view-card / size;
+}
+
+/* Manual check 2026-12-13: at Windows scaling 125 % and 150 % the card is too low for the header, the stage, the
+   walk bar and the footer, and the footer ("Høyde … · tomt …") was cut. The footer goes only where it no longer
+   fits (the same measures are in the text alternative): header 31 + stage 120 + walk bar 65 + footer 33 px, or
+   184 px without the walk bar (182 inside the border; 180 leaves a pixel to round). The drawing (no WebGL) shows
+   the text alternative itself, so there the footer goes with the walk bar's threshold. A very low card puts the
+   walk bar on the stage, where the caption was, so the picture keeps the card's height and the walk button stays
+   in reach. */
+@container view-card (height < 250px) {
+  .app-frame .view-card:has(> .view-walk:not([hidden])) .view-footer,
+  .app-frame .view-card:has(> .view-text:not(.visually-hidden)) .view-footer {
+    display: none;
+  }
+}
+
+@container view-card (height < 180px) {
+  .app-frame .view-card .view-footer {
+    display: none;
+  }
+}
+
+@container view-card (height < 220px) {
+  .app-frame .view-card .view-stage {
+    min-height: 0;
+  }
+
+  .app-frame .view-card .view-walk {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 4;
+    padding: 2px var(--space-2);
+    /* The caption's backing, so the buttons read on sky, concrete and the call-out bubble alike. */
+    background: rgb(15 14 12 / 88%);
+    border-top: 0;
+    border-top-right-radius: var(--radius-sm);
+  }
+
+  .app-frame .view-card .view-walk-help {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .app-frame .view-card .view-caption {
+    display: none;
+  }
 }
 
 .view-header,
@@ -791,35 +859,189 @@ body:has(.app-frame) {
 }
 
 /* Story 4.11 part B: the speech bubble over the person calling out an event (after the prototype's .walk-bubble).
-   The 3D view places it in its host; in the drawing it sits at the top left. */
+   The 3D view places it in its host; in the drawing it sits at the top left.
+   R1 follow-up F6 (Trond, 2026-12-11: hard to see): larger, cream with dark text (16:1), a dark rim and a gold ring
+   that stand out on both sky and concrete, above the other overlays, with a leader line and a dot on the speaker. */
 .view-card .scene-bubble {
   position: absolute;
   left: 0;
   top: 0;
-  max-width: min(260px, 70%);
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--surface-card);
-  color: var(--ink-primary);
-  border: 2px solid var(--gold);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
+  z-index: 3;
+  max-width: min(340px, 80%);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bubble-fill);
+  color: var(--bubble-ink);
+  border: 2px solid var(--on-gold);
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 8px 24px rgb(0 0 0 / 55%);
   pointer-events: none;
   display: grid;
-  gap: 2px;
-  font: 600 14px / 18px var(--font-text);
+  gap: 4px;
+  font: 600 16px / 22px var(--font-text);
   text-align: left;
 }
 
-.view-card .scene-bubble[hidden] {
+.view-card .scene-bubble:not([hidden]) {
+  animation: scene-bubble-in 0.25s ease-out;
+}
+
+@keyframes scene-bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+.view-card .scene-bubble[hidden],
+.view-card .scene-bubble-leader[hidden],
+.view-card .scene-bubble-dot[hidden],
+.view-card .scene-focus[hidden],
+.view-card .scene-label[hidden],
+.view-card .view-caption[hidden] {
   display: none;
 }
 
 .view-card .scene-bubble-who {
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--accent);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--bubble-who);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+/* F6: the leader from the bubble to the speaker: gold on a dark edge, so it reads on light and dark ground. */
+.view-card .scene-bubble-leader {
+  position: absolute;
+  left: 0;
+  top: -2px;
+  z-index: 2;
+  height: 4px;
+  background: var(--gold);
+  box-shadow: 0 0 0 1px var(--on-gold);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.view-card .scene-bubble-dot {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--on-gold);
+  pointer-events: none;
+}
+
+.view-card .scene-bubble-dot::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  animation: scene-dot-pulse 1.6s ease-out infinite;
+}
+
+@keyframes scene-dot-pulse {
+  from {
+    opacity: 1;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 1.4;
+  }
+}
+
+/* F3: the frame around the part being built, with its tag. Gold on a dark edge, dashed, so it never reads as a
+   status colour; it frames, the caption says what. */
+.view-card .scene-focus {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  border: 2px dashed var(--gold);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 45%),
+    inset 0 0 0 1px rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+
+.view-card .scene-focus-tag {
+  position: absolute;
+  left: -2px;
+  bottom: 100%;
+  margin-bottom: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 600 12px / 18px var(--font-text);
+  white-space: nowrap;
+}
+
+/* F4: the label of what the student clicked, cream like the bubble but smaller. */
+.view-card .scene-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  max-width: min(280px, 70%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bubble-fill);
+  color: var(--bubble-ink);
+  border: 2px solid var(--on-gold);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 45%);
+  pointer-events: none;
+  display: grid;
+  gap: 2px;
+  font: 400 13px / 18px var(--font-text);
+}
+
+.view-card .scene-label-name {
+  font-weight: 700;
+}
+
+/* F3: the caption at the bottom left of the stage: the week and the part being built, what happens on the plot. */
+.view-card .view-caption {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 1;
+  max-width: calc(100% - 16px);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: rgb(15 14 12 / 88%);
+  border-left: 3px solid var(--gold);
+  color: var(--ink-frame);
+  display: grid;
+  gap: 2px;
+  font: 400 13px / 18px var(--font-text);
+  pointer-events: none;
+}
+
+.view-card .view-caption-title {
+  font: 600 14px / 18px var(--font-text);
+  color: var(--gold);
+}
+
+/* In the drawing the caption would cover the note under it, so the drawing moves up. */
+.view-card .view-stage[data-mode="fallback"]:has(.view-caption:not([hidden])) .view-overlay {
+  padding-bottom: 60px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-card .scene-bubble:not([hidden]),
+  .view-card .scene-bubble-dot::after {
+    animation: none;
+  }
 }
 
 .view-card .view-overlay .scene-bubble-fixed {
@@ -1064,6 +1286,46 @@ body:has(.start-screen) {
   background: var(--surface-sunken);
 }
 
+/* The four learning goals (R1 follow-up F11): under the meeting's buttons, and in the top bar's dialog */
+.app-frame .meeting-goals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.app-frame .meeting-goals-title {
+  margin: 0;
+  font: var(--type-card-title);
+  color: var(--accent-strong);
+}
+
+.app-frame .meeting-goals p {
+  margin: 0;
+}
+
+.app-frame .goals-list,
+.dialog-layer .goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.dialog-layer .dialog-goals {
+  max-height: calc(100vh - 2 * var(--space-6));
+  overflow: auto;
+}
+
+.app-frame .goals-later {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
 .app-frame .step-title {
   margin: 0;
   font: var(--type-title);
@@ -1130,7 +1392,9 @@ body:has(.start-screen) {
   display: none;
 }
 
-.app-frame .infobar {
+/* The approval dialog sits in .dialog-layer, outside the frame; it leads with an InfoBar too (R1 F1). */
+.app-frame .infobar,
+.dialog-layer .infobar {
   display: flex;
   gap: var(--space-2);
   align-items: flex-start;
@@ -1138,7 +1402,8 @@ body:has(.start-screen) {
   border-radius: var(--radius-sm);
 }
 
-.app-frame .infobar p {
+.app-frame .infobar p,
+.dialog-layer .infobar p {
   margin: 0;
 }
 
@@ -1147,12 +1412,14 @@ body:has(.start-screen) {
   border: 1px solid var(--bad-border);
 }
 
-.app-frame .infobar-warning {
+.app-frame .infobar-warning,
+.dialog-layer .infobar-warning {
   background: var(--warning-subtle);
   border: 1px solid var(--warning);
 }
 
-.app-frame .infobar-icon {
+.app-frame .infobar-icon,
+.dialog-layer .infobar-icon {
   flex: none;
   display: grid;
   place-items: center;
@@ -1165,7 +1432,8 @@ body:has(.start-screen) {
   font: 700 11px / 1 var(--font-text);
 }
 
-.app-frame .infobar-warning .infobar-icon {
+.app-frame .infobar-warning .infobar-icon,
+.dialog-layer .infobar-warning .infobar-icon {
   background: var(--warning);
 }
 
@@ -1363,6 +1631,19 @@ body:has(.start-screen) {
   display: none;
 }
 
+/* The permit phase's floor note (R1 F1): why a value below 12 weeks was refused. A live region, so it stays in the
+   accessibility tree while empty; out of the grid flow then, so the empty note adds no gap. */
+.app-frame .duration-floor {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--warning-text);
+}
+
+.app-frame .duration-floor:empty {
+  position: absolute;
+}
+
 .app-frame .use-all-suggestions {
   margin-top: var(--space-2);
 }
@@ -1555,6 +1836,50 @@ body:has(.start-screen) {
   gap: var(--space-4);
 }
 
+/* R3 follow-up F14: the plan so far stays at the bottom of the form column while the risks scroll past it. It
+   spans the card (the card's padding is taken back), and the column keeps a focused control clear of it. */
+.app-frame .plan-so-far {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-3);
+  margin: 0 -18px calc(-1 * var(--space-4));
+  padding: var(--space-2) 18px;
+  background: var(--surface-card);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: 0 -6px 12px -8px rgb(0 0 0 / 35%);
+  font: var(--type-body);
+}
+
+.app-frame .plan-so-far-label {
+  flex-basis: 100%;
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
+}
+
+.app-frame .plan-so-far-figure {
+  font: var(--type-number);
+}
+
+.app-frame .plan-so-far-figure.is-over {
+  color: var(--bad-text);
+}
+
+.app-frame .plan-so-far-note {
+  color: var(--ink-secondary);
+}
+
+.app-frame .form-column:has(.plan-so-far) {
+  /* The strip at its tallest: the label, two figures that both say «over målet», and a two-line note. */
+  scroll-padding-bottom: 132px;
+}
+
 .app-frame .risk-list {
   display: flex;
   flex-direction: column;
@@ -1692,8 +2017,10 @@ body:has(.start-screen) {
 }
 
 /* The page behind the scrim does not scroll */
-body:has(.dialog-layer:not([hidden])) {
-  overflow: hidden;
+@media (width >= 1024px) {
+  body:has(.dialog-layer:not([hidden])) {
+    overflow: hidden;
+  }
 }
 
 .dialog-layer .scrim {
@@ -1756,6 +2083,24 @@ body:has(.dialog-layer:not([hidden])) {
 
 .term-popover[hidden] {
   display: none;
+}
+
+/* A transparent bridge over the gap between the box and its term (GAP in ui/terms.ts, 6 px, plus the 1 px border),
+   so a pointer moving from the term to the box never leaves both (WCAG 1.4.13) */
+.term-popover::before {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 7px;
+  content: "";
+}
+
+.term-popover[data-side="below"]::before {
+  top: -7px;
+}
+
+.term-popover[data-side="above"]::before {
+  bottom: -7px;
 }
 
 /* Stage 2, the execution (story 4.6): the forecast cards, the progress rail and the progress panel */
@@ -1961,6 +2306,17 @@ body:has(.dialog-layer:not([hidden])) {
 
 .app-frame .option-delta[data-tone="good"] {
   color: var(--good);
+}
+
+/* R1 follow-ups F5 and F8: what the event means, and what each option leads to. */
+.app-frame .event-detail {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.app-frame .option-consequence {
+  margin: 0;
+  color: var(--ink-secondary);
 }
 
 .app-frame .hire-stepper {
@@ -2421,12 +2777,96 @@ body:has(.dialog-layer:not([hidden])) {
   color: var(--ink-secondary);
 }
 
-.view-card[data-walking] .view-stage {
+/* The large walk button on the view itself, top right, so a student sees that walking is possible. Above the
+   call-out bubble (z-index 3): a control must not be hidden by a picture (WCAG 2.4.11; manual check 2026-12-13). */
+.view-card .view-walk-cta {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px 8px 12px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 600 15px / 20px var(--font-text);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 45%);
+  cursor: pointer;
+}
+
+.view-card .view-walk-cta:hover {
+  filter: brightness(1.08);
+}
+
+.view-card .view-walk-cta:focus-visible {
+  outline: var(--focus-ring-width) solid var(--ink-frame);
+  outline-offset: 2px;
+}
+
+.view-card .view-walk-cta[hidden] {
+  display: none;
+}
+
+/* R3 follow-up F15: on the low quality step the walk buttons stay, disabled, and a line says why. */
+.view-card .view-walk-cta[aria-disabled="true"] {
+  background: var(--surface-card);
+  color: var(--ink-secondary);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.view-card .view-walk-cta[aria-disabled="true"]:hover {
+  filter: none;
+}
+
+.view-card [data-part="walk-toggle"][aria-disabled="true"] {
+  flex-shrink: 0;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.view-walk-blocked {
+  margin: 0;
+  font: 400 12px / 16px var(--font-text);
+  color: var(--ink-secondary);
+}
+
+.view-walk-blocked[hidden] {
+  display: none;
+}
+
+.view-walk-cta-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .view-card .view-walk-cta:not([hidden]) {
+    animation: walk-cta-in 0.4s ease-out;
+  }
+}
+
+@keyframes walk-cta-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* R1 follow-up F4: the overview in stage 2 also takes the drag and the pinch, not the browser. */
+.view-card[data-walking] .view-stage,
+.view-card[data-orbit] .view-stage {
   cursor: grab;
   touch-action: none;
 }
 
-.view-card[data-walking] .view-stage:focus-visible {
+.view-card[data-walking] .view-stage:focus-visible,
+.view-card[data-orbit] .view-stage:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
@@ -2452,4 +2892,294 @@ body:has(.dialog-layer:not([hidden])) {
 
 .app-frame.is-walking .main-grid:has(.event-card, .paths-panel) .form-column {
   display: flex;
+}
+
+/* Review of 4.12: between events the run's panel (status, Pause/Fortsett, Hopp til neste hendelse) stays in a
+   narrow column beside the walk, so the student can pause or skip without leaving it. "Hendelser så langt" and
+   the adviser come back with the overview. */
+.app-frame.is-walking .main-grid:has(.run-panel) {
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  grid-template-areas:
+    "form view"
+    "form view";
+}
+
+.app-frame.is-walking .main-grid:has(.run-panel) .form-column {
+  display: flex;
+}
+
+.app-frame.is-walking .main-grid:has(.run-panel) .consequence-card {
+  display: none;
+}
+
+/* Debrief sections 5–8 (story 5.6): Risikoer, Din vei mot AI-veien, AI-tillit and Konklusjon. Status is
+   always in words (Inntraff / Inntraff ikke, band names); the badge colour only repeats it. */
+.app-frame .debrief-subtitle {
+  margin: var(--space-3) 0 var(--space-1);
+  font: var(--type-card-title);
+}
+
+.app-frame .debrief-rows {
+  width: 100%;
+  max-width: 560px;
+  border-collapse: collapse;
+}
+
+.app-frame .debrief-col,
+.app-frame .debrief-cell {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border-row);
+  font-weight: 400;
+  text-align: left;
+}
+
+.app-frame .debrief-col {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .debrief-path-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.app-frame .debrief-path-figure {
+  font: var(--type-key-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .debrief-path-value .debrief-target {
+  flex-basis: 100%;
+}
+
+.app-frame .debrief-trust {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.app-frame .debrief-trust-label {
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .debrief-trust-value {
+  margin: var(--space-1) 0 0;
+  font: var(--type-key-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-frame .debrief-note {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--ink-secondary);
+}
+
+.app-frame .debrief-conclusion {
+  margin: 0 0 var(--space-3);
+}
+
+.app-frame .debrief-next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+/* R1 follow-ups F9 and F10 (2026-12-11): the result against the targets and against the student's own plan,
+   two equal blocks under a one-line verdict. Each figure, verdict and status is tinted by its band (good,
+   warning, bad tokens) and always carries a glyph and a word, so colour is never the only signal. */
+.app-frame .debrief-verdict {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid currentColor;
+  border-radius: var(--radius-sm);
+  font: var(--type-card-title);
+}
+
+.app-frame .debrief-verdict > span:last-child {
+  color: var(--ink-primary);
+}
+
+.app-frame .debrief-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.app-frame .debrief-compare .debrief-subtitle {
+  margin: 0 0 var(--space-2);
+  font: var(--type-card-title);
+}
+
+.app-frame .debrief-compare .debrief-result {
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.app-frame .debrief-result-item {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid currentColor;
+  border-radius: var(--radius-sm);
+}
+
+.app-frame .debrief-result-item .debrief-figure {
+  color: var(--ink-primary);
+}
+
+/* On the tints, the secondary ink falls just under 4.5:1 on bad-subtle; the body-muted ink holds it. */
+.app-frame .debrief-result-item dt,
+.app-frame .debrief-result-item .debrief-target {
+  color: var(--ink-body-muted);
+}
+
+.app-frame .debrief-gap {
+  flex-basis: 100%;
+  font: var(--type-body);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.app-frame .tone-icon {
+  margin-right: var(--space-1);
+  font-weight: 700;
+}
+
+.app-frame .debrief-result-item .tone-icon {
+  font-size: 22px;
+}
+
+.app-frame .debrief-verdict[data-tone="on"],
+.app-frame .debrief-result-item[data-tone="on"] {
+  color: var(--good);
+  background: var(--good-subtle);
+}
+
+.app-frame .debrief-verdict[data-tone="slightly"],
+.app-frame .debrief-result-item[data-tone="slightly"] {
+  color: var(--warning-text);
+  background: var(--warning-subtle);
+}
+
+.app-frame .debrief-verdict[data-tone="clearly"],
+.app-frame .debrief-result-item[data-tone="clearly"] {
+  color: var(--bad-text);
+  background: var(--bad-subtle);
+}
+
+/* Budsjettbroen's table: a cause that raised the cost in bad, one that lowered it in good, beside its sign.
+   Plan mot faktisk's rows: only the status cell takes the colour, beside its glyph and words. */
+.app-frame .debrief-section .debrief-table tr[data-tone="up"] td {
+  color: var(--bad-text);
+  font-weight: 600;
+}
+
+.app-frame .debrief-section .debrief-table tr[data-tone="down"] td {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.app-frame .debrief-section tr[data-tone="on"] td:last-child {
+  color: var(--good);
+}
+
+.app-frame .debrief-section tr[data-tone="clearly"] td:last-child {
+  color: var(--bad-text);
+}
+
+.app-frame .plan-actual-milestone[data-tone="on"] .tone-icon {
+  color: var(--good);
+}
+
+.app-frame .plan-actual-milestone[data-tone="clearly"] .tone-icon {
+  color: var(--bad-text);
+}
+
+.app-frame .gantt .g-status-late {
+  fill: var(--bad-text);
+}
+
+.app-frame .gantt .g-status-ok {
+  fill: var(--good);
+}
+
+/* ---- Playtest 2026-12-11 fixes (exp/f7-f9-videre); kept as one block to ease merging ---- */
+
+/* A refused estimate (below the permit floor) marks its field: a --bad border and a 2px --bad outline
+   (no layout shift), about 5.6:1 against --surface-sunken and the cream card (WCAG 1.4.11 asks 3:1);
+   the note under the field says why in words. */
+.app-frame .duration-field[aria-invalid="true"] {
+  border-color: var(--bad);
+  outline: 2px solid var(--bad);
+  outline-offset: 0;
+}
+
+/* Why Din vei can look ahead of AI-veien mid-run: one line under the two path cards. */
+.app-frame .paths-remaining {
+  font: var(--type-caption);
+  color: var(--ink-body-muted);
+}
+
+/* ==========================================================================
+   Debrief round 2 (exp/f7-f9-debrief): the time reserve in Plan mot faktisk, result figures that fit at
+   1024 px, and AI-veien's decisions. Kept as its own block so parallel work on other surfaces does not collide.
+   ========================================================================== */
+
+.app-frame .gantt .g-reserve {
+  fill: var(--good-subtle);
+  stroke: var(--good);
+  stroke-dasharray: 2 2;
+}
+
+.app-frame .plan-actual-legend .key-reserve {
+  border: 1px dashed var(--good);
+  background: var(--good-subtle);
+}
+
+.app-frame .plan-actual-weeks {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-primary);
+  font: var(--type-body);
+}
+
+/* The big figures shrink with the viewport, so "173,4 MNOK" stays inside its card. */
+.app-frame .debrief-result-item .debrief-figure {
+  font-size: clamp(28px, 3.4vw, 52px);
+  overflow-wrap: anywhere;
+}
+
+.app-frame .debrief-ai-decisions {
+  margin-top: var(--space-3);
+}
+
+.app-frame .debrief-ai-plan {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-primary);
+  font: var(--type-body);
+}
+
+.app-frame .debrief-ai-decisions .debrief-subtitle {
+  margin: 0 0 var(--space-1);
+  font: var(--type-card-title);
+}
+
+.app-frame .debrief-ai-choices {
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--ink-primary);
+  font: var(--type-body);
+}
+
+/* Below ~1100 px the two comparisons stack, so each card has the full width. */
+@media (max-width: 1100px) {
+  .app-frame .debrief-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -14,7 +14,7 @@ import {
   reserveLeftText,
 } from '../../content/execution';
 import { LOG_TEXT } from '../../content/decisionLog';
-import { CARD, eventText, OPTION_NAME } from '../../content/events';
+import { CARD, consequenceText, EVENT_DETAIL, eventText, OPTION_NAME } from '../../content/events';
 import { MILESTONE_NAME, PART_NAME } from '../../content/schedule';
 import { PARTS } from '../../engine/concept';
 import { params } from '../../engine/data/params';
@@ -165,7 +165,10 @@ export function eventsSoFar(state: Playthrough): EventSoFar[] {
     .reverse();
 }
 
-/** The card under the progress panel: the events so far, or a line saying there are none yet. */
+/**
+ * The card under the progress panel: the events so far, or a line saying there are none yet. A plain block, not a
+ * section: the card around it is already the region named "Hendelser så langt" (axe `landmark-unique`).
+ */
 export function eventsSoFarHtml(rows: readonly EventSoFar[]): string {
   const items = rows
     .map(
@@ -178,15 +181,15 @@ export function eventsSoFarHtml(rows: readonly EventSoFar[]): string {
     )
     .join('');
   return `
-<section class="events-so-far" aria-labelledby="events-so-far-title">
-  <h2 class="events-so-far-heading" id="events-so-far-title">${EVENTS_SO_FAR.title}</h2>
+<div class="events-so-far">
+  <h2 class="events-so-far-heading">${EVENTS_SO_FAR.title}</h2>
   ${
     rows.length
       ? `<ol class="events-so-far-list">${items}
   </ol>`
       : `<p class="events-so-far-none">${EVENTS_SO_FAR.none}</p>`
   }
-</section>`;
+</div>`;
 }
 
 /** Stage 3 (story 5.7): "Last ned beslutningsloggen" at the end of the debrief page. */
@@ -206,15 +209,20 @@ export const CARD_IDS = {
   capacityNote: 'card-capacity',
 } as const;
 
+/** The cells of an option row that change with the hire stepper. */
+export const CARD_CELLS = ['now', 'later', 'delta', 'consequence'] as const;
+export type CardCell = (typeof CARD_CELLS)[number];
+
 const nowText = (card: CardFigures, row: CardRow) =>
   CARD.nowValue(card.pending.event.part, row.now.weeks, row.now.cost);
 
-/** A row's three figures, as the card shows them; also used to update them in place. */
-export function rowCells(card: CardFigures, row: CardRow): Record<'now' | 'later' | 'delta', string> {
+/** A row's three figures and what the option leads to (F8), as the card shows them; also used to update them in place. */
+export function rowCells(card: CardFigures, row: CardRow): Record<CardCell, string> {
   return {
     now: nowText(card, row),
     later: CARD.laterValue(row.later.week, row.later.cost),
     delta: CARD.delta(row.delta.weeks, row.delta.cost),
+    consequence: consequenceText(row),
   };
 }
 
@@ -253,7 +261,8 @@ function rowHtml(card: CardFigures, row: CardRow, h: number, chosen: OptionId | 
         <dt>${CARD.now}</dt><dd data-cell="now">${cells.now}</dd>
         <dt>${CARD.later}</dt><dd data-cell="later">${cells.later}</dd>
         <dt class="visually-hidden">${CARD.deltaLabel}</dt><dd class="option-delta" data-cell="delta" data-tone="${deltaTone(row)}">${cells.delta}</dd>
-      </dl>${id === 'hire' ? stepperHtml(h) : ''}${warning}
+      </dl>
+      <p class="option-consequence" data-cell="consequence">${cells.consequence}</p>${id === 'hire' ? stepperHtml(h) : ''}${warning}
     </div>`;
 }
 
@@ -265,6 +274,7 @@ export function eventCardHtml(card: CardFigures, estimate: number, h: number, ch
 <div class="event-card" data-event="${card.pending.event.id}">
   <h2 class="step-title event-title" tabindex="-1">${title}</h2>
   <p class="event-text">${text}</p>
+  <p class="event-detail">${EVENT_DETAIL[card.pending.event.id]}</p>
   <fieldset class="event-options">
     <legend>${CARD.legend}</legend>${card.rows.map(row => rowHtml(card, row, h, chosen)).join('')}
   </fieldset>
@@ -277,30 +287,48 @@ export function eventCardHtml(card: CardFigures, estimate: number, h: number, ch
 
 // Story 4.8: the path comparison (UX-DR16).
 
-function pathCardHtml(id: 'mine' | 'ai', path: PathFigures, targets: PathsFigures['targets'], note: string): string {
+function pathCardHtml(
+  id: 'mine' | 'ai',
+  path: PathFigures,
+  targets: PathsFigures['targets'],
+  note: string,
+  optimistic = false,
+): string {
   const badge = (band: PathFigures['costBand']) =>
     ` <span class="badge ${BAND_CLASS[band]}" data-band="${band}">${BAND_NAME[band]}</span>`;
+  // Playtest 2026-12-11: no green "På mål" for a finish week that rests on an unrealistic schedule.
+  const weekBadge =
+    optimistic && path.weekBand === 'on'
+      ? ` <span class="badge badge-neutral" data-band="below-reference">${PATHS.belowReference}</span>`
+      : badge(path.weekBand);
   return `
     <section class="path-card" data-path="${id}">
       <h3 class="path-title">${PATHS[id]}</h3>
       <dl class="path-figures">
-        <dt>${PATHS.week}</dt><dd data-cell="week">${withTarget(formatWeek(path.week), formatWeek(targets.week))}${badge(path.weekBand)}</dd>
+        <dt>${PATHS.week}</dt><dd data-cell="week">${withTarget(formatWeek(path.week), formatWeek(targets.week))}${weekBadge}</dd>
         <dt>${PATHS.cost}</dt><dd data-cell="cost">${withTarget(formatNokAsMnok(path.cost), formatNokAsMnok(targets.cost))}${badge(path.costBand)}</dd>
       </dl>
       <p class="path-note">${note}</p>
     </section>`;
 }
 
-/** "Din vei" and "AI-veien" side by side, then "Fortsett byggingen". */
+/** "Din vei" (with what Rådgiver recommended) and "AI-veien" (the opponent's own plan, F7) side by side, then "Fortsett byggingen". */
 export function pathsHtml(paths: PathsFigures, chosen: OptionId): string {
-  const aiName = OPTION_NAME[paths.aiOption as OptionId];
-  const mineNote = chosen === paths.aiOption ? PATHS.same : PATHS.youChose(OPTION_NAME[chosen]);
+  const mineNote =
+    chosen === paths.recommended
+      ? PATHS.same(OPTION_NAME[chosen])
+      : `${PATHS.youChose(OPTION_NAME[chosen])} ${PATHS.adviserChose(OPTION_NAME[paths.recommended])}`;
+  const aiNote = paths.first ? PATHS.aiNote : PATHS.aiNoteShort;
+  const remaining = paths.remaining
+    ? `
+  <p class="paths-remaining" data-region="paths-remaining">${PATHS.remaining(paths.remaining.estimate, paths.remaining.reference)}</p>`
+    : '';
   return `
 <div class="paths-panel">
   <h2 class="step-title" tabindex="-1">${PATHS.title}</h2>
   <p>${PATHS.intro}</p>
-  <div class="path-cards">${pathCardHtml('mine', paths.student, paths.targets, mineNote)}${pathCardHtml('ai', paths.ai, paths.targets, PATHS.aiChose(aiName))}
-  </div>
+  <div class="path-cards">${pathCardHtml('mine', paths.student, paths.targets, mineNote, paths.optimistic)}${pathCardHtml('ai', paths.ai, paths.targets, aiNote)}
+  </div>${remaining}
   <div class="action-row">
     <button type="button" class="button button-primary" data-action="continueRun">${PATHS.continue}</button>
   </div>

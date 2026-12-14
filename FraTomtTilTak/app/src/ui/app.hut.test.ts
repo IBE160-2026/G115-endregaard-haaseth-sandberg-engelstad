@@ -31,7 +31,8 @@ describe('story 4.12 the meetings in the hut', () => {
     change(q<HTMLInputElement>(root, 'input[data-input="system"][value="steel"]'));
     expect(place()).toBeUndefined();
     q(root, '[data-action="conceptNext"]').click();
-    for (const part of PARTS) change(q<HTMLInputElement>(root, `#duration-${part}`), '8');
+    // The permit estimate is at least 12 weeks (simulation rules §1.1); 8 for the rest.
+    for (const part of PARTS) change(q<HTMLInputElement>(root, `#duration-${part}`), part === 'permit' ? '12' : '8');
     expect(place()).toBeUndefined();
     q(root, '[data-action="scheduleNext"]').click();
     expect(place()).toBeUndefined();
@@ -39,6 +40,12 @@ describe('story 4.12 the meetings in the hut', () => {
       change(q<HTMLInputElement>(root, `input[data-risk="${cr.risk.id}"][value="accept"]`));
     change(q<HTMLInputElement>(root, '#reserve-weeks'), '4');
     change(q<HTMLInputElement>(root, '#reserve-cost'), '3');
+    q(root, '[data-action="riskNext"]').click();
+    expect(place()).toBe('hut');
+    // Back from Legg frem to Risiko by the rail: the card leaves the hut, and comes back to it with Legg frem.
+    q(root, '[data-action="step"][data-step="risiko"]').click();
+    expect(root.querySelector('[data-action="riskNext"]')).not.toBeNull();
+    expect(place()).toBeUndefined();
     q(root, '[data-action="riskNext"]').click();
     expect(place()).toBe('hut');
     q(root, '[data-action="approve"]').click();

@@ -2,20 +2,26 @@
 // betydde mest. Pure HTML builders over a DebriefView; figures and bands come from the view, text from
 // content. The bridge is one list of bars that drives both the waterfall SVG and its "Vis som tabell".
 import {
+  BAND_ICON,
   BRIDGE,
   BRIDGE_LABEL,
   bridgeValue,
+  shownCauseNok,
   DEBRIEF_SECTIONS,
   type DebriefSectionId,
   decisionName,
   IMPACT,
   impactWording,
+  planGapCost,
+  planGapWeeks,
   RESULT,
+  resultVerdict,
   targetCost,
   targetWeek,
 } from '../../content/debrief';
-import { formatNokAsMnok, formatNokDeltaAsMnok, formatWeek } from '../../content/format';
+import { formatNokAsMnok, formatNokDeltaAsMnok, formatWeek, shownNokDifference } from '../../content/format';
 import type { DebriefView } from '../../engine/debrief/types';
+import type { Band } from '../../engine/targets';
 import { NOK_PER_MNOK, roundDiv } from '../../engine/units';
 import { bandBadge } from './concept';
 
@@ -39,9 +45,8 @@ export interface BridgeBar {
   readonly value: string;
 }
 
-/** A cause's colour follows its label: rounded to tenths of an MNOK, so 0,0 is neither up nor down. */
-function causeKind(nok: number): BridgeBar['kind'] {
-  const tenths = roundDiv(nok, NOK_PER_MNOK / 10);
+/** A cause's colour follows its label: its shown tenths of an MNOK, so 0,0 is neither up nor down. */
+function causeKind(tenths: number): BridgeBar['kind'] {
   return tenths > 0 ? 'up' : tenths < 0 ? 'down' : 'zero';
 }
 
@@ -57,19 +62,24 @@ export function bridgeBars(view: DebriefView): BridgeBar[] {
     value: bridgeValue(nok, true),
   });
   const bars: BridgeBar[] = [total('target', view.targets.cost)];
+  const shown = shownCauseNok(
+    view.bridge.causes.map(c => c.nok),
+    view.targets.cost,
+    view.final.cost,
+  );
   let running = view.targets.cost;
-  for (const { cause, nok } of view.bridge.causes) {
+  view.bridge.causes.forEach(({ cause, nok }, i) => {
     bars.push({
       id: cause,
-      kind: causeKind(nok),
+      kind: causeKind(roundDiv(shown[i], NOK_PER_MNOK / 10)),
       from: running,
       to: running + nok,
       nok,
       label: BRIDGE_LABEL[cause],
-      value: bridgeValue(nok, false),
+      value: bridgeValue(shown[i], false),
     });
     running += nok;
-  }
+  });
   bars.push(total('final', view.final.cost));
   return bars;
 }
@@ -126,9 +136,15 @@ export function bridgeSvgHtml(bars: readonly BridgeBar[]): string {
 export function bridgeTableHtml(bars: readonly BridgeBar[]): string {
   const row = (id: string, label: string, value: string) =>
     `<tr data-step="${id}"><th scope="row">${label}</th><td>${value}</td></tr>`;
-  const causes = bars.filter(b => b.kind !== 'total');
-  const sum = causes.reduce((s, b) => s + b.nok, 0);
-  const rows = bars.map(b => row(b.id, b.label, b.value));
+  // Round 3 (exp): the sum is the difference of the two shown totals (Resultat − Mål), so it agrees with them
+  // to the tenth; the causes sum to the same exact NOK (R26).
+  const total = (id: BridgeBar['id']) => bars.find(b => b.id === id)?.nok ?? 0;
+  const sum = shownNokDifference(total('final'), total('target'));
+  // F10: a cause that raised the cost reads red, one that lowered it green; the sign on the value says the same.
+  const rows = bars.map(b => {
+    const html = row(b.id, b.label, b.value);
+    return b.kind === 'up' || b.kind === 'down' ? html.replace('<tr ', `<tr data-tone="${b.kind}" `) : html;
+  });
   // The sum goes after the last cause, before the final total.
   rows.splice(bars.length - 1, 0, row('sum', BRIDGE.sum, formatNokDeltaAsMnok(sum)));
   return `
@@ -138,32 +154,51 @@ export function bridgeTableHtml(bars: readonly BridgeBar[]): string {
   </table>`;
 }
 
-const heading = (id: DebriefSectionId) =>
+/** A section heading; the rail anchors to its section. Shared with story 5.6 (debriefClose.ts). */
+export const heading = (id: DebriefSectionId) =>
   `<h2 class="debrief-title" id="${sectionId(id)}-title" tabindex="-1">${DEBRIEF_SECTIONS[id]}</h2>`;
 
-const section = (id: DebriefSectionId, body: string) => `
+export const section = (id: DebriefSectionId, body: string) => `
 <section class="card debrief-section" id="${sectionId(id)}" aria-labelledby="${sectionId(id)}-title" data-section="${id}">
   ${heading(id)}${body}
 </section>`;
 
-function resultHtml(view: DebriefView): string {
-  const item = (
-    id: 'cost' | 'week',
-    label: string,
-    value: string,
-    band: DebriefView['bands']['cost'],
-    target: string,
-  ) => `
-    <div class="debrief-result-item" data-result="${id}">
+/** F10: a band's glyph beside its colour; decorative, the badge names the band in words. */
+export const bandIcon = (band: Band) => `<span class="tone-icon" aria-hidden="true">${BAND_ICON[band]}</span>`;
+
+/** One result figure with its band, the reference it is measured against and, against the plan, the gap. */
+function resultItem(id: string, label: string, value: string, band: Band, reference: string, gap = ''): string {
+  return `
+    <div class="debrief-result-item" data-result="${id}" data-tone="${band}">
       <dt>${label}</dt>
-      <dd><span class="debrief-figure">${value}</span>${bandBadge(band)}<span class="debrief-target">${target}</span></dd>
+      <dd>${bandIcon(band)}<span class="debrief-figure">${value}</span>${bandBadge(band)}<span class="debrief-target">${reference}</span>${gap ? `<span class="debrief-gap">${gap}</span>` : ''}</dd>
     </div>`;
+}
+
+function resultHtml(view: DebriefView): string {
+  const { final, bands, targets, planResult: p, outcome } = view;
+  const cost = formatNokAsMnok(final.cost);
+  const week = formatWeek(final.week);
+  // The verdict's glyph follows the outcome: all on target, something slightly over, something clearly over.
+  const verdictBand: Band = outcome === 'good' ? 'on' : outcome === 'mixed' ? 'slightly' : 'clearly';
+  const id = sectionId('resultat');
   return section(
     'resultat',
     `
   <p class="debrief-intro">${RESULT.intro}</p>
-  <dl class="debrief-result">${item('cost', RESULT.cost, formatNokAsMnok(view.final.cost), view.bands.cost, targetCost(view.targets.cost))}${item('week', RESULT.week, formatWeek(view.final.week), view.bands.week, targetWeek(view.targets.week))}
-  </dl>`,
+  <p class="debrief-verdict" data-outcome="${outcome}" data-tone="${verdictBand}">${bandIcon(verdictBand)}<span>${resultVerdict(bands, p)}</span></p>
+  <div class="debrief-compare">
+    <div class="debrief-compare-block" data-compare="targets">
+      <h3 class="debrief-subtitle" id="${id}-targets">${RESULT.targetsTitle}</h3>
+      <dl class="debrief-result">${resultItem('cost', RESULT.cost, cost, bands.cost, targetCost(targets.cost))}${resultItem('week', RESULT.week, week, bands.week, targetWeek(targets.week))}
+      </dl>
+    </div>
+    <div class="debrief-compare-block" data-compare="plan">
+      <h3 class="debrief-subtitle" id="${id}-plan">${RESULT.planTitle}</h3>
+      <dl class="debrief-result">${resultItem('planCost', RESULT.cost, cost, p.bands.cost, RESULT.planned(formatNokAsMnok(p.plan.cost), p.reserve.cost > 0), planGapCost(shownNokDifference(final.cost, p.plan.cost)))}${resultItem('planWeek', RESULT.week, week, p.bands.week, RESULT.planned(formatWeek(p.plan.week), p.reserve.weeks > 0), planGapWeeks(p.gap.weeks))}
+      </dl>
+    </div>
+  </div>`,
   );
 }
 
@@ -175,7 +210,12 @@ function bridgeHtml(view: DebriefView): string {
     `
   <p class="debrief-intro">${BRIDGE.intro}</p>
   <div class="waterfall-chart">${bridgeSvgHtml(bars)}</div>
-  <p class="debrief-reserve" data-reserve>${BRIDGE.reserve(used, budget)}</p>
+  <p class="debrief-reserve" data-reserve>${BRIDGE.reserve(used, budget)}</p>${
+    budget > 0
+      ? `
+  <p class="debrief-reserve" data-plan-costs>${BRIDGE.planCosts(view.planResult.plan.cost - budget, view.planResult.plan.cost)}</p>`
+      : ''
+  }
   <details class="debrief-table">
     <summary>${BRIDGE.showTable}</summary>${bridgeTableHtml(bars)}
   </details>`,
@@ -206,7 +246,7 @@ function impactHtml(view: DebriefView): string {
 
 /**
  * The debrief page's sections in order: Resultat, Budsjettbroen, Det som betydde mest, then `after` (stage 3
- * adds story 5.5's Plan mot faktisk and the log download).
+ * adds story 5.5's Plan mot faktisk, story 5.6's sections 5–8 and the log download).
  */
 export function debriefHtml(view: DebriefView, after = ''): string {
   return `<div class="debrief">${resultHtml(view)}${bridgeHtml(view)}${impactHtml(view)}${after}</div>`;

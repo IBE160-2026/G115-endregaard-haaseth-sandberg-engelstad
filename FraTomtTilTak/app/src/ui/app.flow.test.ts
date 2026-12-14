@@ -1,23 +1,30 @@
 // @vitest-environment jsdom
 // Story 6.1: Sara's playthrough (UJ-1, EXPERIENCE Flow 1) as one click flow, from the start screen to the debrief.
 // The expected figures come from a shadow playthrough: the test feeds the same commands to the engine itself, so
-// nothing is read back from the app's store. The debrief is checked as it is on main: Resultat and the sections of
-// story 5.4, and Plan mot faktisk (5.5); the 5.6 sections are checked by their own story until they are on main.
+// nothing is read back from the app's store. The debrief is checked whole: Resultat and the sections of story 5.4,
+// Plan mot faktisk (5.5), and the risks, the AI path, trust and the conclusion (5.6).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { change, END, fakeClock, mount, openStep, playRun, q, settle, shadowOf, slide } from '../../test/flowHarness';
 import type { AdviserSession, Answer } from '../ai/ask';
+import { blockedReason } from '../content/concept';
+import { GOAL_TEXT } from '../content/debriefClose';
 import { PLAN_ACTUAL } from '../content/debriefPlan';
 import { LOG_TEXT, logRows } from '../content/decisionLog';
 import { STAGE_LABELS } from '../content/execution';
 import { formatNokAsMnok, formatWeek } from '../content/format';
 import { STAGE_LABEL } from '../content/frame';
-import { PARTS } from '../engine/concept';
+import { GOAL_ORDER } from '../content/goals';
+import { warningText } from '../content/present';
+import { RESPONSE_NAME } from '../content/risk';
+import { warn } from '../engine/adviser/warn';
+import { PARTS, zoningBreaches } from '../engine/concept';
 import type { Part, Response } from '../engine/data/params';
 import { planVsActual } from '../engine/debrief/planActual';
-import { deriveRun } from '../engine/derive';
+import { deriveDebrief, deriveRun } from '../engine/derive';
 import { knownRisks } from '../engine/risks';
 import type { AppDeps } from './app';
 import type { View3d } from './scene/sceneState';
+import { MAX_FLOORS_WITHIN } from './surfaces/concept';
 
 const SEED = 115;
 const NOW = Date.UTC(2026, 11, 8, 12, 0, 0);
@@ -70,21 +77,32 @@ describe("story 6.1 Sara's playthrough", () => {
     };
     const root = mount(deps, SEED);
 
-    // Start and the site-office meeting (FR-1, FR-2).
+    // Start and the site-office meeting (FR-1, FR-2). The meeting shows the four learning goals the conclusion
+    // judges, by the debrief's names (R1 follow-up F11).
     q(root, '[data-action="start"]').click();
     await settle();
     seen(root);
+    const goalNames = (scope: string) =>
+      [...root.querySelectorAll(`${scope} .goals-name`)].map(el => el.textContent?.replace(/\.$/, ''));
+    const allGoals = GOAL_ORDER.map(id => GOAL_TEXT[id].name);
+    expect(goalNames('.meeting-goals')).toEqual(allGoals);
     q(root, '[data-action="meetingSkip"]').click();
     shadow.leave('oppdrag');
     seen(root);
+    // Skipped, the goals are still one press away in the top bar.
+    q(root, '[data-action="goals"]').click();
+    expect(goalNames('.dialog-goals')).toEqual(allGoals);
+    q(root, '[data-action="closeGoals"]').click();
+    expect(root.querySelector('.dialog-goals')).toBeNull();
 
     // Konsept: 8 floors is blocked with its reason, and a click on Neste changes nothing (FR-3 to FR-6).
     slide(root, 8);
     shadow.run({ type: 'setFloors', at: NOW, floors: 8 });
     const next = q(root, '[data-action="conceptNext"]');
     expect(next.getAttribute('aria-disabled')).toBe('true');
+    const [breach] = zoningBreaches(shadow.state.draft.concept);
     expect(q(root, `#${next.getAttribute('aria-describedby')}`).textContent).toBe(
-      'Velg 7 etasjer eller færre for å gå videre.',
+      blockedReason(breach, MAX_FLOORS_WITHIN),
     );
     next.click();
     expect(openStep(root)).toBe(`${STAGE_LABEL} / konsept`);
@@ -132,6 +150,9 @@ describe("story 6.1 Sara's playthrough", () => {
 
     // Legg frem: she approves with the frame warning still open (FR-13).
     q(root, '[data-action="approve"]').click();
+    // The dialog lists every open warning before she confirms.
+    const listed = [...root.querySelectorAll('.dialog-warnings li')].map(li => li.textContent);
+    expect(listed, openStep(root)).toEqual(warn(shadow.state).map(warningText));
     q(root, '[data-action="confirmApprove"]').click();
     shadow.approve();
     const approval = shadow.state.log.find(e => e.kind === 'planApproved');
@@ -166,7 +187,30 @@ describe("story 6.1 Sara's playthrough", () => {
       'bro',
       'viktigst',
       'plan',
+      'risikoer',
+      'ai',
+      'tillit',
+      'konklusjon',
     ]);
+    // Sections 5–8 (story 5.6) show what the shadow engine computes: the risks, the AI path, the trust count
+    // and one "Neste gang" per missed goal.
+    const d = deriveDebrief(shadow.state);
+    const riskRows = [...root.querySelectorAll<HTMLElement>('tr[data-risk]')];
+    expect(riskRows.map(tr => tr.dataset.risk)).toEqual(d.risks.map(r => r.id));
+    // Each row's response cell is the response she chose in stage 1 (her E2 is reduce).
+    expect(riskRows.map(tr => tr.querySelectorAll('td')[0].textContent)).toEqual(
+      d.risks.map(r => RESPONSE_NAME[r.response]),
+    );
+    expect(d.risks.find(r => r.id === 'E2')?.response).toBe('reduce');
+    expect(root.querySelectorAll('tr[data-event]')).toHaveLength(d.events.length);
+    expect(q(root, '[data-path="ai"] [data-cell="week"]').textContent).toContain(formatWeek(d.ai.week));
+    expect(q(root, '[data-path="ai"] [data-cell="cost"]').textContent).toContain(formatNokAsMnok(d.ai.cost));
+    for (const id of ['recommendations', 'followed', 'right', 'rightNotFollowed'] as const) {
+      expect(q(root, `[data-trust="${id}"] dd`).textContent).toBe(String(d.trust[id]));
+    }
+    expect([...root.querySelectorAll<HTMLElement>('.debrief-next li')].map(li => li.dataset.goal)).toEqual(
+      d.goals.filter(g => g.missed).map(g => g.id),
+    );
     // Stage 1's warning count is gone from the top bar; the warnings come back in Plan mot faktisk below.
     expect(q(root, '[data-region="warnings"]').textContent).toBe('');
     // Plan mot faktisk (story 5.5): one row per part, the spans as planVsActual gives them.
@@ -187,7 +231,7 @@ describe("story 6.1 Sara's playthrough", () => {
     expect(plan.warnings.length).toBeGreaterThan(0);
     expect(shown).toEqual(plan.warnings.map(w => w.key));
 
-    // The 3D card got every state through the fake view.
+    // The 3D card was updated through the fake view, more often than once per event.
     expect(vi.mocked(view.update).mock.calls.length).toBeGreaterThan(events);
 
     // The decision log: one row per decision the test made (FR-29).

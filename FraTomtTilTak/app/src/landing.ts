@@ -2,6 +2,9 @@
 // The building rises through the six main parts as the visitor scrolls.
 // Replaced when the first playable version is ready (story 1.6 onwards).
 
+import { PART_NAME } from './content/parts';
+import type { Part } from './engine/data/params';
+
 const NS = 'http://www.w3.org/2000/svg';
 
 const CSS = `
@@ -92,17 +95,15 @@ const FOOT =
 const STAKES =
   '<g fill="#c8a96a"><circle cx="300" cy="230" r="3"></circle><circle cx="404" cy="290" r="3"></circle><circle cx="326" cy="335" r="3"></circle><circle cx="222" cy="275" r="3"></circle></g>';
 
-const STEPS: { title: string; weeks: string; caption: string }[] = [
-  {
-    title: 'Prosjektering og tillatelse',
-    weeks: '12 uker',
-    caption: 'Uke 0–12 · tomta stikkes ut og tillatelsen kommer',
-  },
-  { title: 'Grunnarbeid', weeks: '13 uker', caption: 'Uke 12–25 · byggegropa graves og fundamentet støpes' },
-  { title: 'Råbygg', weeks: '8 uker · stål', caption: 'Uke 25–33 · stålet reises, sju etasjer' },
-  { title: 'Tett bygg', weeks: '10 uker', caption: 'Uke 33–43 · fasaden lukker bygget' },
-  { title: 'Teknikk og innredning', weeks: '10 uker', caption: 'Uke 43–53 · teknikk og innredning, lyset tennes' },
-  { title: 'Overlevering', weeks: '5 uker', caption: 'Uke 53–58 · overlevering, med hage og trær' },
+// The step titles are the part names from content/parts.ts, in R6 order (the same order as PARTS in
+// engine/concept.ts, which is not imported here so the landing page stays free of engine code).
+const STEPS: { part: Part; weeks: string; caption: string }[] = [
+  { part: 'permit', weeks: '12 uker', caption: 'Uke 0–12 · tomta stikkes ut og tillatelsen kommer' },
+  { part: 'ground', weeks: '13 uker', caption: 'Uke 12–25 · byggegropa graves og fundamentet støpes' },
+  { part: 'frame', weeks: '8 uker · stål', caption: 'Uke 25–33 · stålet reises, sju etasjer' },
+  { part: 'envelope', weeks: '10 uker', caption: 'Uke 33–43 · fasaden lukker bygget' },
+  { part: 'interior', weeks: '10 uker', caption: 'Uke 43–53 · teknikk og innredning, lyset tennes' },
+  { part: 'handover', weeks: '5 uker', caption: 'Uke 53–58 · overlevering, med hage og trær' },
 ];
 
 const REPO = 'https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-engelstad';
@@ -110,7 +111,7 @@ const REPO = 'https://github.com/IBE160-2026/G115-endregaard-haaseth-sandberg-en
 function html(): string {
   const steps = STEPS.map(
     (s, i) =>
-      `<li data-i="${i + 1}"><span class="n serif">0${i + 1}</span><span>${s.title}<small>${s.weeks}</small></span></li>`,
+      `<li data-i="${i + 1}"><span class="n serif">0${i + 1}</span><span>${PART_NAME[s.part]}<small>${s.weeks}</small></span></li>`,
   ).join('');
   return `
 <header class="hero">
@@ -174,7 +175,7 @@ function html(): string {
       <h2 class="serif">Tre stadier. <em>Ett bygg.</em></h2>
       <div class="cols">
         <div><h3 class="serif">Planlegg</h3><p>Velg høyde og bæresystem, anslå tidsplanen og møt risikoene. Rådgiver foreslår og advarer, men du bestemmer.</p><span>Ca. 10 minutter</span></div>
-        <div><h3 class="serif">Bygg</h3><p>Planen møter virkeligheten. Hendelser tvinger fram valg, og du ser din vei ved siden av KI-ens.</p><span>Ca. 6 minutter</span></div>
+        <div><h3 class="serif">Bygg</h3><p>Planen møter virkeligheten. Hendelser tvinger fram valg, og du ser din vei ved siden av AI-ens.</p><span>Ca. 6 minutter</span></div>
         <div><h3 class="serif">Lær</h3><p>Budsjettbroen viser hvor avviket kom fra, og hvilke av valgene dine som betydde mest.</p><span>Ca. 4 minutter</span></div>
       </div>
     </div>

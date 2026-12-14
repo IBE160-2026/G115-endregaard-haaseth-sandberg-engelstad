@@ -7,7 +7,7 @@ paradigm: 'Functional core, imperative shell, with ports and adapters at the AI 
 scope: 'The whole simulator: engine, adviser, view, server function, deployment'
 status: final
 created: '2026-11-05'
-updated: '2026-12-07'
+updated: '2026-12-13'
 binds: ['FR-1..FR-38', 'NFR-1..NFR-10']
 sources:
   - ../../prds/prd-fra-tomt-til-tak-2026-10-31/prd.md
@@ -150,7 +150,7 @@ interface AdviserReply { answer: string; basis: string; onTopic: boolean } // 20
 
 - **Binds:** PRD §6, FR-17, EXPERIENCE (adviser thinking)
 - **Prevents:** Open-ended cost and a student left waiting.
-- **Rule:** The client allows 20 calls per playthrough [ASSUMPTION, from PRD §6], then uses prepared answers. It aborts at 8 s. The server sets the SDK to a 7 s timeout with `maxRetries: 0`, rejects bodies over 32 KB, and applies an in-memory limit of 20 calls per playthrough id and 60 per `x-forwarded-for` IP per hour. A 429 from Claude is passed on as 429; a timeout gives 504; credits used up (402), a bad key and every other model failure give 502. That limit is best effort, since each function instance has its own memory; the hard cap is the prepaid credit on the Claude account, topped up by hand. Used-up credit gives 402, so the client falls back to prepared answers. The server does not log questions or facts. The client asks the status route once per playthrough, so the no-key path never waits.
+- **Rule:** The client allows 20 calls per playthrough [ASSUMPTION, from PRD §6], then uses prepared answers. It aborts at 31 s. The server sets the SDK to a 30 s timeout for the whole question with `maxRetries: 0` (8 s and 7 s until 2026-12-13, raised by Oskar after the 3.14 after-run), rejects bodies over 32 KB, and applies an in-memory limit of 20 calls per playthrough id and 60 per `x-forwarded-for` IP per hour. A 429 from Claude is passed on as 429; a timeout gives 504; credits used up (402), a bad key and every other model failure give 502. That limit is best effort, since each function instance has its own memory; the hard cap is the prepaid credit on the Claude account, topped up by hand. Used-up credit gives 402, so the client falls back to prepared answers. The server does not log questions or facts. The client asks the status route once per playthrough, so the no-key path never waits.
 
 ### AD-15 — 3D reads state and never changes it [ADOPTED]
 
@@ -215,7 +215,7 @@ interface AdviserReply { answer: string; basis: string; onTopic: boolean } // 20
 | @types/three | ^0.186.0 |
 | jsdom [ASSUMPTION] | 31.0.0 |
 | @anthropic-ai/sdk | ^1.14.0 |
-| Claude model | `claude-haiku-5-5`, fixed in `api/_lib/adviser.js`; cost and response time to be measured |
+| Claude model | `claude-sonnet-5-5` at effort medium, with the server-side fallback on a refusal, fixed in `api/_lib/adviser.js` (`claude-haiku-5-5` until 2026-12-13) |
 | Node, functions and CI [ASSUMPTION] | 22.x |
 | Hosting | Vercel: static build plus functions from `api/` |
 
@@ -240,6 +240,37 @@ FraTomtTilTak/app/
     _lib/          contract, adviser, prompt, ratelimit, tests
   docs/            manual-test-plan.md
 ```
+
+**Added after the seed (recorded 2026-12-13).** The seed above is the plan of 2026-11-05. The table lists the modules the stories added later, each in the layer the seed gives it. None of them changes a decision above; where the text of a decision now lags behind the code, the pull request that recorded this table says so.
+
+| Module | What it holds | Story | Governed by |
+|---|---|---|---|
+| `engine/options.ts` | Event options with their effect for `replay`, and the adviser records for R20, R21 and R32 | 4.3, 4.4 | AD-6, AD-10 |
+| `engine/adviser/record.ts` | The shared shape of suggestion and warning records | 3.1, 3.2 | AD-10 |
+| `engine/adviser/aiPath.ts` | A plan replayed with R25's pick at every event: bridge run 3 on the student's plan, AI-veien on the reference plan | 4.5, 5.1, 7.6 | AD-9, AD-10 |
+| `engine/adviser/ownPlan.ts` | AI-veien, the opponent's own run on the R14 reference plan, and its visible forecast at the student's week | 7.5, then 7.6 | AD-9, AD-10 |
+| `engine/debrief/planActual.ts` | Plan against actual per part, milestone and warning | 5.5 | AD-8, AD-10 |
+| `engine/debrief/outcome.ts` | The result against the approved plan, its bands and the outcome (good, mixed, bad) | 7.7 | AD-8, AD-10 |
+| `engine/debrief/types.ts` | The debrief's data shape; types only | 5.4 | AD-8 |
+| `content/*.ts` | One file per surface instead of one `no.ts`; among them `goals.ts` (the four learning goals, start and end), `parts.ts` (the six part names), `scene.ts` (`describeScene`, captions and pick labels), `callOut.ts`, `measure.ts` and `walk.ts` | 2.x–7.x; goals 7.9, parts 7.14 | AD-16 |
+| `ai/facts.ts` | The approved facts per step, stage 2 and the debrief (the seed put facts in `content`) | 3.5, 3.14, 7.4, 7.16 | AD-12 |
+| `ai/calc.ts`, `api/_lib/calc.js` | Rådgiver's calculator: the server runs it for the model's tool, the client computes each result again before the guard accepts it | 3.15 | AD-12, AD-13 |
+| `ai/termFacts.ts` | The game's term explanations as facts for the model | 3.16 | AD-12, AD-16 |
+| `ui/app.ts`, `ui/adviser.ts` | `mountApp`, and the adviser wiring moved out of it (retro B3) | 1.6, 3.3–3.9 | AD-11, AD-17 |
+| `ui/terms.ts`, `ui/leaveGuard.ts`, `ui/measure.ts` | Term popover; leave-page prompt; the `?maaling` measuring panel | 2.10, 2.3, 6.5 | AD-16, AD-17 |
+| `ui/surfaces/decisionLog.ts`, `debriefPlan.ts`, `debriefClose.ts`, `goals.ts` | Decision log dialog; plan against actual; conclusion; learning goals | 5.7, 5.5, 5.6, 7.9 | AD-17 |
+| `ui/scene/card.ts`, `building.ts`, `materials.ts`, `sky.ts` | The 3D card and the parametric building, where the seed named `world`, `props` and `cast` | 2.4 | AD-15 |
+| `ui/scene/city.ts`, `cityScene.ts`, `traffic.ts`, `quality.ts` | The city block, its camera framing, people and cars, and the quality steps | 2.12, 7.15 | AD-15 |
+| `ui/scene/site.ts`, `siteState.ts` | The working construction site and the call-out bubble | 4.11, 7.3 | AD-15 |
+| `ui/scene/walkMode.ts`, `hutRoom.ts` | Walking on the card's site; the meetings in the hut, which react to the outcome in stage 3 | 4.12, 4.13, 7.7 | AD-15 (walking amendment) |
+| `ui/scene/orbit.ts` | Turning, tilting and zooming the overview in stage 2, and the active part | 7.3 | AD-15 |
+| `ui/walk/` | The walk-around prototype on `/byggeplass.html`, with its own entry; its site model and world are reused by `scene/site.ts`, `walkMode.ts` and `hutRoom.ts` | 4.12 | AD-15 (walking amendment) |
+| `src/landing.ts`, `landing3d.ts`, `version.ts` | The landing page, whose buttons open the game at `?spill`, and the version label | retro A5 | AD-17 |
+| `e2e/` | Playwright browser tests with axe, in Chromium | Added 2026-12-07 outside a story (`69e0eed`); later 7.2, 7.10 and others | AD-19 |
+| `eval/` | Rådgiver's quality test, run by hand | 3.13 | AD-19 |
+| `test/` | Test harnesses, seeded draws and the shared source scan for AD-1 and the import arrows | 1.10, 4.1, 6.2, retro B3 | AD-1, AD-19 |
+| `scripts/` | `check-bundle.mjs` (no key in the built bundle) and `shot.mjs` (screenshots, from `69e0eed`) | 3.8 | NFR-2 |
+| `docs/performance-and-timing.md` | Protocol and results sheet for speed and session length | 6.5 | AD-19 |
 
 **What happens to the v0.5 code**
 
@@ -296,13 +327,17 @@ graph LR
 | NFR-4, NFR-5 3D, accessibility | `scene`, `content` | AD-15, AD-17 |
 | NFR-6, NFR-9 Language | `content` | AD-16 |
 | NFR-8, NFR-10 Testing | All tests, `docs` | AD-18, AD-19 |
+| FR-2 Learning goals at the start (added 2026-12-13, story 7.9) | `content/goals`, `surfaces/goals`, `surfaces/meeting` | AD-16, AD-17 |
+| FR-18 Following the site in stage 2 (added 2026-12-13, story 7.3) | `scene/orbit`, `scene/siteState`, `scene/card` | AD-15 |
+| FR-22, FR-26 AI-veien (added 2026-12-13, story 7.6) | `adviser/ownPlan`, `adviser/aiPath` | AD-9, AD-10 |
+| FR-38 Result against the plan (added 2026-12-13, story 7.7) | `debrief/outcome`, `surfaces/debrief`, `scene/hutRoom` | AD-8, AD-10, AD-15 |
 
 ## Open Questions
 
 1. ~~**R24 forecast shows the truth too early.** Example (c) forecasts with actual durations for parts not yet started, so the top bar shows the real overrun from week 0 of stage 2 and stands still between events. Keep it, or use estimates for unstarted parts? The second option changes example (c). Implemented as written until the group decides.~~ *Closed 2026-11-24:* both, as two views of one replay. R24 stays as the full forecast for R25, R26, R27, R30 and the final AI path, so example (c) does not change. The new R34 is the visible forecast, with the student's estimates for unstarted parts, and drives everything shown in stage 2. See simulation rules revision 8 and example (h) (epics story 1.4).
 2. ~~**Rules are missing for MVP scope.** FR-33 and FR-35 have no rule (open point 20). R15, R29 and R30 have no worked example, though FR-31 asks for one per rule. Those stories wait for these.~~ *Closed 2026-11-23:* FR-32, FR-33 and FR-35 have rules (R31, R32 and R33, simulation rules revisions 5–7), and R15, R29 and R30 have worked examples (revision 4). History: *Update 2026-11-18:* the R15, R29 and R30 half is closed (simulation rules revision 4, examples (i), (j), (k)). The FR-32, FR-33 and FR-35 half stays open until R31–R34, now confirmed by the group, are written into the rules (epics stories 1.1–1.4). *Update 2026-11-22:* FR-32 is closed by R31 and example (e) (simulation rules revision 5, epics story 1.1). FR-33 and FR-35 stay open until R32 and R33 are written (stories 1.2 and 1.3); R34 (story 1.4) closes Open Question 1. *Update 2026-11-22 (story 1.2, after 1.1):* FR-33 is closed by R32 and example (f) (simulation rules revision 6, epics story 1.2). FR-35 stays open until R33 is written (story 1.3). *Update 2026-11-23 (story 1.3, after 1.2):* FR-35 is closed by R33 and example (g) (simulation rules revision 7, epics story 1.3), with the opportunity draws in slots 15–16 as AD-2 already allows.
 3. ~~**Crew stepper against R21.** UX shows a stepper stopped by site capacity. R21 hires a fixed 12, so 36 workers never reach the placeholder 40. Which holds?~~ *Closed 2026-11-22:* the stepper holds. R21 is generalised to `h` hired workers, 4 to 16 in steps of 4 (default 12), and R32 caps the site at 24 + h ≤ 40 (S36). See simulation rules revision 6 and example (f) (epics story 1.2).
-4. **Model, cost and owner.** *Decided 2026-11-25:* model `claude-haiku-5-5`; Elisabeth owns the key; the cost cap is prepaid credit, topped up by hand; the key stays in Preview until the group decides otherwise. Still open: measure the cost per playthrough and whether it answers within 7 s.
+4. **Model, cost and owner.** *Decided 2026-11-25:* model `claude-haiku-5-5`; Elisabeth owns the key; the cost cap is prepaid credit, topped up by hand; the key stays in Preview until the group decides otherwise. *Changed 2026-12-13 (Oskar):* model `claude-sonnet-5-5` and a 30 s limit, after Haiku 5.5 failed both calculation questions and seven of 32 timed out in the 3.14 after-run (`implementering/adviser-eval/2026-12-13-1943.md`). Still open: measure the cost per playthrough and the response time with Sonnet 5.5.
 
 ## Deferred
 
