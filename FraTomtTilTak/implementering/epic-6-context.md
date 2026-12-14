@@ -35,7 +35,7 @@ Show that the finished simulator works and that an outsider can run it. Epic 6 b
 - **3D** reads only `SceneState`; `three` loads lazily; no WebGL gives a static illustration; `describeScene` is the text alternative. The automatic quality drop is the performance fallback.
 - **Accessibility tooling.** `axe-core` under jsdom in the DOM tests (an assumption, not yet a dependency), with no serious or critical findings. Contrast cannot be measured in jsdom, so check `DESIGN.md` tokens against WCAG AA in a Node test.
 - **Playback speed** must be tunable via one named constant, not scattered across the surface.
-- **Deployment.** Vercel is the only deployment (Root Directory `FraTomtTilTak/app`, functions from `api/`). Local `npm install && npm run dev` needs nothing and stays on prepared answers; `vercel dev` with `.env.local` from `vercel env pull` runs the live model locally. Status route reports `live: false` with no key; POST answers 503. Model `claude-haiku-5-5`; key owner Elisabeth.
+- **Deployment.** Vercel is the only deployment (Root Directory `FraTomtTilTak/app`, functions from `api/`). Local `npm install && npm run dev` needs nothing and stays on prepared answers; `vercel dev` with `.env.local` from `vercel env pull` runs the live model locally. Status route reports `live: false` with no key; POST answers 503. Model `claude-sonnet-5-5` (`claude-haiku-5-5` until 2026-12-13); key owner Elisabeth.
 - **Purity and coverage gates** already run in layer 1 (engine purity scan, a test per rule id); new tests must not weaken them.
 
 ## UX & Interaction Patterns
