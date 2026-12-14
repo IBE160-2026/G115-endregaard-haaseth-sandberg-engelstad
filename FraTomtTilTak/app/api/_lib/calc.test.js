@@ -14,6 +14,10 @@ const facts = [
   { id: 'big', label: 'Kostnad', value: '1 234,5 MNOK' },
   { id: 'zero', label: 'Reserve, penger', value: '0,0 MNOK' },
   { id: 'status', label: 'Plan', value: 'Klar til godkjenning' },
+  { id: 'frameSteel', label: 'Råbygg, Stål', value: '6 uker' },
+  { id: 'frameClt', label: 'Råbygg, Massivtre (CLT)', value: '5 uker' },
+  { id: 'oneWeek', label: 'Forsinkelse', value: '1 uke' },
+  { id: 'delay', label: 'Forventet forsinkelse', value: '5,1 uker' },
 ];
 
 const CASES = [
@@ -40,6 +44,27 @@ const CASES = [
   [
     { op: 'difference', facts: ['targetWeek', 'forecastWeek'] },
     { ok: true, result: '18 uker' },
+  ],
+  // A count of weeks: "uke" for exactly one, else "uker", whatever the facts said.
+  [
+    { op: 'difference', facts: ['frameSteel', 'frameClt'] },
+    { ok: true, result: '1 uke' },
+  ],
+  [
+    { op: 'difference', facts: ['frameClt', 'frameSteel'] },
+    { ok: true, result: '−1 uke' },
+  ],
+  [
+    { op: 'sum', facts: ['oneWeek', 'frameClt'] },
+    { ok: true, result: '6 uker' },
+  ],
+  [
+    { op: 'difference', facts: ['frameSteel', 'oneWeek'] },
+    { ok: true, result: '5 uker' },
+  ],
+  [
+    { op: 'difference', facts: ['frameSteel', 'delay'] },
+    { ok: true, result: '0,9 uker' },
   ],
   [{ op: 'difference', facts: ['targetCost', 'reserveWeeks'] }, { ok: false }],
   [{ op: 'sum', facts: ['targetWeek', 'forecastWeek'] }, { ok: false }],
