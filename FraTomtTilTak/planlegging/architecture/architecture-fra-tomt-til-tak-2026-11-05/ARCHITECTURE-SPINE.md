@@ -7,7 +7,7 @@ paradigm: 'Functional core, imperative shell, with ports and adapters at the AI 
 scope: 'The whole simulator: engine, adviser, view, server function, deployment'
 status: final
 created: '2026-11-05'
-updated: '2026-12-07'
+updated: '2026-12-13'
 binds: ['FR-1..FR-38', 'NFR-1..NFR-10']
 sources:
   - ../../prds/prd-fra-tomt-til-tak-2026-10-31/prd.md
@@ -241,6 +241,37 @@ FraTomtTilTak/app/
   docs/            manual-test-plan.md
 ```
 
+**Added after the seed (recorded 2026-12-13).** The seed above is the plan of 2026-11-05. The table lists the modules the stories added later, each in the layer the seed gives it. None of them changes a decision above; where the text of a decision now lags behind the code, the pull request that recorded this table says so.
+
+| Module | What it holds | Story | Governed by |
+|---|---|---|---|
+| `engine/options.ts` | Event options with their effect for `replay`, and the adviser records for R20, R21 and R32 | 4.3, 4.4 | AD-6, AD-10 |
+| `engine/adviser/record.ts` | The shared shape of suggestion and warning records | 3.1, 3.2 | AD-10 |
+| `engine/adviser/aiPath.ts` | A plan replayed with R25's pick at every event: bridge run 3 on the student's plan, AI-veien on the reference plan | 4.5, 5.1, 7.6 | AD-9, AD-10 |
+| `engine/adviser/ownPlan.ts` | AI-veien, the opponent's own run on the R14 reference plan, and its visible forecast at the student's week | 7.5, then 7.6 | AD-9, AD-10 |
+| `engine/debrief/planActual.ts` | Plan against actual per part, milestone and warning | 5.5 | AD-8, AD-10 |
+| `engine/debrief/outcome.ts` | The result against the approved plan, its bands and the outcome (good, mixed, bad) | 7.7 | AD-8, AD-10 |
+| `engine/debrief/types.ts` | The debrief's data shape; types only | 5.4 | AD-8 |
+| `content/*.ts` | One file per surface instead of one `no.ts`; among them `goals.ts` (the four learning goals, start and end), `parts.ts` (the six part names), `scene.ts` (`describeScene`, captions and pick labels), `callOut.ts`, `measure.ts` and `walk.ts` | 2.x–7.x; goals 7.9, parts 7.14 | AD-16 |
+| `ai/facts.ts` | The approved facts per step, stage 2 and the debrief (the seed put facts in `content`) | 3.5, 3.14, 7.4, 7.16 | AD-12 |
+| `ai/calc.ts`, `api/_lib/calc.js` | Rådgiver's calculator: the server runs it for the model's tool, the client computes each result again before the guard accepts it | 3.15 | AD-12, AD-13 |
+| `ai/termFacts.ts` | The game's term explanations as facts for the model | 3.16 | AD-12, AD-16 |
+| `ui/app.ts`, `ui/adviser.ts` | `mountApp`, and the adviser wiring moved out of it (retro B3) | 1.6, 3.3–3.9 | AD-11, AD-17 |
+| `ui/terms.ts`, `ui/leaveGuard.ts`, `ui/measure.ts` | Term popover; leave-page prompt; the `?maaling` measuring panel | 2.10, 2.3, 6.5 | AD-16, AD-17 |
+| `ui/surfaces/decisionLog.ts`, `debriefPlan.ts`, `debriefClose.ts`, `goals.ts` | Decision log dialog; plan against actual; conclusion; learning goals | 5.7, 5.5, 5.6, 7.9 | AD-17 |
+| `ui/scene/card.ts`, `building.ts`, `materials.ts`, `sky.ts` | The 3D card and the parametric building, where the seed named `world`, `props` and `cast` | 2.4 | AD-15 |
+| `ui/scene/city.ts`, `cityScene.ts`, `traffic.ts`, `quality.ts` | The city block, its camera framing, people and cars, and the quality steps | 2.12, 7.15 | AD-15 |
+| `ui/scene/site.ts`, `siteState.ts` | The working construction site and the call-out bubble | 4.11, 7.3 | AD-15 |
+| `ui/scene/walkMode.ts`, `hutRoom.ts` | Walking on the card's site; the meetings in the hut, which react to the outcome in stage 3 | 4.12, 4.13, 7.7 | AD-15 (walking amendment) |
+| `ui/scene/orbit.ts` | Turning, tilting and zooming the overview in stage 2, and the active part | 7.3 | AD-15 |
+| `ui/walk/` | The walk-around prototype on `/byggeplass.html`, with its own entry; its site model and world are reused by `scene/site.ts`, `walkMode.ts` and `hutRoom.ts` | 4.12 | AD-15 (walking amendment) |
+| `src/landing.ts`, `landing3d.ts`, `version.ts` | The landing page, whose buttons open the game at `?spill`, and the version label | retro A5 | AD-17 |
+| `e2e/` | Playwright browser tests with axe, in Chromium | Added 2026-12-07 outside a story (`69e0eed`); later 7.2, 7.10 and others | AD-19 |
+| `eval/` | Rådgiver's quality test, run by hand | 3.13 | AD-19 |
+| `test/` | Test harnesses, seeded draws and the shared source scan for AD-1 and the import arrows | 1.10, 4.1, 6.2, retro B3 | AD-1, AD-19 |
+| `scripts/` | `check-bundle.mjs` (no key in the built bundle) and `shot.mjs` (screenshots, from `69e0eed`) | 3.8 | NFR-2 |
+| `docs/performance-and-timing.md` | Protocol and results sheet for speed and session length | 6.5 | AD-19 |
+
 **What happens to the v0.5 code**
 
 | Code | Fate |
@@ -296,6 +327,10 @@ graph LR
 | NFR-4, NFR-5 3D, accessibility | `scene`, `content` | AD-15, AD-17 |
 | NFR-6, NFR-9 Language | `content` | AD-16 |
 | NFR-8, NFR-10 Testing | All tests, `docs` | AD-18, AD-19 |
+| FR-2 Learning goals at the start (added 2026-12-13, story 7.9) | `content/goals`, `surfaces/goals`, `surfaces/meeting` | AD-16, AD-17 |
+| FR-18 Following the site in stage 2 (added 2026-12-13, story 7.3) | `scene/orbit`, `scene/siteState`, `scene/card` | AD-15 |
+| FR-22, FR-26 AI-veien (added 2026-12-13, story 7.6) | `adviser/ownPlan`, `adviser/aiPath` | AD-9, AD-10 |
+| FR-38 Result against the plan (added 2026-12-13, story 7.7) | `debrief/outcome`, `surfaces/debrief`, `scene/hutRoom` | AD-8, AD-10, AD-15 |
 
 ## Open Questions
 

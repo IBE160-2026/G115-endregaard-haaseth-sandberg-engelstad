@@ -125,6 +125,27 @@ development_status:
   6-5-performance-and-session-timing: done
   6-6-readme-and-hand-over: in-progress
   epic-6-retrospective: optional
+
+  # Epic 7 was added after the build (2026-12-13): one story per spec merged
+  # without a story. PR numbers are in epics.md under each story.
+  epic-7: done
+  7-1-schedule-unrealistic-at-legg-frem: done
+  7-2-space-pauses-the-run: done
+  7-3-follow-and-explore-the-site-during-the-run: done
+  7-4-radgiver-helps-at-events: done
+  7-5-radgivers-egen-plan-third-reference-path: done # replaced by 7-6 (PR #216)
+  7-6-ai-veien-is-the-ai-opponents-own-plan: done
+  7-7-debrief-shows-how-it-went: done
+  7-8-permit-floor-and-plan-against-actual: done
+  7-9-learning-goals-at-the-start: done
+  7-10-laptops-with-display-scaling: done
+  7-11-stage-2-polish: done
+  7-12-approval-dialog-below-1024-and-term-popover-gap: done
+  7-13-six-small-fixes-before-hand-over: done
+  7-14-part-names-from-one-source: done
+  7-15-3d-card-frames-roof-and-limit-line: done
+  7-16-radgiver-chips-in-the-debrief: done
+  epic-7-retrospective: optional
 action_items:
   - id: "epic-1-retro-item-1-a1-one-prd-pull-request-so-fr-32-to-fr-3"
     epic: 1
