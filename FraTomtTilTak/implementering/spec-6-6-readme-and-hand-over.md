@@ -97,6 +97,8 @@ context: []
 
 **Verification after the review patches:** `npm run coverage` 1999 tests passed; `lint`, `build` and `check:bundle` exit 0; `npm run e2e` 23 passed, 15 skipped; all 34 relative links in the README resolve; `git diff --check` clean.
 
+**Outside run, recorded after review (2026-12-14):** round R5 in the manual test plan (PR #270). Trond Skistad, who is not in the group, played two full playthroughs on Production (Vercel) with Chrome on an HP EliteBook and looked through the repository on GitHub. He did not run *Run locally* on his own machine, so that part of the story's second acceptance criterion (a clean machine with no key) is met only on Production, where the whole game ran. Oskar chose to close 6-6 on that record: 6-6 and epic 6 are `done` in this PR, and the README's Status points to R5. The blank `1440-start.png` was removed (Oskar), with its cell in the screenshot index and its line in the reflection report's appendix.
+
 **Choices.**
 - PRD §13 *Built in* lists the bold (main) stories per row from the coverage table in `epics.md`, with one line above the table on where they come from, and a revision line at the top of the PRD. FR mapping and `status: final` unchanged; `updated` is 2026-12-14.
 - AD-19's heading is now "Four test layers" (no link points at its anchor). AD-15 gets an amendment bullet for orbit, zoom and pick, in the form of the walking amendment.

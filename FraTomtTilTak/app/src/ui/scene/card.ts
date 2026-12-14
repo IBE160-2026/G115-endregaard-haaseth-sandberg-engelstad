@@ -153,13 +153,13 @@ export function viewCardHtml(s: SceneState, mode: Mode): string {
     <div class="view-host" data-region="view3d-host"></div>
     <div class="view-overlay" data-part="overlay">${overlayHtml(s, mode)}</div>
     <div class="view-caption" data-part="caption" aria-hidden="true"${captionHtml(s) ? '' : ' hidden'}>${captionHtml(s)}</div>
-    <button type="button" class="view-walk-cta" data-part="walk-cta" hidden>${WALK_ICON}<span>${WALK.cta}</span></button>
+    <button type="button" class="view-walk-cta" data-part="walk-cta" aria-hidden="true" tabindex="-1" hidden>${WALK_ICON}<span>${WALK.cta}</span></button>
   </div>
   <div class="view-walk" data-part="walk" hidden>
     <button type="button" class="button button-secondary" data-part="walk-toggle" aria-pressed="false">${WALK.start}</button>
     <button type="button" class="button button-secondary" data-part="view-reset" hidden>${VIEW.reset}</button>
-    <p class="view-walk-help" id="${WALK_HELP_ID}" data-part="walk-help" hidden>${WALK.help}</p>
-    <p class="view-walk-help" id="${VIEW_HELP_ID}" data-part="view-help" hidden>${VIEW.help}</p>
+    <p class="view-walk-help" id="${WALK_HELP_ID}" data-part="walk-help" title="${WALK.help}" hidden>${WALK.help}</p>
+    <p class="view-walk-help" id="${VIEW_HELP_ID}" data-part="view-help" title="${VIEW.help}" hidden>${VIEW.help}</p>
     <p class="view-walk-blocked" id="${WALK_BLOCKED_ID}" data-part="walk-blocked" hidden>${WALK.blocked}</p>
   </div>
   <p class="visually-hidden" role="status" data-part="walk-status"></p>

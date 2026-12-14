@@ -4,8 +4,20 @@ Major iterations of G115's project management simulator, newest first. Up to 202
 
 ## v1.0, the hand-in version – 2026-12-14
 
-Version 1.0.0 is the version handed in (PR #146). Since v0.5 the app was rebuilt as *Fra tomt til tak* in epics 0 to 7, from the rule gaps to the rebuild after test round 1; the entries below give each step. All 38 FRs are built, except FR-33's decision-log record of the capacity, which the PRD leaves as written. CI runs lint, the 1999 tests with coverage, the build, the bundle scan and the browser tests, and manual test rounds R2 to R4 passed (R3 with follow-ups, retested in R4).
+Version 1.0.0 is the version handed in (PR #146). Since v0.5 the app was rebuilt as *Fra tomt til tak* in epics 0 to 7, from the rule gaps to the rebuild after test round 1; the entries below give each step. All 38 FRs are built, except FR-33's decision-log record of the capacity, which the PRD leaves as written. CI runs lint, the 2051 tests with coverage, the build, the bundle scan and the browser tests, manual test rounds R2 to R4 passed (R3 with follow-ups, retested in R4), and in round R5 a tester outside the group played the published app.
 Story 6.6: the README says what is built, how to run and play it, and where the process evidence is; PRD §13 names the stories each assignment item is built in; the architecture document follows the build (AD-13, AD-15, AD-19, Deferred). A scan of the tree and the whole git history found no real key. Spec: `implementering/spec-6-6-readme-and-hand-over.md`.
+
+## An independent tester (round 5) – 2026-12-14
+
+Trond Skistad, who is not in the group, tested the app on 2026-12-14 at 20:35. His feedback, passed on by Trond Engelstad: the app was impressive and easy to understand, every function he tried worked, and Rådgiver gave different answers to different questions. He used the latest version on Production on an HP EliteBook with Chrome, played through on the easiest and the hardest difficulty, and tried Rådgiver, the 3D view and the download; he also looked at the repository. Manual checks: `app/docs/manual-test-plan.md`.
+
+## Known gap: screen reader announcements in Safari – 2026-12-14
+
+With VoiceOver in Safari, Rådgiver's messages and the event title are not read out on their own (WCAG 4.1.3); in Chrome the free-text answer is. Hedda found it in screen reader rounds 1 and 2 (rows 2 and 5). The group chose to document it as a known gap rather than merge an untested fix the day before hand-over: it is in the README's Status section and in the reflection report (3.1, Utfordring 4). No code changed.
+
+## Five code points before hand-over – 2026-12-14
+
+A shown dialog pauses the run, «Bekreft valg» resets hiring, the view's walk button is a pointer shortcut only, and a test pins the S-values in the rules to `params.ts`. In stage 2 the 3D card keeps its footer from 1280 × 680 up. The thresholds from the scaling fix (PR #252) were lowered to the compact walk bar, so the footer is hidden only where it does not fit. Spec: `implementering/spec-fix-final-code-points.md` (PR #253).
 
 ## Manual test round 4: retest of F13–F15 – 2026-12-14
 

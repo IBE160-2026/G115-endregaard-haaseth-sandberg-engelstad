@@ -19,8 +19,16 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /view-card-layout/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /view-card-layout/ },
+    // The 3D card's layout check plays stage 1 with software WebGL for minutes; run in parallel it starved the
+    // other tests of CPU, so it runs alone after them.
+    {
+      name: 'layout',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /view-card-layout/,
+      dependencies: ['desktop', 'mobile'],
+    },
   ],
   webServer: {
     command: `npx vite --port ${port} --strictPort`,

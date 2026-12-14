@@ -117,13 +117,13 @@ development_status:
   5-7-decision-log-view-and-download: done
   epic-5-retrospective: optional
 
-  epic-6: in-progress
+  epic-6: done
   6-1-dom-click-flow-sara-s-playthrough: done
   6-2-dom-click-flows-warned-plan-and-no-key: done
   6-3-manual-test-plan-and-first-round: done
   6-4-accessibility-check: done
   6-5-performance-and-session-timing: done
-  6-6-readme-and-hand-over: review
+  6-6-readme-and-hand-over: done
   epic-6-retrospective: optional
 
   # Epic 7 was added after the build (2026-12-13): one story per spec merged

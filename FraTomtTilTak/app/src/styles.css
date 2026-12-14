@@ -707,10 +707,20 @@ body:has(.app-frame) {
 }
 
 /* Short windows (a scaled laptop has about 600 px under the browser bars): a lower adviser row keeps
-   its chips and input on screen. */
-@media (height < 720px) {
+   its chips and input on screen. Fix 2026-12-13: from 800 px, not 720 px, so a 1536 × 730 window (125 %
+   Windows scaling) leaves the 3D card room for its stage, walk bar and footer. */
+@media (height < 800px) {
   :root {
     --adviser-min-height: 280px;
+  }
+
+  /* The walk bar stays one line: the help line is cut with an ellipsis; its title holds the whole text. */
+  .view-walk-help {
+    min-width: 0;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -738,25 +748,26 @@ body:has(.app-frame) {
 
 /* Manual check 2026-12-13: at Windows scaling 125 % and 150 % the card is too low for the header, the stage, the
    walk bar and the footer, and the footer ("Høyde … · tomt …") was cut. The footer goes only where it no longer
-   fits (the same measures are in the text alternative): header 31 + stage 120 + walk bar 65 + footer 33 px, or
-   184 px without the walk bar (182 inside the border; 180 leaves a pixel to round). The drawing (no WebGL) shows
+   fits (the same measures are in the text alternative). With PR #253 (2026-12-14): the walk bar is one line
+   (about 41 px) and the stage minimum 96 px, so the footer fits from header 31 + stage 96 + walk bar 41 +
+   footer 33 + border 2 = 203 px (205 to round), or 162 px without the walk bar (165). The drawing (no WebGL) shows
    the text alternative itself, so there the footer goes with the walk bar's threshold. A very low card puts the
    walk bar on the stage, where the caption was, so the picture keeps the card's height and the walk button stays
-   in reach. */
-@container view-card (height < 250px) {
+   in reach: below header 31 + stage 96 + walk bar 41 = 168 px (170). */
+@container view-card (height < 205px) {
   .app-frame .view-card:has(> .view-walk:not([hidden])) .view-footer,
   .app-frame .view-card:has(> .view-text:not(.visually-hidden)) .view-footer {
     display: none;
   }
 }
 
-@container view-card (height < 180px) {
+@container view-card (height < 165px) {
   .app-frame .view-card .view-footer {
     display: none;
   }
 }
 
-@container view-card (height < 220px) {
+@container view-card (height < 170px) {
   .app-frame .view-card .view-stage {
     min-height: 0;
   }
@@ -813,8 +824,9 @@ body:has(.app-frame) {
 .view-stage {
   position: relative;
   flex: 1;
-  /* Story 3.11: the card is shorter at 720 px, so the stage gives way before the footer is cut off. */
-  min-height: 120px;
+  /* Story 3.11: the card is shorter at 720 px, so the stage gives way before the footer is cut off. Fix
+     2026-12-13: 96 px, not 120 px, so the footer also fits under the walk bar at 1280 × 680. */
+  min-height: 96px;
 }
 
 .view-host,
@@ -2762,9 +2774,15 @@ body:has(.start-screen) {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-3);
   background: var(--surface-card);
   border-top: 1px solid var(--border-subtle);
+}
+
+/* Fix 2026-12-13: a compact bar, its buttons on one line, so the card's footer is not cut in short windows. */
+.view-walk .button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .view-walk[hidden] {
@@ -2800,11 +2818,6 @@ body:has(.start-screen) {
 
 .view-card .view-walk-cta:hover {
   filter: brightness(1.08);
-}
-
-.view-card .view-walk-cta:focus-visible {
-  outline: var(--focus-ring-width) solid var(--ink-frame);
-  outline-offset: 2px;
 }
 
 .view-card .view-walk-cta[hidden] {
