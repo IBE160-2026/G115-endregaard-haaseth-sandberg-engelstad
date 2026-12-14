@@ -8,7 +8,14 @@ import { LIMITS, parseReply, parseRequest } from './contract.js';
 import { REPLY_SCHEMA, SYSTEM_PROMPT, userMessage } from './prompt.js';
 import { clientIp, createLimiter } from './ratelimit.js';
 
-export const MODEL = 'claude-haiku-5-5';
+/** Oskar 2026-12-13: Sonnet 5.5, after Haiku 5.5 failed both calculation questions in the 3.14 after-run. */
+export const MODEL = 'claude-sonnet-5-5';
+
+/**
+ * Server-side fallback on a refusal: the API re-runs a declined request on the model Anthropic picks for the
+ * refusal's category, inside the same call. A refusal the whole chain declines still ends in 502.
+ */
+const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 
 /** The key, read on the server only. Empty strings count as missing. */
 export function apiKey(env = process.env) {
@@ -16,7 +23,7 @@ export function apiKey(env = process.env) {
   return typeof key === 'string' && key.trim() ? key.trim() : null;
 }
 
-/** A real SDK client with the fixed budget per call: 7 s and no retries. */
+/** A real SDK client with the fixed budget per call (LIMITS.modelTimeoutMs, 30 s) and no retries. */
 export function createClient(/** @type {string} */ key) {
   return new Anthropic({ apiKey: key, timeout: LIMITS.modelTimeoutMs, maxRetries: 0 });
 }
@@ -46,7 +53,7 @@ function statusFor(/** @type {unknown} */ err) {
 /**
  * @typedef {{
  *   env?: Record<string, string | undefined>,
- *   makeClient?: (key: string) => { messages: { create: (params: any, options?: any) => Promise<any> } },
+ *   makeClient?: (key: string) => { beta: { messages: { create: (params: any, options?: any) => Promise<any> } } },
  *   now?: () => number,
  *   limiter?: ReturnType<typeof createLimiter>,
  * }} Deps
@@ -58,6 +65,18 @@ export function handleStatus(/** @type {Deps} */ deps = {}) {
 }
 
 const defaultLimiter = createLimiter();
+
+/**
+ * The assistant turn to send back in the tool loop. After a fallback, the declined model's thinking and tool
+ * calls before the last `fallback` block are left out, as the API asks; the rest is sent back unchanged.
+ * @param {any[]} content
+ */
+export function echoable(content) {
+  const boundary = content.findLastIndex(b => b?.type === 'fallback');
+  if (boundary < 0) return content;
+  const dropped = new Set(['thinking', 'redacted_thinking', 'tool_use', 'server_tool_use']);
+  return content.filter((b, i) => i >= boundary || !dropped.has(b?.type));
+}
 
 /**
  * POST /api/adviser
@@ -103,16 +122,19 @@ export async function handleAdviser(request, deps = {}) {
     const left = deadline - now();
     if (left <= 0) return fail(504);
     try {
-      response = await client.messages.create(
+      response = await client.beta.messages.create(
         {
           model: MODEL,
-          max_tokens: 1500,
+          betas: [FALLBACK_BETA],
+          fallbacks: 'default',
+          // Thinking counts toward max_tokens, so leave room for it as well as the short JSON reply.
+          max_tokens: 8000,
           system: SYSTEM_PROMPT,
           tools: [CALC_TOOL],
           tool_choice: { type: 'auto' },
           messages,
-          // Short answers on a 7 s budget: low effort keeps thinking brief.
-          output_config: { effort: 'low', format: { type: 'json_schema', schema: REPLY_SCHEMA } },
+          // Medium effort for the calculation tool's multistep use; short answers within the 30 s budget.
+          output_config: { effort: 'medium', format: { type: 'json_schema', schema: REPLY_SCHEMA } },
         },
         { timeout: left },
       );
@@ -123,7 +145,7 @@ export async function handleAdviser(request, deps = {}) {
     if (response?.stop_reason !== 'tool_use') break;
     // Story 3.15: run every calculation the model asked for, answer them all in one turn, and ask again.
     if (round + 1 >= LIMITS.toolRounds) return fail(502);
-    const content = response.content ?? [];
+    const content = echoable(response.content ?? []);
     messages.push({ role: 'assistant', content });
     const results = content
       .filter(b => b?.type === 'tool_use')

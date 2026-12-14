@@ -35,7 +35,7 @@ const okBody = answer => JSON.stringify({ answer, basis: 'Fakta: Målet for buds
 
 /** A fake SDK client whose model always says `text`. */
 const modelSays = text => () => ({
-  messages: { create: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text }] }) },
+  beta: { messages: { create: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text }] }) } },
 });
 
 describe('requestFor', () => {

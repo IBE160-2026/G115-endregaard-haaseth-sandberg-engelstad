@@ -102,7 +102,7 @@ Flags: **[SOURCED]** means the value comes directly from a source. **[ESTIMATE]*
 | `milestones` | 2 or 3 pairs of (main part, target week), on different parts (R31) | FR-32 |
 | `difficulty` | easy, medium, hard | FR-1 |
 
-FR-3 (choose a plot) becomes a fixed site in v1. The PRD needs a matching edit (§5).
+FR-3 (choose a plot) becomes a fixed site in v1. The PRD says so in FR-3 (one plot, one price per m² of plot area).
 
 ### 1.2 Fixed inputs
 

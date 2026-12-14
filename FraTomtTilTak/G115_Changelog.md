@@ -2,6 +2,18 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## 3D card at display scaling, walk button and front door – 2026-12-13
+
+The manual check round 2 found three faults. At Windows scaling 125 % and 150 % the 3D card was too low, and the line «Høyde … · tomt …» was cut. Now the line gives way only where it does not fit, and in a very low card the walk bar sits on the picture. The call-out bubble covered the «Gå rundt på byggeplassen» button, which now lies above it. A column stood in the middle of the front door while walking; it is gone. Manual checks: `app/docs/manual-test-plan.md`.
+
+## The PRD says what is delivered – 2026-12-13
+
+Before hand-in, three agents checked every requirement in the PRD against the code on `main`. All 38 FRs are built; where the PRD text lagged behind, it now says what the app does (FR-2, FR-4, FR-10 to FR-15, FR-17, FR-18, FR-27, UJ-2, §7 and §8.3, including the walking mode as an optional view). FR-33's decision-log record, NFR-3, NFR-4 and the success metrics stay as written, because the app or the measurements do not meet them yet.
+
+## Rådgiver on Sonnet 5.5, 30 s per question – 2026-12-13
+
+The after-run for story 3.14 against Production (PR #236, `implementering/adviser-eval/2026-12-13-1943.md`) had seven of 32 answers past the server's 7 s limit and both calculation questions failing. Oskar raised the limit to 30 s and chose a stronger model: Rådgiver now runs on `claude-sonnet-5-5` at effort medium, with the API's server-side fallback if a request is refused. The client waits 31 s, and 45 s with the 3.17 retry, before it shows a prepared answer. Recorded in G115_Dilemmas.md; to be measured again after deploy.
+
 ## AI-veien as the AI's own run, and plan against actual (F7, F9) – 2026-12-13
 
 PR #220 replaces draft PRs #214 and #216 and settles F7 and F9 from test round 1. F9 (simulation rules revision 15): Prosjektering og tillatelse needs at least 12 weeks in the plan, the municipality's processing time under plan- og bygningsloven § 21-7 (S20); a lower value is refused with the reason. The debrief sets the approved plan's finish week, with and without the reserve, against the actual one, and gives estimating advice only when an estimate was under its reference. F7 (revision 16): AI-veien is the AI opponent's own run, the reference plan (7 floors steel) on the same plot and draws with the best option at each event; Rådgiver still follows the student. The debrief shows the AI's plan and choices. Playtest rounds 2–4 clarified the debrief's lines, made the bridge's shown changes add up to the shown result, and let Rådgiver quote those same shown values. Tests: `src/conflictMarkers.test.ts` stops leftover merge-conflict markers. Manual checks: `app/docs/manual-test-plan.md`, section "AI-veien and plan against actual".
@@ -33,7 +45,7 @@ Revision 13: R30 names the Konsept pair it compares (retro B2, PR #178). Revisio
 ## Epic 6: tests, accessibility and measuring – 2026-12-08 to 2026-12-13
 
 Sara's playthrough (story 6.1, PR #122) and the warned-plan and no-key flows (story 6.2, PR #125) run as DOM click flows from the start screen to the debrief. Story 6.4 runs axe-core on 13 surfaces and adds a manual accessibility plan (PR #127). Story 6.5 adds a measuring panel (`&maaling`) with time per stage and frame rate, and a test protocol (PR #138). Code reviews of 4.13, 6.1, 6.2 and 6.4 in PR #147–#149 and #151.
-Playwright browser tests, axe and screenshots run in CI (PR #81). The landing page now opens the real game (`?spill`), and the old static prototype is deleted (retro A5, PR #137). Stories 6.3 (manual test round) and 6.6 (README and hand-over) are still in progress (draft PR #136, #146).
+Playwright browser tests, axe and screenshots run in CI (PR #81). The landing page now opens the real game (`?spill`), and the old static prototype is deleted (retro A5, PR #137). Story 6.3 (manual test plan and round 1, Trond, 11 Dec) is done in PR #136, with where each R1 follow-up was handled; story 6.6 (README and hand-over) is still in progress (draft PR #146).
 On 13 Dec the manual test plan got the live checks for 3.8 and 3.9 without a key (PR #223, into #136), and a check with a real GPU, 125 % Windows scaling, target size and story 4.13, with 21 screenshots (PR #225, #228). Still open: a screen reader run, 150 % scaling and `vercel dev` with the key.
 
 ## Epic 5: the debrief – 2026-12-07 to 2026-12-11
