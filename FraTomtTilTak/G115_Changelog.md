@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## Manual test round 3 – 2026-12-14
+
+Trond ran round R3 of the manual test plan on a local build (`a266100`, no API key): the full playthrough passed in about 8 minutes with no console errors. Three follow-ups: Rådgiver's prepared answers could not say what is cheapest or which risks to accept (F13), the budget is out of sight further down the risk list (F14), and the «Gå rundt på byggeplassen» button was not found in step 8 (F15, cause not found). Manual checks: `app/docs/manual-test-plan.md`.
+
 ## Manual test round 2 and the live adviser with `vercel dev` – 2026-12-14
 
 Elisabeth ran round R2 of the manual test plan on Production: the full playthrough passed in 21 minutes with no console errors, Rådgiver answered from the live model, and all twelve follow-ups from round 1 (F1–F12) passed on retest. Story 3.8 row 4 passed too: `vercel dev` with the key gives `{"live":true}` and a live answer. It reads the key from `app/.env`, not `.env.local`, so the README, `.env.example` and the test plan now say `.env`. Manual checks: `app/docs/manual-test-plan.md`.
