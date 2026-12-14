@@ -35,7 +35,7 @@ Oskar fikk vite at intro og vedlegg ikke teller med i ordantallet, og ba om en n
 - Originalen: 8677 ord i punkt 2–7 (7.4 er 1589 av dem). Den nye regelen sparer bare ca. 390 ord, så det store kuttet trengs fortsatt.
 - Lagt tilbake ordrett fra originalen: 2.2 (GitHub-setningen), 3.2 (avsnittet om gruppedynamikk), 4.1 (BMAD-setningene), 4.2 (byggesteiner) og 6.1 (avslutningen). Vedleggene er som på `main`, og ordantallet er fylt inn.
 - Punkt 2–7 teller nå 4955 ord. 7.4 er fortsatt identisk med `main`.
-- Commit `4b10a1a`, ikke pushet: Oskar vil lese først.
+- Commit `4b10a1a`. Oskar godkjente utformingen, så den er pushet til PR #258 sammen med siste `main` (merge `d4dc86b`, rapporten uendret av mergen). PR-beskrivelsen er oppdatert med de nye tallene.
 
 ### Åpne punkter
-- Gruppa leser gjennom før det pushes til PR #258 (står allerede i issues.md).
+- Gruppa leser PR #258 og godkjenner før innlevering (står allerede i issues.md).
