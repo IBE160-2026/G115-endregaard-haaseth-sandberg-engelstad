@@ -4,7 +4,7 @@ Major iterations of G115's project management simulator, newest first. Up to 202
 
 ## An independent tester (round 5) – 2026-12-14
 
-Trond Skistad, who is not in the group, tested the app on 2026-12-14 at 20:35. His feedback, passed on by Trond Engelstad: the app was impressive and easy to understand, every function he tried worked, and Rådgiver gave different answers to different questions. The build, the machine and what he tried were not recorded. Manual checks: `app/docs/manual-test-plan.md`.
+Trond Skistad, who is not in the group, tested the app on 2026-12-14 at 20:35. His feedback, passed on by Trond Engelstad: the app was impressive and easy to understand, every function he tried worked, and Rådgiver gave different answers to different questions. He used the latest version on Production on an HP EliteBook with Chrome, played through on the easiest and the hardest difficulty, and tried Rådgiver, the 3D view and the download; he also looked at the repository. Manual checks: `app/docs/manual-test-plan.md`.
 
 ## Manual test round 4: retest of F13–F15 – 2026-12-14
 
