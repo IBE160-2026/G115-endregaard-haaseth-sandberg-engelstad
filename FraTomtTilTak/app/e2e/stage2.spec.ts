@@ -24,14 +24,16 @@ test('stage 2 runs, pauses with Space, stops at the first event and passes axe',
   await expect(page.locator('[data-region="adviser-chips"]')).toContainText('Hva betyr prognosen?');
   await expect(page.locator('[data-action="togglePlay"]')).toHaveClass(/button-primary/);
   await expect(page.locator('[data-region="consequence"]')).toContainText('Hendelser så langt');
-  await expectNoSeriousA11y(page);
 
-  // Space on the page toggles the run; the button follows.
+  // Space on the page toggles the run; the button follows. The run is paused while axe runs: on a loaded
+  // machine axe took longer than the weeks to the first event, and the card replaced the Pause button.
   const toggle = page.locator('[data-action="togglePlay"]');
   await expect(toggle).toHaveText('Pause');
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Space');
   await expect(toggle).toHaveText('Fortsett');
+  await expectNoSeriousA11y(page);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Space');
   await expect(toggle).toHaveText('Pause');
 

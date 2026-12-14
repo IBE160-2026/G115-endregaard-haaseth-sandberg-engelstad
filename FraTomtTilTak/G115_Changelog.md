@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## Five code points before hand-over – 2026-12-14
+
+A shown dialog pauses the run, «Bekreft valg» resets hiring, the view's walk button is a pointer shortcut only, and a test pins the S-values in the rules to `params.ts`. In stage 2 the 3D card keeps its footer from 1280 × 680 up. The thresholds from the scaling fix (PR #252) were lowered to the compact walk bar, so the footer is hidden only where it does not fit. Spec: `implementering/spec-fix-final-code-points.md` (PR #253).
+
 ## Manual test round 4: retest of F13–F15 – 2026-12-14
 
 Trond retested the three follow-ups from round 3 after PR #264 was merged: the seven rows under "R3 follow-ups F13–F15" in the manual test plan all passed, six on a local build without a key (main `9f16160`) and the general building question on Production with the live model. Not covered: the automatic drop to the lowest quality step on Trond's machine, which was the likely cause of F15, and the adviser evaluation. Manual checks: `app/docs/manual-test-plan.md`.
