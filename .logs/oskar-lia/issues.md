@@ -192,4 +192,4 @@
 - [ ] 2026-12-13 [f7-f9-tas-i-bruk](970-2026-12-13-19-24-15-f7-f9-tas-i-bruk.md) — testplanen markerer Tronds 30 min som «Pass» mot SM-1 (krever ≤ 25 min og testere utenfor gruppa); SM-1, SM-2, NFR-3 og SM-4 er ikke målt
 - [ ] 2026-12-14 [opprydding-filsystem](964-2026-12-14-20-26-29-opprydding-filsystem.md) — `fiks/prd-smafeil` (wt-fiks) har 6 endrede kodefiler og `spec-prd-small-fixes.md` som ikke er committet og ikke har PR: fullfør eller forkast med vilje
 - [ ] 2026-12-14 [opprydding-filsystem](964-2026-12-14-20-26-29-opprydding-filsystem.md) — loggen «Sensorvurdering del 1» finnes bare på `fix/pre-handover-fixes` (`468dac6`): ta den inn i main eller forkast den før grenen slettes
-- [ ] 2026-12-14 [opprydding-filsystem](964-2026-12-14-20-26-29-opprydding-filsystem.md) — fjern den utdaterte seksjonen «Reminder: reflection note before submission» i `CLAUDE.md` (refleksjon-prd.md er `status: final`)
+- [x] 2026-12-14 [opprydding-filsystem](964-2026-12-14-20-26-29-opprydding-filsystem.md) — fjern den utdaterte seksjonen «Reminder: reflection note before submission» i `CLAUDE.md` (refleksjon-prd.md er `status: final`) (løst 2026-12-14: fjernet i `d58025c`)

@@ -16,8 +16,9 @@ Oskar spurte hvordan filsystemet så ut og om noe burde ryddes, og ba så om å 
 - **Lokale grener:** slettet 78. Igjen: `main`, `docs/refleksjonsrapport-renskriv`, `fix/final-code-points`, `docs/6-6-readme-and-hand-over`, `docs/issues-avkrysning-oskar` (de tre siste har åpne PR-er), `fiks/prd-smafeil` og `fix/pre-handover-fixes`.
 - **Remote-grener:** slettet 16 som var merget og uten åpen PR, blant dem `exp/f7-f9-debrief`, `test/coverage`, `fiks/r3-funn` og `logg/grenrydding`.
 - `fix/pre-handover-fixes` ble beholdt fordi commit `468dac6` har loggen «Sensorvurdering del 1» (11.12., foreløpige karakterer etter sensorveiledningen), og den finnes ikke i main.
+- Etter PR #268: fjernet seksjonen «Reminder: reflection note before submission» fra `CLAUDE.md` (`d58025c`), siden `refleksjon-prd.md` har `status: final`. Lagt på samme gren som loggen, slik at åpent punkt 3 lukkes i samme PR.
 
 ### Åpne punkter
 - `fiks/prd-smafeil` (worktree `wt-fiks` i scratchpad-mappa til en annen økt) har 6 endrede kodefiler og `spec-prd-small-fixes.md` som ikke er committet og ikke har PR. Arbeidet må fullføres eller forkastes med vilje.
 - Loggen «Sensorvurdering del 1» finnes bare på `fix/pre-handover-fixes` (`468dac6`). Den bør tas inn i main eller forkastes med vilje før grenen slettes.
-- Seksjonen «Reminder: reflection note before submission» i `CLAUDE.md` er utdatert, fordi `refleksjon-prd.md` har `status: final`. Den kan fjernes.
+- ~~Seksjonen «Reminder: reflection note before submission» i `CLAUDE.md` er utdatert~~ (løst 2026-12-14, `d58025c`).
