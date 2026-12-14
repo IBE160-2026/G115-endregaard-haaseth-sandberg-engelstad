@@ -173,17 +173,19 @@ describe('model failures become a status, never a crash', () => {
   });
 
   it.each([
-    ['a refusal', modelResponse(okReply, 'refusal')],
-    ['a cut-off reply', modelResponse(okReply, 'max_tokens')],
-    ['text that is not JSON', { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Hei!' }] }],
-    ['JSON of the wrong shape', modelResponse({ answer: 'Hei' })],
-  ])('%s gives 502', async (_name, response) => {
+    ['a refusal', modelResponse(okReply, 'refusal'), 'stop reason'],
+    ['a cut-off reply', modelResponse(okReply, 'max_tokens'), 'stop reason'],
+    ['text that is not JSON', { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Hei!' }] }, 'bad reply'],
+    ['JSON of the wrong shape', modelResponse({ answer: 'Hei' }), 'bad reply'],
+  ])('%s gives 502 and logs only the reason', async (_name, response, reason) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const res = await handleAdviser(post(validBody()), {
       env,
       makeClient: fakeClient(response).makeClient,
       limiter: createLimiter(),
     });
     expect(res.status).toBe(502);
+    expect(warn.mock.calls).toEqual([[`[adviser] reply rejected (${reason})`]]);
   });
 });
 
@@ -234,9 +236,11 @@ describe('POST /api/adviser: the calculate tool (story 3.15)', () => {
   it('a model that keeps calling the tool past the rounds gives 502 (the prepared answer)', async () => {
     const call = () => toolUse({ op: 'sum', facts: ['targetCost', 'forecastCost'] });
     const fake = scripted(call(), call(), call(), call());
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const res = await handleAdviser(post(body()), { env, makeClient: fake.makeClient, limiter: createLimiter() });
     expect(res.status).toBe(502);
     expect(fake.create).toHaveBeenCalledTimes(LIMITS.toolRounds);
+    expect(warn.mock.calls).toEqual([['[adviser] reply rejected (tool rounds)']]);
   });
 
   it('the rounds share the 30 s budget: out of time before the next call gives 504', async () => {
