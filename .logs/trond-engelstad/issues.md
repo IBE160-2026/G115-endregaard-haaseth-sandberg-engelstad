@@ -86,3 +86,8 @@
 - [x] 2026-12-11 [grener-og-arbeidsflyt](974-2026-12-11-22-30-00-grener-og-arbeidsflyt.md) — Finn de to stashene (story 1.2 og package-lock): ingen stasher i klonene på denne maskinen (lukket 2026-12-13: ingen stasher finnes i klonen på denne maskinen 13. des; lukket uten funn)
 - [ ] 2026-12-13 [issues-og-pr-opprydding](968-2026-12-13-23-45-00-issues-og-pr-opprydding.md) — Et annet medlem godkjenner PR #247, som nå samler alt Trond har åpent (rapporten, refleksjonsinnspill, dilemmaer, planen og logger)
 - [ ] 2026-12-13 [a-pluss-plan](971-2026-12-11-23-55-00-a-pluss-plan.md) — avgjøre om arbeidet skal sjekkes mot gjennomføringsplanen i Canvas før innleveringen 15.12 (Trond må lime inn teksten fra siden)
+- [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Retest F13–F15 for hånd (radene «R3 follow-ups F13–F15» i testplanen); F15 er ikke bekreftet på Tronds maskin
+- [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Kjør evalueringen av Rådgiver med nøkkel etter promptendringen, med et generelt byggfaglig spørsmål
+- [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Avgjør hva Rådgiver svarer uten nøkkel på et generelt byggfaglig spørsmål (nå: styring tilbake til steget)
+- [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Gruppa ser på valget om å beholde tallsjekken for generelle svar fra den levende modellen
+- [ ] 2026-12-14 [r3-funn-f13-f15](966-2026-12-14-18-51-59-r3-funn-f13-f15.md) — Oppdater G115_FinalPrompt.md (sier fortsatt at svarene holder seg innenfor godkjente fakta) og legg PR-nummer i endringsloggen
