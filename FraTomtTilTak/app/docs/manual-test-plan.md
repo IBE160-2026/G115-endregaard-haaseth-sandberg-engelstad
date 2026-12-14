@@ -734,7 +734,8 @@ Safari, 100 % zoom (200 % for row 7). Rows 1 and 3–7, so with round 1 every ro
 
 Screen reader round 3: 2026-12-14, Elisabeth Sandberg, build `76c9182` (`npm run dev`), Narrator on Windows in Edge,
 one full playthrough with Tab and Enter. Every row (1–7) passes, rows 2 and 5 included. The fails from rounds 1 and 2
-were found in Safari with VoiceOver; they were not rerun there, so those follow-ups stay open.
+were found in Safari with VoiceOver; they are kept as a known deviation in the README and the reflection report
+(PR #269) and are not rerun.
 
 Round 1 (part): 2026-12-13, Claude for Elisabeth Sandberg, build `2791e55`, Edge with the real GPU through Playwright
 at 1440 × 900 and at Windows scaling 125 %, seed 115, plan (c).

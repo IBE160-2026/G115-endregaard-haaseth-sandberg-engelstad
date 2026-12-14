@@ -17,4 +17,4 @@
 - Commit `056800a` på `docs/tallsjekk-q22`.
 
 ### Åpne punkter
-- Ingen nye. Heddas punkter om at rad 2 (Rådgiver-meldinger) og rad 5 (tittelen på hendelsen) feiler i Safari med VoiceOver er fortsatt åpne i `.logs/hedda-endregaard/issues.md`. Testen i Edge med Forteller dekker ikke Safari.
+Ingen. Heddas punkter om Safari (rad 2 og 5) er lukket på main (PR #279) og står som kjent avvik i README og refleksjonsrapporten (PR #269). Elisabeth bekreftet at dette er avklart. Etter å ha hentet main inn i grenen sier testplanen dette i stedet for «stay open».
