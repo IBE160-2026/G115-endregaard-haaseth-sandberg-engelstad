@@ -225,6 +225,7 @@
   owner: Elisabeth (holds the key)
   target: story 6.3, the live run
   finding 2026-12-13: both calculation questions (22, 23) got 502 in 4–5 s, with Haiku 5.5 (`2026-12-13-1943.md`) and with Sonnet 5.5 (`2026-12-13-2026.md`), far under the time limit. Likely in the tool loop (`api/_lib/adviser.js`), not the model. Read the Vercel function logs for `[adviser] model call failed`, or run the eval locally with the key, to see which 502 path it is.
+  update 2026-12-14 (spec-prd-small-fixes.md): every 502 now logs its call number and either the API status and error type or the non-API reason (`tool rounds`, `stop <reason>`, `no JSON reply`), so the next live run shows which path 22 and 23 take.
 - source_spec: `implementering/spec-3-17-radgiver-corrects-itself-once.md`
   summary: Check in a live round that a retry with the rejected figures gets a reply that passes the guard, and how often (the eval runner is single-shot, so this needs a hand count or a retry column).
   evidence: Unverified (maybe-false, medium if true). The retry is tested with a fake fetch only. To settle it, run a few guard-failing questions live with a key and count how many retries pass.

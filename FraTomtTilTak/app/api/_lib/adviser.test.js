@@ -173,10 +173,10 @@ describe('model failures become a status, never a crash', () => {
   });
 
   it.each([
-    ['a refusal', modelResponse(okReply, 'refusal'), 'stop reason'],
-    ['a cut-off reply', modelResponse(okReply, 'max_tokens'), 'stop reason'],
-    ['text that is not JSON', { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Hei!' }] }, 'bad reply'],
-    ['JSON of the wrong shape', modelResponse({ answer: 'Hei' }), 'bad reply'],
+    ['a refusal', modelResponse(okReply, 'refusal'), 'stop refusal'],
+    ['a cut-off reply', modelResponse(okReply, 'max_tokens'), 'stop max_tokens'],
+    ['text that is not JSON', { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Hei!' }] }, 'no JSON reply'],
+    ['JSON of the wrong shape', modelResponse({ answer: 'Hei' }), 'no JSON reply'],
   ])('%s gives 502 and logs only the reason', async (_name, response, reason) => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const res = await handleAdviser(post(validBody()), {
@@ -185,7 +185,7 @@ describe('model failures become a status, never a crash', () => {
       limiter: createLimiter(),
     });
     expect(res.status).toBe(502);
-    expect(warn.mock.calls).toEqual([[`[adviser] reply rejected (${reason})`]]);
+    expect(warn.mock.calls).toEqual([[`[adviser] no usable reply on call 1 (${reason})`]]);
   });
 });
 
@@ -240,7 +240,7 @@ describe('POST /api/adviser: the calculate tool (story 3.15)', () => {
     const res = await handleAdviser(post(body()), { env, makeClient: fake.makeClient, limiter: createLimiter() });
     expect(res.status).toBe(502);
     expect(fake.create).toHaveBeenCalledTimes(LIMITS.toolRounds);
-    expect(warn.mock.calls).toEqual([['[adviser] reply rejected (tool rounds)']]);
+    expect(warn.mock.calls).toEqual([[`[adviser] no usable reply on call ${LIMITS.toolRounds} (tool rounds)`]]);
   });
 
   it('the rounds share the 30 s budget: out of time before the next call gives 504', async () => {
@@ -282,6 +282,90 @@ describe('POST /api/adviser: the calculate tool (story 3.15)', () => {
     const sent = fake.create.mock.calls[1][0].messages;
     expect(sent.at(-2).content.map(b => b.type)).toEqual(['fallback', 'tool_use']);
     expect(sent.at(-1).content).toEqual([{ type: 'tool_result', tool_use_id: 'tu2', content: '7,6 MNOK' }]);
+  });
+});
+
+describe('every 502 logs its cause, never the key, the question, the facts or message text', () => {
+  const headers = new Headers();
+  const facts = [
+    { id: 'targetCost', label: 'Kostnadsmål', value: '171,0 MNOK' },
+    { id: 'forecastCost', label: 'Prognose kostnad', value: '163,4 MNOK' },
+  ];
+  const toolUse = () => ({
+    stop_reason: 'tool_use',
+    content: [
+      { type: 'tool_use', id: 'tu1', name: 'calculate', input: { op: 'sum', facts: ['targetCost', 'forecastCost'] } },
+    ],
+  });
+  /** Each call answers with the next item in turn; an Error is thrown. */
+  function scripted(...items) {
+    const create = vi.fn(async () => {
+      const next = items.shift();
+      if (next instanceof Error) throw next;
+      return next;
+    });
+    return { create, makeClient: () => ({ beta: { messages: { create } } }) };
+  }
+  async function run(fake) {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const res = await handleAdviser(post(validBody({ facts })), {
+      env,
+      makeClient: fake.makeClient,
+      limiter: createLimiter(),
+    });
+    const lines = warn.mock.calls.map(call => call.join(' '));
+    for (const line of lines) {
+      expect(line).not.toContain(FAKE_KEY);
+      expect(line).not.toContain('rammen');
+      expect(line).not.toContain('MNOK');
+      expect(line).not.toContain('Kostnadsmål');
+      expect(line).not.toContain('secret detail');
+    }
+    return { status: res.status, lines };
+  }
+
+  it('an API error on call 2 logs the call, the status and the error type, not its message', async () => {
+    const err = new Anthropic.BadRequestError(
+      400,
+      { type: 'error', error: { type: 'invalid_request_error', message: 'secret detail: Hvorfor tar rammen' } },
+      'secret detail',
+      headers,
+    );
+    const { status, lines } = await run(scripted(toolUse(), err));
+    expect(status).toBe(502);
+    expect(lines).toEqual(['[adviser] model call 2 failed (400 invalid_request_error)']);
+  });
+
+  it('an API error with no type, a network error and a non-API error each name the call', async () => {
+    const noType = await run(scripted(new Anthropic.InternalServerError(529, undefined, 'secret detail', headers)));
+    expect(noType.lines).toEqual(['[adviser] model call 1 failed (529)']);
+    vi.restoreAllMocks();
+    const network = await run(scripted(new Anthropic.APIConnectionError({ message: 'secret detail' })));
+    expect(network.lines).toEqual(['[adviser] model call 1 failed (network)']);
+    vi.restoreAllMocks();
+    const other = await run(scripted(new Error('secret detail')));
+    expect(other.lines).toEqual(['[adviser] model call 1 failed (unknown)']);
+  });
+
+  it.each([
+    ['too many tool rounds', () => [toolUse(), toolUse(), toolUse()], 'call 3 (tool rounds)'],
+    ['a refusal', () => [modelResponse(okReply, 'refusal')], 'call 1 (stop refusal)'],
+    [
+      'a cut-off reply after a tool round',
+      () => [toolUse(), modelResponse(okReply, 'max_tokens')],
+      'call 2 (stop max_tokens)',
+    ],
+    ['an odd stop reason', () => [{ stop_reason: 'Secret Detail!', content: [] }], 'call 1 (stop other)'],
+    [
+      'text that is not JSON',
+      () => [{ stop_reason: 'end_turn', content: [{ type: 'text', text: 'secret detail' }] }],
+      'call 1 (no JSON reply)',
+    ],
+    ['JSON of the wrong shape', () => [modelResponse({ answer: 'secret detail' })], 'call 1 (no JSON reply)'],
+  ])('%s logs the call and the reason', async (_name, items, tail) => {
+    const { status, lines } = await run(scripted(...items()));
+    expect(status).toBe(502);
+    expect(lines).toEqual([`[adviser] no usable reply on ${tail}`]);
   });
 });
 

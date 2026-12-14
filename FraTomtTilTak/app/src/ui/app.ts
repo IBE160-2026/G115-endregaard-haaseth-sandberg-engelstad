@@ -1071,7 +1071,11 @@ function runPlaythrough(root: HTMLElement, store: Store, deps: AppDeps): void {
       const hire = Math.min(maxHire(), Math.max(params.S32.value.min, store.getUi().hire + step));
       if (hire === store.getUi().hire) return;
       store.setUi({ hire });
-      if (hire >= maxHire() && card.capacity) noteOnce('capacity', { kind: 'capacity', record: card.capacity });
+      if (hire >= maxHire() && card.capacity) {
+        noteOnce('capacity', { kind: 'capacity', record: card.capacity });
+        // FR-33: the first time is also a log entry; reduce keeps only the first.
+        store.dispatch({ type: 'reachCapacity', at: deps.now(), index: card.pending.index });
+      }
     },
     // "Bekreft valg": the student's choice, through reduce (AD-8). The run then goes on.
     confirmChoice: () => {

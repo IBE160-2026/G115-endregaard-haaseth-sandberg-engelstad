@@ -98,6 +98,24 @@ describe('the decision log rows (story 5.7)', () => {
     expect(logRows([decided('heavyOvertime', undefined, 'delay', true)])[0][4]).toBe('Over grensen for overtid.');
   });
 
+  it('FR-33 reaching the site capacity is one row, and one line in the file', () => {
+    const entry = {
+      at: at(30),
+      kind: 'capacityReached',
+      index: 0,
+      part: 'frame',
+      recommendation: null,
+      warnings: [],
+    } as const;
+    const rows = logRows([entry]);
+    expect(rows).toEqual([
+      [formatClock(at(30)), 'Nådde plassen på byggeplassen', 'Råbygg', '–', 'Høyst 40 arbeidere samtidig'],
+    ]);
+    const lines = logCsv(rows).split('\r\n').filter(Boolean);
+    expect(lines).toHaveLength(2);
+    expect(lines.filter(l => l.includes(LOG_TEXT.capacityReached))).toHaveLength(1);
+  });
+
   it('every warning rule gets a short label', () => {
     expect(
       ['R4:height', 'R4:coverage', 'R9:ground', 'FR-36:reserve', 'FR-36:E5', 'FR-13:cost', 'FR-13:week'].map(k =>

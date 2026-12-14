@@ -435,6 +435,8 @@ describe('story 4.7 the event card', () => {
     expect(q(root, '[data-option="hire"] [data-cell="now"]').textContent).not.toBe(before);
     plus.click();
     expect(root.querySelectorAll('[data-kind="capacity"]')).toHaveLength(1);
+    // FR-33: the first time at capacity is one log entry, however often plus is pressed.
+    expect(current().log.filter(e => e.kind === 'capacityReached')).toHaveLength(1);
     for (let i = 0; i < 5; i++) minus.click();
     expect(q(root, '[data-region="hire-value"]').textContent).toBe('4');
     expect(minus.getAttribute('aria-disabled')).toBe('true');
