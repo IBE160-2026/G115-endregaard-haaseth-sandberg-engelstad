@@ -4,7 +4,7 @@ Major iterations of G115's project management simulator, newest first. Up to 202
 
 ## Manual test round 3 – 2026-12-14
 
-Trond ran round R3 of the manual test plan on a local build (`a266100`, no API key): the full playthrough passed in about 8 minutes with no console errors. Three follow-ups: Rådgiver's prepared answers could not say what is cheapest or which risks to accept (F13), the budget is out of sight further down the risk list (F14), and the «Gå rundt på byggeplassen» button was not found in step 8 (F15, cause not found). Manual checks: `app/docs/manual-test-plan.md`.
+Trond ran round R3 of the manual test plan on a local build (`a266100`, no API key): the full playthrough passed in about 8 minutes with no console errors. Three follow-ups: Rådgiver's prepared answers could not say what is cheapest or which risks to accept (F13), the budget is out of sight further down the risk list (F14), and the «Gå rundt på byggeplassen» button was not found in step 8 (F15, cause not found). Manual checks: `app/docs/manual-test-plan.md` (PR #263).
 
 ## «1 uke», not «1 uker», from the calculator – 2026-12-14
 
