@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## An independent tester (round 5) – 2026-12-14
+
+Trond Skistad, who is not in the group, tested the app on 2026-12-14 at 20:35. His feedback, passed on by Trond Engelstad: the app was impressive and easy to understand, every function he tried worked, and Rådgiver gave different answers to different questions. He used the latest version on Production on an HP EliteBook with Chrome, played through on the easiest and the hardest difficulty, and tried Rådgiver, the 3D view and the download; he also looked at the repository. Manual checks: `app/docs/manual-test-plan.md`.
+
 ## Known gap: screen reader announcements in Safari – 2026-12-14
 
 With VoiceOver in Safari, Rådgiver's messages and the event title are not read out on their own (WCAG 4.1.3); in Chrome the free-text answer is. Hedda found it in screen reader rounds 1 and 2 (rows 2 and 5). The group chose to document it as a known gap rather than merge an untested fix the day before hand-over: it is in the README's Status section and in the reflection report (3.1, Utfordring 4). No code changed.
