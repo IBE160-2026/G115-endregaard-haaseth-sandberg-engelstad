@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## Manual test round 2 and the live adviser with `vercel dev` – 2026-12-14
+
+Elisabeth ran round R2 of the manual test plan on Production: the full playthrough passed in 21 minutes with no console errors, Rådgiver answered from the live model, and all twelve follow-ups from round 1 (F1–F12) passed on retest. Story 3.8 row 4 passed too: `vercel dev` with the key gives `{"live":true}` and a live answer. It reads the key from `app/.env`, not `.env.local`, so the README, `.env.example` and the test plan now say `.env`. Manual checks: `app/docs/manual-test-plan.md`.
+
 ## 3D card at display scaling, walk button and front door – 2026-12-13
 
 The manual check round 2 found three faults. At Windows scaling 125 % and 150 % the 3D card was too low, and the line «Høyde … · tomt …» was cut. Now the line gives way only where it does not fit, and in a very low card the walk bar sits on the picture. The call-out bubble covered the «Gå rundt på byggeplassen» button, which now lies above it. A column stood in the middle of the front door while walking; it is gone. Manual checks: `app/docs/manual-test-plan.md`.
