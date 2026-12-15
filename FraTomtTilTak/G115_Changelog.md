@@ -2,6 +2,10 @@
 
 Major iterations of G115's project management simulator, newest first. Up to 2026-11-05 the project was the v0.x game *Regjeringskvartalet Light* (kept as git tag `v0.5`); from then on it is *Fra tomt til tak*. Each entry has a summary of at most four lines, and names the pull requests (PR) it comes from.
 
+## Handed in – 2026-12-15
+
+The project has been handed in, and the README status says so. Trond closed nine of his open points in the session log; one stays open (#203 and #204 were merged without review). `G115_FinalPrompt.md` now says that Rådgiver may answer general building questions in words, with every figure taken from the approved facts. The adviser evaluation was not run again after the prompt change in PR #264 (PR #281).
+
 ## v1.0, the hand-in version – 2026-12-14
 
 Version 1.0.0 is the version handed in (PR #146). Since v0.5 the app was rebuilt as *Fra tomt til tak* in epics 0 to 7, from the rule gaps to the rebuild after test round 1; the entries below give each step. All 38 FRs are built; FR-33's decision-log record of the capacity was the last, added the same day. CI runs lint, the 2062 tests with coverage, the build, the bundle scan and the browser tests, manual test rounds R2 to R4 passed (R3 with follow-ups, retested in R4), and in round R5 a tester outside the group played the published app.
